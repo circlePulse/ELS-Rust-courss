@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "id": "rust",
   "title": "Rust",
-  "summary": "Rust for people who already program in a high-level language. This first version has one module, Ownership.",
+  "summary": "Rust for people who already program in a high-level language and never had to think about memory.",
   "runner": {
     "id": "rust",
     "options": {
@@ -11,22 +11,30 @@
   },
   "parts": [
     {
+      "id": "start",
+      "title": "Part 1: Get moving"
+    },
+    {
       "id": "memory",
       "title": "Part 2: Memory"
     }
   ],
   "errorNotes": {
-    "E0382": {
-      "note": "You used a value after giving it away. Find the line where it moved. In the full message, the compiler marks it with “value moved here”.",
-      "example": "fn main() {\n    let a = String::from(\"hi\");\n    drop(a);\n    println!(\"{a}\");\n}\n"
-    },
     "E0308": {
       "note": "Rust expected one type and found another. Two common causes are a semicolon after the last line of a function, which makes it return nothing, and `&x` where `x` is wanted, or the other way round.",
       "example": "fn one() -> i32 {\n    1;\n}\n\nfn main() {\n    println!(\"{}\", one());\n}\n"
     },
+    "E0382": {
+      "note": "You used a value after giving it away. Find the line where it moved. In the full message, the compiler marks it with “value moved here”.",
+      "example": "fn main() {\n    let a = String::from(\"hi\");\n    drop(a);\n    println!(\"{a}\");\n}\n"
+    },
     "E0384": {
       "note": "A variable can only be set once, unless you create it with `let mut`.",
       "example": "fn main() {\n    let n = 1;\n    println!(\"{n}\");\n    n = 2;\n    println!(\"{n}\");\n}\n"
+    },
+    "E0423": {
+      "note": "Rust knows this name, but not as what you used it for. Most often a `!` is missing: `println!` is a macro, and its name includes the `!`.",
+      "example": "fn main() {\n    println(\"hi\");\n}\n"
     },
     "E0425": {
       "note": "Rust does not know this name. Check the spelling, and check that it was created earlier in the same block or in a block around it.",
@@ -42,6 +50,768 @@
     }
   },
   "modules": [
+    {
+      "id": "toolchain",
+      "part": "start",
+      "title": "Toolchain and Cargo",
+      "goal": "Create, run and break a Rust project, and find the cause in the compiler's message.",
+      "units": [
+        {
+          "id": "install-rust",
+          "type": "lesson",
+          "title": "Install Rust",
+          "concepts": [
+            "toolchain"
+          ],
+          "blocks": [
+            {
+              "type": "prose",
+              "text": "You already write programs, so this course does not explain what a variable or a loop is for. It spends its time on what is different in Rust, and most of that is about memory.\n\nAlmost every page lets you run code. That code goes through the real Rust compiler on this computer, so the compiler has to be here first.\n\nRust comes as three tools:\n\n- **`rustup`** installs Rust and keeps it up to date.\n- **`rustc`** is the compiler. It turns your code into a program.\n- **`cargo`** is the one you will use every day. It creates projects, calls `rustc` for you, runs your programs and tests, and fetches libraries."
+            },
+            {
+              "type": "prose",
+              "text": "### See what you have\n\nOpen **Setup and checks** at the top of this page. If it says **Ready** three times, Rust is installed and works, and you can go on to the question below.\n\nIf something is missing, open Terminal and do this:\n\n1. Run `xcode-select --install`. On a Mac, Rust needs Apple's command line tools for the last step of building a program. If it says they are already installed, that is fine.\n2. Install Rust with the command from [rust-lang.org](https://rust-lang.org/tools/install), and accept the standard installation:\n\n   ```sh\n   curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh\n   ```\n\n3. Open a new Terminal window, so that it finds the new tools, and run `cargo --version`. It should answer with a version number.\n4. Restart this app and look at **Setup and checks** again."
+            },
+            {
+              "type": "callout",
+              "tone": "note",
+              "text": "A new version of Rust comes out every six weeks. `rustup update` gets it. Code that worked with an older version keeps working, apart from rare exceptions."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "which-tool",
+                "ask": "You read that a new version of Rust is out. Which tool gets it for you?",
+                "options": [
+                  {
+                    "text": "`rustup`",
+                    "correct": true,
+                    "why": "`rustup` manages Rust itself. The command is `rustup update`."
+                  },
+                  {
+                    "text": "`cargo`",
+                    "why": "Cargo looks after your projects and the libraries they use, not after Rust itself."
+                  },
+                  {
+                    "text": "`rustc`",
+                    "why": "`rustc` is the compiler. It is one of the things that gets updated."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "first-program",
+          "type": "lesson",
+          "title": "Your first program",
+          "concepts": [
+            "main",
+            "println",
+            "let-basic"
+          ],
+          "blocks": [
+            {
+              "type": "prose",
+              "text": "Here is a complete Rust program. Press **Run**."
+            },
+            {
+              "type": "code",
+              "code": "fn main() {\n    println!(\"The harbour is open.\");\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "The harbour is open.\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "- `fn` starts a function, and the program begins in the function called `main`.\n- Curly brackets hold what belongs together. The spaces at the start of a line are only for the reader.\n- `println!` prints a line of text. Text goes between double quotes.\n- A semicolon ends a statement.\n\nThe `!` says that `println!` is a **macro**: code that writes other code while your program is being compiled. Module 18 explains how. Until then, use it like a function and remember to write the `!`."
+            },
+            {
+              "type": "prose",
+              "text": "`let` creates a variable. To print it, write its name between curly brackets inside the text."
+            },
+            {
+              "type": "code",
+              "code": "fn main() {\n    // This line is a comment. The compiler skips it.\n    let harbour = \"Rotterdam\";\n    let ships = 12;\n    println!(\"{ships} ships in {harbour}\");\n    println!(\"Twice as many would be {}\", ships * 2);\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "12 ships in Rotterdam\nTwice as many would be 24\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "Only a name can go between the brackets. For anything longer, such as `ships * 2`, leave the brackets empty and put it after the text. If there are several empty brackets, they are filled in order.\n\nNow make the program yours. Change the harbour and the number, add a line, and press **Run** again. You cannot break anything, and **Reset** brings the original back."
+            },
+            {
+              "type": "callout",
+              "tone": "contrast",
+              "text": "You did not have to say that `ships` is a number and `harbour` a text. Rust works that out from the values. It looks like a language without types, but each variable has exactly one type, and that is settled before the program runs."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "what-prints",
+                "ask": "What does this print?\n\n```rust\nlet a = 3;\nprintln!(\"{a} + {a} = {}\", a + a);\n```",
+                "options": [
+                  {
+                    "text": "`3 + 3 = 6`",
+                    "correct": true,
+                    "why": "`{a}` is replaced by the value of `a`. The empty brackets get what comes after the text, which is `a + a`."
+                  },
+                  {
+                    "text": "`6 = 6`",
+                    "why": "The `+` stands inside the text, between two pairs of brackets, so it is printed as it is."
+                  },
+                  {
+                    "text": "`{a} + {a} = 6`",
+                    "why": "`println!` fills in every name between curly brackets, not only the empty ones."
+                  },
+                  {
+                    "text": "`3 + 3 = {}`",
+                    "why": "The empty brackets are filled with the value after the text."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "checked-first",
+          "type": "lesson",
+          "title": "Checked before it runs",
+          "concepts": [
+            "compile-first",
+            "main"
+          ],
+          "blocks": [
+            {
+              "type": "prose",
+              "text": "Many high-level languages work through a program line by line while it runs. A mistake in the last line only shows up when the program gets there.\n\nRust works in two steps. First the compiler reads the **whole** program, checks it, and translates it into instructions that your processor can carry out directly. The result is a separate file. Only then can the program run.\n\nThe last line of this program uses a name that does not exist. Before you press **Run**, decide how many lines it will print."
+            },
+            {
+              "type": "code",
+              "code": "fn main() {\n    println!(\"Step one\");\n    println!(\"Step two\");\n    println!(\"Step {three}\");\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": false,
+                "errorCode": "E0425"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "It printed nothing, not even `Step one`. The compiler found a mistake, so it did not produce a program, and there was nothing to run.\n\nReplace `{three}` with `three` and run it again."
+            },
+            {
+              "type": "callout",
+              "tone": "contrast",
+              "text": "In a language that checks as it goes, this mistake waits until somebody reaches that line. With Rust, it cannot leave your desk. In the next modules you will see that the compiler checks much more than names: types, and also who may use which piece of memory."
+            },
+            {
+              "type": "prose",
+              "text": "The compiler cannot know what you meant, though. If you write `+` where you needed `-`, the program compiles and gives the wrong answer.\n\n### Two ways to translate\n\n- A **debug build** is made quickly, and the program checks a few extra things while it runs. This is what you use while you work, and what this app uses.\n- A **release build** takes longer to make, because the compiler works hard to make the program fast. This is what you give to other people. It can be many times faster than the debug build."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "late-mistake",
+                "ask": "A program prints `Start` in line 2. Line 900 uses a name that does not exist. What do you see when you try to run it?",
+                "options": [
+                  {
+                    "text": "Only a message from the compiler",
+                    "correct": true,
+                    "why": "The whole program is checked first. One mistake anywhere means that there is no program to run."
+                  },
+                  {
+                    "text": "`Start`, and then an error",
+                    "why": "That would need the program to start before line 900 has been checked. Rust checks everything first."
+                  },
+                  {
+                    "text": "`Start`, and line 900 is skipped",
+                    "why": "Rust never skips a line that it does not understand."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "own-project",
+          "type": "lesson",
+          "title": "A project of your own",
+          "concepts": [
+            "cargo-commands",
+            "toolchain"
+          ],
+          "blocks": [
+            {
+              "type": "prose",
+              "text": "In this app you can run code right away. Outside of it, Cargo does the work. Open Terminal, go to a folder where you keep your projects, and type:\n\n```sh\ncargo new tide\ncd tide\ncargo run\n```\n\n`cargo new` makes a folder with a small program that is ready to run. `cargo run` compiles it and starts it:\n\n```\n   Compiling tide v0.1.0 (/Users/you/projects/tide)\n    Finished `dev` profile [...] target(s) in 0.42s\n     Running `target/debug/tide`\nHello, world!\n```\n\nThe first three lines are from Cargo, and the second is shortened here. `dev` is its name for a debug build. Only the last line is from your program."
+            },
+            {
+              "type": "prose",
+              "text": "### What is in the folder\n\n- **`src/main.rs`** is your code. Files with Rust code end in `.rs`.\n- **`Cargo.toml`** describes the project: its name, its version, and the libraries it needs. It also names the **edition**, the version of the language rules that the project follows. New projects get the newest one, 2024.\n- **`target`** appears when you build for the first time. The finished programs are in there. You can delete it at any time, because Cargo can make it again.\n- **`Cargo.lock`** appears at the same time. Cargo uses it to remember exactly which versions of the libraries it used.\n\nCargo also sets the folder up for Git, unless it is already inside a Git project."
+            },
+            {
+              "type": "prose",
+              "text": "### The commands you need\n\n- **`cargo run`** compiles if something has changed, then starts the program.\n- **`cargo check`** only checks whether the code compiles, which is quicker.\n- **`cargo build`** compiles, but does not start the program.\n- **`cargo build --release`** makes a release build. You find it in `target/release`.\n\nTry this in your own project:\n\n1. Open `src/main.rs` in your editor, change the text, and run `cargo run` again.\n2. Remove the last double quote in the file and run `cargo check`. Look at the message, then put the quote back.\n3. Run `cargo run` twice without changing anything. The second time there is no `Compiling` line."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "quickest",
+                "ask": "You changed twenty lines and only want to know whether they compile. Which command is made for that?",
+                "options": [
+                  {
+                    "text": "`cargo check`",
+                    "correct": true,
+                    "why": "It does all the checking and leaves out the slow part, which is producing the program."
+                  },
+                  {
+                    "text": "`cargo build`",
+                    "why": "This tells you too, but it also produces a program that you do not need yet."
+                  },
+                  {
+                    "text": "`cargo build --release`",
+                    "why": "This is the slowest one, because it also makes the program fast."
+                  },
+                  {
+                    "text": "`cargo new`",
+                    "why": "This makes a new project."
+                  }
+                ]
+              }
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "delete-target",
+                "ask": "You delete the folder `target`. What have you lost?",
+                "options": [
+                  {
+                    "text": "Nothing that you wrote",
+                    "correct": true,
+                    "why": "`target` only holds what Cargo produced. The next `cargo run` makes it again and takes a little longer."
+                  },
+                  {
+                    "text": "Your code",
+                    "why": "Your code is in `src`."
+                  },
+                  {
+                    "text": "The list of libraries that the project needs",
+                    "why": "That list is in `Cargo.toml`."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "read-an-error",
+          "type": "lesson",
+          "title": "Read a compiler error",
+          "concepts": [
+            "read-error",
+            "compile-first"
+          ],
+          "blocks": [
+            {
+              "type": "prose",
+              "text": "You will see many messages from the Rust compiler, and so does everybody who writes Rust. They are long because they try to help. This is a real one:\n\n```\nerror[E0425]: cannot find value `color` in this scope\n --> src/main.rs:3:28\n  |\n3 |     println!(\"The crab is {color}\");\n  |                            ^^^^^ not found in this scope\n  |\nhelp: a local variable with a similar name exists\n  |\n3 |     println!(\"The crab is {colour}\");\n  |                                +\n```\n\nRead it from top to bottom:\n\n1. **What is wrong.** The first line says it in one sentence. *In this scope* means at this place in the program. Many errors also have a code, here `E0425`.\n2. **Where.** The arrow gives the file, the line and the column: line 3, character 28.\n3. **Which part.** The `^^^^^` marks underline the exact spot in your code.\n4. **A way out.** `help` suggests a change. The `+` marks what it would add.\n\nRun the program, find these four parts, and fix it."
+            },
+            {
+              "type": "code",
+              "code": "fn main() {\n    let colour = \"orange\";\n    println!(\"The crab is {color}\");\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": false,
+                "errorCode": "E0425"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "In Terminal, `rustc --explain E0425` tells you more about an error, with examples.\n\n### Four habits that save time\n\n- **Start with the first message.** One mistake can cause several messages. Fix the first, compile again, and see what is left. New ones can appear too, because some mistakes hide others.\n- **Look just before the marked spot.** The compiler marks the place where it *noticed* something. The mistake itself can be a little earlier, especially when a quote, a bracket or a semicolon is missing.\n- **Treat `help` as a guess.** It is right surprisingly often, but the compiler does not know what your program is meant to do.\n- **Trust the first arrow.** A message sometimes also shows a place in a file you have never seen, such as `macros.rs`. That is Rust's own library, and the mistake is not there."
+            },
+            {
+              "type": "prose",
+              "text": "A **warning** is different from an error. The program is still made, and it runs. The compiler only thinks that something looks odd, like a variable that nobody uses:"
+            },
+            {
+              "type": "code",
+              "code": "fn main() {\n    let spare = 3;\n    println!(\"Ready\");\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "Ready\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "Now read three more messages. Your version of the compiler may word them a little differently."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "missing-end",
+                "ask": "Which line do you change?\n\n```\nerror: expected `;`, found `println`\n --> src/main.rs:2:24\n  |\n2 |     let crab = \"Ferris\"\n  |                        ^ help: add `;` here\n3 |     println!(\"Hello, {crab}!\");\n  |     ------- unexpected token\n```",
+                "options": [
+                  {
+                    "text": "Line 2",
+                    "correct": true,
+                    "why": "The semicolon is missing at the end of line 2. The compiler noticed it when line 3 began."
+                  },
+                  {
+                    "text": "Line 3",
+                    "why": "Nothing is wrong with line 3. It is only the place where the compiler could no longer make sense of the code."
+                  }
+                ]
+              }
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "missing-mark",
+                "ask": "What does this program need?\n\n```\nerror[E0423]: cannot find function `println` in this scope\n --> src/main.rs:3:5\n  |\n3 |     println(\"Hello, {crab}!\");\n  |     ^^^^^^^ not found in this scope\n  |\n  = note: a macro named `println` exists in another namespace\nhelp: use `!` to invoke the macro\n  |\n3 |     println!(\"Hello, {crab}!\");\n  |            +\n```",
+                "options": [
+                  {
+                    "text": "A `!` after `println` in line 3",
+                    "correct": true,
+                    "why": "`println!` is a macro. Without the `!`, Rust looks for a function with that name and does not find one."
+                  },
+                  {
+                    "text": "A function called `println`, written by you",
+                    "why": "That would make the message go away, but Rust already has what you need. The `help` shows how to write it."
+                  },
+                  {
+                    "text": "A variable called `crab`",
+                    "why": "The marks are under `println`, not under `crab`."
+                  }
+                ]
+              }
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "missing-quote",
+                "ask": "This one is harder. Here is a program, and the first message that it causes.\n\n```rust\nfn main() {\n    println!(\"Low tide at six);\n    println!(\"High tide at noon\");\n}\n```\n\n```\nerror: prefix `noon` is unknown\n --> src/main.rs:3:28\n  |\n3 |     println!(\"High tide at noon\");\n  |                            ^^^^ unknown prefix\n```\n\nWhere is the mistake?",
+                "options": [
+                  {
+                    "text": "In line 2",
+                    "correct": true,
+                    "why": "The closing quote is missing after `six`. So the text ran on to the next quote, in line 3, and from there on the compiler took text for code and code for text."
+                  },
+                  {
+                    "text": "In line 3, at the word `noon`",
+                    "why": "Line 3 is fine by itself. The compiler got confused before that. Look at the quotes in the line above."
+                  },
+                  {
+                    "text": "In line 4",
+                    "why": "The last bracket is right. Look for a quote that is missing."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "fix-the-build",
+          "type": "exercise",
+          "mode": "fix",
+          "title": "Fix what the compiler found",
+          "concepts": [
+            "read-error",
+            "println"
+          ],
+          "prompt": "This program should print two lines:\n\n```\nThe Alma sails with a crew of 4.\nIt leaves from Vlissingen.\n```\n\nIt does not compile, because there are three separate mistakes in it. Press **Check my answer** to see what the compiler says, and work through the messages from the top.\n\nYou may change anything, as long as the program prints exactly these two lines.",
+          "files": [
+            {
+              "path": "src/main.rs",
+              "from": "code/fix-the-build/start.rs",
+              "editable": true
+            }
+          ],
+          "expect": {
+            "builds": true,
+            "stdout": "The Alma sails with a crew of 4.\nIt leaves from Vlissingen.\n"
+          },
+          "hints": [
+            "The first message is about the end of line 3.",
+            "The second message suggests a macro with a similar name. Is that the one you want? Compare it with the last line of the program.",
+            "In the third message, look at how the name is spelled, and at how it was spelled where it was created."
+          ],
+          "mustReject": [
+            {
+              "title": "Taking the second suggestion",
+              "why": "The compiler suggests `print!`, because that name is closest. `print!` exists, but it does not start a new line afterwards, so both sentences end up on one line. A suggestion is only a guess.",
+              "files": [
+                {
+                  "path": "src/main.rs",
+                  "from": "code/fix-the-build/wrong-print.rs"
+                }
+              ]
+            },
+            {
+              "title": "Removing the line with the unknown name",
+              "why": "It compiles, but the program no longer says where the boat leaves from.",
+              "files": [
+                {
+                  "path": "src/main.rs",
+                  "from": "code/fix-the-build/wrong-removed.rs"
+                }
+              ]
+            },
+            {
+              "title": "Repairing two of the three",
+              "why": "The name `harbor` is still unknown. As long as one mistake is left, there is no program.",
+              "caughtBy": "E0425",
+              "files": [
+                {
+                  "path": "src/main.rs",
+                  "from": "code/fix-the-build/wrong-two-of-three.rs"
+                }
+              ]
+            },
+            {
+              "title": "Printing the brackets",
+              "why": "With doubled brackets, `println!` prints a bracket instead of filling in the variable.",
+              "files": [
+                {
+                  "path": "src/main.rs",
+                  "from": "code/fix-the-build/wrong-brackets.rs"
+                }
+              ]
+            }
+          ],
+          "solutions": [
+            {
+              "title": "Repair the three places",
+              "tradeoff": "The smallest change: a semicolon, the right macro, and the right spelling.",
+              "files": [
+                {
+                  "path": "src/main.rs",
+                  "from": "code/fix-the-build/solution-repair.rs"
+                }
+              ]
+            },
+            {
+              "title": "Use print! and start the new line yourself",
+              "tradeoff": "This is how to make the compiler's suggestion work. `\\n` inside a text starts a new line. `println!` is shorter.",
+              "files": [
+                {
+                  "path": "src/main.rs",
+                  "from": "code/fix-the-build/solution-new-line.rs"
+                }
+              ]
+            },
+            {
+              "title": "Rename the variable",
+              "tradeoff": "Changing the name where it is created works just as well. If the name is used in many places, it is more work.",
+              "files": [
+                {
+                  "path": "src/main.rs",
+                  "from": "code/fix-the-build/solution-rename.rs"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "break-a-name",
+          "type": "exercise",
+          "mode": "break",
+          "title": "Break it on purpose",
+          "concepts": [
+            "read-error",
+            "let-basic"
+          ],
+          "prompt": "This program works. Change it so that the compiler rejects it with error **E0425**, a name that it does not know, and with no other error.\n\nIt is easier to recognise an error when you have caused it yourself.",
+          "files": [
+            {
+              "path": "src/main.rs",
+              "from": "code/break-a-name/start.rs",
+              "editable": true
+            }
+          ],
+          "expect": {
+            "builds": false,
+            "errorCode": "E0425"
+          },
+          "hints": [
+            "You saw this error in the unit about reading messages. What had gone wrong there?",
+            "Make the program use a name that was never created with `let`. Leave the rest of the code correct."
+          ],
+          "mustReject": [
+            {
+              "title": "Changing only the text",
+              "why": "The words inside the quotes are up to you, so the program still compiles.",
+              "files": [
+                {
+                  "path": "src/main.rs",
+                  "from": "code/break-a-name/wrong-text.rs"
+                }
+              ]
+            },
+            {
+              "title": "Removing a semicolon",
+              "why": "This does not compile either, but for another reason: the code is not finished. This error has no code.",
+              "files": [
+                {
+                  "path": "src/main.rs",
+                  "from": "code/break-a-name/wrong-semicolon.rs"
+                }
+              ]
+            },
+            {
+              "title": "Removing the ! from println!",
+              "why": "Here Rust knows the name, but only as a macro. That is error E0423.",
+              "caughtBy": "E0423",
+              "files": [
+                {
+                  "path": "src/main.rs",
+                  "from": "code/break-a-name/wrong-no-mark.rs"
+                }
+              ]
+            },
+            {
+              "title": "The right error plus another one",
+              "why": "E0425 is there, but the task asks for no other error. The missing `!` adds E0423.",
+              "caughtBy": "E0423",
+              "files": [
+                {
+                  "path": "src/main.rs",
+                  "from": "code/break-a-name/wrong-two-errors.rs"
+                }
+              ]
+            },
+            {
+              "title": "Creating a variable that nobody uses",
+              "why": "That is only a warning. The program is still made, and it runs.",
+              "files": [
+                {
+                  "path": "src/main.rs",
+                  "from": "code/break-a-name/wrong-warning.rs"
+                }
+              ]
+            }
+          ],
+          "solutions": [
+            {
+              "title": "Misspell a name",
+              "tradeoff": "The most common way to meet this error.",
+              "files": [
+                {
+                  "path": "src/main.rs",
+                  "from": "code/break-a-name/solution-typo.rs"
+                }
+              ]
+            },
+            {
+              "title": "Remove the line that creates the variable",
+              "tradeoff": "Now the name was never created, so it cannot be found.",
+              "files": [
+                {
+                  "path": "src/main.rs",
+                  "from": "code/break-a-name/solution-removed.rs"
+                }
+              ]
+            },
+            {
+              "title": "Use it before it is created",
+              "tradeoff": "A variable exists from its `let` onwards. Above that line, the name is unknown.",
+              "files": [
+                {
+                  "path": "src/main.rs",
+                  "from": "code/break-a-name/solution-too-early.rs"
+                }
+              ]
+            },
+            {
+              "title": "Call a function that does not exist",
+              "tradeoff": "Functions have names too, so this is the same error.",
+              "files": [
+                {
+                  "path": "src/main.rs",
+                  "from": "code/break-a-name/solution-function.rs"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "toolchain-quiz",
+          "type": "quiz",
+          "title": "Errors and their causes",
+          "concepts": [
+            "read-error",
+            "cargo-commands",
+            "compile-first"
+          ],
+          "passAt": 0.8,
+          "questions": [
+            {
+              "kind": "connect",
+              "id": "message-to-cause",
+              "ask": "Connect each message to its cause.",
+              "left": [
+                "cannot find value `dept` in this scope",
+                "expected `;`, found `println`",
+                "unterminated double quote string",
+                "warning: unused variable: `spare`"
+              ],
+              "right": [
+                "The line above is not finished",
+                "Nothing is broken, but a value is never used",
+                "A name is misspelled, or was never created",
+                "A text has a beginning and no end"
+              ],
+              "pairs": [
+                [
+                  "cannot find value `dept` in this scope",
+                  "A name is misspelled, or was never created"
+                ],
+                [
+                  "expected `;`, found `println`",
+                  "The line above is not finished"
+                ],
+                [
+                  "unterminated double quote string",
+                  "A text has a beginning and no end"
+                ],
+                [
+                  "warning: unused variable: `spare`",
+                  "Nothing is broken, but a value is never used"
+                ]
+              ],
+              "why": "The first line of a message usually tells you which kind of mistake to look for."
+            },
+            {
+              "kind": "connect",
+              "id": "command-to-effect",
+              "ask": "Connect each command to what it does.",
+              "left": [
+                "`cargo new tide`",
+                "`cargo check`",
+                "`cargo run`",
+                "`cargo build --release`"
+              ],
+              "right": [
+                "Compiles if needed, then starts the program",
+                "Makes a folder with a small program in it",
+                "Makes a fast program, but does not start it",
+                "Says whether the code compiles, and stops there"
+              ],
+              "pairs": [
+                [
+                  "`cargo new tide`",
+                  "Makes a folder with a small program in it"
+                ],
+                [
+                  "`cargo check`",
+                  "Says whether the code compiles, and stops there"
+                ],
+                [
+                  "`cargo run`",
+                  "Compiles if needed, then starts the program"
+                ],
+                [
+                  "`cargo build --release`",
+                  "Makes a fast program, but does not start it"
+                ]
+              ],
+              "why": "While you work, `cargo check` and `cargo run` are the two you need most."
+            },
+            {
+              "id": "eleven-errors",
+              "ask": "You change one line, and suddenly the compiler reports eleven errors. What do you do first?",
+              "options": [
+                {
+                  "text": "Fix the first one and compile again",
+                  "correct": true,
+                  "why": "One mistake often causes several messages. After the first fix, many of the others may be gone."
+                },
+                {
+                  "text": "Fix the last one, because it is closest on the screen",
+                  "why": "Later messages are often only consequences of an earlier mistake."
+                },
+                {
+                  "text": "Read all eleven before you change anything",
+                  "why": "Sometimes useful, but usually a waste of time, because many of them may have the same cause."
+                }
+              ]
+            },
+            {
+              "id": "what-help-is",
+              "ask": "The compiler adds a line that starts with `help`. What is it?",
+              "options": [
+                {
+                  "text": "A guess at what you meant, which is often right",
+                  "correct": true,
+                  "why": "The compiler knows the rules of Rust, but not your intention. Read the suggestion before you use it."
+                },
+                {
+                  "text": "The correct solution",
+                  "why": "It usually makes the code compile. Whether the program then does what you want is another matter."
+                },
+                {
+                  "text": "A second error that you also have to fix",
+                  "why": "It belongs to the error above it."
+                }
+              ]
+            },
+            {
+              "id": "why-nothing-printed",
+              "ask": "Your program has one mistake, in its last line, and it is an error. Which lines of its output do you see?",
+              "options": [
+                {
+                  "text": "None",
+                  "correct": true,
+                  "why": "An error means that no program is made. That is true wherever the mistake is."
+                },
+                {
+                  "text": "All except the last",
+                  "why": "The compiler checks the whole program before any of it runs."
+                },
+                {
+                  "text": "All of them",
+                  "why": "That is what happens with a warning. After an error there is no program to run."
+                }
+              ]
+            },
+            {
+              "id": "where-is-it",
+              "ask": "Where does a Cargo project keep the code that you write?",
+              "options": [
+                {
+                  "text": "`src`",
+                  "correct": true,
+                  "why": "The program starts in `src/main.rs`."
+                },
+                {
+                  "text": "`target`",
+                  "why": "That is where Cargo puts what it makes."
+                },
+                {
+                  "text": "`Cargo.toml`",
+                  "why": "This file describes the project. It holds no Rust code."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
     {
       "id": "ownership",
       "part": "memory",

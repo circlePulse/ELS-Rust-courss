@@ -1,7 +1,15 @@
 {
   "checkedWith": "1.100.1",
   "units": {
-    "error-notes": "90ed142aa42d0cb7",
+    "error-notes": "e0f8e493854e1f50",
+    "install-rust": "986d4908eeb97cc9",
+    "first-program": "9b27927c1ddc2eff",
+    "checked-first": "8bc66dc68bacf6f3",
+    "own-project": "49783769ca79bf07",
+    "read-an-error": "fcfbbaa51ab48e47",
+    "fix-the-build": "945702835bb263d5",
+    "break-a-name": "5646fe9fd21ae42b",
+    "toolchain-quiz": "d2cca03952622583",
     "first-look": "1ec591772b5ab499",
     "one-owner": "5c096031f6242f3e",
     "watch-a-move": "4221848aaca42d33",

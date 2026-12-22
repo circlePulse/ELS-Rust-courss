@@ -6,6 +6,423 @@ To try a code answer, select everything in the editor, paste the answer over it,
 
 The file is written by `npm run answers`, which ran every code answer below through the app's own checks and noted what came back.
 
+## Toolchain and Cargo
+
+### 1. Install Rust
+
+*Lesson*
+
+**You read that a new version of Rust is out. Which tool gets it for you?**
+
+- Correct: `rustup`. *`rustup` manages Rust itself. The command is `rustup update`.*
+- Wrong: `cargo`. *Cargo looks after your projects and the libraries they use, not after Rust itself.*
+- Wrong: `rustc`. *`rustc` is the compiler. It is one of the things that gets updated.*
+
+A wrong answer is marked and explained. The unit is finished once every question has an answer, right or wrong.
+
+### 2. Your first program
+
+*Lesson*
+
+**What does this print?**
+
+```rust
+let a = 3;
+println!("{a} + {a} = {}", a + a);
+```
+
+- Correct: `3 + 3 = 6`. *`{a}` is replaced by the value of `a`. The empty brackets get what comes after the text, which is `a + a`.*
+- Wrong: `6 = 6`. *The `+` stands inside the text, between two pairs of brackets, so it is printed as it is.*
+- Wrong: `{a} + {a} = 6`. *`println!` fills in every name between curly brackets, not only the empty ones.*
+- Wrong: `3 + 3 = {}`. *The empty brackets are filled with the value after the text.*
+
+A wrong answer is marked and explained. The unit is finished once every question has an answer, right or wrong.
+
+### 3. Checked before it runs
+
+*Lesson*
+
+**A program prints `Start` in line 2. Line 900 uses a name that does not exist. What do you see when you try to run it?**
+
+- Correct: Only a message from the compiler. *The whole program is checked first. One mistake anywhere means that there is no program to run.*
+- Wrong: `Start`, and then an error. *That would need the program to start before line 900 has been checked. Rust checks everything first.*
+- Wrong: `Start`, and line 900 is skipped. *Rust never skips a line that it does not understand.*
+
+A wrong answer is marked and explained. The unit is finished once every question has an answer, right or wrong.
+
+### 4. A project of your own
+
+*Lesson*
+
+**You changed twenty lines and only want to know whether they compile. Which command is made for that?**
+
+- Correct: `cargo check`. *It does all the checking and leaves out the slow part, which is producing the program.*
+- Wrong: `cargo build`. *This tells you too, but it also produces a program that you do not need yet.*
+- Wrong: `cargo build --release`. *This is the slowest one, because it also makes the program fast.*
+- Wrong: `cargo new`. *This makes a new project.*
+
+**You delete the folder `target`. What have you lost?**
+
+- Correct: Nothing that you wrote. *`target` only holds what Cargo produced. The next `cargo run` makes it again and takes a little longer.*
+- Wrong: Your code. *Your code is in `src`.*
+- Wrong: The list of libraries that the project needs. *That list is in `Cargo.toml`.*
+
+A wrong answer is marked and explained. The unit is finished once every question has an answer, right or wrong.
+
+### 5. Read a compiler error
+
+*Lesson*
+
+**Which line do you change?**
+
+```
+error: expected `;`, found `println`
+ --> src/main.rs:2:24
+  |
+2 |     let crab = "Ferris"
+  |                        ^ help: add `;` here
+3 |     println!("Hello, {crab}!");
+  |     ------- unexpected token
+```
+
+- Correct: Line 2. *The semicolon is missing at the end of line 2. The compiler noticed it when line 3 began.*
+- Wrong: Line 3. *Nothing is wrong with line 3. It is only the place where the compiler could no longer make sense of the code.*
+
+**What does this program need?**
+
+```
+error[E0423]: cannot find function `println` in this scope
+ --> src/main.rs:3:5
+  |
+3 |     println("Hello, {crab}!");
+  |     ^^^^^^^ not found in this scope
+  |
+  = note: a macro named `println` exists in another namespace
+help: use `!` to invoke the macro
+  |
+3 |     println!("Hello, {crab}!");
+  |            +
+```
+
+- Correct: A `!` after `println` in line 3. *`println!` is a macro. Without the `!`, Rust looks for a function with that name and does not find one.*
+- Wrong: A function called `println`, written by you. *That would make the message go away, but Rust already has what you need. The `help` shows how to write it.*
+- Wrong: A variable called `crab`. *The marks are under `println`, not under `crab`.*
+
+**This one is harder. Here is a program, and the first message that it causes.**
+
+```rust
+fn main() {
+    println!("Low tide at six);
+    println!("High tide at noon");
+}
+```
+
+```
+error: prefix `noon` is unknown
+ --> src/main.rs:3:28
+  |
+3 |     println!("High tide at noon");
+  |                            ^^^^ unknown prefix
+```
+
+Where is the mistake?
+
+- Correct: In line 2. *The closing quote is missing after `six`. So the text ran on to the next quote, in line 3, and from there on the compiler took text for code and code for text.*
+- Wrong: In line 3, at the word `noon`. *Line 3 is fine by itself. The compiler got confused before that. Look at the quotes in the line above.*
+- Wrong: In line 4. *The last bracket is right. Look for a quote that is missing.*
+
+A wrong answer is marked and explained. The unit is finished once every question has an answer, right or wrong.
+
+### 6. Fix what the compiler found
+
+*Exercise*
+
+If you change nothing: “Expected: it ran. What happened: it did not compile (“expected `;`, found keyword `let`”, “cannot find macro `printn` in this scope”, E0425)”.
+
+#### Correct: Repair the three places
+
+```rs
+fn main() {
+    let boat = "Alma";
+    let crew = 4;
+    let harbour = "Vlissingen";
+    println!("The {boat} sails with a crew of {crew}.");
+    println!("It leaves from {harbour}.");
+}
+```
+
+The app should accept it: “Correct”.
+
+#### Correct: Use print! and start the new line yourself
+
+```rs
+fn main() {
+    let boat = "Alma";
+    let crew = 4;
+    let harbour = "Vlissingen";
+    print!("The {boat} sails with a crew of {crew}.\n");
+    println!("It leaves from {harbour}.");
+}
+```
+
+The app should accept it: “Correct”.
+
+#### Correct: Rename the variable
+
+```rs
+fn main() {
+    let boat = "Alma";
+    let crew = 4;
+    let harbor = "Vlissingen";
+    println!("The {boat} sails with a crew of {crew}.");
+    println!("It leaves from {harbor}.");
+}
+```
+
+The app should accept it: “Correct”.
+
+#### Wrong: Taking the second suggestion
+
+```rs
+fn main() {
+    let boat = "Alma";
+    let crew = 4;
+    let harbour = "Vlissingen";
+    print!("The {boat} sails with a crew of {crew}.");
+    println!("It leaves from {harbour}.");
+}
+```
+
+The app should reject it: “Expected it to print "The Alma sails with a crew of 4.\nIt leaves from Vlissingen.", but it printed "The Alma sails with a crew of 4.It leaves from Vlissingen."”.
+
+Why it is wrong: The compiler suggests `print!`, because that name is closest. `print!` exists, but it does not start a new line afterwards, so both sentences end up on one line. A suggestion is only a guess.
+
+#### Wrong: Removing the line with the unknown name
+
+```rs
+fn main() {
+    let boat = "Alma";
+    let crew = 4;
+    println!("The {boat} sails with a crew of {crew}.");
+}
+```
+
+The app should reject it: “Expected it to print "The Alma sails with a crew of 4.\nIt leaves from Vlissingen.", but it printed "The Alma sails with a crew of 4."”.
+
+Why it is wrong: It compiles, but the program no longer says where the boat leaves from.
+
+#### Wrong: Repairing two of the three
+
+```rs
+fn main() {
+    let boat = "Alma";
+    let crew = 4;
+    let harbour = "Vlissingen";
+    println!("The {boat} sails with a crew of {crew}.");
+    println!("It leaves from {harbor}.");
+}
+```
+
+The app should reject it: “Expected: it ran. What happened: it did not compile (E0425)”.
+
+Why it is wrong: The name `harbor` is still unknown. As long as one mistake is left, there is no program.
+
+#### Wrong: Printing the brackets
+
+```rs
+fn main() {
+    let boat = "Alma";
+    let crew = 4;
+    println!("The {boat} sails with a crew of {crew}.");
+    println!("It leaves from {{harbour}}.");
+}
+```
+
+The app should reject it: “Expected it to print "The Alma sails with a crew of 4.\nIt leaves from Vlissingen.", but it printed "The Alma sails with a crew of 4.\nIt leaves from {harbour}."”.
+
+Why it is wrong: With doubled brackets, `println!` prints a bracket instead of filling in the variable.
+
+### 7. Break it on purpose
+
+*Exercise*
+
+If you change nothing: “Expected: it did not compile. What happened: it ran”.
+
+#### Correct: Misspell a name
+
+```rs
+fn main() {
+    let tide = "high";
+    let depth = 7;
+    println!("The tide is {tied}.");
+    println!("The water is {depth} metres deep.");
+}
+```
+
+The app should accept it: “Correct”.
+
+#### Correct: Remove the line that creates the variable
+
+```rs
+fn main() {
+    let depth = 7;
+    println!("The tide is {tide}.");
+    println!("The water is {depth} metres deep.");
+}
+```
+
+The app should accept it: “Correct”.
+
+#### Correct: Use it before it is created
+
+```rs
+fn main() {
+    println!("The tide is {tide}.");
+    let tide = "high";
+    let depth = 7;
+    println!("The water is {depth} metres deep.");
+}
+```
+
+The app should accept it: “Correct”.
+
+#### Correct: Call a function that does not exist
+
+```rs
+fn main() {
+    let tide = "high";
+    let depth = 7;
+    println!("The tide is {tide}.");
+    println!("The water is {depth} metres deep.");
+    sail();
+}
+```
+
+The app should accept it: “Correct”.
+
+#### Wrong: Changing only the text
+
+```rs
+fn main() {
+    let tide = "low";
+    let depth = 2;
+    println!("The tied is {tide}.");
+    println!("The water is {depth} metres deep.");
+}
+```
+
+The app should reject it: “Expected: it did not compile. What happened: it ran”.
+
+Why it is wrong: The words inside the quotes are up to you, so the program still compiles.
+
+#### Wrong: Removing a semicolon
+
+```rs
+fn main() {
+    let tide = "high"
+    let depth = 7;
+    println!("The tide is {tide}.");
+    println!("The water is {depth} metres deep.");
+}
+```
+
+The app should reject it: “Expected error E0425, but the compiler reported “expected `;`, found keyword `let`””.
+
+Why it is wrong: This does not compile either, but for another reason: the code is not finished. This error has no code.
+
+#### Wrong: Removing the ! from println!
+
+```rs
+fn main() {
+    let tide = "high";
+    let depth = 7;
+    println("The tide is high.");
+    println!("The water is {depth} metres deep. It is {tide}.");
+}
+```
+
+The app should reject it: “Expected error E0425, but the compiler reported E0423”.
+
+Why it is wrong: Here Rust knows the name, but only as a macro. That is error E0423.
+
+#### Wrong: The right error plus another one
+
+```rs
+fn main() {
+    let depth = 7;
+    println("The tide is high.");
+    println!("The water is {dept} metres deep, not {depth}.");
+}
+```
+
+The app should reject it: “E0425 is there, but so is another error: E0423”.
+
+Why it is wrong: E0425 is there, but the task asks for no other error. The missing `!` adds E0423.
+
+#### Wrong: Creating a variable that nobody uses
+
+```rs
+fn main() {
+    let tide = "high";
+    let depth = 7;
+    let spare = 1;
+    println!("The tide is {tide}.");
+    println!("The water is {depth} metres deep.");
+}
+```
+
+The app should reject it: “Expected: it did not compile. What happened: it ran”.
+
+Why it is wrong: That is only a warning. The program is still made, and it runs.
+
+### 8. Errors and their causes
+
+*Quiz*
+
+The pass mark is 5 of 6. Get more than 1 wrong and the unit should stay unfinished and offer another round.
+
+1. **Connect each message to its cause.**
+   
+   - cannot find value `dept` in this scope goes to: A name is misspelled, or was never created
+   - expected `;`, found `println` goes to: The line above is not finished
+   - unterminated double quote string goes to: A text has a beginning and no end
+   - warning: unused variable: `spare` goes to: Nothing is broken, but a value is never used
+   
+   Why: The first line of a message usually tells you which kind of mistake to look for.
+
+2. **Connect each command to what it does.**
+   
+   - `cargo new tide` goes to: Makes a folder with a small program in it
+   - `cargo check` goes to: Says whether the code compiles, and stops there
+   - `cargo run` goes to: Compiles if needed, then starts the program
+   - `cargo build --release` goes to: Makes a fast program, but does not start it
+   
+   Why: While you work, `cargo check` and `cargo run` are the two you need most.
+
+3. **You change one line, and suddenly the compiler reports eleven errors. What do you do first?**
+   
+   - Correct: Fix the first one and compile again. *One mistake often causes several messages. After the first fix, many of the others may be gone.*
+   - Wrong: Fix the last one, because it is closest on the screen. *Later messages are often only consequences of an earlier mistake.*
+   - Wrong: Read all eleven before you change anything. *Sometimes useful, but usually a waste of time, because many of them may have the same cause.*
+
+4. **The compiler adds a line that starts with `help`. What is it?**
+   
+   - Correct: A guess at what you meant, which is often right. *The compiler knows the rules of Rust, but not your intention. Read the suggestion before you use it.*
+   - Wrong: The correct solution. *It usually makes the code compile. Whether the program then does what you want is another matter.*
+   - Wrong: A second error that you also have to fix. *It belongs to the error above it.*
+
+5. **Your program has one mistake, in its last line, and it is an error. Which lines of its output do you see?**
+   
+   - Correct: None. *An error means that no program is made. That is true wherever the mistake is.*
+   - Wrong: All except the last. *The compiler checks the whole program before any of it runs.*
+   - Wrong: All of them. *That is what happens with a warning. After an error there is no program to run.*
+
+6. **Where does a Cargo project keep the code that you write?**
+   
+   - Correct: `src`. *The program starts in `src/main.rs`.*
+   - Wrong: `target`. *That is where Cargo puts what it makes.*
+   - Wrong: `Cargo.toml`. *This file describes the project. It holds no Rust code.*
+
 ## Ownership
 
 ### 1. Just enough Rust to start
