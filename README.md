@@ -2,7 +2,7 @@
 
 A Rust course for people who already write code in a high-level language and have never had to think about memory. It is played with the [Extensible Learning System](https://github.com/circlePulse/Extensible-Learning-System), whose README explains how to set it up.
 
-So far there is one module, **Ownership**, with 14 units. It uses every type of unit that the player has.
+So far there are two modules: **Toolchain and Cargo**, where the course begins, and **Ownership**. The modules between them are being written.
 
 ## What is in here
 
@@ -13,7 +13,7 @@ So far there is one module, **Ownership**, with 14 units. It uses every type of 
 
 ## Test the app without knowing Rust
 
-Open the answer sheet beside the app and try its right and wrong answers. With little time, these units cover the most:
+Open the answer sheet beside the app and try its right and wrong answers. With little time, these units of the module **Ownership** cover the most:
 
 - **3, Follow a String through memory:** step forward and back, and watch the cables.
 - **7, Fix a use after a move:** paste one right answer and one wrong one.
