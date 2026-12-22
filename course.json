@@ -78,7 +78,7 @@
           "blocks": [
             {
               "type": "prose",
-              "text": "You already write programs, so this course does not explain what a variable or a loop is for. It spends its time on what is different in Rust, and most of that is about memory.\n\nAlmost every page lets you run code. That code goes through the real Rust compiler on this computer, so the compiler has to be here first.\n\nRust comes as three tools:\n\n- **`rustup`** installs Rust and keeps it up to date.\n- **`rustc`** is the compiler. It turns your code into a program.\n- **`cargo`** is the one you will use every day. It creates projects, calls `rustc` for you, runs your programs and tests, and fetches libraries."
+              "text": "You already write programs, so this course does not explain what a variable or a loop is for. It spends its time on what is different in Rust, and most of that is about memory.\n\nAlmost every page lets you run code. That code goes through the real Rust compiler on this computer, so the compiler has to be here first.\n\nRust comes with several tools. These three matter now:\n\n- **`rustup`** installs Rust and keeps it up to date.\n- **`rustc`** is the compiler. It turns your code into a program.\n- **`cargo`** is the one you will use every day. It creates projects, calls `rustc` for you, runs your programs and tests, and fetches libraries."
             },
             {
               "type": "prose",
@@ -205,7 +205,7 @@
           "blocks": [
             {
               "type": "prose",
-              "text": "Many high-level languages work through a program line by line while it runs. A mistake in the last line only shows up when the program gets there.\n\nRust works in two steps. First the compiler reads the **whole** program, checks it, and translates it into instructions that your processor can carry out directly. The result is a separate file. Only then can the program run.\n\nThe last line of this program uses a name that does not exist. Before you press **Run**, decide how many lines it will print."
+              "text": "Many high-level languages work through a program line by line while it runs. A misspelled name in the last line only shows up when the program gets there.\n\nRust works in two steps. First the compiler reads the **whole** program, checks it, and translates it into instructions that your processor can carry out directly. The result is a separate file. Only then can the program run.\n\nThe last line of this program uses a name that does not exist. Before you press **Run**, decide how many lines it will print."
             },
             {
               "type": "code",
@@ -285,7 +285,7 @@
                   {
                     "text": "`cargo check`",
                     "correct": true,
-                    "why": "It does all the checking and leaves out the slow part, which is producing the program."
+                    "why": "It does nearly all the checking and leaves out the slow part, which is producing the program."
                   },
                   {
                     "text": "`cargo build`",
@@ -395,7 +395,7 @@
               "type": "check",
               "question": {
                 "id": "missing-mark",
-                "ask": "What does this program need?\n\n```\nerror[E0423]: cannot find function `println` in this scope\n --> src/main.rs:3:5\n  |\n3 |     println(\"Hello, {crab}!\");\n  |     ^^^^^^^ not found in this scope\n  |\n  = note: a macro named `println` exists in another namespace\nhelp: use `!` to invoke the macro\n  |\n3 |     println!(\"Hello, {crab}!\");\n  |            +\n```",
+                "ask": "What did the author of this program forget?\n\n```\nerror[E0423]: cannot find function `println` in this scope\n --> src/main.rs:3:5\n  |\n3 |     println(\"Hello, {crab}!\");\n  |     ^^^^^^^ not found in this scope\n  |\n  = note: a macro named `println` exists in another namespace\nhelp: use `!` to invoke the macro\n  |\n3 |     println!(\"Hello, {crab}!\");\n  |            +\n```",
                 "options": [
                   {
                     "text": "A `!` after `println` in line 3",
@@ -417,7 +417,7 @@
               "type": "check",
               "question": {
                 "id": "missing-quote",
-                "ask": "This one is harder. Here is a program, and the first message that it causes.\n\n```rust\nfn main() {\n    println!(\"Low tide at six);\n    println!(\"High tide at noon\");\n}\n```\n\n```\nerror: prefix `noon` is unknown\n --> src/main.rs:3:28\n  |\n3 |     println!(\"High tide at noon\");\n  |                            ^^^^ unknown prefix\n```\n\nWhere is the mistake?",
+                "ask": "This one is harder. Here is a program, and the start of the first message that it causes.\n\n```rust\nfn main() {\n    println!(\"Low tide at six);\n    println!(\"High tide at noon\");\n}\n```\n\n```\nerror: prefix `noon` is unknown\n --> src/main.rs:3:28\n  |\n3 |     println!(\"High tide at noon\");\n  |                            ^^^^ unknown prefix\n```\n\nWhere is the mistake?",
                 "options": [
                   {
                     "text": "In line 2",
@@ -466,7 +466,7 @@
           "mustReject": [
             {
               "title": "Taking the second suggestion",
-              "why": "The compiler suggests `print!`, because that name is closest. `print!` exists, but it does not start a new line afterwards, so both sentences end up on one line. A suggestion is only a guess.",
+              "why": "The compiler suggests `print!`, which is one letter away. `println!` is just as close. `print!` exists, but it does not start a new line afterwards, so both sentences end up on one line. A suggestion is only a guess.",
               "files": [
                 {
                   "path": "src/main.rs",
@@ -551,7 +551,7 @@
             "read-error",
             "let-basic"
           ],
-          "prompt": "This program works. Change it so that the compiler rejects it with error **E0425**, a name that it does not know, and with no other error.\n\nIt is easier to recognise an error when you have caused it yourself.",
+          "prompt": "This program works. Change it so that the compiler rejects it with error **E0425**, a variable or a function that it does not know, and with no other kind of error. More than one E0425 is fine, and warnings do not matter.\n\nIt is easier to recognise an error when you have caused it yourself.",
           "files": [
             {
               "path": "src/main.rs",
@@ -570,7 +570,7 @@
           "mustReject": [
             {
               "title": "Changing only the text",
-              "why": "The words inside the quotes are up to you, so the program still compiles.",
+              "why": "The words outside the curly brackets are up to you, so the program still compiles.",
               "files": [
                 {
                   "path": "src/main.rs",
@@ -596,6 +596,16 @@
                 {
                   "path": "src/main.rs",
                   "from": "code/break-a-name/wrong-no-mark.rs"
+                }
+              ]
+            },
+            {
+              "title": "Misspelling println!",
+              "why": "`println!` is a macro. A macro that Rust does not know is an error without a code. The task asks for a variable or a function.",
+              "files": [
+                {
+                  "path": "src/main.rs",
+                  "from": "code/break-a-name/wrong-macro.rs"
                 }
               ]
             },
@@ -790,7 +800,7 @@
             },
             {
               "id": "why-nothing-printed",
-              "ask": "Your program has one mistake, in its last line, and it is an error. Which lines of its output do you see?",
+              "ask": "The compiler reports one error in your program, in the last line. Which lines of the program's output do you see?",
               "options": [
                 {
                   "text": "None",
@@ -863,7 +873,7 @@
             },
             {
               "type": "prose",
-              "text": "A variable in Rust keeps its first value unless you say otherwise. The compiler also tells you how: write `let mut tide = 3;`. Make that change and run it again.\n\n`mut` is short for *mutable*, which means changeable. It is a promise in both directions. Where you see `mut`, expect the value to change. Where you do not, you can rely on it staying the same, however long the function is."
+              "text": "A variable in Rust keeps its first value unless you say otherwise. The compiler also tells you how: write `let mut tide = 3;`. Make that change and run it again.\n\n`mut` is short for *mutable*, which means changeable. It is a promise in both directions. Where you see `mut`, expect the value to change. Where you do not, that variable keeps its value, however long the function is."
             },
             {
               "type": "prose",
@@ -1008,7 +1018,7 @@
             },
             {
               "type": "prose",
-              "text": "Read the first line of the message and the marked spot. The long list below them says which other types could be multiplied. You can skip lists like that.\n\nTo convert a number, write `as` and the type you want. In the line that prints, write `adults as f64 * price` instead, and run it again.\n\n`as` never complains, so you have to know what it does:"
+              "text": "Read the first line of the message and the marked spot. The long list below them says which other types could be multiplied. You can skip lists like that.\n\nTo convert a number, write `as` and the type you want. In the line that prints, write `adults as f64 * price` instead, and run it again.\n\n`as` does not warn you when part of a number gets lost, so you have to know what it does:"
             },
             {
               "type": "code",
@@ -1024,7 +1034,7 @@
             {
               "type": "callout",
               "tone": "warning",
-              "text": "From `f64` to a whole number, `as` cuts off everything after the point. It does not round. If a whole number is too large for the new type, only the part that fits is kept. 300 does not fit into a `u8`, and what is left of it is 44."
+              "text": "From `f64` to a whole number, `as` cuts off everything after the point. It does not round. If the `f64` is too large, you get the largest number of the new type. If a whole number is too large for the new type, only the part that fits is kept. 300 does not fit into a `u8`, and what is left of it is 44."
             },
             {
               "type": "prose",
@@ -1060,7 +1070,7 @@
               "type": "check",
               "question": {
                 "id": "which-type",
-                "ask": "You want to store how many visitors a website had this year, possibly several billion. Which type fits?",
+                "ask": "You count the visitors of a website. This year there may be several billion. Which whole-number type has room for that?",
                 "options": [
                   {
                     "text": "`u64`",
@@ -1077,7 +1087,7 @@
                   },
                   {
                     "text": "`f64`",
-                    "why": "It would be large enough, but you are counting whole visitors. A whole number says what you mean, and it is always exact."
+                    "why": "It would be large enough, but it is not a whole-number type. A whole number says what you mean, and it is always exact."
                   }
                 ]
               }
@@ -1093,7 +1103,7 @@
             "num-types",
             "convert"
           ],
-          "prompt": "A family buys tickets for the ferry. The program should print:\n\n```\n5 people pay 43.75\nThat is 8.75 each\n```\n\nThe numbers at the top are right, but the types do not fit together. Repair the program, so that it prints exactly these two lines.\n\nYou may change types, add conversions and add variables. How you do it is up to you.",
+          "prompt": "A family buys tickets for the ferry. The program should print:\n\n```\n5 people pay 43.75\nThat is 8.75 each\n```\n\nThe numbers at the top are right, but the types do not fit together. Repair the program, so that it prints exactly these two lines.\n\nYou may change types, add conversions and add variables. How you do it is up to you, but let the program calculate the amounts. The app only looks at what is printed, so it cannot tell if you type them in.",
           "files": [
             {
               "path": "src/main.rs",
@@ -1106,7 +1116,7 @@
             "stdout": "5 people pay 43.75\nThat is 8.75 each\n"
           },
           "hints": [
-            "Read the first line of each message. One is about adding, the others are about multiplying. Which types meet there?",
+            "Look at the marked spot in each message. One is at the sum, the others are at the multiplications. Which types meet there?",
             "`adults as f64` gives you the number of adults as an `f64`, and `adults` itself stays a whole number.",
             "Prices have a decimal point, so convert the numbers of people and not the prices. The division at the end needs a conversion as well."
           ],
@@ -1133,7 +1143,7 @@
             },
             {
               "title": "Removing only the u8",
-              "why": "Now the two counts have the same type. Whole numbers and prices still do not mix.",
+              "why": "Now the sum is an `i32`, as `people` asks. Whole numbers and prices still do not mix.",
               "caughtBy": "E0277",
               "files": [
                 {
@@ -1272,7 +1282,7 @@
               "type": "check",
               "question": {
                 "id": "needs-types",
-                "ask": "Which first line is correct for a function that says whether a depth in metres is safe?",
+                "ask": "A function takes a depth in metres and gives back whether it is safe. Which first line is correct?",
                 "options": [
                   {
                     "text": "`fn is_safe(depth: f64) -> bool`",
@@ -1383,7 +1393,7 @@
             {
               "type": "callout",
               "tone": "rule",
-              "text": "Without a semicolon, the last line is the value of the block. With a semicolon, the block has no value."
+              "text": "Without a semicolon, the last line is the value of the block. With a semicolon, the value of the block is `()`, which means nothing."
             },
             {
               "type": "check",
@@ -1724,7 +1734,7 @@
                   },
                   {
                     "text": "`while`",
-                    "why": "It can be done with a variable outside of the loop. But only `loop` can hand out a value with `break`."
+                    "why": "It can be done with a variable outside of the loop. Of the three loops, only `loop` can hand out a value with `break`."
                   }
                 ]
               }
@@ -1785,7 +1795,7 @@
             },
             {
               "title": "Stopping at the first zero",
-              "why": "A zero in the middle of a number is not its end. 10203 has more digits after the zero.",
+              "why": "A zero in the middle of a number is not its end. The loop begins at the last digit, so in 10203 it never gets to the 2 and the 1.",
               "caughtBy": "digit_sum_copes_with_zeros",
               "files": [
                 {
@@ -1987,7 +1997,7 @@
             "convert",
             "loops"
           ],
-          "prompt": "`stats` looks at five temperatures and gives back three things in a tuple: the smallest, the largest, and the average. For `[4, 9, -2, 7, 4]` that is `(-2, 9, 4.4)`.\n\nIt compiles, but the results are wrong, because there are three separate mistakes in it. The compiler cannot see mistakes like these. The tests can.\n\nThe temperatures are whole numbers from -1000 to 1000. All five may be above zero, and all five may be below. The average must not be rounded.",
+          "prompt": "`stats` looks at five temperatures and gives back three things in a tuple: the smallest, the largest, and the average. For `[4, 9, -2, 7, 4]` that is `(-2, 9, 4.4)`.\n\nIt compiles, but the results are wrong, because there are mistakes in four of its lines. The compiler cannot see mistakes like these. The tests can.\n\nThe temperatures are whole numbers from -1000 to 1000. All five may be above zero, and all five may be below. The average must not be rounded.",
           "files": [
             {
               "path": "src/lib.rs",
@@ -2008,7 +2018,7 @@
           ],
           "mustReject": [
             {
-              "title": "Repairing only the range",
+              "title": "Leaving both starts at 0",
               "why": "Now every number is looked at. But `smallest` still starts at 0, and no positive number is smaller than that.",
               "caughtBy": "works_when_all_are_above_zero",
               "files": [
@@ -2086,7 +2096,7 @@
             },
             {
               "title": "Start with the extreme values of the type",
-              "tradeoff": "`i32::MAX` is the largest `i32` there is, so the first number replaces it. That works even when there is no first number to start with.",
+              "tradeoff": "`i32::MAX` is the largest `i32` there is, so the first number replaces it, whatever that number is. `i32::MIN` does the same for `largest`.",
               "files": [
                 {
                   "path": "src/lib.rs",
@@ -2274,7 +2284,7 @@
                 {
                   "text": "`cargo check`",
                   "correct": true,
-                  "why": "It checks everything, but does not produce a program."
+                  "why": "It checks nearly everything, but does not produce a program."
                 },
                 {
                   "text": "`cargo run`",
@@ -2327,7 +2337,7 @@
           "blocks": [
             {
               "type": "prose",
-              "text": "Memory is one long row of **bytes**. A byte is 8 bits, which is just enough for a number from 0 to 255. That is why a `u8` ends there. Every byte has a number of its own, its **address**, like the houses in a street.\n\nA value takes one or more bytes next to each other. How many depends only on its type. `size_of` tells you:"
+              "text": "Memory is one long row of **bytes**. A byte is 8 bits, which is just enough for a number from 0 to 255. That is why a `u8` ends there. Every byte has a number of its own, its **address**, like the houses in a street.\n\nA value takes a number of bytes next to each other. How many depends only on its type. `size_of` tells you:"
             },
             {
               "type": "code",
@@ -2829,7 +2839,7 @@
             },
             {
               "type": "prose",
-              "text": "The length of an array is part of its type, so it has to be fixed before the program runs. A variable is not fixed, not even one without `mut`. Its value could come from a file or from somebody typing it in.\n\n**2. A frame is gone when its function ends.** Whatever has to live longer needs another place, or has to be handed back as a result.\n\n**3. The stack is small,** only a few megabytes. If a function keeps calling itself, frame after frame is added until there is no room left. The program then stops with a *stack overflow*.\n\n### The heap\n\nFor everything else there is the **heap**, a large area of memory. While it runs, a program can ask there for a block of any size. It gets back the address where the block begins.\n\nAn address is a number, and it always takes 8 bytes. So it fits into a stack frame, however large the block is. A value that holds an address is called a **pointer**. We draw it as a cable."
+              "text": "The length of an array is part of its type, so it has to be fixed before the program runs. A variable is not fixed, not even one without `mut`. Its value could come from a file or from somebody typing it in.\n\n**2. A frame is gone when its function ends.** Whatever has to live longer needs another place, or has to be handed back as a result.\n\n**3. The stack is small,** only a few megabytes. If a function keeps calling itself, frame after frame is added until there is no room left. The program then stops with a *stack overflow*.\n\n### The heap\n\nFor everything else there is the **heap**, a large area of memory. While it runs, a program can ask there for a block of any size. It gets back the address where the block begins.\n\nAn address is a number, and on today's computers it always takes 8 bytes. So it fits into a stack frame, however large the block is. A value that holds an address is called a **pointer**. We draw it as a cable."
             },
             {
               "type": "diagram",
@@ -2972,7 +2982,7 @@
             {
               "type": "callout",
               "tone": "contrast",
-              "text": "Languages that manage memory for you often put nearly everything on the heap, without telling you. In Rust, you can see from the type whether a value uses the heap."
+              "text": "Languages that manage memory for you often put nearly everything on the heap, without telling you. In Rust, the type tells you whether a value can use the heap."
             },
             {
               "type": "check",
@@ -3005,7 +3015,7 @@
                   {
                     "text": "Its address, which takes 8 bytes",
                     "correct": true,
-                    "why": "A pointer has the same size, whatever it leads to."
+                    "why": "An address has the same size, whatever it leads to."
                   },
                   {
                     "text": "One million bytes",
@@ -3217,7 +3227,7 @@
           "hints": [
             "Begin with `let mut text = String::new();`, add to it in a loop, and end with a line that is just `text`.",
             "For `countdown`, `(1..=from).rev()` goes backwards. If `from` is 0, this range is empty, and the loop does not run at all.",
-            "For `bar`, begin with the first bracket. Then go through all positions from 0 to `width`, and decide for each one which character it gets."
+            "For `bar`, begin with the first bracket. Then go through the positions from 0 up to, but not including, `width`, and decide for each one which character it gets."
           ],
           "mustReject": [
             {
@@ -3310,7 +3320,7 @@
             },
             {
               "title": "Count with while",
-              "tradeoff": "The parameter counts down by itself, once it is marked `mut`.",
+              "tradeoff": "The parameter itself is the counter, once it is marked `mut`.",
               "files": [
                 {
                   "path": "src/lib.rs",
@@ -3395,7 +3405,7 @@
               {
                 "line": 3,
                 "title": "No room for one more",
-                "note": "A fifth byte does not fit, and what comes after the block may already belong to somebody else. So `word` gets a new block of 8 bytes, the text is copied over, and the old block is given back. The pointer now leads to the new place.",
+                "note": "A fifth byte does not fit, so `word` asks for a block of 8 bytes. If there is free room behind the old block, it just gets longer. If not, the text is copied to a new place and the old block is given back. The picture shows the second case.",
                 "scene": {
                   "stack": [
                     {
@@ -3429,7 +3439,7 @@
               {
                 "line": 4,
                 "title": "Now there is room",
-                "note": "The new block was larger than necessary, and that pays off here. Three more bytes fit, so nothing has to move.",
+                "note": "The block is larger than was necessary, and that pays off here. Three more bytes fit, so nothing has to move.",
                 "scene": {
                   "stack": [
                     {
@@ -3457,7 +3467,7 @@
               {
                 "line": 5,
                 "title": "Full again",
-                "note": "A ninth byte does not fit. There is a new block, twice as large as the last one, and the text is copied once more.",
+                "note": "A ninth byte does not fit. `word` asks for twice the room, and again the text may have to move, as it does in the picture.",
                 "scene": {
                   "stack": [
                     {
@@ -3577,7 +3587,7 @@
             },
             {
               "type": "prose",
-              "text": "- `vec![4, 7]` makes a list with these values, and `Vec::new()` makes an empty one.\n- `push` adds a value at the end. The list needs `mut` for that.\n- `Vec<i32>` is the type: a list of `i32`. The type of the values stands between the angle brackets. All values in a list have the same type.\n- `len()`, `depths[0]` and `{depths:?}` work as they do for an array. A position that is not there panics here too.\n\n### It works like a String\n\nA `Vec` also keeps a pointer, a length and a capacity on the stack, and its values on the heap. When the block is full, it moves to a larger one."
+              "text": "- `vec![4, 7]` makes a list with these values, and `Vec::new()` makes an empty one.\n- `push` adds a value at the end. The list needs `mut` for that.\n- `Vec<i32>` is the type: a list of `i32`. The type of the values stands between the angle brackets. All values in a list have the same type.\n- `len()`, `depths[0]` and `{depths:?}` work as they do for an array. A position that is not there panics here too.\n\n### It works like a String\n\nA `Vec` also keeps a pointer, a length and a capacity on the stack, and its values on the heap. When the block is full, it needs a larger one, and the values may have to move."
             },
             {
               "type": "diagram",
@@ -3626,7 +3636,7 @@
                   },
                   {
                     "title": "One more",
-                    "note": "`depths.push(9)` finds the block full. There is a new one with room for 4 numbers, the values were copied over, and the old block was given back. One place is still free.",
+                    "note": "`depths.push(9)` finds the block full, so it asks for room for 4 numbers. In the picture, the values had to move to a new place, and the old block was given back. One place is still free.",
                     "scene": {
                       "stack": [
                         {
@@ -3684,7 +3694,7 @@
             },
             {
               "type": "prose",
-              "text": "Copying everything sounds slow. But the room doubles each time, so it happens less and less often. For a list of a million values it is only about twenty times.\n\n### Going through a list\n\n`for` gives you one value after the other:"
+              "text": "Copying everything sounds slow. But the room doubles each time, so it happens less and less often. For a list of a million values it is at most about twenty times.\n\n### Going through a list\n\n`for` gives you one value after the other:"
             },
             {
               "type": "code",
@@ -3731,9 +3741,9 @@
                 "ask": "A `Vec<i32>` has length 4 and capacity 4. What happens when you `push` a fifth value?",
                 "options": [
                   {
-                    "text": "The values move to a larger block, and the old one is given back",
+                    "text": "The list gets a larger block, and all five values stand in it one after the other",
                     "correct": true,
-                    "why": "There is no room left, so it needs a new block. The pointer changes, and so do the length and the capacity."
+                    "why": "There is no room left, so it needs a larger block. The length and the capacity change, and often the values move and the pointer changes too."
                   },
                   {
                     "text": "The program panics",
@@ -3741,7 +3751,7 @@
                   },
                   {
                     "text": "The fifth value goes to another place, and the list has two parts",
-                    "why": "The values always stand one after the other in a single block. That is why all of them move."
+                    "why": "The values always stand one after the other in a single block. That is why all of them may have to move."
                   },
                   {
                     "text": "The fifth value replaces the last one",
@@ -4237,7 +4247,7 @@
             },
             {
               "type": "prose",
-              "text": "### The second answer: a garbage collector\n\nMost high-level languages took this job away from you. A helper inside the running program, the **garbage collector**, looks for blocks that nobody can reach any more and frees them. Stories 2 and 3 cannot happen, and story 1 becomes rare.\n\nThat is why you never had to think about it. But the helper needs time and extra memory, and you do not decide when it works.\n\n### The third answer\n\nRust has no garbage collector, and you do not free anything by hand either. The **compiler** works out where each block has to be freed and puts that into your program. For this it needs a rule that makes the answer clear for every single block. The next module, Ownership, is about that rule."
+              "text": "### The second answer: a garbage collector\n\nMost high-level languages took this job away from you. A helper inside the running program, the **garbage collector**, looks for blocks that nobody can reach any more and frees them. Stories 2 and 3 cannot happen, and story 1 becomes rare.\n\nThat is why you never had to think about it. But the helper needs time and extra memory, and you do not decide when it works.\n\n### The third answer\n\nRust has no garbage collector, and you do not have to free anything by hand either. The **compiler** works out where each block has to be freed and puts that into your program. For this it needs a rule that makes the answer clear for every single block. The next module, Ownership, is about that rule."
             },
             {
               "type": "check",
@@ -4276,7 +4286,7 @@
               "type": "check",
               "question": {
                 "id": "when-does-rust-decide",
-                "ask": "Who decides in Rust when a block on the heap is freed?",
+                "ask": "Who works out where in a Rust program a block on the heap has to be freed?",
                 "options": [
                   {
                     "text": "The compiler, before the program runs",
@@ -4288,8 +4298,8 @@
                     "why": "Rust has none."
                   },
                   {
-                    "text": "You, by writing a line that frees it",
-                    "why": "You could forget it, or do it twice. Rust does not leave it to you."
+                    "text": "You. Every block needs a line from you that frees it",
+                    "why": "You can free a block early, but you never have to, and you cannot forget it or do it twice."
                   },
                   {
                     "text": "Nobody. The memory comes back when the program ends",
@@ -4353,8 +4363,8 @@
                   "why": "A frame only exists while its function is running."
                 },
                 {
-                  "text": "It stays until nobody needs it",
-                  "why": "Nothing in the stack waits for that. The frame goes at once."
+                  "text": "It stays in memory until the program ends",
+                  "why": "A frame does not wait for that. It goes as soon as its function ends."
                 },
                 {
                   "text": "It moves to the heap",

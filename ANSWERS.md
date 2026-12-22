@@ -18,7 +18,7 @@ The file is written by `npm run answers`, which ran every code answer below thro
 - Wrong: `cargo`. *Cargo looks after your projects and the libraries they use, not after Rust itself.*
 - Wrong: `rustc`. *`rustc` is the compiler. It is one of the things that gets updated.*
 
-A wrong answer is marked and explained. The unit is finished once every question has an answer, right or wrong.
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
 
 ### 2. Your first program
 
@@ -36,7 +36,7 @@ println!("{a} + {a} = {}", a + a);
 - Wrong: `{a} + {a} = 6`. *`println!` fills in every name between curly brackets, not only the empty ones.*
 - Wrong: `3 + 3 = {}`. *The empty brackets are filled with the value after the text.*
 
-A wrong answer is marked and explained. The unit is finished once every question has an answer, right or wrong.
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
 
 ### 3. Checked before it runs
 
@@ -48,7 +48,7 @@ A wrong answer is marked and explained. The unit is finished once every question
 - Wrong: `Start`, and then an error. *That would need the program to start before line 900 has been checked. Rust checks everything first.*
 - Wrong: `Start`, and line 900 is skipped. *Rust never skips a line that it does not understand.*
 
-A wrong answer is marked and explained. The unit is finished once every question has an answer, right or wrong.
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
 
 ### 4. A project of your own
 
@@ -56,7 +56,7 @@ A wrong answer is marked and explained. The unit is finished once every question
 
 **You changed twenty lines and only want to know whether they compile. Which command is made for that?**
 
-- Correct: `cargo check`. *It does all the checking and leaves out the slow part, which is producing the program.*
+- Correct: `cargo check`. *It does nearly all the checking and leaves out the slow part, which is producing the program.*
 - Wrong: `cargo build`. *This tells you too, but it also produces a program that you do not need yet.*
 - Wrong: `cargo build --release`. *This is the slowest one, because it also makes the program fast.*
 - Wrong: `cargo new`. *This makes a new project.*
@@ -67,7 +67,7 @@ A wrong answer is marked and explained. The unit is finished once every question
 - Wrong: Your code. *Your code is in `src`.*
 - Wrong: The list of libraries that the project needs. *That list is in `Cargo.toml`.*
 
-A wrong answer is marked and explained. The unit is finished once every question has an answer, right or wrong.
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
 
 ### 5. Read a compiler error
 
@@ -88,7 +88,7 @@ error: expected `;`, found `println`
 - Correct: Line 2. *The semicolon is missing at the end of line 2. The compiler noticed it when line 3 began.*
 - Wrong: Line 3. *Nothing is wrong with line 3. It is only the place where the compiler could no longer make sense of the code.*
 
-**What does this program need?**
+**What did the author of this program forget?**
 
 ```
 error[E0423]: cannot find function `println` in this scope
@@ -108,7 +108,7 @@ help: use `!` to invoke the macro
 - Wrong: A function called `println`, written by you. *That would make the message go away, but Rust already has what you need. The `help` shows how to write it.*
 - Wrong: A variable called `crab`. *The marks are under `println`, not under `crab`.*
 
-**This one is harder. Here is a program, and the first message that it causes.**
+**This one is harder. Here is a program, and the start of the first message that it causes.**
 
 ```rust
 fn main() {
@@ -131,7 +131,7 @@ Where is the mistake?
 - Wrong: In line 3, at the word `noon`. *Line 3 is fine by itself. The compiler got confused before that. Look at the quotes in the line above.*
 - Wrong: In line 4. *The last bracket is right. Look for a quote that is missing.*
 
-A wrong answer is marked and explained. The unit is finished once every question has an answer, right or wrong.
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
 
 ### 6. Fix what the compiler found
 
@@ -195,7 +195,7 @@ fn main() {
 
 The app should reject it: “Expected it to print "The Alma sails with a crew of 4.\nIt leaves from Vlissingen.", but it printed "The Alma sails with a crew of 4.It leaves from Vlissingen."”.
 
-Why it is wrong: The compiler suggests `print!`, because that name is closest. `print!` exists, but it does not start a new line afterwards, so both sentences end up on one line. A suggestion is only a guess.
+Why it is wrong: The compiler suggests `print!`, which is one letter away. `println!` is just as close. `print!` exists, but it does not start a new line afterwards, so both sentences end up on one line. A suggestion is only a guess.
 
 #### Wrong: Removing the line with the unknown name
 
@@ -313,7 +313,7 @@ fn main() {
 
 The app should reject it: “Expected: it did not compile. What happened: it ran”.
 
-Why it is wrong: The words inside the quotes are up to you, so the program still compiles.
+Why it is wrong: The words outside the curly brackets are up to you, so the program still compiles.
 
 #### Wrong: Removing a semicolon
 
@@ -344,6 +344,21 @@ fn main() {
 The app should reject it: “Expected error E0425, but the compiler reported E0423”.
 
 Why it is wrong: Here Rust knows the name, but only as a macro. That is error E0423.
+
+#### Wrong: Misspelling println!
+
+```rs
+fn main() {
+    let tide = "high";
+    let depth = 7;
+    printn!("The tide is {tide}.");
+    println!("The water is {depth} metres deep.");
+}
+```
+
+The app should reject it: “Expected error E0425, but the compiler reported “cannot find macro `printn` in this scope””.
+
+Why it is wrong: `println!` is a macro. A macro that Rust does not know is an error without a code. The task asks for a variable or a function.
 
 #### Wrong: The right error plus another one
 
@@ -379,7 +394,7 @@ Why it is wrong: That is only a warning. The program is still made, and it runs.
 
 *Quiz*
 
-The pass mark is 5 of 6. Get more than 1 wrong and the unit should stay unfinished and offer another round.
+The pass mark is 5 of 6. Get more than 1 wrong on the first try and the unit should stay unfinished and offer another round. Later tries are possible, but do not count.
 
 1. **Connect each message to its cause.**
    
@@ -411,7 +426,7 @@ The pass mark is 5 of 6. Get more than 1 wrong and the unit should stay unfinish
    - Wrong: The correct solution. *It usually makes the code compile. Whether the program then does what you want is another matter.*
    - Wrong: A second error that you also have to fix. *It belongs to the error above it.*
 
-5. **Your program has one mistake, in its last line, and it is an error. Which lines of its output do you see?**
+5. **The compiler reports one error in your program, in the last line. Which lines of the program's output do you see?**
    
    - Correct: None. *An error means that no program is made. That is true wherever the mistake is.*
    - Wrong: All except the last. *The compiler checks the whole program before any of it runs.*
@@ -436,7 +451,7 @@ The pass mark is 5 of 6. Get more than 1 wrong and the unit should stay unfinish
 - Wrong: `let n = 5; n = 6; println!("{n}");`. *Without `mut`, the second statement is an error.*
 - Wrong: `let n = 5; { let n = 6; } println!("{n}");`. *The inner `n` only exists inside the block. After it, the name means the outer `n` again, which is still 5.*
 
-A wrong answer is marked and explained. The unit is finished once every question has an answer, right or wrong.
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
 
 ### 2. Same name, twice
 
@@ -449,7 +464,7 @@ A wrong answer is marked and explained. The unit is finished once every question
 - Wrong: `inside: 10`, then `outside: 1`. *Line 3 already created a second `boats` with the value 2. From there on, the name means that one.*
 - Wrong: Nothing, because it does not compile. *Without `mut` you cannot change a variable, but nothing is changed here. Each `let` makes a new one.*
 
-A wrong guess still finishes the unit. In both cases the app then runs the program and shows its output:
+A wrong guess is marked, without giving the right one away. Once the guess is right, or its answer was shown, the unit is finished and the app runs the program. It shows its output:
 
 ```text
 inside: 20
@@ -467,14 +482,14 @@ outside: 2
 - Wrong: `(n / 2) as f64`. *The division comes first and gives 2. Converting 2 does not bring back what was dropped.*
 - Wrong: `n / 2.0`. *An `i32` and an `f64` do not mix, so this does not compile.*
 
-**You want to store how many visitors a website had this year, possibly several billion. Which type fits?**
+**You count the visitors of a website. This year there may be several billion. Which whole-number type has room for that?**
 
 - Correct: `u64`. *It cannot be negative, and with 64 bits it reaches far beyond what you will ever need.*
 - Wrong: `i32`. *It ends at about 2.1 billion.*
 - Wrong: `u8`. *It ends at 255.*
-- Wrong: `f64`. *It would be large enough, but you are counting whole visitors. A whole number says what you mean, and it is always exact.*
+- Wrong: `f64`. *It would be large enough, but it is not a whole-number type. A whole number says what you mean, and it is always exact.*
 
-A wrong answer is marked and explained. The unit is finished once every question has an answer, right or wrong.
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
 
 ### 4. Make the numbers fit
 
@@ -594,7 +609,7 @@ fn main() {
 
 The app should reject it: “Expected: it ran. What happened: it did not compile (E0277)”.
 
-Why it is wrong: Now the two counts have the same type. Whole numbers and prices still do not mix.
+Why it is wrong: Now the sum is an `i32`, as `people` asks. Whole numbers and prices still do not mix.
 
 #### Wrong: Forgetting that children is a u8
 
@@ -639,14 +654,14 @@ fn fee(days: i32) -> i32 {
 - Wrong: `50`. *This line is only reached if no `return` came before it.*
 - Wrong: `20`, and then `50`. *`return` ends the function, so it gives back one value.*
 
-**Which first line is correct for a function that says whether a depth in metres is safe?**
+**A function takes a depth in metres and gives back whether it is safe. Which first line is correct?**
 
 - Correct: `fn is_safe(depth: f64) -> bool`. *The parameter has a type, and the result is `true` or `false`.*
 - Wrong: `fn is_safe(depth) -> bool`. *A parameter always needs a type.*
 - Wrong: `fn is_safe(depth: f64)`. *Without `->`, the function gives back nothing.*
 - Wrong: `fn is_safe(f64 depth) -> bool`. *In Rust, the name comes first, then a colon, then the type.*
 
-A wrong answer is marked and explained. The unit is finished once every question has an answer, right or wrong.
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
 
 ### 6. One more than the largest
 
@@ -659,7 +674,7 @@ A wrong answer is marked and explained. The unit is finished once every question
 - Wrong: It prints `255`, then `0`. *That is what a release build does. A debug build checks for this.*
 - Wrong: It does not compile. *Inside `one_more`, the compiler only knows that `n` is some `u8`. Most of them are fine.*
 
-A wrong guess still finishes the unit. In both cases the app then runs the program and shows the crash.
+A wrong guess is marked, without giving the right one away. Once the guess is right, or its answer was shown, the unit is finished and the app runs the program. It shows the crash.
 
 ### 7. Almost everything has a value
 
@@ -685,7 +700,7 @@ let n = {
 - Wrong: `let sign = if x < 0 { -1 };`. *What would `sign` be if `x` is 5? The `else` is missing.*
 - Wrong: `let sign = if x < 0 { -1 } else { "plus" };`. *A number on one side and a text on the other. `sign` can only have one type.*
 
-A wrong answer is marked and explained. The unit is finished once every question has an answer, right or wrong.
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
 
 ### 8. How your answers are checked
 
@@ -703,7 +718,7 @@ assertion `left == right` failed: larger(4, 9)
 - Wrong: `larger(4, 9)` gave back 9, but 4 was expected. *It is the other way round. The tests in this course always put your result on the left.*
 - Wrong: The function was called with the wrong numbers. *The test chooses the numbers. It called `larger` with 4 and 9 on purpose.*
 
-A wrong answer is marked and explained. The unit is finished once every question has an answer, right or wrong.
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
 
 ### 9. First functions
 
@@ -967,9 +982,9 @@ for n in 0..4 {
 
 - Correct: `loop`, with a value after `break`. *The loop has no condition at the top, and `break` hands out the result.*
 - Wrong: `for`. *`for` goes through something that has items. Here you do not know how many rounds you need.*
-- Wrong: `while`. *It can be done with a variable outside of the loop. But only `loop` can hand out a value with `break`.*
+- Wrong: `while`. *It can be done with a variable outside of the loop. Of the three loops, only `loop` can hand out a value with `break`.*
 
-A wrong answer is marked and explained. The unit is finished once every question has an answer, right or wrong.
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
 
 ### 11. Count and add
 
@@ -1172,7 +1187,7 @@ pub fn steps_to_one(n: u32) -> u32 {
 
 The app should reject it: 1 of 7 tests fails: “Digit sum copes with zeros”.
 
-Why it is wrong: A zero in the middle of a number is not its end. 10203 has more digits after the zero.
+Why it is wrong: A zero in the middle of a number is not its end. The loop begins at the last digit, so in 10203 it never gets to the 2 and the 1.
 
 #### Wrong: Counting the start as a step
 
@@ -1259,7 +1274,7 @@ Why it is wrong: If the first `if` halves the number, the second one looks at th
 - Wrong: `[f64]`. *The length is missing. An array always knows its length.*
 - Wrong: `[2; f64]`. *The type of the values comes first, and then their number.*
 
-A wrong answer is marked and explained. The unit is finished once every question has an answer, right or wrong.
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
 
 ### 13. Repair the statistics
 
@@ -1352,7 +1367,7 @@ pub fn stats(numbers: [i32; 5]) -> (i32, i32, f64) {
 
 The app should accept it: all 7 tests pass.
 
-#### Wrong: Repairing only the range
+#### Wrong: Leaving both starts at 0
 
 ```rs
 pub fn stats(numbers: [i32; 5]) -> (i32, i32, f64) {
@@ -1478,7 +1493,7 @@ Why it is wrong: The start is right, so the smallest and the largest are too. Bu
 
 *Quiz*
 
-The pass mark is 7 of 8. Get more than 1 wrong and the unit should stay unfinished and offer another round.
+The pass mark is 7 of 8. Get more than 1 wrong on the first try and the unit should stay unfinished and offer another round. Later tries are possible, but do not count.
 
 1. **Which variables need `mut`?**
    
@@ -1538,7 +1553,7 @@ The pass mark is 7 of 8. Get more than 1 wrong and the unit should stay unfinish
 
 7. **From module 1: you are working on a program and want to see whether it still compiles, as quickly as possible. What do you type?**
    
-   - Correct: `cargo check`. *It checks everything, but does not produce a program.*
+   - Correct: `cargo check`. *It checks nearly everything, but does not produce a program.*
    - Wrong: `cargo run`. *This also produces the program and starts it.*
    - Wrong: `cargo build --release`. *This is the slowest, because the program is also made fast.*
 
@@ -1571,7 +1586,7 @@ The pass mark is 7 of 8. Get more than 1 wrong and the unit should stay unfinish
 - Wrong: `b`, because its number is larger. *All 4 bytes are always there. For a small number, most of the bits are simply 0.*
 - Wrong: You cannot know before the program runs. *The compiler knows, because it knows the types.*
 
-A wrong answer is marked and explained. The unit is finished once every question has an answer, right or wrong.
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
 
 ### 2. Calls stack up
 
@@ -1597,11 +1612,11 @@ At the last step, the program output should read:
 
 **A block of one million bytes is on the heap. What does the program need on the stack to reach it?**
 
-- Correct: Its address, which takes 8 bytes. *A pointer has the same size, whatever it leads to.*
+- Correct: Its address, which takes 8 bytes. *An address has the same size, whatever it leads to.*
 - Wrong: One million bytes. *They are on the heap. The stack only has to know where.*
 - Wrong: Nothing. *Then the program would not know where the block is.*
 
-A wrong answer is marked and explained. The unit is finished once every question has an answer, right or wrong.
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
 
 ### 4. A String in two places
 
@@ -1621,7 +1636,7 @@ Why: All three are on the stack. Only the text itself is on the heap.
 - Wrong: One million bytes. *The text is on the heap.*
 - Wrong: 8 bytes. *That would be the pointer alone. The length and the capacity are there too.*
 
-A wrong answer is marked and explained. The unit is finished once every question has an answer, right or wrong.
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
 
 ### 5. Build text piece by piece
 
@@ -1932,12 +1947,12 @@ tides in!
 
 **A `Vec<i32>` has length 4 and capacity 4. What happens when you `push` a fifth value?**
 
-- Correct: The values move to a larger block, and the old one is given back. *There is no room left, so it needs a new block. The pointer changes, and so do the length and the capacity.*
+- Correct: The list gets a larger block, and all five values stand in it one after the other. *There is no room left, so it needs a larger block. The length and the capacity change, and often the values move and the pointer changes too.*
 - Wrong: The program panics. *That would happen if you read a position that is not there. `push` makes room when it has to.*
-- Wrong: The fifth value goes to another place, and the list has two parts. *The values always stand one after the other in a single block. That is why all of them move.*
+- Wrong: The fifth value goes to another place, and the list has two parts. *The values always stand one after the other in a single block. That is why all of them may have to move.*
 - Wrong: The fifth value replaces the last one. *`push` never throws anything away.*
 
-A wrong answer is marked and explained. The unit is finished once every question has an answer, right or wrong.
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
 
 ### 8. Build a list
 
@@ -2182,20 +2197,20 @@ Why it is wrong: That works until somebody gives you an empty list. Then positio
 
 Why: Each of them is about the moment of freeing: never, too early, or twice.
 
-**Who decides in Rust when a block on the heap is freed?**
+**Who works out where in a Rust program a block on the heap has to be freed?**
 
 - Correct: The compiler, before the program runs. *It works out the right place and puts the freeing there. Nothing has to search for unused blocks while the program runs.*
 - Wrong: A garbage collector, while the program runs. *Rust has none.*
-- Wrong: You, by writing a line that frees it. *You could forget it, or do it twice. Rust does not leave it to you.*
+- Wrong: You. Every block needs a line from you that frees it. *You can free a block early, but you never have to, and you cannot forget it or do it twice.*
 - Wrong: Nobody. The memory comes back when the program ends. *It does then, but Rust does not wait that long.*
 
-A wrong answer is marked and explained. The unit is finished once every question has an answer, right or wrong.
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
 
 ### 10. Stack or heap?
 
 *Quiz*
 
-The pass mark is 7 of 8. Get more than 1 wrong and the unit should stay unfinished and offer another round.
+The pass mark is 7 of 8. Get more than 1 wrong on the first try and the unit should stay unfinished and offer another round. Later tries are possible, but do not count.
 
 1. **Connect each value to where it is kept. Two of them belong in the same place.**
    
@@ -2208,7 +2223,7 @@ The pass mark is 7 of 8. Get more than 1 wrong and the unit should stay unfinish
 2. **A function has the variable `let floor = 9;`. What happens to it when the function ends?**
    
    - Correct: It is gone, together with the frame of the function. *A frame only exists while its function is running.*
-   - Wrong: It stays until nobody needs it. *Nothing in the stack waits for that. The frame goes at once.*
+   - Wrong: It stays in memory until the program ends. *A frame does not wait for that. It goes as soon as its function ends.*
    - Wrong: It moves to the heap. *Nothing moves there by itself.*
 
 3. **`main` calls `sail`, and `sail` calls `steer`. While `steer` is running, how many frames are on the stack?**
