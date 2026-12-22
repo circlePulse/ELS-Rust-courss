@@ -1,0 +1,19 @@
+pub fn swap(a: &mut i32, b: &mut i32) {
+    let old = *a;
+    *a = *b;
+    *b = old;
+}
+
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) {
+    for i in 0..depths.len() {
+        depths[i] += by;
+    }
+}
+
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
+    for i in 0..depths.len() {
+        if depths[i] > highest {
+            depths[i] = highest;
+        }
+    }
+}
