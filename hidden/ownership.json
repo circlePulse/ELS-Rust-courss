@@ -15,12 +15,7 @@
       "blocks": [
         {
           "type": "prose",
-          "text": "When a program takes memory from the heap, somebody has to give it back. Give it back too early, and other code can read rubbish. Never give it back, and the program can keep growing. Give it back twice, and memory can get corrupted."
-        },
-        {
-          "type": "callout",
-          "tone": "contrast",
-          "text": "Most high-level languages leave this to a garbage collector, a helper that looks for data the program can no longer reach. Rust has no garbage collector. It settles the question while compiling, with one rule."
+          "text": "The module Stack and heap ended with a promise. Rust has a rule that tells the compiler where to free every block, without a garbage collector. This is the rule:"
         },
         {
           "type": "callout",
@@ -29,7 +24,7 @@
         },
         {
           "type": "prose",
-          "text": "The owner is usually a variable. A variable goes out of scope when the program leaves the block it was created in. Usually that is at the closing bracket, but leaving early with `return` counts too.\n\nSo what should `let b = a;` do? If both variables owned the text, it would be freed twice. Rust avoids that by **moving** ownership from `a` to `b`. From then on, the compiler does not let you read `a`. Run this and read what the compiler says:"
+          "text": "The owner is usually a variable. A variable goes out of scope when the program leaves the block it was created in. Usually that is at the closing bracket, but leaving early with `return` counts too.\n\nSay `a` is a `String`. What should `let b = a;` do? If both variables owned the text, it would be freed twice. Rust avoids that by **moving** ownership from `a` to `b`. From then on, the compiler does not let you use `a`. Run this and read what the compiler says:"
         },
         {
           "type": "code",
@@ -44,7 +39,7 @@
         },
         {
           "type": "prose",
-          "text": "You will meet error E0382 often. The full message reads like a short story: where `a` was created, where its value moved away, and where you tried to use it again.\n\nChange the last line so that it prints only `b`, and run it again."
+          "text": "You will meet error E0382 often. The full message reads like a short story: where `a` was created, where its value moved away, and where you tried to use it again. It says that `a` was *borrowed* there. Here that only means that `println!` wanted to read it. A later module, Borrowing, is about that word.\n\nChange the last line so that it prints only `b`, and run it again."
         },
         {
           "type": "diagram",
@@ -112,7 +107,11 @@
                   ]
                 }
               }
-            ]
+            ],
+            "proof": {
+              "path": "tests/proof.rs",
+              "from": "code/one-owner/proof.rs"
+            }
           }
         },
         {
@@ -441,7 +440,7 @@
         "builds": false,
         "errorCode": "E0382"
       },
-      "explain": "Passing a `String` to a function is a move, just like `let b = a;`. The parameter `name` becomes the owner, and the text is freed when `greet` ends.\n\nThe full compiler message also suggests ways out. One of them is to let `greet` *borrow* the text. That is the subject of the next module."
+      "explain": "Passing a `String` to a function is a move, just like `let b = a;`. The parameter `name` becomes the owner, and the text is freed when `greet` ends.\n\nThe full compiler message also suggests ways out. One of them is to let `greet` *borrow* the text. A later module, Borrowing, is about that."
     },
     {
       "id": "copy-and-clone",
@@ -468,8 +467,60 @@
           }
         },
         {
+          "type": "diagram",
+          "diagram": {
+            "kind": "memory",
+            "steps": [
+              {
+                "title": "One number",
+                "note": "All of `a` is on the stack. It points to nothing on the heap.",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": [
+                        {
+                          "id": "a",
+                          "name": "a",
+                          "type": "i32",
+                          "value": "value 5"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "title": "After `let b = a;`",
+                "note": "The number was copied, and copying it is all there was to do. No cable had to move, so `a` is as good as before.",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": [
+                        {
+                          "id": "a",
+                          "name": "a",
+                          "type": "i32",
+                          "value": "value 5"
+                        },
+                        {
+                          "id": "b",
+                          "name": "b",
+                          "type": "i32",
+                          "value": "value 5"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
           "type": "prose",
-          "text": "A number is small, has a fixed size and owns nothing on the heap. There is nothing to free, so two copies can do no harm, and Rust simply copies it. Types that Rust copies like this are called `Copy`. They include whole numbers, floating-point numbers, `bool` and `char`. A type that you make yourself moves, even if it holds only a number, unless you mark it as `Copy`.\n\nA `String` is not `Copy`. If you want a second one, you have to ask for it, usually with `.clone()`:"
+          "text": "A number is small, has a fixed size and owns nothing on the heap. There is nothing to free, so two copies can do no harm, and Rust simply copies it. Types that Rust copies like this are called `Copy`. They include whole numbers, floating-point numbers, `bool` and `char`, and also a fixed text between quotes. A tuple or an array is copied as well, if everything in it is `Copy`.\n\nA `String` is not `Copy`. If you want a second one, you have to ask for it, usually with `.clone()`:"
         },
         {
           "type": "code",
@@ -633,6 +684,52 @@
               }
             ]
           }
+        },
+        {
+          "type": "prose",
+          "text": "### Lists move too\n\nA `Vec` is not `Copy` either. Its values are in a block on the heap, and the list owns them all. So `let b = a;` moves a list, and so does giving it to a function. There is a third way to give it away. Run this:"
+        },
+        {
+          "type": "code",
+          "code": "fn main() {\n    let depths = vec![4, 7, 9];\n    for depth in depths {\n        println!(\"{depth}\");\n    }\n    println!(\"{} depths\", depths.len());\n}\n",
+          "actions": [
+            "run"
+          ],
+          "outcome": {
+            "builds": false,
+            "errorCode": "E0382"
+          }
+        },
+        {
+          "type": "prose",
+          "text": "`for depth in depths` moves the whole list into the loop, which hands out the values one by one. Afterwards the list is gone. That is why such a loop had to be the last thing you do with a list.\n\nThe message speaks of `into_iter`. That is what the loop calls to take over the list. Its advice to write `&depths` belongs to a later module, Borrowing.\n\nNow turn the list into an array: write `[4, 7, 9]` without `vec!`. The program works, because an array of numbers is `Copy`, and the loop gets a copy."
+        },
+        {
+          "type": "check",
+          "question": {
+            "id": "list-twice",
+            "ask": "`depths` is a `Vec<i32>`. You go through it with a loop and need `depths` again afterwards. Which of these loops leave it usable?",
+            "options": [
+              {
+                "text": "`for i in 0..depths.len()`, with `depths[i]` inside",
+                "correct": true,
+                "why": "This goes through numbers, and the list is only read."
+              },
+              {
+                "text": "`for depth in depths.clone()`",
+                "correct": true,
+                "why": "The loop uses up the copy. It costs a second list, and Borrowing, a later module, shows a way without one."
+              },
+              {
+                "text": "`for depth in depths`",
+                "why": "The list moves into the loop."
+              },
+              {
+                "text": "`for depth in list`, after `let list = depths;`",
+                "why": "The loop is not the problem here. The list has already moved from `depths` to `list`."
+              }
+            ]
+          }
         }
       ]
     },
@@ -679,7 +776,7 @@
         "move",
         "clone"
       ],
-      "prompt": "`receipt` should return two lines in one text: the banner for the customer, and below it who paid. For `Ada` that is:\n\n```\n*** Ada ***\nPaid by Ada\n```\n\nIt does not compile, because the name has been given away by the time the second line needs it. Change the code so that it works. There is more than one good way.\n\n- From the outside, `receipt` has to stay the same: it takes a `String` and returns a `String`. You may change everything else, including `banner`.\n- It has to work for any name, and the name stays exactly as it is.\n- There is exactly one new line, `\\n`, between the two lines, and none after the second.\n- `format!` works like `println!`, but returns the text instead of printing it, and adds no new line at the end. `\\n` starts a new line.",
+      "prompt": "`receipt` should return two lines in one text: the banner for the customer, and below it who paid. For `Ada` that is:\n\n```\n*** Ada ***\nPaid by Ada\n```\n\nIt does not compile, because the name has been given away by the time the second line needs it. Change the code so that it works. There is more than one good way.\n\n- From the outside, `receipt` has to stay the same: it takes a `String` and returns a `String`. You may change everything else, including `banner`.\n- It has to work for any name, even an empty one, and the name stays exactly as it is.\n- There is exactly one new line, `\\n`, between the two lines, and none after the second.\n- `format!` works like `println!`, but returns the text instead of printing it, and adds no new line at the end. `\\n` starts a new line.",
       "files": [
         {
           "path": "src/lib.rs",
@@ -746,7 +843,7 @@
         },
         {
           "title": "Let banner borrow the name",
-          "tradeoff": "No extra copy is made, and `receipt` stays the owner. This is what most Rust programmers would write. The `&` is explained in the next module, Borrowing.",
+          "tradeoff": "No extra copy is made, and `receipt` stays the owner. This is what most Rust programmers would write. A later module, Borrowing, explains the `&`.",
           "files": [
             {
               "path": "src/lib.rs",
@@ -808,8 +905,8 @@
         "move",
         "functions"
       ],
-      "intro": "Every function call gets its own part of the stack, called a frame. Watch the text change hands between two of them.",
-      "code": "fn excite(text: String) -> String {\n    let mut louder = text;\n    louder.push('!');\n    louder\n}\n\nfn main() {\n    let word = String::from(\"hey\");\n    let result = excite(word);\n    println!(\"{result}\");\n}\n",
+      "intro": "A call gets a frame of its own, and a text can move from one frame to another. Watch it change hands.",
+      "code": "fn excite(text: String) -> String {\n    let mut louder = text;\n    louder.push('!');\n    louder\n}\n\nfn main() {\n    let word = String::from(\"ahoy\");\n    let result = excite(word);\n    println!(\"{result}\");\n}\n",
       "diagram": {
         "kind": "memory",
         "proof": {
@@ -830,7 +927,7 @@
                       "id": "word",
                       "name": "word",
                       "type": "String",
-                      "value": "len 3, cap 3",
+                      "value": "len 4, cap 4",
                       "pointsTo": "h1"
                     }
                   ]
@@ -839,8 +936,8 @@
               "heap": [
                 {
                   "id": "h1",
-                  "label": "3 bytes",
-                  "value": "hey"
+                  "label": "4 bytes",
+                  "value": "ahoy"
                 }
               ]
             }
@@ -858,7 +955,7 @@
                       "id": "word",
                       "name": "word",
                       "type": "String",
-                      "value": "len 3, cap 3",
+                      "value": "len 4, cap 4",
                       "state": "moved"
                     }
                   ]
@@ -870,7 +967,7 @@
                       "id": "text",
                       "name": "text",
                       "type": "String",
-                      "value": "len 3, cap 3",
+                      "value": "len 4, cap 4",
                       "pointsTo": "h1"
                     }
                   ]
@@ -879,8 +976,8 @@
               "heap": [
                 {
                   "id": "h1",
-                  "label": "3 bytes",
-                  "value": "hey"
+                  "label": "4 bytes",
+                  "value": "ahoy"
                 }
               ]
             }
@@ -898,7 +995,7 @@
                       "id": "word",
                       "name": "word",
                       "type": "String",
-                      "value": "len 3, cap 3",
+                      "value": "len 4, cap 4",
                       "state": "moved"
                     }
                   ]
@@ -910,14 +1007,14 @@
                       "id": "text",
                       "name": "text",
                       "type": "String",
-                      "value": "len 3, cap 3",
+                      "value": "len 4, cap 4",
                       "state": "moved"
                     },
                     {
                       "id": "louder",
                       "name": "louder",
                       "type": "String",
-                      "value": "len 3, cap 3",
+                      "value": "len 4, cap 4",
                       "pointsTo": "h1"
                     }
                   ]
@@ -926,8 +1023,8 @@
               "heap": [
                 {
                   "id": "h1",
-                  "label": "3 bytes",
-                  "value": "hey"
+                  "label": "4 bytes",
+                  "value": "ahoy"
                 }
               ]
             }
@@ -945,7 +1042,7 @@
                       "id": "word",
                       "name": "word",
                       "type": "String",
-                      "value": "len 3, cap 3",
+                      "value": "len 4, cap 4",
                       "state": "moved"
                     }
                   ]
@@ -957,14 +1054,14 @@
                       "id": "text",
                       "name": "text",
                       "type": "String",
-                      "value": "len 3, cap 3",
+                      "value": "len 4, cap 4",
                       "state": "moved"
                     },
                     {
                       "id": "louder",
                       "name": "louder",
                       "type": "String",
-                      "value": "len 4, cap 8",
+                      "value": "len 5, cap 8",
                       "pointsTo": "h2"
                     }
                   ]
@@ -973,14 +1070,14 @@
               "heap": [
                 {
                   "id": "h1",
-                  "label": "3 bytes",
-                  "value": "hey",
+                  "label": "4 bytes",
+                  "value": "ahoy",
                   "state": "freed"
                 },
                 {
                   "id": "h2",
-                  "label": "8 bytes, 4 in use",
-                  "value": "hey!"
+                  "label": "8 bytes, 5 in use",
+                  "value": "ahoy!"
                 }
               ]
             }
@@ -998,14 +1095,14 @@
                       "id": "word",
                       "name": "word",
                       "type": "String",
-                      "value": "len 3, cap 3",
+                      "value": "len 4, cap 4",
                       "state": "moved"
                     },
                     {
                       "id": "result",
                       "name": "result",
                       "type": "String",
-                      "value": "len 4, cap 8",
+                      "value": "len 5, cap 8",
                       "pointsTo": "h2"
                     }
                   ]
@@ -1014,8 +1111,8 @@
               "heap": [
                 {
                   "id": "h2",
-                  "label": "8 bytes, 4 in use",
-                  "value": "hey!"
+                  "label": "8 bytes, 5 in use",
+                  "value": "ahoy!"
                 }
               ]
             }
@@ -1024,7 +1121,7 @@
             "line": 10,
             "title": "result can be used",
             "note": "`result` is a perfectly normal owner.",
-            "output": "hey!\n",
+            "output": "ahoy!\n",
             "scene": {
               "stack": [
                 {
@@ -1034,14 +1131,14 @@
                       "id": "word",
                       "name": "word",
                       "type": "String",
-                      "value": "len 3, cap 3",
+                      "value": "len 4, cap 4",
                       "state": "moved"
                     },
                     {
                       "id": "result",
                       "name": "result",
                       "type": "String",
-                      "value": "len 4, cap 8",
+                      "value": "len 5, cap 8",
                       "pointsTo": "h2"
                     }
                   ]
@@ -1050,8 +1147,8 @@
               "heap": [
                 {
                   "id": "h2",
-                  "label": "8 bytes, 4 in use",
-                  "value": "hey!"
+                  "label": "8 bytes, 5 in use",
+                  "value": "ahoy!"
                 }
               ]
             }
@@ -1060,7 +1157,7 @@
             "line": 11,
             "title": "main ends",
             "note": "`result` goes out of scope and the text is freed, once.",
-            "output": "hey!\n",
+            "output": "ahoy!\n",
             "scene": {
               "stack": [
                 {
@@ -1070,14 +1167,14 @@
                       "id": "word",
                       "name": "word",
                       "type": "String",
-                      "value": "len 3, cap 3",
+                      "value": "len 4, cap 4",
                       "state": "dropped"
                     },
                     {
                       "id": "result",
                       "name": "result",
                       "type": "String",
-                      "value": "len 4, cap 8",
+                      "value": "len 5, cap 8",
                       "state": "dropped"
                     }
                   ]
@@ -1086,8 +1183,8 @@
               "heap": [
                 {
                   "id": "h2",
-                  "label": "8 bytes, 4 in use",
-                  "value": "hey!",
+                  "label": "8 bytes, 5 in use",
+                  "value": "ahoy!",
                   "state": "freed"
                 }
               ]
@@ -1105,7 +1202,7 @@
         "move",
         "functions"
       ],
-      "prompt": "Write `sign`. It takes a letter and a name, adds a new line and then the name to the end of the letter, and returns the letter. So `See you soon.` signed by `Ada` becomes:\n\n```\nSee you soon.\nAda\n```\n\nThree rules, and the tests check them all:\n\n- Always add exactly one new line, `\"\\n\"`, even if the letter is empty or ends with a new line already. Change nothing else in the letter, and add the name exactly as it is.\n- The text you return has to be the letter you were given, with the name added to it. A new text that says the same does not count.\n- Keep the types in the first line, so that the tests can call your function. You may add `mut` there.\n\nUseful to know:\n\n- `letter.push_str(\"some text\")` adds text to the end of `letter`.\n- To add a text that is in a variable, write `letter.push_str(&name)`. The `&` lets `push_str` read `name`.\n- You can only change a variable that is marked `mut`, as in `let mut signed = letter;`.",
+      "prompt": "Write `sign`. It takes a letter and a name, adds a new line and then the name to the end of the letter, and returns the letter. So `See you soon.` signed by `Ada` becomes:\n\n```\nSee you soon.\nAda\n```\n\nThree rules, and the tests check them all:\n\n- Always add exactly one new line, `\"\\n\"`, even if the letter is empty or ends with a new line already. Change nothing else in the letter, and add the name exactly as it is. Both can be any text, and the name can be empty too.\n- Add to the letter you were given, and return that one. It may need a bigger block on the way, and that is fine. Making a new text, for example with `format!` or `.clone()`, does not count, even if it says the same.\n- Keep the types in the first line, so that the tests can call your function. You may add `mut` there.\n\nUseful to know:\n\n- `letter.push_str(\"some text\")` adds text to the end of `letter`.\n- To add a text that is in a variable, write `letter.push_str(&name)`. The `&` lets `push_str` read `name`.",
       "files": [
         {
           "path": "src/lib.rs",
@@ -1366,12 +1463,16 @@
                   ]
                 }
               }
-            ]
+            ],
+            "proof": {
+              "path": "tests/proof.rs",
+              "from": "code/cleanup/proof.rs"
+            }
           }
         },
         {
           "type": "prose",
-          "text": "You can also free something early, with `drop`. The first half of the next program makes a type that prints a line when one of its values is freed. You do not need to understand that part yet. Look at `main`:"
+          "text": "You can also free something early, with `drop`. The first half of the next program makes a type that prints a line when one of its values is freed. You do not need to understand that part yet. Look at `main`. There, `Noisy { name: String::from(\"first\") }` makes one value of that type, with a name in it. If the variable is called `first`, its name is `first.name`."
         },
         {
           "type": "code",
@@ -1386,7 +1487,7 @@
         },
         {
           "type": "prose",
-          "text": "There is no magic in the `drop` that `main` calls. It is a function that takes ownership of what you give it and then does nothing. When it ends, its parameter goes out of scope, and the value is freed. The `fn drop` in the first half is a different one. Rust calls it by itself, just before it frees a `Noisy`.\n\nGiving a `mut` variable a new value also frees the old one, right away."
+          "text": "There is no magic in the `drop` that `main` calls. It is a function that takes ownership of what you give it and then does nothing. When it ends, its parameter goes out of scope, and the value is freed. The `fn drop` in the first half is a different one. Rust calls it by itself, just before it frees a `Noisy`.\n\nGiving a `mut` variable a new value also frees the old one, right away, if the variable still owns it. If it gave its value away earlier, there is nothing to free, and you can use the variable again."
         },
         {
           "type": "check",
@@ -1501,7 +1602,7 @@
         },
         {
           "title": "The right error plus another one",
-          "why": "E0382 is there, but the task asks for no other error. Changing a variable without `mut` adds E0596.",
+          "why": "E0382 is there, but the task asks for no other error. Calling `push` on a variable without `mut` adds E0596.",
           "caughtBy": "E0596",
           "files": [
             {
@@ -1514,6 +1615,7 @@
       "solutions": [
         {
           "title": "Print the variable that was moved",
+          "tradeoff": "The smallest change. `ticket` gave its value away one line earlier.",
           "files": [
             {
               "path": "src/main.rs",
@@ -1580,7 +1682,7 @@
         {
           "kind": "connect",
           "id": "what-it-does",
-          "ask": "`a` is a `String`. Connect each line to what it does. Use every answer once.",
+          "ask": "`a` is a `String`. Each of these lines stands on its own. Connect it to what it does.",
           "left": [
             "`let b = a;`",
             "`let b = a.clone();`",
@@ -1611,7 +1713,7 @@
               "Only reads the text"
             ]
           ],
-          "why": "Only the first and third line take `a` away from you. After the other two, `a` is still the owner."
+          "why": "Only `let b = a;` and `drop(a);` take `a` away from you. After the other two, `a` is still the owner."
         },
         {
           "id": "function-keeps-it",
@@ -1705,7 +1807,7 @@
         "move",
         "clone"
       ],
-      "intro": "A cloakroom is ownership in real life. Once you hand in your coat, you no longer have it. Once you get it back, the cloakroom no longer has it.\n\nHere a coat is a `String` with any text in it, and two coats may have the same text. The room is a `Vec<String>`: a list that owns the texts in it. `src/main.rs` is a small program that uses your functions. Press **Run** to see it at work. It stops with “not yet implemented” at the first function you have not written yet.\n\nTwo rules for all three functions:\n\n- Keep the types in the first line, so that the tests can call the function. You may add `mut` there.\n- The coats in the room have to be the originals. The room itself may be the list you were given or a new one.",
+      "intro": "In a cloakroom, a coat is only ever in one place. Once you hand it in, you no longer have it. Once you get it back, the cloakroom no longer has it. In this project we go one step further: while a coat hangs in the room, the room owns it.\n\nA coat is a `String` with any text in it, even an empty one, and two coats may have the same text. The room is a `Vec<String>`: a list that owns the texts in it. It can hold any number of coats.\n\n`src/main.rs` is a small program that uses your functions. The curly brackets in its first line fetch all three at once. Press **Run** to see it at work. It stops with “not yet implemented” at the first function you have not written yet.\n\nTwo rules for all three functions:\n\n- Keep the types in the first line, so that the tests can call the function. You may add `mut` there.\n- The coats have to be the originals, both those in the room and the one you hand back. A copy that says the same does not count. The room itself may be the list you were given or a new one.",
       "files": [
         {
           "path": "src/lib.rs",
@@ -1727,7 +1829,7 @@
         {
           "id": "hand-in",
           "title": "Hand in a coat",
-          "prompt": "Write `hand_in`. It takes the room and a coat, adds the coat at the end of the room, and returns the room. It has to be the coat that was handed in, not a copy of it. The coats that were there already stay in the same order, and may not be replaced by copies either.\n\n`room.push(coat)` adds an item to the end of a list. To change a list, you need it in a variable marked `mut`.",
+          "prompt": "Write `hand_in`. It takes the room and a coat, adds the coat at the end of the room, and returns the room. The coats that were there already stay in the same order.\n\n`room.push(coat)` adds an item to the end of a list. To change a list, you need it in a variable marked `mut`.",
           "tests": [
             {
               "path": "tests/hand_in.rs",
@@ -1789,7 +1891,8 @@
           ],
           "hints": [
             "This is the one place in the project where you really do want two of everything.",
-            "A `Vec` has `.clone()` too. It clones every item in the list."
+            "A `Vec` has `.clone()` too. It clones every item in the list.",
+            "Make the copy first, in a line of its own: `let list = room.clone();`. In `(room, room.clone())`, the room has already moved by the time you want to copy it."
           ],
           "mustReject": [
             {
@@ -1833,7 +1936,7 @@
         {
           "id": "hand-back",
           "title": "Hand a coat back",
-          "prompt": "Write `hand_back`. It takes the coat with the given number out of the room, and returns the room and that coat. The other coats stay in the same order. Return the coat itself, not a copy of it. The coats that stay may not be replaced by copies either.\n\nThe first coat has number 0. You can rely on the number being valid. `room.remove(number)` takes an item out of a list and gives it to you.",
+          "prompt": "Write `hand_back`. It takes the coat with the given number out of the room, and returns the room and that coat. The other coats stay in the same order.\n\nThe first coat has number 0. You can rely on the number being valid. `room.remove(number)` takes an item out of a list and gives it to you.",
           "tests": [
             {
               "path": "tests/hand_back.rs",
@@ -1869,7 +1972,7 @@
             },
             {
               "title": "Using swap_remove",
-              "why": "`swap_remove` fills the gap with the last coat. It is faster, but it changes the order.",
+              "why": "`swap_remove` fills the gap with the last coat. It is faster, but it can change the order.",
               "caughtBy": "the_others_keep_their_order",
               "files": [
                 {
@@ -1897,7 +2000,7 @@
         },
         {
           "title": "With mut parameters",
-          "tradeoff": "Shorter. Handing the room in and out every time is still clumsy, and the next module shows how to lend it instead.",
+          "tradeoff": "Shorter. Handing the room in and out every time is still clumsy. A later module, Borrowing, shows how to lend it instead.",
           "files": [
             {
               "path": "src/lib.rs",
