@@ -2,7 +2,7 @@
 
 A Rust course for people who already write code in a high-level language and have never had to think about memory. It is played with the [Extensible Learning System](https://github.com/circlePulse/Extensible-Learning-System), whose README explains how to set it up.
 
-So far there are two modules: **Toolchain and Cargo**, where the course begins, and **Ownership**. The modules between them are being written.
+So far there are four modules, with 45 units: **Toolchain and Cargo**, **Rust syntax, fast**, **Stack and heap**, and **Ownership**.
 
 ## What is in here
 
@@ -15,10 +15,10 @@ So far there are two modules: **Toolchain and Cargo**, where the course begins, 
 
 Open the answer sheet beside the app and try its right and wrong answers. With little time, these units of the module **Ownership** cover the most:
 
-- **3, Follow a String through memory:** step forward and back, and watch the cables.
-- **7, Fix a use after a move:** paste one right answer and one wrong one.
-- **12, Cause the error on purpose:** the compiler has to complain, but with the right error.
-- **14, Run a cloakroom:** a project with three milestones.
+- **2, Follow a String through memory:** step forward and back, and watch the cables.
+- **6, Fix a use after a move:** paste one right answer and one wrong one.
+- **11, Cause the error on purpose:** the compiler has to complain, but with the right error.
+- **13, Run a cloakroom:** a project with three milestones.
 
 ## Change the course
 
@@ -29,4 +29,4 @@ npm run check -- ../ELS-Rust-courss
 npm run answers -- ../ELS-Rust-courss
 ```
 
-One known limit: in unit 9, a solution that shrinks the letter's spare memory before adding to it would be told that it made a copy.
+One known limit: in unit 8 of Ownership, a solution that shrinks the letter's spare memory before adding to it would be told that it made a copy.

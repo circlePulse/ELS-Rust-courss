@@ -20,16 +20,24 @@
     }
   ],
   "errorNotes": {
+    "E0277": {
+      "note": "This type cannot do what you ask of it. The first line of the message says what is missing, and you can skip the long lists below it. With numbers, the usual cause is mixing two types, such as `i32` and `f64`. Convert one of them with `as`.",
+      "example": "fn main() {\n    let n = 3;\n    println!(\"{}\", n * 1.5);\n}\n"
+    },
     "E0308": {
       "note": "Rust expected one type and found another. Two common causes are a semicolon after the last line of a function, which makes it return nothing, and `&x` where `x` is wanted, or the other way round.",
       "example": "fn one() -> i32 {\n    1;\n}\n\nfn main() {\n    println!(\"{}\", one());\n}\n"
+    },
+    "E0317": {
+      "note": "You use the value of an `if` that has no `else`. If the condition is false, there would be no value.",
+      "example": "fn main() {\n    let n = 3;\n    let word = if n > 2 { \"many\" };\n    println!(\"{word}\");\n}\n"
     },
     "E0382": {
       "note": "You used a value after giving it away. Find the line where it moved. In the full message, the compiler marks it with “value moved here”.",
       "example": "fn main() {\n    let a = String::from(\"hi\");\n    drop(a);\n    println!(\"{a}\");\n}\n"
     },
     "E0384": {
-      "note": "A variable can only be set once, unless you create it with `let mut`.",
+      "note": "A variable keeps its first value, unless you create it with `let mut`. The same goes for a parameter of a function.",
       "example": "fn main() {\n    let n = 1;\n    println!(\"{n}\");\n    n = 2;\n    println!(\"{n}\");\n}\n"
     },
     "E0423": {
@@ -39,6 +47,10 @@
     "E0425": {
       "note": "Rust does not know this name. Check the spelling, and check that it was created earlier in the same block or in a block around it.",
       "example": "fn main() {\n    println!(\"{}\", cuont);\n}\n"
+    },
+    "E0435": {
+      "note": "The length of an array has to be fixed before the program runs, so it cannot come from a variable. Use a constant, or a `Vec`.",
+      "example": "fn main() {\n    let n = 3;\n    let list = [0; n];\n    println!(\"{}\", list[0]);\n}\n"
     },
     "E0507": {
       "note": "You tried to take a value out of something that still owns it, such as an item out of a list. Take it out with a method like `remove`, or make a copy with `.clone()`.",
@@ -813,110 +825,227 @@
       ]
     },
     {
-      "id": "ownership",
-      "part": "memory",
-      "title": "Ownership",
-      "goal": "Say who owns a value at any line, and when it is freed.",
+      "id": "syntax",
+      "part": "start",
+      "title": "Rust syntax, fast",
+      "goal": "Write small functions with the right types, and say where Rust differs from the languages you know.",
       "units": [
         {
-          "id": "first-look",
+          "id": "variables",
           "type": "lesson",
-          "title": "Just enough Rust to start",
+          "title": "Variables that stay put",
           "concepts": [
-            "syntax",
-            "stack-and-heap"
+            "mut",
+            "shadowing",
+            "block-scope"
           ],
           "blocks": [
             {
               "type": "prose",
-              "text": "This sample module starts in the middle of the course, so here is the little Rust you need for it. A program starts in `main`. `let` creates a variable. `println!` prints a line and fills in whatever stands between curly brackets."
+              "text": "In most high-level languages, any variable can be given a new value at any time. Try that here:"
             },
             {
               "type": "code",
-              "code": "fn main() {\n    let count = 3;\n    let word = String::from(\"hi\");\n    println!(\"{word} x {count}\");\n}\n",
+              "code": "fn main() {\n    let tide = 3;\n    println!(\"{tide}\");\n    tide = 4;\n    println!(\"{tide}\");\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": false,
+                "errorCode": "E0384"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "A variable in Rust keeps its first value unless you say otherwise. The compiler also tells you how: write `let mut tide = 3;`. Make that change and run it again.\n\n`mut` is short for *mutable*, which means changeable. It is a promise in both directions. Where you see `mut`, expect the value to change. Where you do not, you can rely on it staying the same, however long the function is."
+            },
+            {
+              "type": "prose",
+              "text": "### Two more ways to name a value\n\nA **constant** is a value that is fixed before the program runs. It can stand outside of every function, its name is written in capitals, and you have to write down its type. `i32` is a whole number. The unit *Numbers have sizes* explains the types.\n\nYou may also use `let` with a name that already exists. That does not change the old variable. It creates a new one that happens to have the same name, and from then on the name means the new one. This is called **shadowing**."
+            },
+            {
+              "type": "code",
+              "code": "const LANES: i32 = 8;\n\nfn main() {\n    let width = \"12 metres\";\n    println!(\"{width}\");\n    let width = 12;\n    println!(\"{}\", width * LANES);\n}\n",
               "actions": [
                 "run"
               ],
               "outcome": {
                 "builds": true,
-                "stdout": "hi x 3\n"
+                "stdout": "12 metres\n96\n"
               }
             },
             {
               "type": "prose",
-              "text": "You can change this code and run it again. It is compiled by the real Rust compiler on your computer.\n\n`String::from(\"hi\")` makes a text that can grow. Functions name the type of everything they take and return. The last line of a function, written without a semicolon, is what it returns."
+              "text": "The first `width` is a text and the second is a number. With `mut` that would not work, because a variable can change its value but never its type. Shadowing is handy when you turn something into a better form and no longer need the old one.\n\n### Names live in blocks\n\nEverything between a pair of curly brackets is a **block**. A variable can be used from its `let` to the end of its block. A block inside can see the variables around it, but not the other way round:"
             },
             {
               "type": "code",
-              "code": "fn shout(text: String) -> String {\n    text.to_uppercase()\n}\n\nfn main() {\n    let loud = shout(String::from(\"crab\"));\n    println!(\"{loud}\");\n}\n",
+              "code": "fn main() {\n    let outside = 1;\n    {\n        let inside = 2;\n        println!(\"{outside} {inside}\");\n    }\n    println!(\"{outside}\");\n}\n",
               "actions": [
                 "run"
               ],
               "outcome": {
                 "builds": true,
-                "stdout": "CRAB\n"
+                "stdout": "1 2\n1\n"
               }
             },
             {
               "type": "prose",
-              "text": "A running program keeps its data in two places.\n\n- **The stack** holds the variables of each function. It is quick and tidy, and when a function ends, its part of the stack is gone. Everything on it needs a size that is known in advance.\n- **The heap** is for data whose size can change, such as text. The program has to ask for heap memory, and somebody has to give it back later."
+              "text": "Try to print `inside` in the last line as well. You know the error that you get."
             },
             {
-              "type": "diagram",
-              "diagram": {
-                "kind": "memory",
-                "steps": [
+              "type": "check",
+              "question": {
+                "id": "ends-as-six",
+                "ask": "Which of these compile and print `6`? There can be more than one.",
+                "options": [
                   {
-                    "title": "A number fits on the stack",
-                    "note": "`count` is a number of type `i32`. It always takes 4 bytes, so the whole value sits on the stack.",
-                    "scene": {
-                      "stack": [
-                        {
-                          "frame": "main",
-                          "slots": [
-                            {
-                              "id": "count",
-                              "name": "count",
-                              "type": "i32",
-                              "value": "value 3"
-                            }
-                          ]
-                        }
-                      ]
-                    }
+                    "text": "`let mut n = 5; n = 6; println!(\"{n}\");`",
+                    "correct": true,
+                    "why": "`mut` allows the variable to change."
                   },
                   {
-                    "title": "A String has two parts",
-                    "note": "The text of `word` is on the heap. On the stack, `word` holds a pointer to that text, its length, and its capacity: how much room there is before it needs a bigger place.",
-                    "scene": {
-                      "stack": [
-                        {
-                          "frame": "main",
-                          "slots": [
-                            {
-                              "id": "count",
-                              "name": "count",
-                              "type": "i32",
-                              "value": "value 3"
-                            },
-                            {
-                              "id": "word",
-                              "name": "word",
-                              "type": "String",
-                              "value": "len 2, cap 2",
-                              "pointsTo": "text"
-                            }
-                          ]
-                        }
-                      ],
-                      "heap": [
-                        {
-                          "id": "text",
-                          "label": "2 bytes",
-                          "value": "hi"
-                        }
-                      ]
-                    }
+                    "text": "`let n = 5; let n = 6; println!(\"{n}\");`",
+                    "correct": true,
+                    "why": "The second `let` creates a new variable with the same name. The first one has not changed, but its name now means something else."
+                  },
+                  {
+                    "text": "`let n = 5; n = 6; println!(\"{n}\");`",
+                    "why": "Without `mut`, the second statement is an error."
+                  },
+                  {
+                    "text": "`let n = 5; { let n = 6; } println!(\"{n}\");`",
+                    "why": "The inner `n` only exists inside the block. After it, the name means the outer `n` again, which is still 5."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "same-name-twice",
+          "type": "predict",
+          "title": "Same name, twice",
+          "concepts": [
+            "shadowing",
+            "block-scope"
+          ],
+          "intro": "Four lines mention `boats`, but they do not all mean the same variable. Decide what the program prints before you find out.",
+          "code": "fn main() {\n    let boats = 1;\n    let boats = boats + 1;\n    {\n        let boats = boats * 10;\n        println!(\"inside: {boats}\");\n    }\n    println!(\"outside: {boats}\");\n}\n",
+          "question": {
+            "id": "what-prints",
+            "ask": "What does it print?",
+            "options": [
+              {
+                "text": "`inside: 20`, then `outside: 2`",
+                "correct": true,
+                "why": "The third `boats` is made from the second one and only exists inside the block. After the block, the name means the second one again."
+              },
+              {
+                "text": "`inside: 20`, then `outside: 20`",
+                "why": "That would be right if line 5 changed the variable. But it starts with `let`, so it creates a new one, which is gone after the block."
+              },
+              {
+                "text": "`inside: 10`, then `outside: 1`",
+                "why": "Line 3 already created a second `boats` with the value 2. From there on, the name means that one."
+              },
+              {
+                "text": "Nothing, because it does not compile",
+                "why": "Without `mut` you cannot change a variable, but nothing is changed here. Each `let` makes a new one."
+              }
+            ]
+          },
+          "outcome": {
+            "builds": true,
+            "stdout": "inside: 20\noutside: 2\n"
+          },
+          "explain": "There are three variables in this program, and each has the name `boats`. On the right of `let boats = boats + 1;`, the name still means the old one. The new one exists as soon as the line is finished.\n\nA block never changes what a name means outside of it."
+        },
+        {
+          "id": "number-types",
+          "type": "lesson",
+          "title": "Numbers have sizes",
+          "concepts": [
+            "num-types",
+            "convert"
+          ],
+          "blocks": [
+            {
+              "type": "prose",
+              "text": "Many high-level languages have one kind of number, or two. Rust has more than a dozen, because it wants to know exactly how much memory each value takes. These are the types you will meet most:\n\n- **`i32`** is a whole number, positive or negative. It takes 32 bits, which is 4 bytes, and reaches from about minus 2.1 billion to plus 2.1 billion. If nothing else is said, a whole number is an `i32`.\n- **`u8`** is a whole number from 0 to 255, in a single byte.\n- **`usize`** is a whole number from 0 up, used for counting and for positions in a list. It is as large as a memory address, which is 8 bytes on today's computers.\n- **`f64`** is a number with a decimal point, in 8 bytes. If nothing else is said, `2.5` is an `f64`.\n- **`bool`** is `true` or `false`.\n- **`char`** is a single character, written between single quotes, like `'x'`.\n\nThe names of the whole numbers are easy to read. `i` can be negative and `u` cannot, and the number says how many bits there are. So there are also `i64`, `u32`, `u64` and so on.\n\nYou can write the type after a colon. Usually you do not have to, because Rust sees it from the value and from how you use it."
+            },
+            {
+              "type": "code",
+              "code": "fn main() {\n    let level: u8 = 200;\n    let depth = 7;\n    println!(\"{level} {depth}\");\n    println!(\"{} {}\", 7 / 2, 7.0 / 2.0);\n    println!(\"{} {}\", 7 % 2, 5 > 3);\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "200 7\n3 3.5\n1 true\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "Look at the second line of the output. Dividing two whole numbers gives a whole number, and the rest is dropped. `%` gives you that rest.\n\n### Nothing is converted for you\n\nNumbers of different types do not mix, not even in simple sums:"
+            },
+            {
+              "type": "code",
+              "code": "fn main() {\n    let adults = 3;\n    let price = 12.5;\n    println!(\"{}\", adults * price);\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": false,
+                "errorCode": "E0277"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "Read the first line of the message and the marked spot. The long list below them says which other types could be multiplied. You can skip lists like that.\n\nTo convert a number, write `as` and the type you want. In the line that prints, write `adults as f64 * price` instead, and run it again.\n\n`as` never complains, so you have to know what it does:"
+            },
+            {
+              "type": "code",
+              "code": "fn main() {\n    let share = 7.9;\n    let big = 300;\n    println!(\"{}\", share as i32);\n    println!(\"{}\", big as u8);\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "7\n44\n"
+              }
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "text": "From `f64` to a whole number, `as` cuts off everything after the point. It does not round. If a whole number is too large for the new type, only the part that fits is kept. 300 does not fit into a `u8`, and what is left of it is 44."
+            },
+            {
+              "type": "prose",
+              "text": "The compiler sometimes suggests `.into()` instead of `as`. That works too, but only where nothing can get lost, for example from `u8` to `i32`. Module 11 explains it."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "half-of-five",
+                "ask": "`n` is an `i32` with the value 5. Which one gives `2.5`?",
+                "options": [
+                  {
+                    "text": "`n as f64 / 2.0`",
+                    "correct": true,
+                    "why": "`n` is converted first, and then two numbers of type `f64` are divided."
+                  },
+                  {
+                    "text": "`n / 2`",
+                    "why": "Both are whole numbers, so the result is one too: 2."
+                  },
+                  {
+                    "text": "`(n / 2) as f64`",
+                    "why": "The division comes first and gives 2. Converting 2 does not bring back what was dropped."
+                  },
+                  {
+                    "text": "`n / 2.0`",
+                    "why": "An `i32` and an `f64` do not mix, so this does not compile."
                   }
                 ]
               }
@@ -924,27 +1053,3419 @@
             {
               "type": "check",
               "question": {
-                "id": "where-is-the-text",
-                "ask": "Where is the text `hi` itself kept?",
+                "id": "which-type",
+                "ask": "You want to store how many visitors a website had this year, possibly several billion. Which type fits?",
                 "options": [
                   {
-                    "text": "On the heap",
+                    "text": "`u64`",
                     "correct": true,
-                    "why": "The heap holds the text. The stack only holds a pointer to it, its length and its capacity."
+                    "why": "It cannot be negative, and with 64 bits it reaches far beyond what you will ever need."
                   },
                   {
-                    "text": "On the stack, inside `word`",
-                    "why": "`word` has a fixed size, so it cannot hold a text that may grow. It holds a pointer to the text."
+                    "text": "`i32`",
+                    "why": "It ends at about 2.1 billion."
                   },
                   {
-                    "text": "In both places",
-                    "why": "There is only one copy of the text. The stack part just says where to find it."
+                    "text": "`u8`",
+                    "why": "It ends at 255."
+                  },
+                  {
+                    "text": "`f64`",
+                    "why": "It would be large enough, but you are counting whole visitors. A whole number says what you mean, and it is always exact."
                   }
                 ]
               }
             }
           ]
         },
+        {
+          "id": "fix-the-numbers",
+          "type": "exercise",
+          "mode": "fix",
+          "title": "Make the numbers fit",
+          "concepts": [
+            "num-types",
+            "convert"
+          ],
+          "prompt": "A family buys tickets for the ferry. The program should print:\n\n```\n5 people pay 43.75\nThat is 8.75 each\n```\n\nThe numbers at the top are right, but the types do not fit together. Repair the program, so that it prints exactly these two lines.\n\nYou may change types, add conversions and add variables. How you do it is up to you.",
+          "files": [
+            {
+              "path": "src/main.rs",
+              "from": "code/fix-the-numbers/start.rs",
+              "editable": true
+            }
+          ],
+          "expect": {
+            "builds": true,
+            "stdout": "5 people pay 43.75\nThat is 8.75 each\n"
+          },
+          "hints": [
+            "Read the first line of each message. One is about adding, the others are about multiplying. Which types meet there?",
+            "`adults as f64` gives you the number of adults as an `f64`, and `adults` itself stays a whole number.",
+            "Prices have a decimal point, so convert the numbers of people and not the prices. The division at the end needs a conversion as well."
+          ],
+          "mustReject": [
+            {
+              "title": "Converting the prices to whole numbers",
+              "why": "Now everything is a whole number and it compiles, but `as i32` cuts 12.5 down to 12 and 6.25 down to 6. The family pays too little.",
+              "files": [
+                {
+                  "path": "src/main.rs",
+                  "from": "code/fix-the-numbers/wrong-cut-prices.rs"
+                }
+              ]
+            },
+            {
+              "title": "Converting only at the end",
+              "why": "The total is right, but the division happens between whole numbers. The part after the point is gone before `as f64` can save it.",
+              "files": [
+                {
+                  "path": "src/main.rs",
+                  "from": "code/fix-the-numbers/wrong-late.rs"
+                }
+              ]
+            },
+            {
+              "title": "Removing only the u8",
+              "why": "Now the two counts have the same type. Whole numbers and prices still do not mix.",
+              "caughtBy": "E0277",
+              "files": [
+                {
+                  "path": "src/main.rs",
+                  "from": "code/fix-the-numbers/wrong-only-the-type.rs"
+                }
+              ]
+            },
+            {
+              "title": "Forgetting that children is a u8",
+              "why": "The multiplications are repaired. But the sum of two `u8` numbers is a `u8` too, and `people` asks for an `i32`.",
+              "caughtBy": "E0308",
+              "files": [
+                {
+                  "path": "src/main.rs",
+                  "from": "code/fix-the-numbers/wrong-people.rs"
+                }
+              ]
+            }
+          ],
+          "solutions": [
+            {
+              "title": "Convert where a count meets a price",
+              "tradeoff": "The counts stay whole numbers, and each conversion stands exactly where it is needed.",
+              "files": [
+                {
+                  "path": "src/main.rs",
+                  "from": "code/fix-the-numbers/solution-convert.rs"
+                }
+              ]
+            },
+            {
+              "title": "Keep the u8 and convert it",
+              "tradeoff": "Sometimes you cannot choose the type, because the number comes from somewhere else. Then you convert it for the sum as well.",
+              "files": [
+                {
+                  "path": "src/main.rs",
+                  "from": "code/fix-the-numbers/solution-keep-u8.rs"
+                }
+              ]
+            },
+            {
+              "title": "Make every number an f64",
+              "tradeoff": "No conversions at all. The price is that the types no longer say that people come in whole numbers. `println!` leaves out the `.0`, so the output is the same.",
+              "files": [
+                {
+                  "path": "src/main.rs",
+                  "from": "code/fix-the-numbers/solution-all-f64.rs"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "functions",
+          "type": "lesson",
+          "title": "Functions and if",
+          "concepts": [
+            "functions",
+            "if-else"
+          ],
+          "blocks": [
+            {
+              "type": "prose",
+              "text": "Here is a function that takes a whole number and gives one back."
+            },
+            {
+              "type": "code",
+              "code": "fn ticket_price(age: i32) -> i32 {\n    if age < 12 {\n        return 5;\n    }\n    if age >= 65 {\n        return 8;\n    }\n    12\n}\n\nfn main() {\n    println!(\"{}\", ticket_price(7));\n    println!(\"{}\", ticket_price(30));\n    println!(\"{}\", ticket_price(65));\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "5\n12\n8\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "- Every parameter has a type, written after a colon. Here you cannot leave it out.\n- The type after `->` is what the function gives back. If there is no `->`, it gives back nothing.\n- `return` ends the function early. In the last line you do not need it. Write the value **without a semicolon**, and that is the result. The unit *Almost everything has a value* explains why.\n- It does not matter in which order the functions stand in the file."
+            },
+            {
+              "type": "callout",
+              "tone": "note",
+              "text": "Inside a function, Rust works out most types by itself. In the first line of a function it never guesses. So you can read what a function needs and returns without reading its body, and the compiler can check every call the same way."
+            },
+            {
+              "type": "prose",
+              "text": "### Conditions\n\nA condition needs no round brackets, but the curly brackets are required, even around a single line. It has to be a `bool`. Many languages also accept a number and treat 0 as false. Rust does not:"
+            },
+            {
+              "type": "code",
+              "code": "fn main() {\n    let boats = 3;\n    if boats {\n        println!(\"There are boats\");\n    }\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": false,
+                "errorCode": "E0308"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "Write what you mean: `boats > 0`.\n\nYou compare with `==`, `!=`, `<`, `<=`, `>` and `>=`. You combine conditions with `&&` for *and*, `||` for *or*, and `!` for *not*. Several cases in a row look like this:\n\n```rust\nif depth < 2 {\n    println!(\"Too shallow\");\n} else if depth < 10 {\n    println!(\"Anchor here\");\n} else {\n    println!(\"Too deep\");\n}\n```"
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "what-returns",
+                "ask": "What does `fee(10)` give back?\n\n```rust\nfn fee(days: i32) -> i32 {\n    if days > 10 {\n        return 0;\n    }\n    if days > 5 {\n        return 20;\n    }\n    50\n}\n```",
+                "options": [
+                  {
+                    "text": "`20`",
+                    "correct": true,
+                    "why": "10 is not greater than 10, so the first `if` is skipped. It is greater than 5, so the second one returns 20."
+                  },
+                  {
+                    "text": "`0`",
+                    "why": "`>` means greater than. For 10 and above you would write `>=`."
+                  },
+                  {
+                    "text": "`50`",
+                    "why": "This line is only reached if no `return` came before it."
+                  },
+                  {
+                    "text": "`20`, and then `50`",
+                    "why": "`return` ends the function, so it gives back one value."
+                  }
+                ]
+              }
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "needs-types",
+                "ask": "Which first line is correct for a function that says whether a depth in metres is safe?",
+                "options": [
+                  {
+                    "text": "`fn is_safe(depth: f64) -> bool`",
+                    "correct": true,
+                    "why": "The parameter has a type, and the result is `true` or `false`."
+                  },
+                  {
+                    "text": "`fn is_safe(depth) -> bool`",
+                    "why": "A parameter always needs a type."
+                  },
+                  {
+                    "text": "`fn is_safe(depth: f64)`",
+                    "why": "Without `->`, the function gives back nothing."
+                  },
+                  {
+                    "text": "`fn is_safe(f64 depth) -> bool`",
+                    "why": "In Rust, the name comes first, then a colon, then the type."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "one-more",
+          "type": "predict",
+          "title": "One more than the largest",
+          "concepts": [
+            "overflow",
+            "num-types",
+            "compile-first"
+          ],
+          "intro": "A `u8` holds numbers from 0 to 255. This function adds one.",
+          "code": "fn one_more(n: u8) -> u8 {\n    n + 1\n}\n\nfn main() {\n    println!(\"{}\", one_more(254));\n    println!(\"{}\", one_more(255));\n}\n",
+          "question": {
+            "id": "what-happens",
+            "ask": "What happens when you run this with a debug build, as this app does?",
+            "options": [
+              {
+                "text": "It prints `255`, then it crashes",
+                "correct": true,
+                "why": "The second call needs 256, which a `u8` cannot hold. A debug build checks every sum and stops the program rather than going on with a wrong number."
+              },
+              {
+                "text": "It prints `255`, then `256`",
+                "why": "256 does not fit into one byte. The type of a value never changes to make room."
+              },
+              {
+                "text": "It prints `255`, then `0`",
+                "why": "That is what a release build does. A debug build checks for this."
+              },
+              {
+                "text": "It does not compile",
+                "why": "Inside `one_more`, the compiler only knows that `n` is some `u8`. Most of them are fine."
+              }
+            ]
+          },
+          "outcome": {
+            "builds": true,
+            "crashes": true,
+            "stdout": "255\n",
+            "stderrIncludes": "attempt to add with overflow"
+          },
+          "explain": "When a result does not fit into its type, that is called **overflow**. The crash is called a **panic**: the program notices that something is wrong and stops with a message, instead of going on with a wrong value.\n\nThis is one of the extra checks in a debug build. A release build leaves it out to be faster, and there the result would start again at 0.\n\nIf you *want* one of these results, say so, and it is the same in every build: `n.wrapping_add(1)` starts again at 0, and `n.saturating_add(1)` stays at 255."
+        },
+        {
+          "id": "everything-has-a-value",
+          "type": "lesson",
+          "title": "Almost everything has a value",
+          "concepts": [
+            "expressions"
+          ],
+          "blocks": [
+            {
+              "type": "prose",
+              "text": "In many languages, `if` is only an instruction: do this or do that. In Rust it also **has a value**, so you can store it. A block has a value too, which is the value of its last line."
+            },
+            {
+              "type": "code",
+              "code": "fn main() {\n    let hour = 15;\n    let greeting = if hour < 12 { \"Good morning\" } else { \"Good afternoon\" };\n    let area = {\n        let width = 4;\n        let height = 3;\n        width * height\n    };\n    println!(\"{greeting}, {area} square metres\");\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "Good afternoon, 12 square metres\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "This is also why the last line of a function is its result. The body of a function is a block, and the function gives back the value of that block.\n\n### What the semicolon does\n\nThe last line only counts as the value if it has **no semicolon**. A semicolon means: do this, and throw the value away. Then the block has the value `()`, an empty pair of round brackets, which stands for *nothing*. This is one of the most common mistakes in Rust, so see what it looks like:"
+            },
+            {
+              "type": "code",
+              "code": "fn area(width: i32, height: i32) -> i32 {\n    width * height;\n}\n\nfn main() {\n    println!(\"{}\", area(4, 3));\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": false,
+                "errorCode": "E0308"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "*Expected `i32`, found `()`* means that a number was promised and nothing came. When you see `()` in a message, look for a semicolon too many. Remove it and run the program again.\n\nIf you use the value of an `if`, there has to be an `else`, and both sides need the same type. Otherwise the variable would have no value in one of the cases, or no fixed type."
+            },
+            {
+              "type": "callout",
+              "tone": "rule",
+              "text": "Without a semicolon, the last line is the value of the block. With a semicolon, the block has no value."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "value-of-block",
+                "ask": "What is the value of `n`?\n\n```rust\nlet n = {\n    let a = 2;\n    let b = a + 3;\n    b * 2\n};\n```",
+                "options": [
+                  {
+                    "text": "`10`",
+                    "correct": true,
+                    "why": "The last line has no semicolon, so its value is the value of the block. `b` is 5, and twice that is 10."
+                  },
+                  {
+                    "text": "`5`",
+                    "why": "This is the value of `b`. The line after it is the last one."
+                  },
+                  {
+                    "text": "`()`",
+                    "why": "That would be right if there was a semicolon after `b * 2`. The one after the closing bracket belongs to `let n = ...`."
+                  }
+                ]
+              }
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "which-compiles",
+                "ask": "`x` is an `i32`. Which of these compiles?",
+                "options": [
+                  {
+                    "text": "`let sign = if x < 0 { -1 } else { 1 };`",
+                    "correct": true,
+                    "why": "Both sides are whole numbers, and every case is covered."
+                  },
+                  {
+                    "text": "`let sign = if x < 0 { -1 };`",
+                    "why": "What would `sign` be if `x` is 5? The `else` is missing."
+                  },
+                  {
+                    "text": "`let sign = if x < 0 { -1 } else { \"plus\" };`",
+                    "why": "A number on one side and a text on the other. `sign` can only have one type."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "how-answers-are-checked",
+          "type": "lesson",
+          "title": "How your answers are checked",
+          "concepts": [
+            "course-tests",
+            "functions"
+          ],
+          "blocks": [
+            {
+              "type": "prose",
+              "text": "From here on you write functions, and small programs called **tests** check them. A test calls your function and compares the result with the right one. How you got there does not matter.\n\nYou can always read the tests. They are in a second tab, next to your code. This is one:\n\n```rust\nuse exercise::double;\n\n#[test]\nfn doubles_a_negative_number() {\n    assert_eq!(double(-3), -6, \"double(-3)\");\n}\n```\n\n- `use exercise::double;` fetches your function. The tests are in a file of their own.\n- `#[test]` marks the function below it as a test.\n- `assert_eq!` compares two values. If they are equal, nothing happens. If not, it panics, and the test has failed. The text at the end says what was called."
+            },
+            {
+              "type": "prose",
+              "text": "### When a test fails\n\nThis program contains such a comparison, and it fails. Run it and find the two values in the message:"
+            },
+            {
+              "type": "code",
+              "code": "fn double(n: i32) -> i32 {\n    n + 2\n}\n\nfn main() {\n    println!(\"Testing\");\n    assert_eq!(double(-3), -6, \"double(-3)\");\n    println!(\"All fine\");\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "crashes": true,
+                "stdout": "Testing\n",
+                "stderrIncludes": "left: -1"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "`left` is what your function gave back, and `right` is what the test expected. So `double(-3)` gave -1 and should have given -6. Repair `double` and run it again.\n\n### What you will see in the exercises\n\n- **`todo!()`** marks a place where your code is still missing. It compiles, but it panics when the program gets there. Replace it.\n- **`pub`** in front of `fn` makes a function visible to other files. The tests need it, so leave it there. Module 10 explains it.\n- Keep the name, the parameters and the types in the first line of a function. The tests rely on them. You may add functions of your own.\n- If your code never finishes, the app stops it after a few seconds and tells you so.\n\nThe task always says everything that is tested. If you are sure that a correct answer was refused, press **I think my answer is right**."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "read-the-failure",
+                "ask": "A test fails with this message. What happened?\n\n```\nassertion `left == right` failed: larger(4, 9)\n  left: 4\n right: 9\n```",
+                "options": [
+                  {
+                    "text": "`larger(4, 9)` gave back 4, but 9 was expected",
+                    "correct": true,
+                    "why": "`left` is the result of your function, and `right` is what the test wanted."
+                  },
+                  {
+                    "text": "`larger(4, 9)` gave back 9, but 4 was expected",
+                    "why": "It is the other way round. The tests in this course always put your result on the left."
+                  },
+                  {
+                    "text": "The function was called with the wrong numbers",
+                    "why": "The test chooses the numbers. It called `larger` with 4 and 9 on purpose."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "first-functions",
+          "type": "exercise",
+          "mode": "write",
+          "title": "First functions",
+          "concepts": [
+            "functions",
+            "if-else",
+            "expressions",
+            "course-tests"
+          ],
+          "prompt": "Write three short functions.\n\n**`larger`** gives back the larger of two numbers. If they are equal, it gives back that number.\n\n**`shipping`** gives back what it costs to send a parcel. The weight is in whole kilos, from 1 to 1000.\n\n- Up to and including 2 kilos: 5\n- Up to and including 10 kilos: 9\n- Above that: 9, plus 1 for every kilo above 10. So 14 kilos cost 13.\n\n**`is_leap_year`** says whether a year has 366 days. The years are from 1 to 9999.\n\n- Years that can be divided by 4 are leap years, such as 2024.\n- Whole centuries are not, such as 1900.\n- But centuries that can be divided by 400 are, such as 2000.\n\n`a % b` is what is left over when you divide `a` by `b`. If it is 0, then `a` can be divided by `b`.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/first-functions/start.rs",
+              "editable": true
+            }
+          ],
+          "tests": [
+            {
+              "path": "tests/functions.rs",
+              "from": "code/first-functions/tests.rs"
+            }
+          ],
+          "hints": [
+            "For `larger`, an `if` with an `else` can be the last line of the function, without a semicolon.",
+            "For `shipping`, begin with the lightest parcels and use `else if`. Look closely at the limits: 2 kilos still cost 5, and 10 kilos still cost 9.",
+            "For `is_leap_year`, begin with the rarest case. If the year can be divided by 400, the answer is already clear. Then look at 100, and then at 4."
+          ],
+          "mustReject": [
+            {
+              "title": "Only dividing by 4",
+              "why": "This is right for most years. 1900 can be divided by 4 too, but it was not a leap year.",
+              "caughtBy": "whole_centuries_are_an_exception",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/first-functions/wrong-only-four.rs"
+                }
+              ]
+            },
+            {
+              "title": "Leaving out the rule for 400",
+              "why": "2000 is a whole century, but it can be divided by 400, so it was a leap year.",
+              "caughtBy": "whole_centuries_are_an_exception",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/first-functions/wrong-no-400.rs"
+                }
+              ]
+            },
+            {
+              "title": "Using < where <= is needed",
+              "why": "A parcel of exactly 2 kilos still belongs to the cheapest group, and one of exactly 10 kilos to the second.",
+              "caughtBy": "shipping_has_a_fixed_price_up_to_10_kilos",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/first-functions/wrong-limits.rs"
+                }
+              ]
+            },
+            {
+              "title": "Adding the whole weight",
+              "why": "Only the kilos above 10 cost extra. 11 kilos cost 10, not 20.",
+              "caughtBy": "shipping_adds_1_for_every_kilo_above_10",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/first-functions/wrong-whole-weight.rs"
+                }
+              ]
+            },
+            {
+              "title": "A semicolon after the result",
+              "why": "With the semicolon, the function has no result, although it promises an `i32`.",
+              "caughtBy": "E0308",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/first-functions/wrong-semicolon.rs"
+                }
+              ]
+            },
+            {
+              "title": "Turning the comparison round",
+              "why": "This gives back the smaller number.",
+              "caughtBy": "larger_finds_the_larger_number",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/first-functions/wrong-smaller.rs"
+                }
+              ]
+            }
+          ],
+          "solutions": [
+            {
+              "title": "Values all the way",
+              "tradeoff": "Every function is a single value: an `if` with an `else`, or a condition. Nothing is stored or returned early.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/first-functions/solution-values.rs"
+                }
+              ]
+            },
+            {
+              "title": "Early return",
+              "tradeoff": "Each case is dealt with and done. With many cases, this can be easier to read than one long condition.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/first-functions/solution-return.rs"
+                }
+              ]
+            },
+            {
+              "title": "Let the standard library help",
+              "tradeoff": "Whole numbers already have a method that finds the larger one. `a.max(b)` is what you would write in practice.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/first-functions/solution-library.rs"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "loops",
+          "type": "lesson",
+          "title": "Loops",
+          "concepts": [
+            "loops",
+            "ranges"
+          ],
+          "blocks": [
+            {
+              "type": "prose",
+              "text": "Rust has three loops. `while` repeats as long as a condition is true. `for` goes through a range, a list or something else that has items."
+            },
+            {
+              "type": "code",
+              "code": "fn main() {\n    let mut fuel = 3;\n    while fuel > 0 {\n        println!(\"fuel {fuel}\");\n        fuel -= 1;\n    }\n\n    for day in 1..4 {\n        println!(\"day {day}\");\n    }\n\n    let mut total = 0;\n    for day in 1..=4 {\n        total += day;\n    }\n    println!(\"total {total}\");\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "fuel 3\nfuel 2\nfuel 1\nday 1\nday 2\nday 3\ntotal 10\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "- `1..4` is a **range**: 1, 2, 3. The end is left out.\n- `1..=4` includes the end: 1, 2, 3, 4.\n- `total += day` is short for `total = total + day`. There is also `-=`, `*=`, `/=` and `%=`, but no `++`.\n- `for` creates its variable anew in each round, so `day` needs no `mut`.\n- `(1..4).rev()` runs backwards: 3, 2, 1.\n\n`break` leaves a loop, and `continue` goes straight to the next round.\n\n### A loop with a result\n\nThe third kind is `loop`. It repeats until something inside it says `break`. It can also hand out a value: write the value after `break`, and it becomes the value of the whole loop."
+            },
+            {
+              "type": "code",
+              "code": "fn main() {\n    let mut boats = 3;\n    let mut years = 0;\n    let needed = loop {\n        if boats > 100 {\n            break years;\n        }\n        boats *= 2;\n        years += 1;\n    };\n    println!(\"More than 100 boats after {needed} years\");\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "More than 100 boats after 6 years\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "### Leaving two loops at once\n\n`break` only leaves the loop it stands in. If you want to leave an outer one, give it a **label**. A label begins with a single quote and ends with a colon."
+            },
+            {
+              "type": "code",
+              "code": "fn main() {\n    'rows: for row in 1..=3 {\n        for seat in 1..=3 {\n            println!(\"row {row}, seat {seat}\");\n            if row * seat == 4 {\n                break 'rows;\n            }\n        }\n    }\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "row 1, seat 1\nrow 1, seat 2\nrow 1, seat 3\nrow 2, seat 1\nrow 2, seat 2\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "Change `break 'rows` to a plain `break` and compare the output."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "sum-of-range",
+                "ask": "What is `sum` after this loop?\n\n```rust\nlet mut sum = 0;\nfor n in 0..4 {\n    sum += n;\n}\n```",
+                "options": [
+                  {
+                    "text": "`6`",
+                    "correct": true,
+                    "why": "The range gives 0, 1, 2 and 3. The 4 is left out."
+                  },
+                  {
+                    "text": "`10`",
+                    "why": "That would be `0..=4`, which includes the 4."
+                  },
+                  {
+                    "text": "`4`",
+                    "why": "The loop runs four times, but it adds `n`, not 1."
+                  },
+                  {
+                    "text": "It does not compile, because `n` has no `mut`",
+                    "why": "`n` is created anew in each round, so it never changes. Only `sum` changes, and that one is marked `mut`."
+                  }
+                ]
+              }
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "which-loop",
+                "ask": "You want to try again and again until something works, and then keep the result. Which loop is made for that?",
+                "options": [
+                  {
+                    "text": "`loop`, with a value after `break`",
+                    "correct": true,
+                    "why": "The loop has no condition at the top, and `break` hands out the result."
+                  },
+                  {
+                    "text": "`for`",
+                    "why": "`for` goes through something that has items. Here you do not know how many rounds you need."
+                  },
+                  {
+                    "text": "`while`",
+                    "why": "It can be done with a variable outside of the loop. But only `loop` can hand out a value with `break`."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "count-and-add",
+          "type": "exercise",
+          "mode": "write",
+          "title": "Count and add",
+          "concepts": [
+            "loops",
+            "mut",
+            "functions"
+          ],
+          "prompt": "Write two functions that need a loop.\n\n**`digit_sum`** adds up the digits of a number. `digit_sum(472)` is 4 + 7 + 2, so 13. It has to work for every `u32`, also for 0.\n\n**`steps_to_one`** plays a small game with a number:\n\n- If the number is even, halve it.\n- If it is odd, multiply it by 3 and add 1.\n- Stop as soon as the number is 1.\n\nThe function gives back how many steps that takes. From 6 it goes 3, 10, 5, 16, 8, 4, 2, 1, so `steps_to_one(6)` is 8. For 1 it is 0. The numbers you are given are from 1 to 10 000, but on the way they can climb into the millions.\n\nA parameter cannot be changed, just like a variable without `mut`. Either copy it into a variable with `let mut`, or write `mut` in front of its name.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/count-and-add/start.rs",
+              "editable": true
+            }
+          ],
+          "tests": [
+            {
+              "path": "tests/loops.rs",
+              "from": "code/count-and-add/tests.rs"
+            }
+          ],
+          "hints": [
+            "`n % 10` is the last digit of `n`, and `n / 10` is `n` without its last digit.",
+            "For `digit_sum`, repeat two things while something is left of the number: add the last digit, then cut it off.",
+            "For `steps_to_one`, repeat while the number is not 1. Each round changes the number once and counts one step."
+          ],
+          "mustReject": [
+            {
+              "title": "Changing the parameter without mut",
+              "why": "Parameters stay put, like any other variable.",
+              "caughtBy": "E0384",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/count-and-add/wrong-no-mut.rs"
+                }
+              ]
+            },
+            {
+              "title": "Stopping one digit too early",
+              "why": "With `>= 10` the loop ends while one digit is still left, and that digit is never added.",
+              "caughtBy": "digit_sum_adds_every_digit",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/count-and-add/wrong-last-digit.rs"
+                }
+              ]
+            },
+            {
+              "title": "Stopping at the first zero",
+              "why": "A zero in the middle of a number is not its end. 10203 has more digits after the zero.",
+              "caughtBy": "digit_sum_copes_with_zeros",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/count-and-add/wrong-zero.rs"
+                }
+              ]
+            },
+            {
+              "title": "Counting the start as a step",
+              "why": "For 1 there is nothing to do, so the count has to begin at 0.",
+              "caughtBy": "steps_to_one_needs_no_step_for_1",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/count-and-add/wrong-off-by-one.rs"
+                }
+              ]
+            },
+            {
+              "title": "Using if twice",
+              "why": "If the first `if` halves the number, the second one looks at the new number and may change it again in the same round. The two cases need an `else`.",
+              "caughtBy": "steps_to_one_follows_the_example",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/count-and-add/wrong-two-ifs.rs"
+                }
+              ]
+            }
+          ],
+          "solutions": [
+            {
+              "title": "while, with a copy of the number",
+              "tradeoff": "The parameter stays as it was, which helps if you need it again later.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/count-and-add/solution-while.rs"
+                }
+              ]
+            },
+            {
+              "title": "mut in front of the parameter",
+              "tradeoff": "Saves a line. Only the inside of the function is affected. The caller's number does not change.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/count-and-add/solution-mut-parameter.rs"
+                }
+              ]
+            },
+            {
+              "title": "loop, with the result after break",
+              "tradeoff": "The way out is in the middle of the loop, and `break` hands out the count.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/count-and-add/solution-loop.rs"
+                }
+              ]
+            },
+            {
+              "title": "Functions that call themselves",
+              "tradeoff": "No loop and no `mut`. Each call does one step and leaves the rest to the next call. Module 3 shows what that costs in memory.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/count-and-add/solution-recursion.rs"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "tuples-and-arrays",
+          "type": "lesson",
+          "title": "Tuples and arrays",
+          "concepts": [
+            "tuples",
+            "arrays",
+            "debug-print",
+            "out-of-bounds"
+          ],
+          "blocks": [
+            {
+              "type": "prose",
+              "text": "A **tuple** puts a few values together. They may have different types. Tuples are useful when a function has more than one result:"
+            },
+            {
+              "type": "code",
+              "code": "fn in_order(a: i32, b: i32) -> (i32, i32) {\n    if a < b { (a, b) } else { (b, a) }\n}\n\nfn main() {\n    let boat = (\"Alma\", 4, 7.5);\n    println!(\"{} is {} metres long\", boat.0, boat.2);\n\n    let (low, high) = in_order(9, 2);\n    println!(\"from {low} to {high}\");\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "Alma is 7.5 metres long\nfrom 2 to 9\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "You reach a part by its position, starting at 0: `boat.0`. Or you take the tuple apart, as in `let (low, high) = ...`, and give every part a name.\n\nAn **array** holds a fixed number of values of the same type. Its length is part of its type: `[i32; 3]` means three numbers of type `i32`. An array can never grow or shrink. A list that can comes in module 3."
+            },
+            {
+              "type": "code",
+              "code": "fn main() {\n    let mut depths = [4, 7, 9];\n    depths[1] = 8;\n    println!(\"the first of {} is {}\", depths.len(), depths[0]);\n\n    for depth in depths {\n        println!(\"{depth} metres\");\n    }\n\n    let empty = [0; 5];\n    println!(\"{depths:?} {empty:?}\");\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "the first of 3 is 4\n4 metres\n8 metres\n9 metres\n[4, 8, 9] [0, 0, 0, 0, 0]\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "- `depths[0]` is the first value. A position has to be a `usize`, and `len()` gives you a `usize` as well.\n- `[0; 5]` is short for five zeros.\n- `println!` cannot print a whole array or tuple with plain brackets, because it does not know how it should look. `{depths:?}` prints it the way a programmer would write it.\n\n### Past the end\n\nWhat if you ask for a position that is not there? This program can only find out while it runs:"
+            },
+            {
+              "type": "code",
+              "code": "fn pick(depths: [i32; 3], position: usize) -> i32 {\n    depths[position]\n}\n\nfn main() {\n    let depths = [4, 7, 9];\n    println!(\"{}\", pick(depths, 2));\n    println!(\"{}\", pick(depths, 3));\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "crashes": true,
+                "stdout": "9\n",
+                "stderrIncludes": "index out of bounds: the len is 3 but the index is 3"
+              }
+            },
+            {
+              "type": "callout",
+              "tone": "contrast",
+              "text": "Some languages that work close to memory read whatever happens to be behind the array and carry on. Many bugs and break-ins began that way. Rust compares every position with the length, in release builds too, and stops the program instead."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "last-position",
+                "ask": "`depths` is an array with 10 values. What is the position of the last one?",
+                "options": [
+                  {
+                    "text": "`depths.len() - 1`, which is 9",
+                    "correct": true,
+                    "why": "Positions start at 0, so the last one is one less than the length."
+                  },
+                  {
+                    "text": "`depths.len()`, which is 10",
+                    "why": "This position is just past the end. Reading it panics."
+                  },
+                  {
+                    "text": "`depths[10]`",
+                    "why": "This is not a position. It tries to read the value at position 10, which does not exist."
+                  }
+                ]
+              }
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "array-type",
+                "ask": "What is the type of `[1.5, 2.5]`?",
+                "options": [
+                  {
+                    "text": "`[f64; 2]`",
+                    "correct": true,
+                    "why": "Two values of type `f64`. The length belongs to the type."
+                  },
+                  {
+                    "text": "`(f64, f64)`",
+                    "why": "This is a tuple, written with round brackets."
+                  },
+                  {
+                    "text": "`[f64]`",
+                    "why": "The length is missing. An array always knows its length."
+                  },
+                  {
+                    "text": "`[2; f64]`",
+                    "why": "The type of the values comes first, and then their number."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "repair-the-statistics",
+          "type": "exercise",
+          "mode": "fix",
+          "title": "Repair the statistics",
+          "concepts": [
+            "arrays",
+            "tuples",
+            "convert",
+            "loops"
+          ],
+          "prompt": "`stats` looks at five temperatures and gives back three things in a tuple: the smallest, the largest, and the average. For `[4, 9, -2, 7, 4]` that is `(-2, 9, 4.4)`.\n\nIt compiles, but the results are wrong, because there are three separate mistakes in it. The compiler cannot see mistakes like these. The tests can.\n\nThe temperatures are whole numbers from -1000 to 1000. All five may be above zero, and all five may be below. The average must not be rounded.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/repair-the-statistics/start.rs",
+              "editable": true
+            }
+          ],
+          "tests": [
+            {
+              "path": "tests/stats.rs",
+              "from": "code/repair-the-statistics/tests.rs"
+            }
+          ],
+          "hints": [
+            "Check the answer first and read which tests fail, and for which numbers. Does one position never get looked at?",
+            "What is `smallest` if all five numbers are above zero? A safe start is a value that really is in the array.",
+            "Look at the average. When is the part after the point lost: before or after the conversion?"
+          ],
+          "mustReject": [
+            {
+              "title": "Repairing only the range",
+              "why": "Now every number is looked at. But `smallest` still starts at 0, and no positive number is smaller than that.",
+              "caughtBy": "works_when_all_are_above_zero",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/repair-the-statistics/wrong-start-at-zero.rs"
+                }
+              ]
+            },
+            {
+              "title": "Leaving the division as it is",
+              "why": "`sum / 5` divides two whole numbers. The part after the point is gone before `as f64` can save it.",
+              "caughtBy": "does_not_round_the_average",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/repair-the-statistics/wrong-whole-division.rs"
+                }
+              ]
+            },
+            {
+              "title": "Going one position too far",
+              "why": "`0..=5` also asks for position 5. The last position is 4, so the program panics.",
+              "caughtBy": "works_for_the_example",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/repair-the-statistics/wrong-too-far.rs"
+                }
+              ]
+            },
+            {
+              "title": "Starting smallest at a large number, and largest at 0",
+              "why": "The smallest is right now. But if all numbers are below zero, 0 is larger than any of them, although it is not in the array.",
+              "caughtBy": "works_when_all_are_below_zero",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/repair-the-statistics/wrong-largest-zero.rs"
+                }
+              ]
+            },
+            {
+              "title": "Still leaving out the first number",
+              "why": "The start is right, so the smallest and the largest are too. But the first number is missing from the sum.",
+              "caughtBy": "does_not_round_the_average",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/repair-the-statistics/wrong-skips-first.rs"
+                }
+              ]
+            }
+          ],
+          "solutions": [
+            {
+              "title": "Go through the numbers, not the positions",
+              "tradeoff": "`for number in numbers` cannot miss a number or go too far. If you do not need the position, this is the better loop.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/repair-the-statistics/solution-for-each.rs"
+                }
+              ]
+            },
+            {
+              "title": "Keep the positions and repair the range",
+              "tradeoff": "`0..numbers.len()` always fits the array, even if somebody changes its length.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/repair-the-statistics/solution-range.rs"
+                }
+              ]
+            },
+            {
+              "title": "Start with the extreme values of the type",
+              "tradeoff": "`i32::MAX` is the largest `i32` there is, so the first number replaces it. That works even when there is no first number to start with.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/repair-the-statistics/solution-extremes.rs"
+                }
+              ]
+            },
+            {
+              "title": "Use min and max",
+              "tradeoff": "Whole numbers have methods for this, so the two `if`s disappear.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/repair-the-statistics/solution-min-max.rs"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "syntax-quiz",
+          "type": "quiz",
+          "title": "Syntax check",
+          "concepts": [
+            "expressions",
+            "overflow",
+            "arrays",
+            "shadowing",
+            "num-types",
+            "read-error",
+            "cargo-commands"
+          ],
+          "passAt": 0.8,
+          "questions": [
+            {
+              "id": "mut-or-not",
+              "ask": "Which variables need `mut`?\n\n```rust\nlet start = 10;\nlet step = 3;\nlet position = start;\nwhile position < 100 {\n    position += step;\n}\n```",
+              "options": [
+                {
+                  "text": "Only `position`",
+                  "correct": true,
+                  "why": "It is the only one that gets a new value after its `let`."
+                },
+                {
+                  "text": "`position` and `step`",
+                  "why": "`step` is read in every round, but it never changes."
+                },
+                {
+                  "text": "All three",
+                  "why": "`start` and `step` keep their first value."
+                },
+                {
+                  "text": "None",
+                  "why": "`position += step` gives `position` a new value."
+                }
+              ]
+            },
+            {
+              "id": "empty-result",
+              "ask": "The compiler says: expected `bool`, found `()`. What do you look for?",
+              "options": [
+                {
+                  "text": "A semicolon after the last line of a function",
+                  "correct": true,
+                  "why": "With the semicolon, the function has no result. `()` stands for nothing."
+                },
+                {
+                  "text": "A missing pair of round brackets",
+                  "why": "`()` in this message is a type. It means that there is no value."
+                },
+                {
+                  "text": "A condition that is always false",
+                  "why": "The compiler does not judge what a condition gives, only what type it has."
+                }
+              ]
+            },
+            {
+              "id": "average-of-two",
+              "ask": "`a` is 3 and `b` is 4, both `i32`. Which one gives the exact average?",
+              "options": [
+                {
+                  "text": "`(a + b) as f64 / 2.0`",
+                  "correct": true,
+                  "why": "The sum, 7, is converted before it is divided. The result is 3.5."
+                },
+                {
+                  "text": "`((a + b) / 2) as f64`",
+                  "why": "The division of two whole numbers gives 3, and `as f64` cannot bring back the rest."
+                },
+                {
+                  "text": "`(a + b) / 2`",
+                  "why": "Whole numbers in, whole number out: 3."
+                },
+                {
+                  "text": "`(a + b) / 2.0`",
+                  "why": "An `i32` cannot be divided by an `f64`. This does not compile."
+                }
+              ]
+            },
+            {
+              "kind": "connect",
+              "id": "what-goes-wrong",
+              "ask": "Connect each piece of code to what happens.",
+              "left": [
+                "A `u8` parameter holds 255, and you add 1, in a debug build",
+                "You read a variable outside of its block",
+                "You create a variable and never use it",
+                "`7 / 2`"
+              ],
+              "right": [
+                "It runs, with a warning",
+                "It does not compile",
+                "It runs, and the rest is dropped",
+                "It panics while running"
+              ],
+              "pairs": [
+                [
+                  "A `u8` parameter holds 255, and you add 1, in a debug build",
+                  "It panics while running"
+                ],
+                [
+                  "You read a variable outside of its block",
+                  "It does not compile"
+                ],
+                [
+                  "You create a variable and never use it",
+                  "It runs, with a warning"
+                ],
+                [
+                  "`7 / 2`",
+                  "It runs, and the rest is dropped"
+                ]
+              ],
+              "why": "The compiler refuses what it can be sure about. What depends on values that are only known later is checked while the program runs."
+            },
+            {
+              "id": "range-rounds",
+              "ask": "How often does the body of `for i in 2..6` run?",
+              "options": [
+                {
+                  "text": "4 times",
+                  "correct": true,
+                  "why": "For 2, 3, 4 and 5."
+                },
+                {
+                  "text": "5 times",
+                  "why": "That would be `2..=6`."
+                },
+                {
+                  "text": "6 times",
+                  "why": "The 6 is where the range ends, not the number of rounds."
+                },
+                {
+                  "text": "3 times",
+                  "why": "The start of a range is included."
+                }
+              ]
+            },
+            {
+              "id": "shadow-type",
+              "ask": "Does this compile?\n\n```rust\nlet count = \"3\";\nlet count = 3;\n```",
+              "options": [
+                {
+                  "text": "Yes, there are two variables with the same name",
+                  "correct": true,
+                  "why": "The second `let` creates a new variable. It may have a different type."
+                },
+                {
+                  "text": "No, the type changed",
+                  "why": "The type of a variable cannot change, but these are two variables."
+                },
+                {
+                  "text": "No, `mut` is missing",
+                  "why": "`mut` is for giving the same variable a new value. Nothing is changed here."
+                }
+              ]
+            },
+            {
+              "id": "missing-build",
+              "ask": "From module 1: you are working on a program and want to see whether it still compiles, as quickly as possible. What do you type?",
+              "options": [
+                {
+                  "text": "`cargo check`",
+                  "correct": true,
+                  "why": "It checks everything, but does not produce a program."
+                },
+                {
+                  "text": "`cargo run`",
+                  "why": "This also produces the program and starts it."
+                },
+                {
+                  "text": "`cargo build --release`",
+                  "why": "This is the slowest, because the program is also made fast."
+                }
+              ]
+            },
+            {
+              "id": "error-place",
+              "ask": "From module 1: what do you know from this part of a message?\n\n```\n --> src/main.rs:14:9\n```",
+              "options": [
+                {
+                  "text": "The compiler noticed the problem in line 14, at character 9",
+                  "correct": true,
+                  "why": "First the line, then the column. The mistake is there or a little earlier."
+                },
+                {
+                  "text": "There are 14 errors, and this is number 9",
+                  "why": "The numbers are a place in the file."
+                },
+                {
+                  "text": "The problem is in line 9",
+                  "why": "The line comes first, and then the column."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stack-and-heap",
+      "part": "memory",
+      "title": "Stack and heap",
+      "goal": "Say where a value lives, how long it stays there, and what a String keeps in each place.",
+      "units": [
+        {
+          "id": "what-a-value-takes",
+          "type": "lesson",
+          "title": "What a value takes up",
+          "concepts": [
+            "bytes",
+            "memory-diagram",
+            "num-types"
+          ],
+          "blocks": [
+            {
+              "type": "prose",
+              "text": "Memory is one long row of **bytes**. A byte is 8 bits, which is just enough for a number from 0 to 255. That is why a `u8` ends there. Every byte has a number of its own, its **address**, like the houses in a street.\n\nA value takes one or more bytes next to each other. How many depends only on its type. `size_of` tells you:"
+            },
+            {
+              "type": "code",
+              "code": "fn main() {\n    println!(\"u8       {}\", size_of::<u8>());\n    println!(\"bool     {}\", size_of::<bool>());\n    println!(\"i32      {}\", size_of::<i32>());\n    println!(\"char     {}\", size_of::<char>());\n    println!(\"f64      {}\", size_of::<f64>());\n    println!(\"[i32; 5] {}\", size_of::<[i32; 5]>());\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "u8       1\nbool     1\ni32      4\nchar     4\nf64      8\n[i32; 5] 20\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "The spelling `size_of::<u8>()` is new. The type stands between the angle brackets, because the function wants a type and not a value.\n\nTwo things to notice:\n\n- An `i32` takes 4 bytes whether it holds 3 or two billion. The compiler knows the size without knowing the value.\n- An array has nothing extra. Five numbers of 4 bytes stand side by side, and that makes 20.\n\n### How this course draws memory\n\nFrom here on you will often see a picture like this one. Step through it."
+            },
+            {
+              "type": "diagram",
+              "diagram": {
+                "kind": "memory",
+                "steps": [
+                  {
+                    "title": "The variables of main",
+                    "note": "Each strip is one variable, with its name, its type and its value. This one takes a single byte.",
+                    "scene": {
+                      "stack": [
+                        {
+                          "frame": "main",
+                          "slots": [
+                            {
+                              "id": "level",
+                              "name": "level",
+                              "type": "u8",
+                              "value": "value 200"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "title": "One more",
+                    "note": "`depth` is an `i32` and takes 4 bytes. The strips are drawn at the same size, so read the type to see how much room a value needs.",
+                    "scene": {
+                      "stack": [
+                        {
+                          "frame": "main",
+                          "slots": [
+                            {
+                              "id": "level",
+                              "name": "level",
+                              "type": "u8",
+                              "value": "value 200"
+                            },
+                            {
+                              "id": "depth",
+                              "name": "depth",
+                              "type": "i32",
+                              "value": "value 7"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "title": "An array",
+                    "note": "All three numbers are inside `depths`, one after the other, in 12 bytes.",
+                    "scene": {
+                      "stack": [
+                        {
+                          "frame": "main",
+                          "slots": [
+                            {
+                              "id": "level",
+                              "name": "level",
+                              "type": "u8",
+                              "value": "value 200"
+                            },
+                            {
+                              "id": "depth",
+                              "name": "depth",
+                              "type": "i32",
+                              "value": "value 7"
+                            },
+                            {
+                              "id": "depths",
+                              "name": "depths",
+                              "type": "[i32; 3]",
+                              "value": "4, 7, 9"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "type": "callout",
+              "tone": "contrast",
+              "text": "In many high-level languages, even a small number comes with extra information, such as its type or how often it is used. In Rust, an `i32` is its 4 bytes and nothing else. The compiler knows the type, so the running program does not have to."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "size-of-array",
+                "ask": "How many bytes does an array of the type `[f64; 10]` take?",
+                "options": [
+                  {
+                    "text": "80",
+                    "correct": true,
+                    "why": "Ten numbers of 8 bytes, side by side, with nothing in between."
+                  },
+                  {
+                    "text": "10",
+                    "why": "That is how many numbers there are. Each of them takes 8 bytes."
+                  },
+                  {
+                    "text": "88, because the length is stored too",
+                    "why": "The length is part of the type. The compiler knows it, so it is not stored with the array."
+                  },
+                  {
+                    "text": "It depends on the numbers",
+                    "why": "The size depends only on the type."
+                  }
+                ]
+              }
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "small-and-large",
+                "ask": "`a` is an `i32` with the value 1. `b` is an `i32` with the value 2 000 000 000. Which one takes more memory?",
+                "options": [
+                  {
+                    "text": "Both take the same",
+                    "correct": true,
+                    "why": "The type decides, and both are `i32`: 4 bytes each."
+                  },
+                  {
+                    "text": "`b`, because its number is larger",
+                    "why": "All 4 bytes are always there. For a small number, most of the bits are simply 0."
+                  },
+                  {
+                    "text": "You cannot know before the program runs",
+                    "why": "The compiler knows, because it knows the types."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "calls-stack-up",
+          "type": "trace",
+          "title": "Calls stack up",
+          "concepts": [
+            "stack-frames",
+            "functions",
+            "memory-diagram"
+          ],
+          "intro": "Three functions call each other here. Step through the program and watch where their variables live. The diagram shows memory just after the highlighted line has run. You can also use the left and right arrow keys.",
+          "code": "fn square(n: i32) -> i32 {\n    n * n\n}\n\nfn paint(side: i32) -> i32 {\n    let floor = square(side);\n    floor * 2\n}\n\nfn main() {\n    let side = 3;\n    let litres = paint(side);\n    println!(\"{litres} litres\");\n}\n",
+          "diagram": {
+            "kind": "memory",
+            "steps": [
+              {
+                "line": 10,
+                "title": "main starts",
+                "note": "Every running function gets its own piece of memory for its variables. It is called a **stack frame**. The one for `main` comes first.",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": []
+                    }
+                  ]
+                }
+              },
+              {
+                "line": 11,
+                "title": "A variable in main",
+                "note": "`side` goes into the frame of `main`.",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": [
+                        {
+                          "id": "side",
+                          "name": "side",
+                          "type": "i32",
+                          "value": "value 3"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "line": 5,
+                "title": "main calls paint",
+                "note": "`paint` gets a frame of its own. Its parameter `side` is a new variable with a copy of the 3. The two only happen to have the same name.",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": [
+                        {
+                          "id": "side",
+                          "name": "side",
+                          "type": "i32",
+                          "value": "value 3"
+                        }
+                      ]
+                    },
+                    {
+                      "frame": "paint",
+                      "slots": [
+                        {
+                          "id": "paint-side",
+                          "name": "side",
+                          "type": "i32",
+                          "value": "value 3"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "line": 1,
+                "title": "paint calls square",
+                "note": "A third frame, drawn below the others. `main` and `paint` have not finished. They wait, and their variables stay where they are.",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": [
+                        {
+                          "id": "side",
+                          "name": "side",
+                          "type": "i32",
+                          "value": "value 3"
+                        }
+                      ]
+                    },
+                    {
+                      "frame": "paint",
+                      "slots": [
+                        {
+                          "id": "paint-side",
+                          "name": "side",
+                          "type": "i32",
+                          "value": "value 3"
+                        }
+                      ]
+                    },
+                    {
+                      "frame": "square",
+                      "slots": [
+                        {
+                          "id": "n",
+                          "name": "n",
+                          "type": "i32",
+                          "value": "value 3"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "line": 2,
+                "title": "square has its result",
+                "note": "3 times 3 is 9. This is the last line of `square`, so 9 is what it gives back.",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": [
+                        {
+                          "id": "side",
+                          "name": "side",
+                          "type": "i32",
+                          "value": "value 3"
+                        }
+                      ]
+                    },
+                    {
+                      "frame": "paint",
+                      "slots": [
+                        {
+                          "id": "paint-side",
+                          "name": "side",
+                          "type": "i32",
+                          "value": "value 3"
+                        }
+                      ]
+                    },
+                    {
+                      "frame": "square",
+                      "slots": [
+                        {
+                          "id": "n",
+                          "name": "n",
+                          "type": "i32",
+                          "value": "value 3"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "line": 6,
+                "title": "square is gone",
+                "note": "The result was copied into `floor`. The frame of `square` is no longer needed, and `n` is gone with it. It is always the newest frame that goes first.",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": [
+                        {
+                          "id": "side",
+                          "name": "side",
+                          "type": "i32",
+                          "value": "value 3"
+                        }
+                      ]
+                    },
+                    {
+                      "frame": "paint",
+                      "slots": [
+                        {
+                          "id": "paint-side",
+                          "name": "side",
+                          "type": "i32",
+                          "value": "value 3"
+                        },
+                        {
+                          "id": "floor",
+                          "name": "floor",
+                          "type": "i32",
+                          "value": "value 9"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "line": 7,
+                "title": "paint has its result",
+                "note": "9 times 2 is 18, and `paint` is ready to give it back.",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": [
+                        {
+                          "id": "side",
+                          "name": "side",
+                          "type": "i32",
+                          "value": "value 3"
+                        }
+                      ]
+                    },
+                    {
+                      "frame": "paint",
+                      "slots": [
+                        {
+                          "id": "paint-side",
+                          "name": "side",
+                          "type": "i32",
+                          "value": "value 3"
+                        },
+                        {
+                          "id": "floor",
+                          "name": "floor",
+                          "type": "i32",
+                          "value": "value 9"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "line": 12,
+                "title": "paint is gone too",
+                "note": "`main` goes on where it was waiting. `litres` now holds the result.",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": [
+                        {
+                          "id": "side",
+                          "name": "side",
+                          "type": "i32",
+                          "value": "value 3"
+                        },
+                        {
+                          "id": "litres",
+                          "name": "litres",
+                          "type": "i32",
+                          "value": "value 18"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "line": 13,
+                "title": "Printing",
+                "note": "Frames came and went, and `main` still has its own `side`, untouched.",
+                "output": "18 litres\n",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": [
+                        {
+                          "id": "side",
+                          "name": "side",
+                          "type": "i32",
+                          "value": "value 3"
+                        },
+                        {
+                          "id": "litres",
+                          "name": "litres",
+                          "type": "i32",
+                          "value": "value 18"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "line": 14,
+                "title": "main ends",
+                "note": "The last frame goes. Nobody had to clean up: when a function ends, its frame is free to be used again.",
+                "output": "18 litres\n",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": [
+                        {
+                          "id": "side",
+                          "name": "side",
+                          "type": "i32",
+                          "value": "value 3",
+                          "state": "dropped"
+                        },
+                        {
+                          "id": "litres",
+                          "name": "litres",
+                          "type": "i32",
+                          "value": "value 18",
+                          "state": "dropped"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "what-the-stack-cannot-hold",
+          "type": "lesson",
+          "title": "What the stack can't hold",
+          "concepts": [
+            "heap",
+            "stack-frames"
+          ],
+          "blocks": [
+            {
+              "type": "prose",
+              "text": "The frames of all running functions together are called the **stack**, because they are piled up like plates. The last one on is the first one off. That makes it very fast: to make room for a function, the program only moves a mark.\n\nThe price is that the stack has three limits.\n\n**1. Every size has to be known in advance.** The compiler decides how large each frame is. So this does not work:"
+            },
+            {
+              "type": "code",
+              "code": "fn main() {\n    let boats = 5;\n    let places = [0; boats];\n    println!(\"{places:?}\");\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": false,
+                "errorCode": "E0435"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "The length of an array is part of its type, so it has to be fixed before the program runs. A variable is not fixed, not even one without `mut`. Its value could come from a file or from somebody typing it in.\n\n**2. A frame is gone when its function ends.** Whatever has to live longer needs another place, or has to be handed back as a result.\n\n**3. The stack is small,** only a few megabytes. If a function keeps calling itself, frame after frame is added until there is no room left. The program then stops with a *stack overflow*.\n\n### The heap\n\nFor everything else there is the **heap**, a large area of memory. While it runs, a program can ask there for a block of any size. It gets back the address where the block begins.\n\nAn address is a number, and it always takes 8 bytes. So it fits into a stack frame, however large the block is. A value that holds an address is called a **pointer**. We draw it as a cable."
+            },
+            {
+              "type": "diagram",
+              "diagram": {
+                "kind": "memory",
+                "steps": [
+                  {
+                    "title": "Only the stack",
+                    "note": "While the program runs, somebody types in that there are 5 boats. The number itself fits into the frame.",
+                    "scene": {
+                      "stack": [
+                        {
+                          "frame": "main",
+                          "slots": [
+                            {
+                              "id": "boats",
+                              "name": "boats",
+                              "type": "usize",
+                              "value": "value 5"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "title": "A block on the heap",
+                    "note": "Now the program asks the heap for room for 5 numbers. The block is on the heap, and `places` in the frame holds its address. The cable shows where the pointer leads. The word *owner* will matter in the next module.",
+                    "scene": {
+                      "stack": [
+                        {
+                          "frame": "main",
+                          "slots": [
+                            {
+                              "id": "boats",
+                              "name": "boats",
+                              "type": "usize",
+                              "value": "value 5"
+                            },
+                            {
+                              "id": "places",
+                              "name": "places",
+                              "value": "pointer",
+                              "pointsTo": "block"
+                            }
+                          ]
+                        }
+                      ],
+                      "heap": [
+                        {
+                          "id": "block",
+                          "label": "20 bytes",
+                          "cells": [
+                            {
+                              "id": "block-0",
+                              "value": "0"
+                            },
+                            {
+                              "id": "block-1",
+                              "value": "0"
+                            },
+                            {
+                              "id": "block-2",
+                              "value": "0"
+                            },
+                            {
+                              "id": "block-3",
+                              "value": "0"
+                            },
+                            {
+                              "id": "block-4",
+                              "value": "0"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "title": "Given back",
+                    "note": "When the block is no longer needed, somebody has to give it back. Unlike a frame, it does not disappear when a function ends.",
+                    "scene": {
+                      "stack": [
+                        {
+                          "frame": "main",
+                          "slots": [
+                            {
+                              "id": "boats",
+                              "name": "boats",
+                              "type": "usize",
+                              "value": "value 5"
+                            },
+                            {
+                              "id": "places",
+                              "name": "places",
+                              "value": "pointer",
+                              "state": "dropped"
+                            }
+                          ]
+                        }
+                      ],
+                      "heap": [
+                        {
+                          "id": "block",
+                          "label": "20 bytes",
+                          "cells": [
+                            {
+                              "id": "block-0",
+                              "value": "0"
+                            },
+                            {
+                              "id": "block-1",
+                              "value": "0"
+                            },
+                            {
+                              "id": "block-2",
+                              "value": "0"
+                            },
+                            {
+                              "id": "block-3",
+                              "value": "0"
+                            },
+                            {
+                              "id": "block-4",
+                              "value": "0"
+                            }
+                          ],
+                          "state": "freed"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "type": "prose",
+              "text": "Being this flexible has a cost. Asking for a block takes longer than moving a mark. The program has to follow the pointer to reach the data. And the block has to be given back at the right moment, which is the big question of this part of the course."
+            },
+            {
+              "type": "callout",
+              "tone": "contrast",
+              "text": "Languages that manage memory for you often put nearly everything on the heap, without telling you. In Rust, you can see from the type whether a value uses the heap."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "where-does-it-go",
+                "ask": "A program reads a list of names from a file. Nobody knows beforehand how long it is. Where do the names go?",
+                "options": [
+                  {
+                    "text": "On the heap",
+                    "correct": true,
+                    "why": "The size is only known while the program runs."
+                  },
+                  {
+                    "text": "On the stack, in an array",
+                    "why": "The length of an array has to be known when the program is compiled."
+                  },
+                  {
+                    "text": "On the stack, and the frame grows with the list",
+                    "why": "The compiler decides the size of a frame, and it never changes."
+                  }
+                ]
+              }
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "what-is-on-the-stack",
+                "ask": "A block of one million bytes is on the heap. What does the program need on the stack to reach it?",
+                "options": [
+                  {
+                    "text": "Its address, which takes 8 bytes",
+                    "correct": true,
+                    "why": "A pointer has the same size, whatever it leads to."
+                  },
+                  {
+                    "text": "One million bytes",
+                    "why": "They are on the heap. The stack only has to know where."
+                  },
+                  {
+                    "text": "Nothing",
+                    "why": "Then the program would not know where the block is."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "string-in-two-places",
+          "type": "lesson",
+          "title": "A String in two places",
+          "concepts": [
+            "string",
+            "format",
+            "capacity",
+            "heap"
+          ],
+          "blocks": [
+            {
+              "type": "prose",
+              "text": "So far, every text in this course was written between quotes. Such a text is part of the program itself. Its length is fixed, and it cannot grow. If a text should change while the program runs, you need a **`String`**:"
+            },
+            {
+              "type": "code",
+              "code": "fn main() {\n    let mut word = String::from(\"tide\");\n    word.push_str(\" is high\");\n    word.push('!');\n    println!(\"{word}\");\n    println!(\"{} bytes\", word.len());\n\n    let depth = 7;\n    let line = format!(\"{word} Depth: {depth}\");\n    println!(\"{line}\");\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "tide is high!\n13 bytes\ntide is high! Depth: 7\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "- `String::from(\"tide\")` makes a `String` out of a fixed text. The `::` reaches something that belongs to a type, here the function `from` that belongs to `String`.\n- `String::new()` makes an empty one.\n- `word.push_str(\" is high\")` adds a text at the end, and `word.push('!')` adds a single character. Both change `word`, so it needs `mut`.\n- `format!` works like `println!`, but it gives you a new `String` instead of printing.\n- `len()` counts bytes, not letters. An `é` takes two. Module 6 explains why.\n\n### Where is it?\n\nThe text can grow, so it lives on the heap. In the stack frame, `word` itself always has the same three parts:\n\n- a **pointer** to the text,\n- its **length**: how many bytes the text has,\n- its **capacity**: how many bytes the block on the heap has room for."
+            },
+            {
+              "type": "diagram",
+              "diagram": {
+                "kind": "memory",
+                "proof": {
+                  "path": "tests/proof.rs",
+                  "from": "code/string-in-two-places/proof.rs"
+                },
+                "steps": [
+                  {
+                    "title": "One String",
+                    "note": "The four bytes of the text are on the heap. `word` holds the pointer, drawn as a cable, and its length and capacity.",
+                    "scene": {
+                      "stack": [
+                        {
+                          "frame": "main",
+                          "slots": [
+                            {
+                              "id": "word",
+                              "name": "word",
+                              "type": "String",
+                              "value": "len 4, cap 4",
+                              "pointsTo": "tide"
+                            }
+                          ]
+                        }
+                      ],
+                      "heap": [
+                        {
+                          "id": "tide",
+                          "label": "4 bytes",
+                          "value": "tide"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "title": "A second String",
+                    "note": "`port` has the same three parts, with a block of its own. The longer text takes more room on the heap, and none on the stack.",
+                    "scene": {
+                      "stack": [
+                        {
+                          "frame": "main",
+                          "slots": [
+                            {
+                              "id": "word",
+                              "name": "word",
+                              "type": "String",
+                              "value": "len 4, cap 4",
+                              "pointsTo": "tide"
+                            },
+                            {
+                              "id": "port",
+                              "name": "port",
+                              "type": "String",
+                              "value": "len 9, cap 9",
+                              "pointsTo": "port-text"
+                            }
+                          ]
+                        }
+                      ],
+                      "heap": [
+                        {
+                          "id": "tide",
+                          "label": "4 bytes",
+                          "value": "tide"
+                        },
+                        {
+                          "id": "port-text",
+                          "label": "9 bytes",
+                          "value": "Rotterdam"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "type": "prose",
+              "text": "Three parts of 8 bytes each make 24 bytes. That is the size of every `String` on the stack, whether its text has four letters or four million.\n\nIf you want to add a text that is in a variable, write an `&` in front of it: `line.push_str(&word)`. It lets `push_str` read `word` without taking it away from you. Module 5 is about that `&`."
+            },
+            {
+              "type": "check",
+              "question": {
+                "kind": "connect",
+                "id": "three-parts",
+                "ask": "`word` was made with `String::from(\"boat\")`. Connect each part to what it says.",
+                "left": [
+                  "The pointer",
+                  "The length",
+                  "The capacity"
+                ],
+                "right": [
+                  "How many bytes fit before a bigger block is needed",
+                  "Where the text begins",
+                  "How many bytes the text has now"
+                ],
+                "pairs": [
+                  [
+                    "The pointer",
+                    "Where the text begins"
+                  ],
+                  [
+                    "The length",
+                    "How many bytes the text has now"
+                  ],
+                  [
+                    "The capacity",
+                    "How many bytes fit before a bigger block is needed"
+                  ]
+                ],
+                "why": "All three are on the stack. Only the text itself is on the heap."
+              }
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "size-on-the-stack",
+                "ask": "A `String` holds a book with a million bytes. How much of the stack does the variable take?",
+                "options": [
+                  {
+                    "text": "24 bytes",
+                    "correct": true,
+                    "why": "A pointer, a length and a capacity, 8 bytes each. The book is on the heap."
+                  },
+                  {
+                    "text": "One million bytes",
+                    "why": "The text is on the heap."
+                  },
+                  {
+                    "text": "8 bytes",
+                    "why": "That would be the pointer alone. The length and the capacity are there too."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "build-text",
+          "type": "exercise",
+          "mode": "write",
+          "title": "Build text piece by piece",
+          "concepts": [
+            "string",
+            "loops",
+            "format",
+            "functions"
+          ],
+          "prompt": "Write two functions that build a `String` in a loop.\n\n**`countdown`** counts down to 1 and then says `Go!`. There is one space between the parts, and none at the beginning or the end. `countdown(3)` gives `3 2 1 Go!`, and `countdown(0)` gives only `Go!`. You are given numbers from 0 to 100.\n\n**`bar`** draws how far something has got, between square brackets. It has `width` characters inside: first `filled` times a `#`, and then `-` for the rest. `bar(3, 5)` gives `[###--]`. The width is from 1 to 50, and `filled` is never more than the width.\n\nUseful to know:\n\n- `text.push_str(\"...\")` adds a fixed text, and `text.push('#')` a single character.\n- `format!(\"{n} \")` makes a `String` from a number. To add it to another one, put an `&` in front: `text.push_str(&format!(\"{n} \"))`.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/build-text/start.rs",
+              "editable": true
+            }
+          ],
+          "tests": [
+            {
+              "path": "tests/text.rs",
+              "from": "code/build-text/tests.rs"
+            }
+          ],
+          "hints": [
+            "Begin with `let mut text = String::new();`, add to it in a loop, and end with a line that is just `text`.",
+            "For `countdown`, `(1..=from).rev()` goes backwards. If `from` is 0, this range is empty, and the loop does not run at all.",
+            "For `bar`, begin with the first bracket. Then go through all positions from 0 to `width`, and decide for each one which character it gets."
+          ],
+          "mustReject": [
+            {
+              "title": "Forgetting mut",
+              "why": "Adding to a `String` changes it, so the variable needs `mut`.",
+              "caughtBy": "E0596",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/build-text/wrong-no-mut.rs"
+                }
+              ]
+            },
+            {
+              "title": "Counting up",
+              "why": "Without `.rev()`, the range goes from 1 upwards.",
+              "caughtBy": "countdown_counts_down_to_go",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/build-text/wrong-counting-up.rs"
+                }
+              ]
+            },
+            {
+              "title": "Leaving out the first number",
+              "why": "`1..from` stops before `from`. To include it, write `1..=from`.",
+              "caughtBy": "countdown_counts_down_to_go",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/build-text/wrong-range-end.rs"
+                }
+              ]
+            },
+            {
+              "title": "Counting to 0",
+              "why": "The countdown ends at 1. Here a 0 comes before `Go!`.",
+              "caughtBy": "countdown_from_0_is_only_go",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/build-text/wrong-zero.rs"
+                }
+              ]
+            },
+            {
+              "title": "One mark too many",
+              "why": "Positions start at 0, so the first `filled` positions are those with `i < filled`. With `<=` there is one more.",
+              "caughtBy": "bar_shows_both_parts",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/build-text/wrong-one-too-many.rs"
+                }
+              ]
+            },
+            {
+              "title": "Drawing the rest at full width",
+              "why": "The `-` only fill what is left, so there are `width - filled` of them.",
+              "caughtBy": "bar_shows_both_parts",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/build-text/wrong-too-long.rs"
+                }
+              ]
+            }
+          ],
+          "solutions": [
+            {
+              "title": "Add piece by piece",
+              "tradeoff": "One `String` that grows. Its block on the heap is only replaced when it becomes too small.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/build-text/solution-push.rs"
+                }
+              ]
+            },
+            {
+              "title": "Make a new String each time",
+              "tradeoff": "`format!` builds a new text in every round, and the old one is thrown away. It is easy to read, and too slow for very long texts.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/build-text/solution-format.rs"
+                }
+              ]
+            },
+            {
+              "title": "Count with while",
+              "tradeoff": "The parameter counts down by itself, once it is marked `mut`.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/build-text/solution-while.rs"
+                }
+              ]
+            },
+            {
+              "title": "Let repeat do the work",
+              "tradeoff": "`\"#\".repeat(3)` gives `###`. There is often a method for things like this.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/build-text/solution-repeat.rs"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "text-outgrows-its-place",
+          "type": "trace",
+          "title": "Text outgrows its place",
+          "concepts": [
+            "growth",
+            "capacity",
+            "string"
+          ],
+          "intro": "A `String` has a length and a capacity. Watch both of them, and the block on the heap, while this text gets longer.",
+          "code": "fn main() {\n    let mut word = String::from(\"tide\");\n    word.push('s');\n    word.push_str(\" in\");\n    word.push('!');\n    println!(\"{word}\");\n}\n",
+          "diagram": {
+            "kind": "memory",
+            "proof": {
+              "path": "tests/proof.rs",
+              "from": "code/text-outgrows-its-place/proof.rs"
+            },
+            "steps": [
+              {
+                "line": 1,
+                "title": "main starts",
+                "note": "The frame is there, and the heap is empty.",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": []
+                    }
+                  ]
+                }
+              },
+              {
+                "line": 2,
+                "title": "Just enough room",
+                "note": "The text has 4 bytes, and the block has room for exactly 4.",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": [
+                        {
+                          "id": "word",
+                          "name": "word",
+                          "type": "String",
+                          "value": "len 4, cap 4",
+                          "pointsTo": "b1"
+                        }
+                      ]
+                    }
+                  ],
+                  "heap": [
+                    {
+                      "id": "b1",
+                      "label": "4 bytes",
+                      "value": "tide"
+                    }
+                  ]
+                }
+              },
+              {
+                "line": 3,
+                "title": "No room for one more",
+                "note": "A fifth byte does not fit, and what comes after the block may already belong to somebody else. So `word` gets a new block of 8 bytes, the text is copied over, and the old block is given back. The pointer now leads to the new place.",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": [
+                        {
+                          "id": "word",
+                          "name": "word",
+                          "type": "String",
+                          "value": "len 5, cap 8",
+                          "pointsTo": "b2"
+                        }
+                      ]
+                    }
+                  ],
+                  "heap": [
+                    {
+                      "id": "b1",
+                      "label": "4 bytes",
+                      "value": "tide",
+                      "state": "freed"
+                    },
+                    {
+                      "id": "b2",
+                      "label": "8 bytes",
+                      "value": "tides"
+                    }
+                  ]
+                }
+              },
+              {
+                "line": 4,
+                "title": "Now there is room",
+                "note": "The new block was larger than necessary, and that pays off here. Three more bytes fit, so nothing has to move.",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": [
+                        {
+                          "id": "word",
+                          "name": "word",
+                          "type": "String",
+                          "value": "len 8, cap 8",
+                          "pointsTo": "b2"
+                        }
+                      ]
+                    }
+                  ],
+                  "heap": [
+                    {
+                      "id": "b2",
+                      "label": "8 bytes",
+                      "value": "tides in"
+                    }
+                  ]
+                }
+              },
+              {
+                "line": 5,
+                "title": "Full again",
+                "note": "A ninth byte does not fit. There is a new block, twice as large as the last one, and the text is copied once more.",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": [
+                        {
+                          "id": "word",
+                          "name": "word",
+                          "type": "String",
+                          "value": "len 9, cap 16",
+                          "pointsTo": "b3"
+                        }
+                      ]
+                    }
+                  ],
+                  "heap": [
+                    {
+                      "id": "b2",
+                      "label": "8 bytes",
+                      "value": "tides in",
+                      "state": "freed"
+                    },
+                    {
+                      "id": "b3",
+                      "label": "16 bytes",
+                      "value": "tides in!"
+                    }
+                  ]
+                }
+              },
+              {
+                "line": 6,
+                "title": "Printing",
+                "note": "Reading the text changes nothing. 7 bytes are still free.",
+                "output": "tides in!\n",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": [
+                        {
+                          "id": "word",
+                          "name": "word",
+                          "type": "String",
+                          "value": "len 9, cap 16",
+                          "pointsTo": "b3"
+                        }
+                      ]
+                    }
+                  ],
+                  "heap": [
+                    {
+                      "id": "b3",
+                      "label": "16 bytes",
+                      "value": "tides in!"
+                    }
+                  ]
+                }
+              },
+              {
+                "line": 7,
+                "title": "main ends",
+                "note": "The frame goes, and the block on the heap is given back as well. Who takes care of that? That is what the next module is about.",
+                "output": "tides in!\n",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": [
+                        {
+                          "id": "word",
+                          "name": "word",
+                          "type": "String",
+                          "value": "len 9, cap 16",
+                          "state": "dropped"
+                        }
+                      ]
+                    }
+                  ],
+                  "heap": [
+                    {
+                      "id": "b3",
+                      "label": "16 bytes",
+                      "value": "tides in!",
+                      "state": "freed"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "a-list-that-grows",
+          "type": "lesson",
+          "title": "A list that grows",
+          "concepts": [
+            "vec-basic",
+            "growth",
+            "arrays"
+          ],
+          "blocks": [
+            {
+              "type": "prose",
+              "text": "An array cannot grow. The list that can is called **`Vec`**, short for *vector*. It is the list you will use nearly all the time."
+            },
+            {
+              "type": "code",
+              "code": "fn main() {\n    let mut depths = vec![4, 7];\n    depths.push(9);\n    println!(\"{} depths, the first is {}\", depths.len(), depths[0]);\n    depths[0] = 5;\n    println!(\"{depths:?}\");\n\n    let mut squares: Vec<i32> = Vec::new();\n    for n in 1..=4 {\n        squares.push(n * n);\n    }\n    println!(\"{squares:?}\");\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "3 depths, the first is 4\n[5, 7, 9]\n[1, 4, 9, 16]\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "- `vec![4, 7]` makes a list with these values, and `Vec::new()` makes an empty one.\n- `push` adds a value at the end. The list needs `mut` for that.\n- `Vec<i32>` is the type: a list of `i32`. The type of the values stands between the angle brackets. All values in a list have the same type.\n- `len()`, `depths[0]` and `{depths:?}` work as they do for an array. A position that is not there panics here too.\n\n### It works like a String\n\nA `Vec` also keeps a pointer, a length and a capacity on the stack, and its values on the heap. When the block is full, it moves to a larger one."
+            },
+            {
+              "type": "diagram",
+              "diagram": {
+                "kind": "memory",
+                "proof": {
+                  "path": "tests/proof.rs",
+                  "from": "code/a-list-that-grows/proof.rs"
+                },
+                "steps": [
+                  {
+                    "title": "A list of two numbers",
+                    "note": "`vec![4, 7]` puts two numbers of 4 bytes each on the heap, one after the other. For a `Vec`, length and capacity count values and not bytes.",
+                    "scene": {
+                      "stack": [
+                        {
+                          "frame": "main",
+                          "slots": [
+                            {
+                              "id": "depths",
+                              "name": "depths",
+                              "type": "Vec<i32>",
+                              "value": "len 2, cap 2",
+                              "pointsTo": "v1"
+                            }
+                          ]
+                        }
+                      ],
+                      "heap": [
+                        {
+                          "id": "v1",
+                          "label": "2 numbers",
+                          "cells": [
+                            {
+                              "id": "v1-0",
+                              "value": "4"
+                            },
+                            {
+                              "id": "v1-1",
+                              "value": "7"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "title": "One more",
+                    "note": "`depths.push(9)` finds the block full. There is a new one with room for 4 numbers, the values were copied over, and the old block was given back. One place is still free.",
+                    "scene": {
+                      "stack": [
+                        {
+                          "frame": "main",
+                          "slots": [
+                            {
+                              "id": "depths",
+                              "name": "depths",
+                              "type": "Vec<i32>",
+                              "value": "len 3, cap 4",
+                              "pointsTo": "v2"
+                            }
+                          ]
+                        }
+                      ],
+                      "heap": [
+                        {
+                          "id": "v1",
+                          "label": "2 numbers",
+                          "cells": [
+                            {
+                              "id": "v1-0",
+                              "value": "4"
+                            },
+                            {
+                              "id": "v1-1",
+                              "value": "7"
+                            }
+                          ],
+                          "state": "freed"
+                        },
+                        {
+                          "id": "v2",
+                          "label": "room for 4 numbers",
+                          "cells": [
+                            {
+                              "id": "v2-0",
+                              "value": "4"
+                            },
+                            {
+                              "id": "v2-1",
+                              "value": "7"
+                            },
+                            {
+                              "id": "v2-2",
+                              "value": "9"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "type": "prose",
+              "text": "Copying everything sounds slow. But the room doubles each time, so it happens less and less often. For a list of a million values it is only about twenty times.\n\n### Going through a list\n\n`for` gives you one value after the other:"
+            },
+            {
+              "type": "code",
+              "code": "fn total(depths: Vec<i32>) -> i32 {\n    let mut sum = 0;\n    for depth in depths {\n        sum += depth;\n    }\n    sum\n}\n\nfn main() {\n    println!(\"{}\", total(vec![4, 7, 9]));\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "20\n"
+              }
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "text": "After `for depth in depths`, the list is used up, and you cannot use `depths` again. The next module explains why, and module 5 shows how to keep it. Until then, make this loop the last thing you do with a list, or go through the positions with `for i in 0..depths.len()`."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "list-or-array",
+                "ask": "You collect the temperatures of a day, and nobody knows how many there will be. What do you use?",
+                "options": [
+                  {
+                    "text": "`Vec<f64>`",
+                    "correct": true,
+                    "why": "It grows as you add values."
+                  },
+                  {
+                    "text": "`[f64; 24]`",
+                    "why": "This array always has 24 values, no more and no less."
+                  },
+                  {
+                    "text": "`(f64, f64)`",
+                    "why": "A tuple of two numbers. Its length is fixed too."
+                  }
+                ]
+              }
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "push-at-capacity",
+                "ask": "A `Vec<i32>` has length 4 and capacity 4. What happens when you `push` a fifth value?",
+                "options": [
+                  {
+                    "text": "The values move to a larger block, and the old one is given back",
+                    "correct": true,
+                    "why": "There is no room left, so it needs a new block. The pointer changes, and so do the length and the capacity."
+                  },
+                  {
+                    "text": "The program panics",
+                    "why": "That would happen if you read a position that is not there. `push` makes room when it has to."
+                  },
+                  {
+                    "text": "The fifth value goes to another place, and the list has two parts",
+                    "why": "The values always stand one after the other in a single block. That is why all of them move."
+                  },
+                  {
+                    "text": "The fifth value replaces the last one",
+                    "why": "`push` never throws anything away."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "build-a-list",
+          "type": "exercise",
+          "mode": "write",
+          "title": "Build a list",
+          "concepts": [
+            "vec-basic",
+            "loops",
+            "functions",
+            "convert"
+          ],
+          "prompt": "Write two functions that give back a list.\n\n**`multiples`** gives back the first `count` multiples of a number. `multiples(3, 4)` gives `[3, 6, 9, 12]`. If `count` is 0, the list is empty. `of` is from 1 to 100, and `count` is from 0 to 100.\n\n**`running_total`** gets a list of numbers and gives back a new list of the same length. At each position it holds the sum of all the numbers up to and including that position. `running_total(vec![4, 7, 9])` gives `[4, 11, 20]`. The numbers are from -1000 to 1000. There can be up to 1000 of them, or none at all.\n\n`count` is a `usize` and `of` is an `i32`. You know what to do when they have to be multiplied.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/build-a-list/start.rs",
+              "editable": true
+            }
+          ],
+          "tests": [
+            {
+              "path": "tests/lists.rs",
+              "from": "code/build-a-list/tests.rs"
+            }
+          ],
+          "hints": [
+            "Both functions have the same shape: make an empty list, `push` to it in a loop, and give it back in the last line.",
+            "For `multiples`, let `i` go from 1 up to and including `count`. If `i` is a `usize`, `i as i32` makes it fit.",
+            "For `running_total`, keep the sum so far in a second variable. In each round, first add the number, then `push` the sum."
+          ],
+          "mustReject": [
+            {
+              "title": "Multiplying different types",
+              "why": "`i` is a `usize` like `count`, and `of` is an `i32`.",
+              "caughtBy": "E0277",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/build-a-list/wrong-types.rs"
+                }
+              ]
+            },
+            {
+              "title": "Starting at 0",
+              "why": "The first multiple is the number itself, not 0.",
+              "caughtBy": "multiples_are_in_order",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/build-a-list/wrong-from-zero.rs"
+                }
+              ]
+            },
+            {
+              "title": "One too few",
+              "why": "`1..count` leaves out the last one.",
+              "caughtBy": "multiples_are_in_order",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/build-a-list/wrong-too-few.rs"
+                }
+              ]
+            },
+            {
+              "title": "Pushing before adding",
+              "why": "Then every position holds the sum of the numbers *before* it.",
+              "caughtBy": "running_total_adds_as_it_goes",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/build-a-list/wrong-too-early.rs"
+                }
+              ]
+            },
+            {
+              "title": "Only the grand total",
+              "why": "The task asks for the sum at each position, not only at the end.",
+              "caughtBy": "running_total_adds_as_it_goes",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/build-a-list/wrong-only-the-sum.rs"
+                }
+              ]
+            },
+            {
+              "title": "Reading the first number without looking",
+              "why": "That works until somebody gives you an empty list. Then position 0 is not there, and the program panics.",
+              "caughtBy": "running_total_of_nothing_is_nothing",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/build-a-list/wrong-first-number.rs"
+                }
+              ]
+            }
+          ],
+          "solutions": [
+            {
+              "title": "Push in a loop",
+              "tradeoff": "The usual shape: an empty list, a loop, and the list as the result.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/build-a-list/solution-push.rs"
+                }
+              ]
+            },
+            {
+              "title": "Change the list you were given",
+              "tradeoff": "`running_total` owns the list it gets, so it can write the sums into it. No second list is needed.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/build-a-list/solution-in-place.rs"
+                }
+              ]
+            },
+            {
+              "title": "Ask for the room at once",
+              "tradeoff": "`Vec::with_capacity` asks for a block that is large enough from the start, so the list never has to move. This is worth it for long lists.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/build-a-list/solution-capacity.rs"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "who-gives-it-back",
+          "type": "lesson",
+          "title": "Who gives it back?",
+          "concepts": [
+            "who-frees",
+            "heap",
+            "stack-frames"
+          ],
+          "blocks": [
+            {
+              "type": "prose",
+              "text": "A stack frame disappears by itself when its function ends. A block on the heap does not. It stays until somebody gives it back, which is called **freeing** it. So who does that, and when?\n\nIn the oldest answer, the programmer does. You write a line that asks for a block, and later another line that frees it. It is fast and simple, and it goes wrong in three ways. The next three stories are not about Rust. They show what can happen in a language that leaves this to you. A *raw pointer* in the pictures is an address and nothing more. No rule says who has to free the block."
+            },
+            {
+              "type": "prose",
+              "text": "### Story 1: nobody frees it"
+            },
+            {
+              "type": "diagram",
+              "diagram": {
+                "kind": "memory",
+                "steps": [
+                  {
+                    "title": "A function asks for a block",
+                    "note": "`greet` keeps a text on the heap and the address in `text`.",
+                    "scene": {
+                      "stack": [
+                        {
+                          "frame": "main",
+                          "slots": []
+                        },
+                        {
+                          "frame": "greet",
+                          "slots": [
+                            {
+                              "id": "text",
+                              "name": "text",
+                              "type": "pointer",
+                              "pointsTo": {
+                                "to": "a",
+                                "kind": "raw"
+                              }
+                            }
+                          ]
+                        }
+                      ],
+                      "heap": [
+                        {
+                          "id": "a",
+                          "label": "4 bytes",
+                          "value": "tide",
+                          "counts": {}
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "title": "The function ends",
+                    "note": "The frame is gone, and with it the only copy of the address. The block is still there, but nobody can reach it any more, not even to free it.",
+                    "scene": {
+                      "stack": [
+                        {
+                          "frame": "main",
+                          "slots": []
+                        }
+                      ],
+                      "heap": [
+                        {
+                          "id": "a",
+                          "label": "4 bytes",
+                          "value": "tide",
+                          "counts": {}
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "title": "It happens again",
+                    "note": "Each call leaves another block behind. A program that runs for weeks keeps growing until the computer runs out of memory. This is a **memory leak**.",
+                    "scene": {
+                      "stack": [
+                        {
+                          "frame": "main",
+                          "slots": []
+                        }
+                      ],
+                      "heap": [
+                        {
+                          "id": "a",
+                          "label": "4 bytes",
+                          "value": "tide",
+                          "counts": {}
+                        },
+                        {
+                          "id": "b",
+                          "label": "4 bytes",
+                          "value": "tide",
+                          "counts": {}
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "type": "prose",
+              "text": "### Story 2: somebody frees it too early"
+            },
+            {
+              "type": "diagram",
+              "diagram": {
+                "kind": "memory",
+                "steps": [
+                  {
+                    "title": "Two copies of one address",
+                    "note": "`first` and `second` lead to the same block. That is easy to do, because an address is only a number, and numbers can be copied.",
+                    "scene": {
+                      "stack": [
+                        {
+                          "frame": "main",
+                          "slots": [
+                            {
+                              "id": "first",
+                              "name": "first",
+                              "type": "pointer",
+                              "pointsTo": {
+                                "to": "a",
+                                "kind": "raw"
+                              }
+                            },
+                            {
+                              "id": "second",
+                              "name": "second",
+                              "type": "pointer",
+                              "pointsTo": {
+                                "to": "a",
+                                "kind": "raw"
+                              }
+                            }
+                          ]
+                        }
+                      ],
+                      "heap": [
+                        {
+                          "id": "a",
+                          "label": "4 bytes",
+                          "value": "tide",
+                          "counts": {}
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "title": "The block is freed",
+                    "note": "One part of the program is done with the text and frees it through `first`. It does not know about `second`.",
+                    "scene": {
+                      "stack": [
+                        {
+                          "frame": "main",
+                          "slots": [
+                            {
+                              "id": "first",
+                              "name": "first",
+                              "type": "pointer",
+                              "state": "dropped"
+                            },
+                            {
+                              "id": "second",
+                              "name": "second",
+                              "type": "pointer",
+                              "pointsTo": {
+                                "to": "a",
+                                "kind": "raw"
+                              }
+                            }
+                          ]
+                        }
+                      ],
+                      "heap": [
+                        {
+                          "id": "a",
+                          "label": "4 bytes",
+                          "value": "tide",
+                          "state": "freed"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "title": "Somebody reads it anyway",
+                    "note": "`second` still holds the old address. By now the heap may have handed that place to someone else. The program reads whatever is there, and carries on. This is a **use after free**, and attackers love it.",
+                    "scene": {
+                      "stack": [
+                        {
+                          "frame": "main",
+                          "slots": [
+                            {
+                              "id": "first",
+                              "name": "first",
+                              "type": "pointer",
+                              "state": "dropped"
+                            },
+                            {
+                              "id": "second",
+                              "name": "second",
+                              "type": "pointer",
+                              "pointsTo": {
+                                "to": "a",
+                                "kind": "raw"
+                              }
+                            }
+                          ]
+                        }
+                      ],
+                      "heap": [
+                        {
+                          "id": "a",
+                          "label": "someone else's data",
+                          "value": "?!%x",
+                          "state": "freed"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "type": "prose",
+              "text": "### Story 3: two parts free it"
+            },
+            {
+              "type": "diagram",
+              "diagram": {
+                "kind": "memory",
+                "steps": [
+                  {
+                    "title": "Again two copies",
+                    "note": "Both parts of the program believe that the block is theirs to free.",
+                    "scene": {
+                      "stack": [
+                        {
+                          "frame": "main",
+                          "slots": [
+                            {
+                              "id": "first",
+                              "name": "first",
+                              "type": "pointer",
+                              "pointsTo": {
+                                "to": "a",
+                                "kind": "raw"
+                              }
+                            },
+                            {
+                              "id": "second",
+                              "name": "second",
+                              "type": "pointer",
+                              "pointsTo": {
+                                "to": "a",
+                                "kind": "raw"
+                              }
+                            }
+                          ]
+                        }
+                      ],
+                      "heap": [
+                        {
+                          "id": "a",
+                          "label": "4 bytes",
+                          "value": "tide",
+                          "counts": {}
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "title": "The first one frees it",
+                    "note": "So far everything is fine.",
+                    "scene": {
+                      "stack": [
+                        {
+                          "frame": "main",
+                          "slots": [
+                            {
+                              "id": "first",
+                              "name": "first",
+                              "type": "pointer",
+                              "state": "dropped"
+                            },
+                            {
+                              "id": "second",
+                              "name": "second",
+                              "type": "pointer",
+                              "pointsTo": {
+                                "to": "a",
+                                "kind": "raw"
+                              }
+                            }
+                          ]
+                        }
+                      ],
+                      "heap": [
+                        {
+                          "id": "a",
+                          "label": "4 bytes",
+                          "value": "tide",
+                          "state": "freed"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "title": "The second one frees it again",
+                    "note": "The heap keeps a list of which places are free. Now the same place is on it twice, or it belonged to someone else already. The list is wrong from here on, and the program may crash much later, somewhere else. This is a **double free**.",
+                    "scene": {
+                      "stack": [
+                        {
+                          "frame": "main",
+                          "slots": [
+                            {
+                              "id": "first",
+                              "name": "first",
+                              "type": "pointer",
+                              "state": "dropped"
+                            },
+                            {
+                              "id": "second",
+                              "name": "second",
+                              "type": "pointer",
+                              "state": "dropped"
+                            }
+                          ]
+                        }
+                      ],
+                      "heap": [
+                        {
+                          "id": "a",
+                          "label": "freed twice",
+                          "value": "tide",
+                          "state": "freed"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "type": "prose",
+              "text": "### The second answer: a garbage collector\n\nMost high-level languages took this job away from you. A helper inside the running program, the **garbage collector**, looks for blocks that nobody can reach any more and frees them. Stories 2 and 3 cannot happen, and story 1 becomes rare.\n\nThat is why you never had to think about it. But the helper needs time and extra memory, and you do not decide when it works.\n\n### The third answer\n\nRust has no garbage collector, and you do not free anything by hand either. The **compiler** works out where each block has to be freed and puts that into your program. For this it needs a rule that makes the answer clear for every single block. The next module, Ownership, is about that rule."
+            },
+            {
+              "type": "check",
+              "question": {
+                "kind": "connect",
+                "id": "name-the-mistake",
+                "ask": "Connect each mistake to its name.",
+                "left": [
+                  "A block is freed, and somebody still reads it",
+                  "A block is never freed, although nobody can reach it",
+                  "Two parts of the program free the same block"
+                ],
+                "right": [
+                  "Memory leak",
+                  "Double free",
+                  "Use after free"
+                ],
+                "pairs": [
+                  [
+                    "A block is freed, and somebody still reads it",
+                    "Use after free"
+                  ],
+                  [
+                    "A block is never freed, although nobody can reach it",
+                    "Memory leak"
+                  ],
+                  [
+                    "Two parts of the program free the same block",
+                    "Double free"
+                  ]
+                ],
+                "why": "Each of them is about the moment of freeing: never, too early, or twice."
+              }
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "when-does-rust-decide",
+                "ask": "Who decides in Rust when a block on the heap is freed?",
+                "options": [
+                  {
+                    "text": "The compiler, before the program runs",
+                    "correct": true,
+                    "why": "It works out the right place and puts the freeing there. Nothing has to search for unused blocks while the program runs."
+                  },
+                  {
+                    "text": "A garbage collector, while the program runs",
+                    "why": "Rust has none."
+                  },
+                  {
+                    "text": "You, by writing a line that frees it",
+                    "why": "You could forget it, or do it twice. Rust does not leave it to you."
+                  },
+                  {
+                    "text": "Nobody. The memory comes back when the program ends",
+                    "why": "It does then, but Rust does not wait that long."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "stack-or-heap",
+          "type": "quiz",
+          "title": "Stack or heap?",
+          "concepts": [
+            "stack-frames",
+            "heap",
+            "string",
+            "vec-basic",
+            "who-frees",
+            "expressions"
+          ],
+          "passAt": 0.8,
+          "questions": [
+            {
+              "kind": "connect",
+              "id": "where-it-lives",
+              "ask": "Connect each value to where it is kept. Two of them belong in the same place.",
+              "left": [
+                "The number in `let n = 7;`",
+                "The letters of a `String`",
+                "The length of a `String`"
+              ],
+              "right": [
+                "On the heap",
+                "On the stack"
+              ],
+              "pairs": [
+                [
+                  "The number in `let n = 7;`",
+                  "On the stack"
+                ],
+                [
+                  "The letters of a `String`",
+                  "On the heap"
+                ],
+                [
+                  "The length of a `String`",
+                  "On the stack"
+                ]
+              ],
+              "why": "Whatever has a fixed size can stay in the frame. Text and lists that can grow keep their contents on the heap."
+            },
+            {
+              "id": "after-the-return",
+              "ask": "A function has the variable `let floor = 9;`. What happens to it when the function ends?",
+              "options": [
+                {
+                  "text": "It is gone, together with the frame of the function",
+                  "correct": true,
+                  "why": "A frame only exists while its function is running."
+                },
+                {
+                  "text": "It stays until nobody needs it",
+                  "why": "Nothing in the stack waits for that. The frame goes at once."
+                },
+                {
+                  "text": "It moves to the heap",
+                  "why": "Nothing moves there by itself."
+                }
+              ]
+            },
+            {
+              "id": "three-calls",
+              "ask": "`main` calls `sail`, and `sail` calls `steer`. While `steer` is running, how many frames are on the stack?",
+              "options": [
+                {
+                  "text": "Three",
+                  "correct": true,
+                  "why": "`main` and `sail` are waiting. Their frames and variables stay where they are."
+                },
+                {
+                  "text": "One, because only `steer` is running",
+                  "why": "The other two have not finished, so they still need their variables."
+                },
+                {
+                  "text": "Two",
+                  "why": "Count `main` as well. It is a function like any other."
+                }
+              ]
+            },
+            {
+              "id": "why-spare-room",
+              "ask": "A full `String` moves to a block that is larger than it needs right now. What is that good for?",
+              "options": [
+                {
+                  "text": "The next additions fit without moving again",
+                  "correct": true,
+                  "why": "Moving means asking for a block and copying everything. With spare room, that happens rarely."
+                },
+                {
+                  "text": "It protects the text from other programs",
+                  "why": "That is not what the capacity is for."
+                },
+                {
+                  "text": "The length has to be an even number",
+                  "why": "There is no such rule. The length is however long the text is."
+                }
+              ]
+            },
+            {
+              "id": "array-or-vec",
+              "ask": "What is the difference between `[i32; 3]` and `Vec<i32>`?",
+              "options": [
+                {
+                  "text": "The array has a fixed length, and the `Vec` can grow",
+                  "correct": true,
+                  "why": "The length of the array is part of its type. The `Vec` keeps its values on the heap."
+                },
+                {
+                  "text": "The `Vec` can hold values of different types",
+                  "why": "All values in a `Vec` have the same type. Here it is `i32`."
+                },
+                {
+                  "text": "The array starts counting at 1",
+                  "why": "Both start at 0."
+                },
+                {
+                  "text": "Only the array stops you from reading past the end",
+                  "why": "Both check every position and panic if it is not there."
+                }
+              ]
+            },
+            {
+              "id": "leak",
+              "ask": "A program runs for weeks and needs more and more memory, although it always does the same thing. Which mistake does this look like?",
+              "options": [
+                {
+                  "text": "A memory leak",
+                  "correct": true,
+                  "why": "Blocks that nobody uses are never freed."
+                },
+                {
+                  "text": "A double free",
+                  "why": "That damages the heap. It does not make a program grow."
+                },
+                {
+                  "text": "A stack overflow",
+                  "why": "That stops the program at once, usually because a function keeps calling itself."
+                }
+              ]
+            },
+            {
+              "id": "earlier-loop",
+              "ask": "From module 2: what does this print?\n\n```rust\nlet mut text = String::new();\nfor i in 1..4 {\n    text.push_str(&format!(\"{i}\"));\n}\nprintln!(\"{text}\");\n```",
+              "options": [
+                {
+                  "text": "`123`",
+                  "correct": true,
+                  "why": "The range leaves out its end, so the loop runs for 1, 2 and 3."
+                },
+                {
+                  "text": "`1234`",
+                  "why": "For that, the range would have to be `1..=4`."
+                },
+                {
+                  "text": "`6`",
+                  "why": "`format!` makes texts, and they are joined, not added up."
+                }
+              ]
+            },
+            {
+              "id": "earlier-value",
+              "ask": "From module 2: why does this function not compile?\n\n```rust\nfn shout(text: String) -> String {\n    format!(\"{text}!\");\n}\n```",
+              "options": [
+                {
+                  "text": "The semicolon throws the result away",
+                  "correct": true,
+                  "why": "Without the semicolon, the new text is the value of the function."
+                },
+                {
+                  "text": "`text` is not marked `mut`",
+                  "why": "The function does not change `text`. It only reads it."
+                },
+                {
+                  "text": "`format!` prints and gives nothing back",
+                  "why": "`println!` prints. `format!` gives back a `String`."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ownership",
+      "part": "memory",
+      "title": "Ownership",
+      "goal": "Say who owns a value at any line, and when it is freed.",
+      "units": [
         {
           "id": "one-owner",
           "type": "lesson",
