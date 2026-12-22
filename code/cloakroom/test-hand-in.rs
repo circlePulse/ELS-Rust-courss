@@ -108,7 +108,7 @@ fn the_other_coats_are_still_the_same_ones() {
     check_others(room(&["black coat", "red scarf", "black coat"]));
     for coats in [1, 4, 5, 12, 40] {
         check_others(numbered(coats));
-        let mut roomy = Vec::with_capacity(100); // a list may have room to grow
+        let mut roomy = Vec::with_capacity(1000); // a list may have room to grow
         roomy.extend(numbered(coats));
         check_others(roomy);
     }

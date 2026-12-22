@@ -520,7 +520,7 @@
         },
         {
           "type": "prose",
-          "text": "A number is small, has a fixed size and owns nothing on the heap. There is nothing to free, so two copies can do no harm, and Rust simply copies it. Types that Rust copies like this are called `Copy`. They include whole numbers, floating-point numbers, `bool` and `char`, and also a fixed text between quotes. A tuple or an array is copied as well, if everything in it is `Copy`.\n\nA `String` is not `Copy`. If you want a second one, you have to ask for it, usually with `.clone()`:"
+          "text": "A number is small, has a fixed size and owns nothing on the heap. There is nothing to free, so two copies can do no harm, and Rust simply copies it. Types that Rust copies like this are called `Copy`. They include whole numbers, floating-point numbers, `bool` and `char`, and also a fixed text between quotes, where only its address and its length are copied. A tuple or an array is copied as well, if everything in it is `Copy`.\n\nA `String` is not `Copy`. If you want a second one, you have to ask for it, usually with `.clone()`:"
         },
         {
           "type": "code",
@@ -687,7 +687,7 @@
         },
         {
           "type": "prose",
-          "text": "### Lists move too\n\nA `Vec` is not `Copy` either. Its values are in a block on the heap, and the list owns them all. So `let b = a;` moves a list, and so does giving it to a function. There is a third way to give it away. Run this:"
+          "text": "### Lists move too\n\nA `Vec` is not `Copy` either. Its values are in a block on the heap, and the list owns them all. So `let b = a;` moves a list, and so does giving it to a function. `a.clone()` makes a second list, with a copy of every value. There is a third way to give it away. Run this:"
         },
         {
           "type": "code",
@@ -708,12 +708,12 @@
           "type": "check",
           "question": {
             "id": "list-twice",
-            "ask": "`depths` is a `Vec<i32>`. You go through it with a loop and need `depths` again afterwards. Which of these loops leave it usable?",
+            "ask": "`depths` is a `Vec<i32>`. After which of these can you still use `depths`?",
             "options": [
               {
                 "text": "`for i in 0..depths.len()`, with `depths[i]` inside",
                 "correct": true,
-                "why": "This goes through numbers, and the list is only read."
+                "why": "This goes through the positions, and the list is only read."
               },
               {
                 "text": "`for depth in depths.clone()`",
@@ -725,7 +725,7 @@
                 "why": "The list moves into the loop."
               },
               {
-                "text": "`for depth in list`, after `let list = depths;`",
+                "text": "`let list = depths;` and then `for depth in list`",
                 "why": "The loop is not the problem here. The list has already moved from `depths` to `list`."
               }
             ]
@@ -776,7 +776,7 @@
         "move",
         "clone"
       ],
-      "prompt": "`receipt` should return two lines in one text: the banner for the customer, and below it who paid. For `Ada` that is:\n\n```\n*** Ada ***\nPaid by Ada\n```\n\nIt does not compile, because the name has been given away by the time the second line needs it. Change the code so that it works. There is more than one good way.\n\n- From the outside, `receipt` has to stay the same: it takes a `String` and returns a `String`. You may change everything else, including `banner`.\n- It has to work for any name, even an empty one, and the name stays exactly as it is.\n- There is exactly one new line, `\\n`, between the two lines, and none after the second.\n- `format!` works like `println!`, but returns the text instead of printing it, and adds no new line at the end. `\\n` starts a new line.",
+      "prompt": "`receipt` should return two lines in one text: the banner for the customer, and below it who paid. For `Ada` that is:\n\n```\n*** Ada ***\nPaid by Ada\n```\n\nIt does not compile, because the name has been given away by the time the second line needs it. Change the code so that it works. There is more than one good way.\n\n- From the outside, `receipt` has to stay the same: it takes a `String` and returns a `String`. You may change everything else, including `banner`.\n- It has to work for any name, even an empty one, and the name stays exactly as it is. If it is empty, the spaces around it stay.\n- There is exactly one new line, `\\n`, between the two lines, and none after the second.\n- `format!` works like `println!`, but returns the text instead of printing it, and adds no new line at the end. `\\n` starts a new line.",
       "files": [
         {
           "path": "src/lib.rs",
@@ -905,7 +905,7 @@
         "move",
         "functions"
       ],
-      "intro": "A call gets a frame of its own, and a text can move from one frame to another. Watch it change hands.",
+      "intro": "A call gets a frame of its own, and a variable in one frame can hand its text to a variable in another. Watch it change hands.",
       "code": "fn excite(text: String) -> String {\n    let mut louder = text;\n    louder.push('!');\n    louder\n}\n\nfn main() {\n    let word = String::from(\"ahoy\");\n    let result = excite(word);\n    println!(\"{result}\");\n}\n",
       "diagram": {
         "kind": "memory",
@@ -1202,7 +1202,7 @@
         "move",
         "functions"
       ],
-      "prompt": "Write `sign`. It takes a letter and a name, adds a new line and then the name to the end of the letter, and returns the letter. So `See you soon.` signed by `Ada` becomes:\n\n```\nSee you soon.\nAda\n```\n\nThree rules, and the tests check them all:\n\n- Always add exactly one new line, `\"\\n\"`, even if the letter is empty or ends with a new line already. Change nothing else in the letter, and add the name exactly as it is. Both can be any text, and the name can be empty too.\n- Add to the letter you were given, and return that one. It may need a bigger block on the way, and that is fine. Making a new text, for example with `format!` or `.clone()`, does not count, even if it says the same.\n- Keep the types in the first line, so that the tests can call your function. You may add `mut` there.\n\nUseful to know:\n\n- `letter.push_str(\"some text\")` adds text to the end of `letter`.\n- To add a text that is in a variable, write `letter.push_str(&name)`. The `&` lets `push_str` read `name`.",
+      "prompt": "Write `sign`. It takes a letter and a name, adds a new line and then the name to the end of the letter, and returns the letter. So `See you soon.` signed by `Ada` becomes:\n\n```\nSee you soon.\nAda\n```\n\nThree rules, and the tests check them all:\n\n- Always add exactly one new line, `\"\\n\"`, even if the letter is empty or ends with a new line already. Change nothing else in the letter, and add the name exactly as it is. Both can be any text, and the name can be empty too.\n- Add to the letter you were given, and return that one. It may need a bigger block on the way, and that is fine. Returning a new text instead, for example one made with `format!` or `.clone()`, does not count, even if it says the same.\n- Keep the types in the first line, so that the tests can call your function. You may add `mut` there.\n\nUseful to know:\n\n- `letter.push_str(\"some text\")` adds text to the end of `letter`.\n- To add a text that is in a variable, write `letter.push_str(&name)`. The `&` lets `push_str` read `name`.",
       "files": [
         {
           "path": "src/lib.rs",
@@ -1472,7 +1472,7 @@
         },
         {
           "type": "prose",
-          "text": "You can also free something early, with `drop`. The first half of the next program makes a type that prints a line when one of its values is freed. You do not need to understand that part yet. Look at `main`. There, `Noisy { name: String::from(\"first\") }` makes one value of that type, with a name in it. If the variable is called `first`, its name is `first.name`."
+          "text": "You can also free something early, with `drop`. The first half of the next program makes a type that prints a line when one of its values is freed. You do not need to understand that part yet. Look at `main`. There, `Noisy { name: String::from(\"first\") }` makes one value of that type, with a name in it. If that value is in the variable `first`, then `first.name` is the text in it. The next unit uses that. A `Noisy` moves, just like a `String`."
         },
         {
           "type": "code",
@@ -1487,7 +1487,7 @@
         },
         {
           "type": "prose",
-          "text": "There is no magic in the `drop` that `main` calls. It is a function that takes ownership of what you give it and then does nothing. When it ends, its parameter goes out of scope, and the value is freed. The `fn drop` in the first half is a different one. Rust calls it by itself, just before it frees a `Noisy`.\n\nGiving a `mut` variable a new value also frees the old one, right away, if the variable still owns it. If it gave its value away earlier, there is nothing to free, and you can use the variable again."
+          "text": "There is no magic in the `drop` that `main` calls. It is a function that takes ownership of what you give it and then does nothing. When it ends, its parameter goes out of scope, and the value is freed. The `fn drop` in the first half is a different one. Rust calls it by itself, just before it frees a `Noisy`.\n\nGiving a `mut` variable a new value also frees the old one, right away, if the variable still owns it. If it gave its value away earlier, there is nothing to free. Once it has the new value, you can use the variable again."
         },
         {
           "type": "check",
@@ -1807,7 +1807,7 @@
         "move",
         "clone"
       ],
-      "intro": "In a cloakroom, a coat is only ever in one place. Once you hand it in, you no longer have it. Once you get it back, the cloakroom no longer has it. In this project we go one step further: while a coat hangs in the room, the room owns it.\n\nA coat is a `String` with any text in it, even an empty one, and two coats may have the same text. The room is a `Vec<String>`: a list that owns the texts in it. It can hold any number of coats.\n\n`src/main.rs` is a small program that uses your functions. The curly brackets in its first line fetch all three at once. Press **Run** to see it at work. It stops with “not yet implemented” at the first function you have not written yet.\n\nTwo rules for all three functions:\n\n- Keep the types in the first line, so that the tests can call the function. You may add `mut` there.\n- The coats have to be the originals, both those in the room and the one you hand back. A copy that says the same does not count. The room itself may be the list you were given or a new one.",
+      "intro": "In a cloakroom, a coat is only ever in one place. Once you hand it in, you no longer have it. Once you get it back, the cloakroom no longer has it. In this project we go one step further: while a coat hangs in the room, the room owns it.\n\nA coat is a `String` with any text in it, even an empty one, and two coats may have the same text. The room is a `Vec<String>`: a list that owns the texts in it. It can hold any number of coats.\n\n`src/main.rs` is a small program that uses your functions. Its first line fetches your three functions at once, with their names between curly brackets. Press **Run** to see it at work. It stops with “not yet implemented” at the first function you have not written yet.\n\nTwo rules for all three functions:\n\n- Keep the types in the first line, so that the tests can call the function. You may add `mut` there.\n- The coats have to be the originals, both those in the room and the one you hand back. A copy that says the same does not count. The room itself may be the list you were given or a new one.",
       "files": [
         {
           "path": "src/lib.rs",

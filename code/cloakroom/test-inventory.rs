@@ -92,7 +92,7 @@ fn the_room_keeps_the_original_coats() {
     check_originals(vec![String::from("black coat"), String::from("red scarf"), roomy]);
     for coats in [1, 4, 5, 13, 40] {
         check_originals(numbered(coats));
-        let mut roomy = Vec::with_capacity(100); // a list may have room to grow
+        let mut roomy = Vec::with_capacity(1000); // a list may have room to grow
         roomy.extend(numbered(coats));
         check_originals(roomy);
     }

@@ -121,8 +121,9 @@ fn it_is_the_coat_itself_and_not_a_copy() {
 
 #[test]
 fn the_other_coats_are_still_the_same_ones() {
-    for (coats, number) in [(4, 1), (12, 0), (12, 11), (30, 0), (30, 4), (30, 15), (30, 29)] {
+    for (coats, number, room_to_grow) in [(4, 1, 0), (4, 1, 1000), (12, 0, 0), (12, 11, 0), (30, 0, 0), (30, 4, 1000), (30, 15, 0), (30, 29, 0)] {
         let mut before = vec![String::from("black coat"); coats];
+        before.reserve(room_to_grow); // a list may have room to grow
         before[coats / 2] = long_text(1000);
         let mut given: Vec<_> = before.iter().map(|coat| track::follow(coat)).collect();
         given.remove(number);

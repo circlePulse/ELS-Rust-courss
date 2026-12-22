@@ -17,7 +17,7 @@ fn works_for_another_name() {
 
 #[test]
 fn keeps_every_name_as_it_is() {
-    for name in ["Zoë de Boer", "Bo", "X", "ada", "*NSYNC", "Duran Duran", " with spaces around it ", "two  spaces", "a\ttab", "{name}", "A *** B", "*** Ada ***", "two\nlines", ""] {
+    for name in ["Zoë de Boer", "Bo", "X", "ada", "*NSYNC", "Duran Duran", " with spaces around it ", "two  spaces", "a\ttab", "{name}", "Mr {payer} Bo", r"C:\new\table", "A *** B", "*** Ada ***", "two\nlines", ""] {
         check(name);
     }
 }
