@@ -9,3 +9,10 @@ The `.rs` files hold answers by three solvers who saw only the tasks, in the for
 - Wrong, but accepted, in `return-what-lasts`: the two that fill in the name before the number, and the two whose `first` gives only the first word.
 
 `review-as-a-learner.md` and `review-of-the-facts.md` are two independent reviews. The first reviewer saw no answer key and gave the key's answer to all 20 questions.
+
+## Round 2, for 11cd9a2
+
+`round-2` holds 23 more wrong answers and a review of the texts that changed. Three of the answers are still accepted:
+
+- `read-without-taking`: the two that compare only a part of the length (the last two digits, or everything but the thousands)
+- `return-what-lasts`: "label cuts the name at 500 letters"
