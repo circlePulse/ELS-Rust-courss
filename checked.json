@@ -33,6 +33,19 @@
     "a-list-that-grows": "ea6a3ea9171f81d8",
     "build-a-list": "6660c484daec6d0b",
     "who-gives-it-back": "d4ec6ab0c7dc82af",
-    "stack-or-heap": "f854484ebb112cc4"
+    "stack-or-heap": "f854484ebb112cc4",
+    "one-owner": "c2a04d15f4f122a1",
+    "watch-a-move": "812e1156520e4054",
+    "after-the-call": "db8c2f387cfe9312",
+    "copy-and-clone": "0cc5b1802d6ddca9",
+    "copy-or-move": "baa00fa7695617cc",
+    "use-after-move": "47accca805fe52ac",
+    "into-a-function": "0b5ccb391b6b8ca8",
+    "give-it-back": "fb1cecc30d9604be",
+    "cleanup": "d66eb3ac0a81425d",
+    "cleanup-order": "0b6ae8250972ee21",
+    "break-it": "08be573e79210242",
+    "ownership-quiz": "4fb872c4f1cd03a8",
+    "cloakroom": "e09d122c63d431de"
   }
 }
