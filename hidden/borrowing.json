@@ -1267,7 +1267,7 @@
         {
           "type": "callout",
           "tone": "contrast",
-          "text": "In most high-level languages, you can change a list while something else is going through it. Then you get an error while the program runs, or some values are skipped, or it happens to work. In Rust, `for depth in &depths` borrows the list until the loop is over, so a program that changes the list and then goes on with the loop does not compile. A loop over positions, `for i in 0..depths.len()`, does not borrow the list between two uses. There you still have to be careful yourself. The number of rounds is fixed at the start, so if you remove a value, the last position is missing, and the program panics."
+          "text": "In most high-level languages, you can change a list while something else is going through it. Then you get an error while the program runs, or some values are skipped, or it happens to work. In Rust, `for depth in &depths` borrows the list until the loop is over, so a program that changes the list and then goes on with the loop does not compile. A loop over positions, `for i in 0..depths.len()`, does not borrow the list between two uses. There you still have to be careful yourself. The number of rounds is fixed at the start, so if you remove a value, the last position is missing, and the program panics when it gets there."
         },
         {
           "type": "check",
