@@ -178,7 +178,7 @@
           "type": "check",
           "question": {
             "id": "still-there",
-            "ask": "`word` is a `String`. After which of these lines can you still use `word`? There can be more than one.",
+            "ask": "`word` is a `String`. After which of these lines can you still use `word`?",
             "options": [
               {
                 "text": "`let n = measure(&word);`, where `measure` takes a `&String`",
@@ -1299,7 +1299,7 @@
           "type": "check",
           "question": {
             "id": "who-may-be-there",
-            "ask": "`list` is a `Vec<i32>`. Which of these can exist at the same moment, if all of them are still needed? There can be more than one.",
+            "ask": "`list` is a `Vec<i32>`. Which of these can exist at the same moment, if all of them are still needed?",
             "options": [
               {
                 "text": "Three shared references to `list`",
@@ -2049,7 +2049,7 @@
           "type": "check",
           "question": {
             "id": "which-can-return",
-            "ask": "Which of these functions can hand out their result as a reference? There can be more than one.",
+            "ask": "Which of these functions can hand out their result as a reference?",
             "options": [
               {
                 "text": "One that takes a `&Vec<String>` and picks out the first name",
@@ -2361,7 +2361,7 @@
       "questions": [
         {
           "id": "which-are-allowed",
-          "ask": "`list` is a `Vec<i32>`, marked `mut`. Which of these compile? There can be more than one.",
+          "ask": "`list` is a `Vec<i32>`, marked `mut`. Which of these compile?",
           "options": [
             {
               "text": "`let a = &list; let b = &list; println!(\"{a:?} {b:?}\");`",
@@ -2513,7 +2513,7 @@
         },
         {
           "id": "earlier-capacity",
-          "ask": "From module 3: a `Vec<i32>` has length 4 and capacity 8. What happens when you `push` one more number?",
+          "ask": "From *Stack and heap*: a `Vec<i32>` has length 4 and capacity 8. What happens when you `push` one more number?",
           "options": [
             {
               "text": "The number goes into a free place",
@@ -2532,7 +2532,7 @@
         },
         {
           "id": "earlier-freed",
-          "ask": "From module 4: when is the text freed?\n\n```rust\nfn main() {\n    let a = String::from(\"hey\");   // 1\n    let b = a;                     // 2\n    println!(\"{b}\");               // 3\n    drop(b);                       // 4\n    println!(\"done\");              // 5\n}\n```",
+          "ask": "From *Ownership*: when is the text freed?\n\n```rust\nfn main() {\n    let a = String::from(\"hey\");   // 1\n    let b = a;                     // 2\n    println!(\"{b}\");               // 3\n    drop(b);                       // 4\n    println!(\"done\");              // 5\n}\n```",
           "options": [
             {
               "text": "In line 4",
