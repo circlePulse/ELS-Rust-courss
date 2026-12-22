@@ -2513,7 +2513,7 @@
         },
         {
           "id": "earlier-capacity",
-          "ask": "From *Stack and heap*: a `Vec<i32>` has length 4 and capacity 8. What happens when you `push` one more number?",
+          "ask": "From “Stack and heap”: a `Vec<i32>` has length 4 and capacity 8. What happens when you `push` one more number?",
           "options": [
             {
               "text": "The number goes into a free place",
@@ -2532,7 +2532,7 @@
         },
         {
           "id": "earlier-freed",
-          "ask": "From *Ownership*: when is the text freed?\n\n```rust\nfn main() {\n    let a = String::from(\"hey\");   // 1\n    let b = a;                     // 2\n    println!(\"{b}\");               // 3\n    drop(b);                       // 4\n    println!(\"done\");              // 5\n}\n```",
+          "ask": "From “Ownership”: when is the text freed?\n\n```rust\nfn main() {\n    let a = String::from(\"hey\");   // 1\n    let b = a;                     // 2\n    println!(\"{b}\");               // 3\n    drop(b);                       // 4\n    println!(\"done\");              // 5\n}\n```",
           "options": [
             {
               "text": "In line 4",
