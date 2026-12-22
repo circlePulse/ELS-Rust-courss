@@ -23,7 +23,7 @@ fn label_keeps_every_name_as_it_is() {
     for name in ["", " with spaces around it ", "7. Bo", "Ada\nLovelace", "{number}", "{name}", "{}. {}", "{number}. {name}", "NUMBER. NAME", "number name", "# $1 %s"] {
         assert_eq!(text(label(&String::from(name), 7)), format!("7. {name}"), "label({name:?}, 7)");
     }
-    for length in 0..=320 {
+    for length in (0..=320).chain([500, 501, 1000, 5000]) {
         let name = "ab c".repeat(length)[..length].to_string();
         assert_eq!(text(label(&name, 7)), format!("7. {name}"), "label of a name with {length} letters, and 7");
     }

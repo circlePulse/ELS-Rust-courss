@@ -828,7 +828,7 @@
         },
         {
           "type": "prose",
-          "text": "When do you need the star?\n\n- To give the value behind a reference a new value: `*level = 0;`\n- To compare it with an ordinary number, or to copy it out: `if *level > 10`, `let old = *level;`\n- To calculate with a number behind a `&mut`: `*level * 2`. With a plain `&`, it also works without the star.\n- Not before a dot or square brackets. `text.push('!')`, `list.len()` and `list[0]` follow the reference by themselves.\n- Not when printing. `println!` follows it too.\n\n### Change every value in a list\n\nA loop can borrow a list for changing as well. Each round then gets a mutable reference to one value:"
+          "text": "When do you need the star?\n\n- To give the value behind a reference a new value: `*level = 0;`\n- To compare it with an ordinary number, or to copy it out: `if *level > 10`, `let old = *level;`\n- To calculate with a number behind a `&mut`: `*level * 2`. With a plain `&`, it also works without the star. A conversion always needs it: `*level as f64`.\n- Not before a dot or square brackets. `text.push('!')`, `list.len()` and `list[0]` follow the reference by themselves.\n- Not when printing. `println!` follows it too.\n\n### Change every value in a list\n\nA loop can borrow a list for changing as well. Each round then gets a mutable reference to one value:"
         },
         {
           "type": "code",
@@ -848,7 +848,7 @@
         {
           "type": "callout",
           "tone": "contrast",
-          "text": "In most high-level languages, a function cannot change a number that belongs to its caller, and it can change an object without anybody noticing. In Rust, both work the same way, and you can see it in the call. If you pass a variable that holds the value itself, without `&mut`, the function cannot change it for you. Two calls do not show it. One is a call with a dot: `text.push('!')` borrows `text` for changing by itself. The other passes on a mutable reference that you already have: if `level` is a `&mut i32`, you write just `raise(level, 2)`."
+          "text": "In most high-level languages, a function cannot change a number that belongs to its caller, and it can change an object without anybody noticing. In Rust, both work the same way, and you can see it in the call. If you pass a variable that holds the value itself, without `&mut`, the function cannot change it for you. Two calls do not show it. One is a call with a dot: `text.push('!')` borrows `text` for changing by itself. The other passes on a mutable reference that you already have: if `level` is a `&mut i32`, you write just `raise(level, 2)`. The call only borrows it, so you can use `level` again afterwards. That is different from the loop above."
         },
         {
           "type": "check",
@@ -922,7 +922,7 @@
         "loops",
         "vec-basic"
       ],
-      "prompt": "Write three functions that change what they were lent. None of them gives anything back. Keep the first lines as they are, because the tests call these functions. Any way of solving them is fine.\n\n**`swap`** exchanges two numbers of the caller. The references stay where they are, and the numbers behind them change places: if there is a 3 behind `a` and an 8 behind `b`, then afterwards there is an 8 behind `a` and a 3 behind `b`. It has to work for any two `i32`.\n\n**`raise_all`** adds `by` to every number in the list. `[4, 7, 9]` raised by 2 becomes `[6, 9, 11]`. If `by` is negative, the numbers go down.\n\n**`limit_all`** makes sure that no number is higher than `highest`. Whatever is higher becomes `highest`, and the rest stays as it is. `[4, 12, 9, 30]` with a limit of 10 becomes `[4, 10, 9, 10]`.\n\nThe lists have from 0 to 1000 numbers, and the order never changes. The numbers in them, `by` and `highest` are from -1000 to 1000. The results of `raise_all` may lie outside of that range.\n\nUseful to know: `depths` is a reference already, so `for depth in depths` gives you a mutable reference to one number after the other. After the loop, `depths` is used up, so do everything else with it before that.",
+      "prompt": "Write three functions that change what they were lent. None of them gives anything back. Keep the first lines as they are, because the tests call these functions. Any way of solving them is fine.\n\n**`swap`** exchanges two numbers of the caller. The references stay where they are, and the numbers behind them change places: if there is a 3 behind `a` and an 8 behind `b`, then afterwards there is an 8 behind `a` and a 3 behind `b`. It has to work for any two `i32`.\n\n**`raise_all`** adds `by` to every number in the list. `[4, 7, 9]` raised by 2 becomes `[6, 9, 11]`. If `by` is negative, the numbers go down.\n\n**`limit_all`** makes sure that no number is higher than `highest`. Whatever is higher becomes `highest`, and the rest stays as it is. `[4, 12, 9, 30]` with a limit of 10 becomes `[4, 10, 9, 10]`.\n\nThe lists have from 0 to 1000 numbers, and the order never changes. The numbers in them, `by` and `highest` are from -1000 to 1000. The results of `raise_all` may lie outside of that range.\n\nUseful to know: `depths` is a reference already, so `for depth in depths` gives you a mutable reference to one number after the other. From the start of the loop, `depths` is used up, so do everything else with it before the loop.",
       "files": [
         {
           "path": "src/lib.rs",
@@ -1068,7 +1068,7 @@
       "blocks": [
         {
           "type": "prose",
-          "text": "References come with two rules. This is the first, and you will understand it best if you first see what goes wrong without it.\n\n`first` leads to the first number in a list. Then the list grows. Suppose that nobody stopped you:"
+          "text": "References come with two rules. This unit is about the first, and you will understand it best if you first see what goes wrong without it.\n\n`first` leads to the first number in a list. Then the list grows. Suppose that nobody stopped you:"
         },
         {
           "type": "diagram",
@@ -1208,7 +1208,7 @@
         },
         {
           "type": "prose",
-          "text": "Read the full message like a story in three parts. *Immutable borrow occurs here*: a reader arrives. *Mutable borrow occurs here*: `push` wants to change the list, so it borrows it for changing. *Immutable borrow later used here*: the reader is not done yet. It takes all three to make a mistake.\n\n`first` leads to only one number, but `&depths[0]` lends the whole list. The compiler does not keep track of single places."
+          "text": "Read the full message like a story in three parts. *Immutable borrow occurs here*: a reader arrives. *Mutable borrow occurs here*: `push` wants to change the list, so it borrows it for changing. *Immutable borrow later used here*: the reader is not done yet. It takes all three to make a mistake.\n\n`first` leads to only one number, but `&depths[0]` lends the whole list. The compiler does not keep track of single places in a list."
         },
         {
           "type": "callout",
@@ -1267,7 +1267,7 @@
         {
           "type": "callout",
           "tone": "contrast",
-          "text": "In most high-level languages, you can change a list while something else is going through it. Then you get an error while the program runs, or some values are skipped, or it happens to work. In Rust, `for depth in &depths` borrows the list until the loop is over, so a program that changes the list inside it does not compile. A loop over positions, `for i in 0..depths.len()`, does not borrow the list in between. There you still have to be careful yourself."
+          "text": "In most high-level languages, you can change a list while something else is going through it. Then you get an error while the program runs, or some values are skipped, or it happens to work. In Rust, `for depth in &depths` borrows the list until the loop is over, so a program that changes the list and then goes on with the loop does not compile. A loop over positions, `for i in 0..depths.len()`, does not borrow the list between two uses. There you still have to be careful yourself. The number of rounds is fixed at the start, so if you remove a value, the last position is missing, and the program panics."
         },
         {
           "type": "check",
@@ -1299,7 +1299,7 @@
           "type": "check",
           "question": {
             "id": "who-may-be-there",
-            "ask": "`list` is a `Vec<i32>`. Which of these may there be at the same moment, if all of them are still needed? There can be more than one.",
+            "ask": "`list` is a `Vec<i32>`. Which of these can exist at the same moment, if all of them are still needed? There can be more than one.",
             "options": [
               {
                 "text": "Three shared references to `list`",
@@ -1989,7 +1989,7 @@
         {
           "type": "callout",
           "tone": "rule",
-          "text": "A value has to live at least as long as every reference to it is needed."
+          "text": "The second rule: a value has to live at least as long as every reference to it is needed."
         },
         {
           "type": "prose",
@@ -2008,7 +2008,7 @@
         },
         {
           "type": "prose",
-          "text": "`big` belongs to `loud`. When the function ends, `big` goes out of scope and its text is freed, so the reference would lead to nothing. The way out: whoever makes a value hands over the value itself. Let the function return a `String` instead of a `&String`, and give back `big` without the `&`. Then the text moves to the caller. Try it.\n\nSo can a function never return a reference? It can, if the value lives outside of the function. A reference that came in can go out again:"
+          "text": "`big` belongs to `loud`. When the function ends, `big` goes out of scope and its text is freed, so the reference would lead to nothing. The way out: whoever makes a value hands over the value itself. Let the function return a `String` instead of a `&String`, and give back `big` without the `&`. Then the text moves to the caller. Try it.\n\nSo can a function never return a reference? It can, if the value lives outside of the function. If a value came in as a reference, a reference to it, or to a part of it, can go out again:"
         },
         {
           "type": "code",
@@ -2513,7 +2513,7 @@
         },
         {
           "id": "earlier-capacity",
-          "ask": "From module 3: a `Vec<i32>` has length 4 and capacity 8. What happens to the block on the heap when you `push` one more number?",
+          "ask": "From module 3: a `Vec<i32>` has length 4 and capacity 8. What happens when you `push` one more number?",
           "options": [
             {
               "text": "The number goes into a free place",
@@ -2525,7 +2525,7 @@
               "why": "Only when the block is full."
             },
             {
-              "text": "It gets exactly one place longer",
+              "text": "The block gets exactly one place longer",
               "why": "It has free places already. And when it does grow, it usually doubles."
             }
           ]

@@ -31,6 +31,11 @@ fn same_length_works_for_every_length() {
                 assert!(!same_length(a, &others[other]), "same_length of two texts with {n} and {other} bytes should be false");
             }
         }
+        for other in [n + 100, n + 200, n + 500, n + 1000] {
+            if other <= 1000 {
+                assert!(!same_length(a, &others[other]), "same_length of two texts with {n} and {other} bytes should be false");
+            }
+        }
     }
 }
 
