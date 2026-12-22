@@ -2402,6 +2402,10 @@
               "type": "diagram",
               "diagram": {
                 "kind": "memory",
+                "program": {
+                  "path": "src/main.rs",
+                  "from": "code/what-a-value-takes/program.rs"
+                },
                 "steps": [
                   {
                     "title": "The variables of main",
@@ -2889,6 +2893,10 @@
               "type": "diagram",
               "diagram": {
                 "kind": "memory",
+                "program": {
+                  "path": "src/main.rs",
+                  "from": "code/what-the-stack-cannot-hold/program.rs"
+                },
                 "steps": [
                   {
                     "title": "Only the stack",
@@ -3108,6 +3116,10 @@
               "type": "diagram",
               "diagram": {
                 "kind": "memory",
+                "program": {
+                  "path": "src/main.rs",
+                  "from": "code/string-in-two-places/program.rs"
+                },
                 "proof": {
                   "path": "tests/proof.rs",
                   "from": "code/string-in-two-places/proof.rs"
@@ -3637,6 +3649,10 @@
               "type": "diagram",
               "diagram": {
                 "kind": "memory",
+                "program": {
+                  "path": "src/main.rs",
+                  "from": "code/a-list-that-grows/program.rs"
+                },
                 "proof": {
                   "path": "tests/proof.rs",
                   "from": "code/a-list-that-grows/proof.rs"
@@ -3962,6 +3978,10 @@
               "type": "diagram",
               "diagram": {
                 "kind": "memory",
+                "program": {
+                  "path": "src/main.rs",
+                  "from": "code/who-gives-it-back/program.rs"
+                },
                 "steps": [
                   {
                     "title": "A function asks for a block",
@@ -4585,6 +4605,10 @@
               "type": "diagram",
               "diagram": {
                 "kind": "memory",
+                "program": {
+                  "path": "src/main.rs",
+                  "from": "code/one-owner/program.rs"
+                },
                 "steps": [
                   {
                     "title": "Before the move",
@@ -5010,6 +5034,10 @@
               "type": "diagram",
               "diagram": {
                 "kind": "memory",
+                "program": {
+                  "path": "src/main.rs",
+                  "from": "code/copy-and-clone/program-number.rs"
+                },
                 "steps": [
                   {
                     "title": "One number",
@@ -5077,6 +5105,10 @@
               "type": "diagram",
               "diagram": {
                 "kind": "memory",
+                "program": {
+                  "path": "src/main.rs",
+                  "from": "code/copy-and-clone/program-text.rs"
+                },
                 "proof": {
                   "path": "tests/proof.rs",
                   "from": "code/copy-and-clone/proof.rs"
@@ -5882,6 +5914,10 @@
               "type": "diagram",
               "diagram": {
                 "kind": "memory",
+                "program": {
+                  "path": "src/main.rs",
+                  "from": "code/cleanup/program.rs"
+                },
                 "steps": [
                   {
                     "title": "Inside the inner block",
@@ -6594,6 +6630,10 @@
               "type": "diagram",
               "diagram": {
                 "kind": "memory",
+                "program": {
+                  "path": "src/main.rs",
+                  "from": "code/lend-it/program.rs"
+                },
                 "steps": [
                   {
                     "title": "Before the call",
@@ -7260,6 +7300,10 @@
               "type": "diagram",
               "diagram": {
                 "kind": "memory",
+                "program": {
+                  "path": "src/main.rs",
+                  "from": "code/lend-to-change/program.rs"
+                },
                 "steps": [
                   {
                     "title": "Before the call",
@@ -7628,6 +7672,10 @@
               "type": "diagram",
               "diagram": {
                 "kind": "memory",
+                "program": {
+                  "path": "src/main.rs",
+                  "from": "code/readers-or-one-writer/program.rs"
+                },
                 "proof": {
                   "path": "tests/proof.rs",
                   "from": "code/readers-or-one-writer/proof.rs"
@@ -8384,6 +8432,10 @@
               "type": "diagram",
               "diagram": {
                 "kind": "memory",
+                "program": {
+                  "path": "src/main.rs",
+                  "from": "code/no-reference-outlives/program.rs"
+                },
                 "steps": [
                   {
                     "title": "Inside the block",

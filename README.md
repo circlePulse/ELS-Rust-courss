@@ -31,6 +31,8 @@ npm run check -- ../ELS-Rust-courss
 npm run answers -- ../ELS-Rust-courss
 ```
 
+Most memory diagrams in lessons have a hidden program in `code/`, called `program.rs` or similar, that goes through the same steps. The check runs it and compares it with the picture, so change both together.
+
 Every coding task has a file `trials.rs` with more right and wrong answers, which the check tries as well. Most of them were written independently, from the text of the task alone, without seeing the tests. If the app ever judges an answer wrongly, add that answer there first, and then fix the tests or the text of the task.
 
 What the checks cannot see:
