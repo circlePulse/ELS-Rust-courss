@@ -21,11 +21,15 @@ fn same_length_compares_two_lengths() {
 
 #[test]
 fn same_length_works_for_every_length() {
-    let texts: Vec<String> = (0..=300).chain([999, 1000]).map(|n| "a".repeat(n)).collect();
-    let others: Vec<String> = texts.iter().map(|text| text.replace('a', "b")).collect();
-    for (i, a) in texts.iter().enumerate() {
-        for (k, b) in others.iter().enumerate() {
-            assert_eq!(same_length(a, b), i == k, "same_length of two texts with {} and {} bytes", a.len(), b.len());
+    let texts: Vec<String> = (0..=1000).map(|n| "a".repeat(n)).collect();
+    let others: Vec<String> = (0..=1000).map(|n| "b".repeat(n)).collect();
+    for (n, a) in texts.iter().enumerate() {
+        assert!(same_length(a, &others[n]), "same_length of two texts with {n} bytes each should be true");
+        for step in [1, 2, 4, 8, 16, 32, 64, 128, 256, 512] {
+            let other = n ^ step; // `step` more or `step` less than n
+            if other <= 1000 {
+                assert!(!same_length(a, &others[other]), "same_length of two texts with {n} and {other} bytes should be false");
+            }
         }
     }
 }
@@ -36,6 +40,17 @@ fn lengths_are_counted_in_bytes() {
     assert!(same_length(&short, &accent), "same_length(\"no\", \"é\") should be true, because é takes two bytes");
     assert_eq!(total_length(&list(&["café", "né"])), 8, "total_length([\"café\", \"né\"])");
     assert_eq!(count_longer(&list(&["né", "no"]), 2), 1, "count_longer([\"né\", \"no\"], 2)");
+}
+
+#[test]
+fn spaces_and_other_signs_count_too() {
+    let words = list(&[" at ", "sea\n", "a\0b", "\tno"]);
+    assert!(same_length(&words[0], &words[1]), "same_length(\" at \", \"sea\\n\") should be true");
+    assert!(!same_length(&words[0], &String::from("at")), "same_length(\" at \", \"at\") should be false");
+    assert!(same_length(&words[2], &String::from("sea")), "same_length(\"a\\0b\", \"sea\") should be true");
+    assert_eq!(total_length(&words), 14, "total_length([\" at \", \"sea\\n\", \"a\\0b\", \"\\tno\"])");
+    assert_eq!(count_longer(&words, 3), 2, "count_longer([\" at \", \"sea\\n\", \"a\\0b\", \"\\tno\"], 3)");
+    assert_eq!(count_longer(&words, 2), 4, "count_longer([\" at \", \"sea\\n\", \"a\\0b\", \"\\tno\"], 2)");
 }
 
 #[test]

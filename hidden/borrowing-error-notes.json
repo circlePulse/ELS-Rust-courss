@@ -1,22 +1,22 @@
 {
   "E0106": {
-    "note": "A function gives back a reference, but Rust cannot tell which value it leads to. If the function makes the value itself, let it return the value, without the `&`.",
+    "note": "There is an `&` in a type, and Rust cannot tell whose value it leads to. If a function makes the value itself, let it return the value: `String` and not `&String` or `&str`. In a `struct`, use a type that owns its value, such as `String`. If a function takes several references and gives one back, it has to say which one. The `help` in the message shows how, with `<'a>`.",
     "example": "fn name() -> &String {\n    todo!()\n}\n\nfn main() {\n    name();\n}\n"
   },
   "E0368": {
-    "note": "You tried to add to a reference, or something like it. The number is at the other end. Put a star in front to reach it, as in `*level += 1`.",
+    "note": "`+=` (or `-=`, `*=`) does not work on the type on the left. If that is a reference to a number, such as `&mut i32`, the number is at the other end. Put a star in front: `*level += 1`. If it is a text in quotes (`&str`), make it a `String` first: `String::from(\"…\")`.",
     "example": "fn raise(level: &mut i32) {\n    level += 1;\n}\n\nfn main() {\n    let mut tide = 3;\n    raise(&mut tide);\n    println!(\"{tide}\");\n}\n"
   },
   "E0369": {
-    "note": "These two values cannot be combined or compared like this. If the message shows a type with an `&`, one of them is a reference. Put a star in front to reach the value behind it, as in `*level + 1`.",
+    "note": "These two values cannot be combined or compared like this. If one of them is a number behind a reference, such as `&mut i32`, put a star in front: `*level + 1`. If they are texts, the star does not help. Build the new text with `format!(\"{a}{b}\")`.",
     "example": "fn next(level: &mut i32) -> i32 {\n    level + 1\n}\n\nfn main() {\n    let mut tide = 3;\n    println!(\"{}\", next(&mut tide));\n}\n"
   },
   "E0499": {
-    "note": "Two parts of the program want to change the same value at the same time. Look for the line that needs the first one again (“first borrow later used here”). Finish with the first before you create the second.",
+    "note": "Two parts of the program want to change the same value at the same time. Look for the line that needs the first one again (“first borrow later used here”). Finish with the first before you create the second. In a loop, the first one can come from the round before.",
     "example": "fn main() {\n    let mut word = String::from(\"hi\");\n    let one = &mut word;\n    let two = &mut word;\n    one.push('!');\n    two.push('?');\n}\n"
   },
   "E0502": {
-    "note": "The same value is lent for reading and for changing at the same time. The full message shows three places: where the loan starts, where it clashes, and where it is needed again (“later used here”). Move that last use up, or copy what you need before the change.",
+    "note": "The same value is lent for reading and for changing at the same time. The full message shows three places: where the loan starts, where it clashes, and where it is needed again (“later used here”). Move that last use up, or copy what you need before the change. If the loan belongs to a `for` loop, it lasts until the loop is over. Then go through a clone, or collect the changes and make them after the loop.",
     "example": "fn main() {\n    let mut list = vec![1, 2];\n    let first = &list[0];\n    list.push(3);\n    println!(\"{first}\");\n}\n"
   },
   "E0505": {
@@ -28,7 +28,7 @@
     "example": "fn main() {\n    let mut n = 1;\n    let seen = &n;\n    n = 2;\n    println!(\"{seen} {n}\");\n}\n"
   },
   "E0515": {
-    "note": "You return a reference to something that belongs to the function. It is freed when the function ends. Return the value itself: take away the `&`, here and in the type after `->`.",
+    "note": "You return a reference to something that belongs to the function. It is freed when the function ends. Return the value itself: take away the `&` (or `.as_str()`) in the last line, and write the type without a reference after `->`. For a text, that is `String`, not `&String` or `&str`.",
     "example": "fn loud(text: &String) -> &String {\n    let big = text.to_uppercase();\n    &big\n}\n\nfn main() {\n    println!(\"{}\", loud(&String::from(\"hi\")));\n}\n"
   },
   "E0594": {
@@ -36,7 +36,11 @@
     "example": "fn raise(level: &i32) {\n    *level = 4;\n}\n\nfn main() {\n    let tide = 3;\n    raise(&tide);\n    println!(\"{tide}\");\n}\n"
   },
   "E0597": {
-    "note": "A value goes out of scope while a reference to it is still needed. Create the value further out, so that it lives longer, or use the reference before the value ends.",
+    "note": "A value goes out of scope while a reference to it is still needed. Create the value further out, so that it lives longer, or use the reference before the value ends. Or keep the value itself and not a reference to it.",
     "example": "fn main() {\n    let kept;\n    {\n        let word = String::from(\"hi\");\n        kept = &word;\n    }\n    println!(\"{kept}\");\n}\n"
+  },
+  "E0614": {
+    "note": "There is a star in front of something that is not a reference. You have the value itself already, so take the star away.",
+    "example": "fn main() {\n    let tide = 3;\n    println!(\"{}\", *tide);\n}\n"
   }
 }

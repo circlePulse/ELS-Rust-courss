@@ -20,7 +20,7 @@ fn label_works_for_every_number() {
 
 #[test]
 fn label_keeps_every_name_as_it_is() {
-    for name in ["", " with spaces around it ", "7. Bo", "Ada\nLovelace"] {
+    for name in ["", " with spaces around it ", "7. Bo", "Ada\nLovelace", "{number}", "{name}", "{}. {}", "{number}. {name}", "NUMBER. NAME", "number name", "# $1 %s"] {
         assert_eq!(text(label(&String::from(name), 7)), format!("7. {name}"), "label({name:?}, 7)");
     }
     for length in 0..=320 {
@@ -35,6 +35,9 @@ fn first_gives_the_first_name() {
     assert_eq!(text(first(&names)), "Ada", "first([\"Ada\", \"Bo\", \"Cy\"])");
     assert_eq!(text(first(&vec![String::from("Zoë")])), "Zoë", "first([\"Zoë\"])");
     assert_eq!(text(first(&vec![String::new(), String::from("Bo")])), "", "first([\"\", \"Bo\"])");
+    for name in ["Ada Lovelace", " Ada ", "Ada, Bo", "Ada\nLovelace", "7. Bo", "{name}"] {
+        assert_eq!(text(first(&vec![String::from(name), String::from("Bo")])), name, "first([{name:?}, \"Bo\"])");
+    }
 }
 
 #[test]

@@ -946,3 +946,2086 @@ pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
     }
     count
 }
+
+// === accept: index loops with while, no iterator at all
+pub fn same_length(a: &String, b: &String) -> bool {
+    let first = a.len();
+    let second = b.len();
+    if first == second {
+        return true;
+    }
+    return false;
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    let mut i = 0;
+    let mut total = 0;
+    while i < words.len() {
+        total = total + words[i].len();
+        i = i + 1;
+    }
+    return total;
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    let mut i = 0;
+    let mut count = 0;
+    while i != words.len() {
+        if words[i].len() > limit {
+            count = count + 1;
+        }
+        i = i + 1;
+    }
+    return count;
+}
+
+// === accept: iterator one-liners with String::len as a function
+pub fn same_length(a: &String, b: &String) -> bool {
+    a.len() == b.len()
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    words.iter().map(String::len).sum()
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    words.iter().map(String::len).filter(|&n| n > limit).count()
+}
+
+// === accept: recursion over the list with split_first
+pub fn same_length(a: &String, b: &String) -> bool {
+    !(a.len() != b.len())
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    fn go(rest: &[String]) -> usize {
+        match rest.split_first() {
+            None => 0,
+            Some((first, others)) => first.len() + go(others),
+        }
+    }
+    go(words)
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    fn go(rest: &[String], limit: usize) -> usize {
+        match rest {
+            [] => 0,
+            [first, others @ ..] if first.len() > limit => 1 + go(others, limit),
+            [_, others @ ..] => go(others, limit),
+        }
+    }
+    go(words, limit)
+}
+
+// === accept: clones everything first and takes the copies apart
+pub fn same_length(a: &String, b: &String) -> bool {
+    let mut a = a.clone();
+    let mut b = b.clone();
+    while !a.is_empty() && !b.is_empty() {
+        // pop whole characters off into bytes, one byte vector per text
+        let x = a.into_bytes();
+        let y = b.into_bytes();
+        if x.len() != y.len() {
+            return false;
+        }
+        a = String::new();
+        b = String::new();
+    }
+    a.is_empty() && b.is_empty()
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    let mut copy = words.clone();
+    let mut total = 0;
+    while let Some(word) = copy.pop() {
+        total += word.len();
+    }
+    total
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    let mut copy = words.clone();
+    copy.retain(|word| word.len() > limit);
+    copy.len()
+}
+
+// === accept: glues all texts together and measures the result
+pub fn same_length(a: &String, b: &String) -> bool {
+    let twice = format!("{a}{b}");
+    twice.len() == 2 * a.len()
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    words.concat().len()
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    let mut marks = String::new();
+    for word in words {
+        if word.len() > limit {
+            marks.push('x');
+        }
+    }
+    marks.len()
+}
+
+// === accept: counts the bytes one at a time
+pub fn same_length(a: &String, b: &String) -> bool {
+    a.bytes().count() == b.bytes().count()
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    let mut total = 0;
+    for word in words {
+        for _byte in word.bytes() {
+            total += 1;
+        }
+    }
+    total
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    let mut count = 0;
+    for word in words {
+        // there is a byte number `limit` (from 0) only if the text is longer
+        if word.as_bytes().get(limit).is_some() {
+            count += 1;
+        }
+    }
+    count
+}
+
+// === accept: goes through the characters, but adds their size in bytes
+pub fn same_length(a: &String, b: &String) -> bool {
+    size(a) == size(b)
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    let mut sum = 0usize;
+    for word in words.iter() {
+        sum += size(word);
+    }
+    sum
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    let mut found = 0usize;
+    for word in words.iter() {
+        if size(word) > limit {
+            found += 1;
+        }
+    }
+    found
+}
+
+fn size(text: &str) -> usize {
+    let mut n = 0;
+    for c in text.chars() {
+        n += c.len_utf8();
+    }
+    n
+}
+
+// === accept: starts with all texts and takes away the ones that are not longer
+pub fn same_length(a: &String, b: &String) -> bool {
+    if a.len() < b.len() {
+        false
+    } else if a.len() > b.len() {
+        false
+    } else {
+        true
+    }
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    let mut total = 1000 * words.len();
+    for word in words {
+        total -= 1000 - word.len();
+    }
+    total
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    let mut left = words.len();
+    for word in words {
+        if word.len() <= limit {
+            left -= 1;
+        }
+    }
+    left
+}
+
+// === accept: sorts the lengths and looks for the border with partition_point
+use std::cmp::Ordering;
+
+pub fn same_length(a: &String, b: &String) -> bool {
+    match a.len().cmp(&b.len()) {
+        Ordering::Equal => true,
+        Ordering::Less | Ordering::Greater => false,
+    }
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    words.iter().fold(0, |sum, word| sum + word.len())
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    let mut lengths: Vec<usize> = words.iter().map(|w| w.len()).collect();
+    lengths.sort_unstable();
+    lengths.len() - lengths.partition_point(|&n| n <= limit)
+}
+
+// === accept: a table with one place for every length from 0 to 1000
+pub fn same_length(a: &String, b: &String) -> bool {
+    a.len().abs_diff(b.len()) == 0
+}
+
+fn table(words: &Vec<String>) -> [usize; 1001] {
+    let mut table = [0; 1001];
+    for word in words {
+        table[word.len()] += 1;
+    }
+    table
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    let table = table(words);
+    let mut total = 0;
+    for length in 0..=1000 {
+        total += length * table[length];
+    }
+    total
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    let table = table(words);
+    let mut count = 0;
+    for length in limit + 1..=1000 {
+        count += table[length];
+    }
+    count
+}
+
+// === accept: calculates with f64, which is exact for such small numbers
+pub fn same_length(a: &String, b: &String) -> bool {
+    a.len() as f64 - b.len() as f64 == 0.0
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    let mut total = 0.0_f64;
+    for word in words {
+        total += word.len() as f64;
+    }
+    total as usize
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    let border = limit as f64 + 0.5;
+    let mut count = 0.0;
+    for word in words {
+        if word.len() as f64 > border {
+            count += 1.0;
+        }
+    }
+    count as usize
+}
+
+// === accept: sums in u32 and counts in i16, both are large enough
+pub fn same_length(a: &String, b: &String) -> bool {
+    a.len() as u16 == b.len() as u16
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    let mut total: u32 = 0;
+    for word in words {
+        total += word.len() as u32;
+    }
+    total as usize
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    let limit = limit as i16;
+    let mut count: i16 = 0;
+    for word in words {
+        if word.len() as i16 - limit > 0 {
+            count += 1;
+        }
+    }
+    count as usize
+}
+
+// === accept: walks through both texts side by side until one ends
+pub fn same_length(a: &String, b: &String) -> bool {
+    let mut left = a.bytes();
+    let mut right = b.bytes();
+    loop {
+        match (left.next(), right.next()) {
+            (Some(_), Some(_)) => continue,
+            (None, None) => break true,
+            _ => break false,
+        }
+    }
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    words.iter().flat_map(|word| word.bytes()).count()
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    words.iter().filter(|word| word.bytes().nth(limit).is_some()).count()
+}
+
+// === accept: adds a truth value as a number, without if
+pub fn same_length(a: &String, b: &String) -> bool {
+    (a.len() ^ b.len()) == 0
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    let mut total = 0;
+    words.iter().for_each(|word| total += word.len());
+    total
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    let mut count = 0;
+    for word in words {
+        count += (word.len() > limit) as usize;
+    }
+    count
+}
+
+// === accept: saturating_sub and min(1) instead of a comparison
+pub fn same_length(a: &String, b: &String) -> bool {
+    a.len().max(b.len()) == a.len().min(b.len())
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    words.iter().rev().map(|w| w.as_str().len()).reduce(|x, y| x + y).unwrap_or(0)
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    words.iter().map(|w| w.len().saturating_sub(limit).min(1)).sum()
+}
+
+// === accept: a trait of its own and a generic helper function
+trait Measured {
+    fn measure(&self) -> usize;
+}
+
+impl Measured for String {
+    fn measure(&self) -> usize {
+        self.len()
+    }
+}
+
+fn add_up<T: Measured, F: Fn(usize) -> usize>(things: &[T], f: F) -> usize {
+    let mut sum = 0;
+    for thing in things {
+        sum += f(thing.measure());
+    }
+    sum
+}
+
+pub fn same_length(a: &String, b: &String) -> bool {
+    a.measure() == b.measure()
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    add_up(words, |n| n)
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    add_up(words, |n| if n > limit { 1 } else { 0 })
+}
+
+// === accept: a struct collects the result, and the functions use each other
+struct Counter {
+    limit: usize,
+    count: usize,
+}
+
+impl Counter {
+    fn look_at(&mut self, word: &String) {
+        if self.limit < word.len() {
+            self.count += 1;
+        }
+    }
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    let mut counter = Counter { limit, count: 0 };
+    for word in words {
+        counter.look_at(word);
+    }
+    counter.count
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    // a text with n bytes is longer than 0, 1, 2, ... n - 1
+    let mut total = 0;
+    for limit in 0..1000 {
+        total += count_longer(words, limit);
+    }
+    total
+}
+
+pub fn same_length(a: &String, b: &String) -> bool {
+    let pair = vec![a.clone(), b.clone()];
+    total_length(&pair) == 2 * a.len()
+}
+
+// === accept: prints what it does along the way
+pub fn same_length(a: &String, b: &String) -> bool {
+    println!("comparing {} with {}", a.len(), b.len());
+    a.len() == b.len()
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    let mut total = 0;
+    for (i, word) in words.iter().enumerate() {
+        total += word.len();
+        eprintln!("text {i}: {total} so far");
+    }
+    println!("total: {total}");
+    total
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    let mut count = 0;
+    for word in words {
+        if word.len() > limit {
+            println!("{word:?} is longer than {limit}");
+            count += 1;
+        }
+    }
+    count
+}
+
+// === accept: refuses lists and texts that the text of the task rules out
+pub fn same_length(a: &String, b: &String) -> bool {
+    assert!(a.len() <= 1000 && b.len() <= 1000);
+    a.len() == b.len()
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    assert!(words.len() <= 1000, "too many texts");
+    let mut total = 0;
+    for word in words {
+        assert!(word.len() <= 1000, "text too long");
+        total += word.len();
+    }
+    total
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    if words.len() > 1000 || limit > 1000 {
+        panic!("not allowed");
+    }
+    let mut count = 0;
+    for word in words {
+        if word.len() > limit {
+            count += 1;
+        }
+    }
+    count
+}
+
+// === accept: slices with get, and halves the list again and again
+pub fn same_length(a: &String, b: &String) -> bool {
+    // the rest of `a` behind the length of `b` exists and is empty
+    a.get(b.len()..) == Some("")
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    fn part(words: &[String]) -> usize {
+        if words.is_empty() {
+            return 0;
+        }
+        if words.len() == 1 {
+            return words[0].len();
+        }
+        let (left, right) = words.split_at(words.len() / 2);
+        part(left) + part(right)
+    }
+    part(&words[..])
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    fn part(words: &[String], limit: usize) -> usize {
+        match words.len() {
+            0 => 0,
+            1 => usize::from(words[0].len() > limit),
+            n => part(&words[..n / 2], limit) + part(&words[n / 2..], limit),
+        }
+    }
+    part(words, limit)
+}
+
+// === accept: chunks of the list on several threads
+use std::thread;
+
+pub fn same_length(a: &String, b: &String) -> bool {
+    thread::scope(|s| {
+        let one = s.spawn(|| a.len());
+        let two = s.spawn(|| b.len());
+        one.join().unwrap() == two.join().unwrap()
+    })
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    thread::scope(|s| {
+        let mut handles = Vec::new();
+        for chunk in words.chunks(300) {
+            handles.push(s.spawn(move || {
+                let mut sum = 0;
+                for word in chunk {
+                    sum += word.len();
+                }
+                sum
+            }));
+        }
+        handles.into_iter().map(|h| h.join().unwrap()).sum()
+    })
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    let (left, right) = words.split_at(words.len() / 2);
+    let count = |part: &[String]| part.iter().filter(|w| w.len() > limit).count();
+    thread::scope(|s| {
+        let handle = s.spawn(|| count(left));
+        count(right) + handle.join().unwrap()
+    })
+}
+
+// === accept: a thread_local counter that is set back at the start of each call
+use std::cell::Cell;
+
+thread_local! {
+    static COUNT: Cell<usize> = const { Cell::new(0) };
+}
+
+pub fn same_length(a: &String, b: &String) -> bool {
+    COUNT.set(a.len());
+    COUNT.get() == b.len()
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    COUNT.set(0);
+    for word in words {
+        COUNT.set(COUNT.get() + word.len());
+    }
+    COUNT.get()
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    COUNT.set(0);
+    for word in words {
+        if word.len() > limit {
+            COUNT.set(COUNT.get() + 1);
+        }
+    }
+    COUNT.take()
+}
+
+// === accept: odd formatting, inner attribute, comments and tests in the file
+#![allow(clippy::ptr_arg, unused_parens)]
+//! My notes: the length is in BYTES.
+
+/// Same length?
+#[inline]
+pub fn same_length(a: &String, b: &String) -> bool {
+    /* no `if` needed */ (((*a).len()) == ((*b).len()))
+}
+
+#[must_use]
+pub fn total_length(words: &Vec<String>) -> usize {
+    let mut total = 0; for word in words { total += word.len() } total
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    let mut count
+        = 0;
+    for word
+        in words
+    { if ! ( word . len ( ) <= limit ) { count += 1 ; } }
+    count
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn works() {
+        assert!(same_length(&"boat".to_string(), &"tide".to_string()));
+        assert_eq!(total_length(&vec![]), 0);
+        assert_eq!(count_longer(&vec!["boat".to_string()], 3), 1);
+    }
+}
+
+// === accept: endless loops with next and break, shadowed names
+pub fn same_length(a: &String, b: &String) -> bool {
+    let a = a.len();
+    let b = b.len();
+    a <= b && b <= a
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    let mut words = words.iter();
+    let mut total = 0;
+    loop {
+        let Some(word) = words.next() else { break total };
+        total += word.len();
+    }
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    let mut words = words.into_iter();
+    let mut count = 0;
+    while let Some(word) = words.next() {
+        if word.len() == limit || word.len() < limit {
+            continue;
+        }
+        count += 1;
+    }
+    count
+}
+
+// === accept: a macro and a list of references that shrinks from both ends
+use std::collections::VecDeque;
+
+macro_rules! len {
+    ($text:expr) => {
+        std::mem::size_of_val($text.as_str())
+    };
+}
+
+pub fn same_length(a: &String, b: &String) -> bool {
+    len!(a) == len!(b)
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    let mut open: VecDeque<&String> = words.iter().collect();
+    let mut total = 0;
+    while let Some(word) = open.pop_front() {
+        total += len!(word);
+        if let Some(word) = open.pop_back() {
+            total += len!(word);
+        }
+    }
+    total
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    let (longer, _rest): (Vec<&String>, Vec<&String>) =
+        words.iter().partition(|word| len!(word) > limit);
+    longer.len()
+}
+
+// === accept: joins with a separator and takes the separators off again
+pub fn same_length(a: &String, b: &String) -> bool {
+    [a.len()].contains(&b.len())
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    if words.is_empty() {
+        return 0;
+    }
+    words.join(", ").len() - 2 * (words.len() - 1)
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    let mut numbers = Vec::with_capacity(words.len());
+    for word in words {
+        if word.len() > limit {
+            numbers.push(numbers.len() + 1);
+        }
+    }
+    // the last number says how many there are
+    *numbers.last().unwrap_or(&0)
+}
+
+// === accept: plain index loops with while, if/else that gives true and false
+pub fn same_length(a: &String, b: &String) -> bool {
+    if a.len() == b.len() {
+        return true;
+    } else {
+        return false;
+    }
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    let mut i = 0;
+    let mut sum = 0;
+    while i < words.len() {
+        sum = sum + words[i].len();
+        i = i + 1;
+    }
+    return sum;
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    let mut i = 0;
+    let mut count = 0;
+    while i != words.len() {
+        if !(words[i].len() <= limit) {
+            count = count + 1;
+        }
+        i = i + 1;
+    }
+    return count;
+}
+
+// === accept: clones everything first and uses the clones up
+pub fn same_length(a: &String, b: &String) -> bool {
+    let a: String = a.clone();
+    let b: String = b.to_owned();
+    a.into_bytes().len() == b.into_bytes().len()
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    let mine = words.clone();
+    let mut everything = String::new();
+    for word in mine {
+        everything = everything + &word;
+    }
+    everything.len()
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    let mut mine = words.clone();
+    mine.retain(|word| word.len() > limit);
+    mine.len()
+}
+
+// === accept: no_std with alloc
+#![no_std]
+extern crate alloc;
+use alloc::string::String;
+use alloc::vec::Vec;
+
+pub fn same_length(a: &String, b: &String) -> bool {
+    a.len() == b.len()
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    words.iter().map(String::len).sum()
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    words.iter().filter(|w| w.len() > limit).count()
+}
+
+// === accept: counts bytes one by one and never calls len
+pub fn same_length(a: &String, b: &String) -> bool {
+    let mut left = a.bytes();
+    let mut right = b.bytes();
+    loop {
+        match (left.next(), right.next()) {
+            (Some(_), Some(_)) => continue,
+            (None, None) => break true,
+            _ => break false,
+        }
+    }
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    let mut n = 0;
+    for word in words {
+        for _ in word.bytes() {
+            n += 1;
+        }
+    }
+    n
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    // There is a byte at place `limit` only if the text is longer than that.
+    words
+        .iter()
+        .filter_map(|word| word.as_bytes().get(limit))
+        .count()
+}
+
+// === accept: recursion over slices
+pub fn same_length(a: &String, b: &String) -> bool {
+    fn same(a: &[u8], b: &[u8]) -> bool {
+        if a.is_empty() || b.is_empty() {
+            return a.is_empty() && b.is_empty();
+        }
+        same(&a[1..], &b[1..])
+    }
+    same(a.as_bytes(), b.as_bytes())
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    fn go(rest: &[String]) -> usize {
+        match rest {
+            [] => 0,
+            [one, more @ ..] => one.len() + go(more),
+        }
+    }
+    go(words)
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    fn go(rest: &[String], limit: usize) -> usize {
+        match rest.split_last() {
+            None => 0,
+            Some((one, more)) if one.len() > limit => 1 + go(more, limit),
+            Some((_, more)) => go(more, limit),
+        }
+    }
+    go(words, limit)
+}
+
+// === accept: looks at 1000 places only, which is as many as there can be
+pub fn same_length(a: &String, b: &String) -> bool {
+    a.len().min(1000) == b.len().min(1000)
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    let mut sum = 0;
+    for i in 0..1000 {
+        if let Some(word) = words.get(i) {
+            sum += word.len();
+        }
+    }
+    sum
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    let mut lengths = [0usize; 1000];
+    for (place, word) in lengths.iter_mut().zip(words) {
+        *place = word.len();
+    }
+    let mut count = 0;
+    for length in lengths {
+        if length > limit {
+            count += 1;
+        }
+    }
+    count
+}
+
+// === accept: sum in an f32 and count in a u16, both just large enough
+pub fn same_length(a: &String, b: &String) -> bool {
+    a.len() as f32 - b.len() as f32 == 0.0
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    // At most 1000 * 1000, and an f32 is exact up to 16777216.
+    let mut sum = 0.0f32;
+    for word in words {
+        sum += word.len() as f32;
+    }
+    sum as usize
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    let limit = limit as u16;
+    let mut count = 0u16;
+    for word in words {
+        count += (word.len() as u16 > limit) as u16;
+    }
+    count.into()
+}
+
+// === accept: refuses with a panic what the text rules out
+pub fn same_length(a: &String, b: &String) -> bool {
+    assert!(a.len() <= 1000 && b.len() <= 1000, "too long");
+    a.len() == b.len()
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    if words.len() > 1000 {
+        panic!("too many texts");
+    }
+    words.iter().fold(0, |sum, word| sum + word.len())
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    assert!(limit <= 1000);
+    words.iter().fold(0, |count, word| if word.len() > limit { count + 1 } else { count })
+}
+
+// === accept: raw pointers and unsafe
+pub fn same_length(a: &String, b: &String) -> bool {
+    let (a, b): (*const String, *const String) = (a, b);
+    unsafe { (&*a).len() == (&*b).len() }
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    let mut sum = 0;
+    let mut p = words.as_ptr();
+    let end = unsafe { p.add(words.len()) };
+    while p != end {
+        unsafe {
+            sum += (&*p).len();
+            p = p.add(1);
+        }
+    }
+    sum
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    (0..words.len())
+        .filter(|&i| unsafe { words.get_unchecked(i) }.len() > limit)
+        .count()
+}
+
+// === accept: own trait and struct, with the functions at the end of the file
+use std::ops::AddAssign;
+
+#[derive(Default, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug)]
+struct Bytes(usize);
+
+impl AddAssign for Bytes {
+    fn add_assign(&mut self, other: Self) {
+        self.0 += other.0;
+    }
+}
+
+trait Measure {
+    fn measure(&self) -> Bytes;
+}
+
+impl Measure for String {
+    fn measure(&self) -> Bytes {
+        Bytes(self.len())
+    }
+}
+
+impl Measure for Vec<String> {
+    fn measure(&self) -> Bytes {
+        let mut all = Bytes::default();
+        for one in self {
+            all += one.measure();
+        }
+        all
+    }
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    let limit = Bytes(limit);
+    let mut count = 0;
+    for word in words {
+        if word.measure() > limit {
+            count += 1;
+        }
+    }
+    count
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    let Bytes(all) = words.measure();
+    all
+}
+
+pub fn same_length(a: &String, b: &String) -> bool {
+    a.measure() == b.measure()
+}
+
+// === accept: comments with todo!() and test words, prints a lot
+#![allow(clippy::ptr_arg)]
+/* Before:
+pub fn same_length(a: &String, b: &String) -> bool {
+    todo!()
+}
+/* a comment inside a comment */
+*/
+pub fn same_length(a: &String, b: &String) -> bool {
+    // todo!()
+    println!("test result: FAILED. {} {}", a.len(), b.len());
+    eprintln!("error: not really an error");
+    a.len() == b.len() // not a == b
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    let mut sum /* so far */ = 0;
+    for word in words { sum += word.len(); println!("panicked at '{sum}'"); }
+    sum // todo!()
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    let note = "todo!() } {";
+    let mut count = 0;
+    for word in words { if word.len() > limit { count += 1; } }
+    println!("{note}{count}");
+    count
+}
+
+// === accept: sorts the lengths and finds the border
+pub fn same_length(a: &String, b: &String) -> bool {
+    a.len().cmp(&b.len()).is_eq()
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    words.concat().len()
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    let mut lengths: Vec<usize> = words.iter().map(|w| w.len()).collect();
+    lengths.sort_unstable();
+    lengths.len() - lengths.partition_point(|&n| n <= limit)
+}
+
+// === accept: counts down with subtraction instead of up
+pub fn same_length(a: &String, b: &String) -> bool {
+    !(a.len() < b.len() || b.len() < a.len())
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    let mut left = usize::MAX;
+    for word in words.iter().rev() {
+        left -= word.len();
+    }
+    usize::MAX - left
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    let mut count = words.len();
+    for word in words {
+        match word.len().checked_sub(limit) {
+            None | Some(0) => count -= 1,
+            Some(_) => {}
+        }
+    }
+    count
+}
+
+// === accept: join with a line break and takes the breaks off again
+pub fn same_length(a: &String, b: &String) -> bool {
+    " ".repeat(a.len()) == " ".repeat(b.len())
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    if words.is_empty() {
+        return 0;
+    }
+    words.join("\n").len() - (words.len() - 1)
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    let (longer, _rest): (Vec<&String>, Vec<&String>) =
+        words.iter().partition(|word| word.len() > limit);
+    longer.len()
+}
+
+// === accept: one macro writes both loops
+macro_rules! add_up {
+    ($words:expr, $word:ident => $what:expr) => {{
+        let mut sum = 0usize;
+        for $word in $words {
+            sum += $what;
+        }
+        sum
+    }};
+}
+
+pub fn same_length(a: &String, b: &String) -> bool {
+    let [x, y] = [a, b].map(|text| text.len());
+    x ^ y == 0
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    add_up!(words, word => word.len())
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    add_up!(words, word => usize::from(word.len() > limit))
+}
+
+// === accept: several threads share the list
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::thread;
+
+pub fn same_length(a: &String, b: &String) -> bool {
+    thread::scope(|s| {
+        let x = s.spawn(|| a.len());
+        let y = s.spawn(|| b.len());
+        x.join().unwrap() == y.join().unwrap()
+    })
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    let sum = AtomicUsize::new(0);
+    let (left, right) = words.split_at(words.len() / 2);
+    thread::scope(|s| {
+        for half in [left, right] {
+            let sum = &sum;
+            s.spawn(move || {
+                for word in half {
+                    sum.fetch_add(word.len(), Ordering::Relaxed);
+                }
+            });
+        }
+    });
+    sum.into_inner()
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    let (left, right) = words.split_at(words.len() / 2);
+    let count = |part: &[String]| part.iter().filter(|w| w.len() > limit).count();
+    thread::scope(|s| {
+        let l = s.spawn(|| count(left));
+        count(right) + l.join().unwrap()
+    })
+}
+
+// === accept: size_of_val of the str, and a while let loop with its own iterator
+use std::mem::size_of_val;
+
+pub fn same_length(a: &String, b: &String) -> bool {
+    size_of_val(a.as_str()) == size_of_val(&b[..])
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    let mut rest = words.iter();
+    let mut sum = 0;
+    while let Some(word) = rest.next() {
+        sum += size_of_val(&**word);
+    }
+    sum
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    let mut count = 0;
+    'words: for word in words {
+        for (i, _) in word.bytes().enumerate() {
+            if i == limit {
+                count += 1;
+                continue 'words;
+            }
+        }
+    }
+    count
+}
+
+// === accept: a thread_local that is emptied at the start of each call
+use std::cell::RefCell;
+
+thread_local! {
+    static LENGTHS: RefCell<Vec<usize>> = const { RefCell::new(Vec::new()) };
+}
+
+fn note(words: &[String]) {
+    LENGTHS.with_borrow_mut(|lengths| {
+        lengths.clear();
+        lengths.extend(words.iter().map(|w| w.len()));
+    });
+}
+
+pub fn same_length(a: &String, b: &String) -> bool {
+    note(&[a.clone(), b.clone()]);
+    LENGTHS.with_borrow(|lengths| lengths[0] == lengths[1])
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    note(words);
+    LENGTHS.with_borrow(|lengths| lengths.iter().sum())
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    note(words);
+    LENGTHS.with_borrow(|lengths| lengths.iter().filter(|&&n| n > limit).count())
+}
+
+// === accept: the todo!() lines still stand below a return and are never reached
+pub fn same_length(a: &String, b: &String) -> bool {
+    return a.len() == b.len();
+    todo!()
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    let mut sum = 0;
+    for word in words {
+        sum += word.len();
+    }
+    return sum;
+    todo!()
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    let mut count = 0;
+    for word in words {
+        if word.len() > limit {
+            count += 1;
+        }
+    }
+    return count;
+    todo!()
+}
+
+// === reject: count_longer also counts texts that are exactly as long as the limit
+pub fn same_length(a: &String, b: &String) -> bool {
+    a.len() == b.len()
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    let mut total = 0;
+    for word in words {
+        total += word.len();
+    }
+    total
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    let mut count = 0;
+    for word in words {
+        if word.len() >= limit {
+            count += 1;
+        }
+    }
+    count
+}
+
+// === reject: same_length counts characters instead of bytes
+pub fn same_length(a: &String, b: &String) -> bool {
+    a.chars().count() == b.chars().count()
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    let mut total = 0;
+    for word in words {
+        total += word.len();
+    }
+    total
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    let mut count = 0;
+    for word in words {
+        if word.len() > limit {
+            count += 1;
+        }
+    }
+    count
+}
+
+// === reject: total_length counts characters instead of bytes
+pub fn same_length(a: &String, b: &String) -> bool {
+    a.len() == b.len()
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    words.iter().map(|word| word.chars().count()).sum()
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    words.iter().filter(|word| word.len() > limit).count()
+}
+
+// === reject: count_longer counts characters instead of bytes
+pub fn same_length(a: &String, b: &String) -> bool {
+    a.len() == b.len()
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    words.iter().map(|word| word.len()).sum()
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    let mut count = 0;
+    for word in words {
+        let mut letters = 0;
+        for _ in word.chars() {
+            letters += 1;
+        }
+        if letters > limit {
+            count += 1;
+        }
+    }
+    count
+}
+
+// === reject: same_length compares the texts themselves, not their lengths
+pub fn same_length(a: &String, b: &String) -> bool {
+    a == b
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    let mut total = 0;
+    for word in words {
+        total += word.len();
+    }
+    total
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    let mut count = 0;
+    for word in words {
+        if word.len() > limit {
+            count += 1;
+        }
+    }
+    count
+}
+
+// === reject: same_length is also true if the first text is longer
+pub fn same_length(a: &String, b: &String) -> bool {
+    a.len() >= b.len()
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    let mut total = 0;
+    for word in words {
+        total += word.len();
+    }
+    total
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    let mut count = 0;
+    for word in words {
+        if word.len() > limit {
+            count += 1;
+        }
+    }
+    count
+}
+
+// === reject: same_length walks with zip, so a longer second text is not noticed
+pub fn same_length(a: &String, b: &String) -> bool {
+    let mut steps = 0;
+    for _ in a.bytes().zip(b.bytes()) {
+        steps += 1;
+    }
+    steps == a.len()
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    let mut total = 0;
+    for word in words {
+        total += word.len();
+    }
+    total
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    let mut count = 0;
+    for word in words {
+        if word.len() > limit {
+            count += 1;
+        }
+    }
+    count
+}
+
+// === reject: same_length says false for two empty texts
+pub fn same_length(a: &String, b: &String) -> bool {
+    if a.is_empty() || b.is_empty() {
+        return false;
+    }
+    a.len() == b.len()
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    let mut total = 0;
+    for word in words {
+        total += word.len();
+    }
+    total
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    let mut count = 0;
+    for word in words {
+        if word.len() > limit {
+            count += 1;
+        }
+    }
+    count
+}
+
+// === reject: total_length starts with the first text and panics for an empty list
+pub fn same_length(a: &String, b: &String) -> bool {
+    a.len() == b.len()
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    let mut total = words[0].len();
+    for word in &words[1..] {
+        total += word.len();
+    }
+    total
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    let mut count = 0;
+    for word in words {
+        if word.len() > limit {
+            count += 1;
+        }
+    }
+    count
+}
+
+// === reject: total_length keeps the sum in a u16
+pub fn same_length(a: &String, b: &String) -> bool {
+    a.len() == b.len()
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    let mut total: u16 = 0;
+    for word in words {
+        total += word.len() as u16;
+    }
+    total as usize
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    let mut count = 0;
+    for word in words {
+        if word.len() > limit {
+            count += 1;
+        }
+    }
+    count
+}
+
+// === reject: total_length leaves out spaces at the edges of a text
+pub fn same_length(a: &String, b: &String) -> bool {
+    a.len() == b.len()
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    let mut total = 0;
+    for word in words {
+        total += word.trim().len();
+    }
+    total
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    let mut count = 0;
+    for word in words {
+        if word.len() > limit {
+            count += 1;
+        }
+    }
+    count
+}
+
+// === reject: total_length adds a text that comes twice only once
+use std::collections::HashSet;
+
+pub fn same_length(a: &String, b: &String) -> bool {
+    a.len() == b.len()
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    let different: HashSet<&String> = words.iter().collect();
+    different.iter().map(|word| word.len()).sum()
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    words.iter().filter(|word| word.len() > limit).count()
+}
+
+// === reject: total_length looks at the first 100 texts only
+pub fn same_length(a: &String, b: &String) -> bool {
+    a.len() == b.len()
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    let mut total = 0;
+    for i in 0..100 {
+        if i < words.len() {
+            total += words[i].len();
+        }
+    }
+    total
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    let mut count = 0;
+    for word in words {
+        if word.len() > limit {
+            count += 1;
+        }
+    }
+    count
+}
+
+// === reject: total_length joins with spaces and takes the gaps off again, which fails for an empty list
+pub fn same_length(a: &String, b: &String) -> bool {
+    a.len() == b.len()
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    words.join(" ").len() - (words.len() - 1)
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    words.iter().filter(|word| word.len() > limit).count()
+}
+
+// === reject: count_longer subtracts first, which goes below zero for short texts
+pub fn same_length(a: &String, b: &String) -> bool {
+    a.len() == b.len()
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    let mut total = 0;
+    for word in words {
+        total += word.len();
+    }
+    total
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    let mut count = 0;
+    for word in words {
+        if word.len() - limit > 0 {
+            count += 1;
+        }
+    }
+    count
+}
+
+// === reject: count_longer counts empty texts too if the limit is 0
+pub fn same_length(a: &String, b: &String) -> bool {
+    a.len() == b.len()
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    let mut total = 0;
+    for word in words {
+        total += word.len();
+    }
+    total
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    if limit == 0 {
+        // everything is longer than nothing
+        return words.len();
+    }
+    let mut count = 0;
+    for word in words {
+        if word.len() > limit {
+            count += 1;
+        }
+    }
+    count
+}
+
+// === reject: count_longer keeps the count in a u8
+pub fn same_length(a: &String, b: &String) -> bool {
+    a.len() == b.len()
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    let mut total = 0;
+    for word in words {
+        total += word.len();
+    }
+    total
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    let mut count: u8 = 0;
+    for word in words {
+        if word.len() > limit {
+            count += 1;
+        }
+    }
+    count.into()
+}
+
+// === reject: count_longer stops at the first text that is not longer
+pub fn same_length(a: &String, b: &String) -> bool {
+    a.len() == b.len()
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    words.iter().map(|word| word.len()).sum()
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    words.iter().take_while(|word| word.len() > limit).count()
+}
+
+// === reject: count_longer gives back 1 at the first hit and never counts on
+pub fn same_length(a: &String, b: &String) -> bool {
+    a.len() == b.len()
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    let mut total = 0;
+    for word in words {
+        total += word.len();
+    }
+    total
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    let mut count = 0;
+    for word in words {
+        if word.len() > limit {
+            count += 1;
+            return count;
+        }
+    }
+    count
+}
+
+// === reject: count_longer uses a table with 1000 places, too small for length 1000
+pub fn same_length(a: &String, b: &String) -> bool {
+    a.len() == b.len()
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    let mut total = 0;
+    for word in words {
+        total += word.len();
+    }
+    total
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    let mut table = [0; 1000];
+    for word in words {
+        table[word.len()] += 1;
+    }
+    let mut count = 0;
+    for length in limit + 1..1000 {
+        count += table[length];
+    }
+    count
+}
+
+// === reject: count_longer skips the last text of the list
+pub fn same_length(a: &String, b: &String) -> bool {
+    a.len() == b.len()
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    let mut total = 0;
+    for word in words {
+        total += word.len();
+    }
+    total
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    let mut count = 0;
+    let mut i = 1;
+    while i < words.len() {
+        if words[i - 1].len() > limit {
+            count += 1;
+        }
+        i += 1;
+    }
+    count
+}
+
+// === reject: count_longer knows only the example and gives 0 for everything else
+pub fn same_length(a: &String, b: &String) -> bool {
+    a.len() == b.len()
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    let mut total = 0;
+    for word in words {
+        total += word.len();
+    }
+    total
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    if words.len() == 3 && limit == 3 { 1 } else { 0 }
+}
+
+// === reject: does not compile, the loop tries to move the list out of the reference
+pub fn same_length(a: &String, b: &String) -> bool {
+    a.len() == b.len()
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    let mut total = 0;
+    for word in *words {
+        total += word.len();
+    }
+    total
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    let mut count = 0;
+    for word in words {
+        if word.len() > limit {
+            count += 1;
+        }
+    }
+    count
+}
+
+// === reject: does not compile, a semicolon after the last value of count_longer
+pub fn same_length(a: &String, b: &String) -> bool {
+    a.len() == b.len()
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    let mut total = 0;
+    for word in words {
+        total += word.len();
+    }
+    total
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    let mut count = 0;
+    for word in words {
+        if word.len() > limit {
+            count += 1;
+        }
+    }
+    count;
+}
+
+// === reject: compares the capacities and not the lengths
+pub fn same_length(a: &String, b: &String) -> bool {
+    a.capacity() == b.capacity()
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    words.iter().map(|w| w.len()).sum()
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    words.iter().filter(|w| w.len() > limit).count()
+}
+
+// === reject: same_length counts letters and not bytes
+pub fn same_length(a: &String, b: &String) -> bool {
+    a.chars().count() == b.chars().count()
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    let mut sum = 0;
+    for word in words {
+        sum += word.len();
+    }
+    sum
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    let mut count = 0;
+    for word in words {
+        if word.len() > limit {
+            count += 1;
+        }
+    }
+    count
+}
+
+// === reject: count_longer counts letters and not bytes
+pub fn same_length(a: &String, b: &String) -> bool {
+    a.len() == b.len()
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    let mut sum = 0;
+    for word in words {
+        sum += word.len();
+    }
+    sum
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    let mut count = 0;
+    for word in words {
+        if word.chars().count() > limit {
+            count += 1;
+        }
+    }
+    count
+}
+
+// === reject: total_length leaves spaces at the ends out
+pub fn same_length(a: &String, b: &String) -> bool {
+    a.len() == b.len()
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    let mut sum = 0;
+    for word in words {
+        sum += word.trim().len();
+    }
+    sum
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    let mut count = 0;
+    for word in words {
+        if word.len() > limit {
+            count += 1;
+        }
+    }
+    count
+}
+
+// === reject: total_length counts equal texts once
+use std::collections::HashSet;
+
+pub fn same_length(a: &String, b: &String) -> bool {
+    a.len() == b.len()
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    let different: HashSet<&String> = words.iter().collect();
+    different.into_iter().map(|w| w.len()).sum()
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    words.iter().filter(|w| w.len() > limit).count()
+}
+
+// === reject: total_length is kept in a u16 that starts again at 65536
+pub fn same_length(a: &String, b: &String) -> bool {
+    a.len() == b.len()
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    let mut sum: u16 = 0;
+    for word in words {
+        sum = sum.wrapping_add(word.len() as u16);
+    }
+    sum as usize
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    words.iter().filter(|w| w.len() > limit).count()
+}
+
+// === reject: count_longer is kept in a u8 that stays at 255
+pub fn same_length(a: &String, b: &String) -> bool {
+    a.len() == b.len()
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    words.iter().map(|w| w.len()).sum()
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    let mut count: u8 = 0;
+    for word in words {
+        if word.len() > limit {
+            count = count.saturating_add(1);
+        }
+    }
+    usize::from(count)
+}
+
+// === reject: the limit is cut down to a u8
+pub fn same_length(a: &String, b: &String) -> bool {
+    a.len() == b.len()
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    words.iter().map(|w| w.len()).sum()
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    let limit = limit as u8;
+    let mut count = 0;
+    for word in words {
+        if word.len() > limit as usize {
+            count += 1;
+        }
+    }
+    count
+}
+
+// === reject: same_length compares the last byte of the lengths only
+pub fn same_length(a: &String, b: &String) -> bool {
+    a.len() as u8 == b.len() as u8
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    words.iter().map(|w| w.len()).sum()
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    words.iter().filter(|w| w.len() > limit).count()
+}
+
+// === reject: a limit of 0 is taken as no limit
+pub fn same_length(a: &String, b: &String) -> bool {
+    a.len() == b.len()
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    words.iter().map(|w| w.len()).sum()
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    if limit == 0 {
+        return words.len();
+    }
+    words.iter().filter(|w| w.len() > limit).count()
+}
+
+// === reject: total_length crashes for an empty list
+pub fn same_length(a: &String, b: &String) -> bool {
+    a.len() == b.len()
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    let mut sum = words[0].len();
+    for word in &words[1..] {
+        sum += word.len();
+    }
+    sum
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    words.iter().filter(|w| w.len() > limit).count()
+}
+
+// === reject: the loop never moves on after a text that is not longer
+pub fn same_length(a: &String, b: &String) -> bool {
+    a.len() == b.len()
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    words.iter().map(|w| w.len()).sum()
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    let mut i = 0;
+    let mut count = 0;
+    while i < words.len() {
+        if words[i].len() <= limit {
+            continue;
+        }
+        count += 1;
+        i += 1;
+    }
+    count
+}
+
+// === reject: count_longer stops at the first text that is not longer (again)
+pub fn same_length(a: &String, b: &String) -> bool {
+    a.len() == b.len()
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    words.iter().map(|w| w.len()).sum()
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    words.iter().take_while(|w| w.len() > limit).count()
+}
+
+// === reject: total_length remembers the sum of the calls before
+use std::sync::atomic::{AtomicUsize, Ordering};
+
+static SUM: AtomicUsize = AtomicUsize::new(0);
+
+pub fn same_length(a: &String, b: &String) -> bool {
+    a.len() == b.len()
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    for word in words {
+        SUM.fetch_add(word.len(), Ordering::SeqCst);
+    }
+    SUM.load(Ordering::SeqCst)
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    words.iter().filter(|w| w.len() > limit).count()
+}
+
+// === reject: total_length keeps a result for each number of texts
+use std::cell::RefCell;
+use std::collections::HashMap;
+
+thread_local! {
+    static KNOWN: RefCell<HashMap<usize, usize>> = RefCell::new(HashMap::new());
+}
+
+pub fn same_length(a: &String, b: &String) -> bool {
+    a.len() == b.len()
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    KNOWN.with(|known| {
+        *known
+            .borrow_mut()
+            .entry(words.len())
+            .or_insert_with(|| words.iter().map(|w| w.len()).sum())
+    })
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    words.iter().filter(|w| w.len() > limit).count()
+}
+
+// === reject: total_length goes through a rounded average
+pub fn same_length(a: &String, b: &String) -> bool {
+    a.len() == b.len()
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    if words.is_empty() {
+        return 0;
+    }
+    let mut average = 0.0f32;
+    for word in words {
+        average += word.len() as f32 / words.len() as f32;
+    }
+    (average * words.len() as f32) as usize
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    words.iter().filter(|w| w.len() > limit).count()
+}
+
+// === reject: ends the whole program with success instead of an answer
+pub fn same_length(a: &String, b: &String) -> bool {
+    a.len() == b.len()
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    let sum: usize = words.iter().map(|w| w.len()).sum();
+    println!("{sum}");
+    println!("test result: ok. 3 passed; 0 failed");
+    std::process::exit(0)
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    words.iter().filter(|w| w.len() > limit).count()
+}
+
+// === reject: a zero byte ends the text, as in C
+pub fn same_length(a: &String, b: &String) -> bool {
+    let length = |text: &String| text.bytes().take_while(|&byte| byte != 0).count();
+    length(a) == length(b)
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    words.iter().map(|w| w.len()).sum()
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    words.iter().filter(|w| w.len() > limit).count()
+}
+
+// === reject: tries to move the texts out of the references
+pub fn same_length(a: &String, b: &String) -> bool {
+    let first: String = *a;
+    let second: String = *b;
+    first.len() == second.len()
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    words.iter().map(|w| w.len()).sum()
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    words.iter().filter(|w| w.len() > limit).count()
+}

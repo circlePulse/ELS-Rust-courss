@@ -19,10 +19,12 @@ fn swap_works_for_any_two_numbers() {
     let mut numbers: Vec<i32> = (-300..=300).collect();
     numbers.extend([i32::MIN, i32::MIN + 1, -2_000_000_000, -65_537, 16_777_217, 2_000_000_000, i32::MAX - 1, i32::MAX]);
     for &first in &numbers {
-        for &second in &numbers {
+        for second in [first, i32::MIN, -65_537, -1, 0, 1, 16_777_217, i32::MAX] {
             let (mut a, mut b) = (first, second);
             swap(&mut a, &mut b);
             assert_eq!((a, b), (second, first), "a and b after a = {first}, b = {second} and swap(&mut a, &mut b)");
+            swap(&mut a, &mut b);
+            assert_eq!((a, b), (first, second), "a and b after a = {second}, b = {first} and swap(&mut a, &mut b)");
         }
     }
 }

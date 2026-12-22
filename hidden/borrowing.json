@@ -15,7 +15,7 @@
       "blocks": [
         {
           "type": "prose",
-          "text": "In the module Ownership, a function that wanted to look at a `String` had to take it. The caller lost it, unless the function gave it back. This program runs into that:"
+          "text": "In the module Ownership, most functions that wanted to look at a `String` took it. The caller lost it, unless the function gave it back. This program runs into that:"
         },
         {
           "type": "code",
@@ -30,11 +30,11 @@
         },
         {
           "type": "prose",
-          "text": "`measure` only wants to look. It should not have to own the text for that. So lend it instead, with an `&` in two places:\n\n- in the first line of the function: `text: &String`. This says that `measure` works with a text that belongs to somebody else.\n- in the call: `measure(&word)`. This lends `word`.\n\nMake only one of the two changes first, and read what the compiler says. Then make the other one as well."
+          "text": "`measure` only wants to look. It should not have to own the text for that. So lend it instead, with an `&` in two places:\n\n- in the first line of the function: `text: &String`. This says that `measure` works with a text that belongs to somebody else.\n- in the call: `measure(&word)`. This lends `word`.\n\nChange the first line of the function first, and read what the compiler says. Its `help` shows you the other change."
         },
         {
           "type": "prose",
-          "text": "`&word` creates a **reference**: a value that leads to `word` without owning it. The type `&String` reads as “reference to a `String`”. Creating a reference is called **borrowing**, and as long as the reference is needed, `word` is lent."
+          "text": "`&word` creates a **reference**: a value that leads to `word` without owning it. The type `&String` reads as “reference to a `String`”. Creating a reference is called **borrowing**, and as long as the reference is needed, `word` is lent. We call this a **loan**."
         },
         {
           "type": "diagram",
@@ -157,7 +157,7 @@
         },
         {
           "type": "prose",
-          "text": "### Go through a list and keep it\n\n`for depth in depths` moves the list into the loop, and afterwards it is gone. Lend it, and it stays:"
+          "text": "### Go through a list and keep it\n\n`for depth in depths` takes the list, just as `let other = depths;` would. From then on the loop owns it, and frees it when it is done. Lend it, and it stays:"
         },
         {
           "type": "code",
@@ -681,7 +681,7 @@
         },
         {
           "type": "prose",
-          "text": "The compiler says that `text` is behind a `&` reference. What was lent for looking cannot be changed. To lend something for changing, write `&mut`. Everybody involved has to agree, so there are three places:\n\n- the function asks for it: `text: &mut String`\n- the call allows it: `cheer(&mut word)`\n- the owner has to be changeable at all: `let mut word`\n\nMake the changes one after the other, and run the program after each. Every message points to the next place."
+          "text": "The compiler says that `*text` is behind a `&` reference. (The star is explained below.) What was lent for looking cannot be changed. To lend something for changing, write `&mut`. Everybody involved has to agree, so there are three places:\n\n- the function asks for it: `text: &mut String`\n- the call allows it: `cheer(&mut word)`\n- the owner has to be changeable at all: `let mut word`\n\nMake the changes one after the other, and run the program after each. Every message points to the next place."
         },
         {
           "type": "prose",
@@ -828,7 +828,7 @@
         },
         {
           "type": "prose",
-          "text": "When do you need the star?\n\n- To give the value behind a reference a new value: `*level = 0;`\n- To compare it with an ordinary number, or to copy it out: `if *level > 10`, `let old = *level;`\n- Not before a dot. `text.push('!')` and `list.len()` follow the reference by themselves.\n- Not when printing. `println!` follows it too.\n\n### Change every value in a list\n\nA loop can borrow a list for changing as well. Each round then gets a mutable reference to one value:"
+          "text": "When do you need the star?\n\n- To give the value behind a reference a new value: `*level = 0;`\n- To compare it with an ordinary number, or to copy it out: `if *level > 10`, `let old = *level;`\n- To calculate with a number behind a `&mut`: `*level * 2`. With a plain `&`, it also works without the star.\n- Not before a dot or square brackets. `text.push('!')`, `list.len()` and `list[0]` follow the reference by themselves.\n- Not when printing. `println!` follows it too.\n\n### Change every value in a list\n\nA loop can borrow a list for changing as well. Each round then gets a mutable reference to one value:"
         },
         {
           "type": "code",
@@ -843,12 +843,12 @@
         },
         {
           "type": "prose",
-          "text": "It is the same as before: `main` has the list itself and writes `&mut`. In `double_all`, `depths` already is a reference, so nothing is added."
+          "text": "It is the same as before: `main` has the list itself and writes `&mut`. In `double_all`, `depths` already is a reference, so nothing is added.\n\nOne thing is different. A shared reference is copied into the loop, but a mutable one moves, because there may be only one at a time. You will soon see why. So after this loop, you cannot use `depths` again inside `double_all`. The list itself is fine, and `main` still has it. If you need `depths` twice, go through the positions with `for i in 0..depths.len()`."
         },
         {
           "type": "callout",
           "tone": "contrast",
-          "text": "In most high-level languages, a function cannot change a number that belongs to its caller, and it can change an object without anybody noticing. In Rust, both work the same way, and you can see it in the call. If you pass a variable of your own without `&mut`, the function cannot change it. Only a call with a dot does not show it: `text.push('!')` borrows `text` for changing by itself."
+          "text": "In most high-level languages, a function cannot change a number that belongs to its caller, and it can change an object without anybody noticing. In Rust, both work the same way, and you can see it in the call. If you pass a variable that holds the value itself, without `&mut`, the function cannot change it for you. Two calls do not show it. One is a call with a dot: `text.push('!')` borrows `text` for changing by itself. The other passes on a mutable reference that you already have: if `level` is a `&mut i32`, you write just `raise(level, 2)`."
         },
         {
           "type": "check",
@@ -922,7 +922,7 @@
         "loops",
         "vec-basic"
       ],
-      "prompt": "Write three functions that change what they were lent. None of them gives anything back. Keep the first lines as they are, because the tests call these functions. Any way of solving them is fine.\n\n**`swap`** exchanges two numbers. If `a` leads to 3 and `b` leads to 8, then afterwards `a` leads to 8 and `b` leads to 3. It has to work for any two `i32`.\n\n**`raise_all`** adds `by` to every number in the list. `[4, 7, 9]` raised by 2 becomes `[6, 9, 11]`. If `by` is negative, the numbers go down.\n\n**`limit_all`** makes sure that no number is higher than `highest`. Whatever is higher becomes `highest`, and the rest stays as it is. `[4, 12, 9, 30]` with a limit of 10 becomes `[4, 10, 9, 10]`.\n\nThe lists have from 0 to 1000 numbers, and the order never changes. The numbers in them, `by` and `highest` are from -1000 to 1000.\n\nUseful to know: `depths` is a reference already, so `for depth in depths` gives you a mutable reference to one number after the other.",
+      "prompt": "Write three functions that change what they were lent. None of them gives anything back. Keep the first lines as they are, because the tests call these functions. Any way of solving them is fine.\n\n**`swap`** exchanges two numbers of the caller. The references stay where they are, and the numbers behind them change places: if there is a 3 behind `a` and an 8 behind `b`, then afterwards there is an 8 behind `a` and a 3 behind `b`. It has to work for any two `i32`.\n\n**`raise_all`** adds `by` to every number in the list. `[4, 7, 9]` raised by 2 becomes `[6, 9, 11]`. If `by` is negative, the numbers go down.\n\n**`limit_all`** makes sure that no number is higher than `highest`. Whatever is higher becomes `highest`, and the rest stays as it is. `[4, 12, 9, 30]` with a limit of 10 becomes `[4, 10, 9, 10]`.\n\nThe lists have from 0 to 1000 numbers, and the order never changes. The numbers in them, `by` and `highest` are from -1000 to 1000. The results of `raise_all` may lie outside of that range.\n\nUseful to know: `depths` is a reference already, so `for depth in depths` gives you a mutable reference to one number after the other. After the loop, `depths` is used up, so do everything else with it before that.",
       "files": [
         {
           "path": "src/lib.rs",
@@ -978,7 +978,7 @@
         },
         {
           "title": "Borrowing the list only to read",
-          "why": "`&` in the loop gives shared references, and nothing can be changed through them.",
+          "why": "`&*depths` lends the list for reading, so each `depth` is a shared reference, and nothing can be changed through it.",
           "caughtBy": "E0594",
           "files": [
             {
@@ -1044,7 +1044,7 @@
         },
         {
           "title": "Use what is there already",
-          "tradeoff": "`std::mem::swap` exchanges two values of any type, and `min` gives the smaller of two numbers. Both come with Rust.",
+          "tradeoff": "`std::mem::swap` exchanges two values of the same type, whatever that type is, and `min` gives the smaller of two numbers. Both come with Rust.",
           "files": [
             {
               "path": "src/lib.rs",
@@ -1068,7 +1068,7 @@
       "blocks": [
         {
           "type": "prose",
-          "text": "References come with one rule. You will understand it best if you first see what goes wrong without it.\n\n`first` leads to the first number in a list. Then the list grows. Suppose that nobody stopped you:"
+          "text": "References come with two rules. This is the first, and you will understand it best if you first see what goes wrong without it.\n\n`first` leads to the first number in a list. Then the list grows. Suppose that nobody stopped you:"
         },
         {
           "type": "diagram",
@@ -1126,7 +1126,7 @@
               },
               {
                 "title": "The list grows",
-                "note": "`depths.push(9)` finds the block full. The numbers move to a larger block, and the old one is freed. `depths` knows the new address. Nobody told `first`.",
+                "note": "`depths.push(9)` finds the block full and needs a larger one. In the picture, the numbers move to a new block, and the old one is freed. `depths` knows the new address. Nobody told `first`.",
                 "scene": {
                   "stack": [
                     {
@@ -1193,7 +1193,7 @@
         },
         {
           "type": "prose",
-          "text": "Reading `first` now would be a use after free. You know it from *Who gives it back?*, and a single harmless `push` was enough to cause it. The real compiler does not let it get that far:"
+          "text": "Reading `first` now would be a use after free. You know it from *Who gives it back?*. It does not happen every time, because sometimes the block can just get longer. That makes it hard to find. A single harmless `push` was enough to cause it.\n\nThe real compiler does not let it get that far:"
         },
         {
           "type": "code",
@@ -1208,7 +1208,7 @@
         },
         {
           "type": "prose",
-          "text": "Read the full message like a story in three parts. *Immutable borrow occurs here*: a reader arrives. *Mutable borrow occurs here*: `push` wants to change the list, so it borrows it for changing. *Immutable borrow later used here*: the reader is not done yet. It takes all three to make a mistake."
+          "text": "Read the full message like a story in three parts. *Immutable borrow occurs here*: a reader arrives. *Mutable borrow occurs here*: `push` wants to change the list, so it borrows it for changing. *Immutable borrow later used here*: the reader is not done yet. It takes all three to make a mistake.\n\n`first` leads to only one number, but `&depths[0]` lends the whole list. The compiler does not keep track of single places."
         },
         {
           "type": "callout",
@@ -1232,7 +1232,7 @@
         },
         {
           "type": "prose",
-          "text": "A second writer is a problem, though, because either of them could move the values that the other one is working on:"
+          "text": "A second writer is not allowed either. Somebody who is changing a value has to be able to rely on nobody else changing it in between:"
         },
         {
           "type": "code",
@@ -1267,7 +1267,7 @@
         {
           "type": "callout",
           "tone": "contrast",
-          "text": "In most high-level languages, you can change a list while something else is going through it. Then you get an error while the program runs, or some values are skipped, or it happens to work. In Rust, such a program does not compile."
+          "text": "In most high-level languages, you can change a list while something else is going through it. Then you get an error while the program runs, or some values are skipped, or it happens to work. In Rust, `for depth in &depths` borrows the list until the loop is over, so a program that changes the list inside it does not compile. A loop over positions, `for i in 0..depths.len()`, does not borrow the list in between. There you still have to be careful yourself."
         },
         {
           "type": "check",
@@ -1276,9 +1276,9 @@
             "ask": "A list has room for 10 numbers and holds 2. `first` is a reference to the first number and is still needed. Does the compiler allow `push`?",
             "options": [
               {
-                "text": "No, because `push` borrows the list for changing while `first` borrows it for reading",
+                "text": "No, because the list is still lent to a reader",
                 "correct": true,
-                "why": "The compiler looks at what is borrowed, not at how much room is left. How much there is only shows when the program runs."
+                "why": "`push` has to borrow the list for changing, and `first` still borrows it for reading. The compiler goes by that, and not by how much room is left. How much there is only shows when the program runs."
               },
               {
                 "text": "Yes, because nothing has to move",
@@ -1289,8 +1289,8 @@
                 "why": "`push` borrows the whole list for changing, and it may have to move everything."
               },
               {
-                "text": "Only if `first` is marked `mut`",
-                "why": "`mut` would let `first` lead somewhere else. It does not change what is borrowed."
+                "text": "No, because the new number could overwrite the first one",
+                "why": "`push` adds at the end and overwrites nothing. The compiler refuses it for another reason."
               }
             ]
           }
@@ -1299,7 +1299,7 @@
           "type": "check",
           "question": {
             "id": "who-may-be-there",
-            "ask": "`list` is a `Vec<i32>`. Which of these are allowed at the same moment? There can be more than one.",
+            "ask": "`list` is a `Vec<i32>`. Which of these may there be at the same moment, if all of them are still needed? There can be more than one.",
             "options": [
               {
                 "text": "Three shared references to `list`",
@@ -1332,7 +1332,7 @@
         "borrow-end",
         "one-writer"
       ],
-      "intro": "How long is a value lent? Not until the end of the block, as you might think. This picture shows it beside the program. Every variable has a line of its own that runs down along the code, and each loan is a stretch of it. Step through and watch what `depths` may do at each point.",
+      "intro": "How long is a value lent? Not until the end of the block, as you might think. This picture shows it beside the program. Every variable has a track of its own that runs down along the code, and each loan is a stretch of it. Step through and watch what `depths` may do at each point.",
       "code": "fn main() {\n    let mut depths = vec![4, 7];\n    let first = &depths[0];\n    let last = &depths[1];\n    println!(\"{first} and {last}\");\n    depths.push(9);\n    let newest = &mut depths[2];\n    *newest = 8;\n    println!(\"{depths:?}\");\n}\n",
       "diagram": {
         "kind": "loans",
@@ -1469,7 +1469,7 @@
           {
             "line": 10,
             "title": "The end of the block",
-            "note": "All four variables go out of scope. Three of the loans were over long before that. **A loan lasts from the line that creates the reference to the last line that needs it.**",
+            "note": "All four variables go out of scope. The three loans were over long before that. **A loan lasts from the line that creates the reference to the last line that needs it.** In a loop, a line further up counts too, if the next round needs the reference again.",
             "output": "4 and 7\n[4, 7, 8]\n"
           }
         ]
@@ -1500,7 +1500,7 @@
           },
           {
             "text": "It prints `21 of 2`",
-            "why": "It would, if it compiled. But one of the two variables still borrows from the list when it changes."
+            "why": "`count` is 2, that is right. But `next` still borrows from the list when it changes, so the program is not even made. And if it were, the list might have moved, and nobody knows what `next` would lead to."
           },
           {
             "text": "It prints `21 of 3`",
@@ -1678,7 +1678,7 @@
       "hints": [
         "The loan starts at `let leader = &scores[0];` and lasts until the last line. The `push` lies in between. What could you change, so that it does not?",
         "One way: do everything that needs `leader` before the `push`.",
-        "Another way: do you need a reference at all? Without the `&`, `let leader = scores[0];` copies the number."
+        "Another way: do you need a reference at all? Without the `&`, `let leader = scores[0];` copies the number. Then `leader` is a number and not a reference, so take away the two stars too."
       ],
       "mustReject": [
         {
@@ -1740,7 +1740,7 @@
       "solutions": [
         {
           "title": "Copy the number",
-          "tradeoff": "The smallest change. A number is `Copy`, so without the `&` you get your own, and nothing is borrowed. This works for small values. A `String` cannot be copied out of a list like this.",
+          "tradeoff": "A number is `Copy`, so without the `&` you get your own, and nothing is borrowed. It is not a reference, so the stars go too. This works for every type that is `Copy`. A `String` is not, so it cannot be copied out of a list like this.",
           "files": [
             {
               "path": "src/lib.rs",
@@ -1760,7 +1760,7 @@
         },
         {
           "title": "Look again afterwards",
-          "tradeoff": "Each `scores[0]` borrows the list only for a moment. That is fine as long as the `push` does not change what is in first place.",
+          "tradeoff": "Each `scores[0]` borrows the list only for a moment. That is fine here, because `push` only adds at the end, so the leader is still in first place.",
           "files": [
             {
               "path": "src/lib.rs",
@@ -1772,10 +1772,10 @@
       "followUp": [
         {
           "id": "why-it-helps",
-          "ask": "One way to repair this is to write `let leader = scores[0];`, without the `&`. Why does that help?",
+          "ask": "One way to repair this is to write `let leader = scores[0];`, without the `&`, and to take away the two stars. Why does that help?",
           "options": [
             {
-              "text": "`leader` is a number of its own, so the list is not lent any more",
+              "text": "`leader` is a copy, so nothing is lent any more",
               "correct": true,
               "why": "An `i32` is `Copy`. The number is copied out, and after that line nothing leads into the list."
             },
@@ -1966,7 +1966,7 @@
               {
                 "line": 4,
                 "title": "The value begins",
-                "note": "`word` lives from here to the end of the inner block."
+                "note": "`word` lives from here to the end of the inner block. `kept` was created in line 2, but it has no value yet, so its track begins further down."
               },
               {
                 "line": 5,
@@ -1993,7 +1993,7 @@
         },
         {
           "type": "prose",
-          "text": "### Out of a function\n\nThe second way looks more innocent. `to_uppercase` makes a new `String` in capital letters, and this function wants to lend it to its caller:"
+          "text": "### Out of a function\n\nThe next attempt looks more innocent. `to_uppercase` makes a new `String` in capital letters, and this function wants to lend it to its caller:"
         },
         {
           "type": "code",
@@ -2008,7 +2008,7 @@
         },
         {
           "type": "prose",
-          "text": "`big` belongs to `loud`. When the function ends, `big` goes out of scope and its text is freed, so the reference would lead to nothing. The way out: whoever makes a value hands over the value itself. Let the function return a `String` instead of a `&String`, and give back `big` without the `&`. Then the text moves to the caller. Try it.\n\nSo can a function never return a reference? It can, if the value lives outside of the function. Whatever came in as a reference can go out as one:"
+          "text": "`big` belongs to `loud`. When the function ends, `big` goes out of scope and its text is freed, so the reference would lead to nothing. The way out: whoever makes a value hands over the value itself. Let the function return a `String` instead of a `&String`, and give back `big` without the `&`. Then the text moves to the caller. Try it.\n\nSo can a function never return a reference? It can, if the value lives outside of the function. A reference that came in can go out again:"
         },
         {
           "type": "code",
@@ -2023,7 +2023,7 @@
         },
         {
           "type": "prose",
-          "text": "The names belong to `main`, and they are still there when `last` ends. For the compiler, the result is a loan from `names`, so the list cannot change until `name` is no longer needed.\n\n### Freed by hand\n\nWhat if you free the value yourself, with `drop`?"
+          "text": "The names belong to `main`, and they are still there when `last` ends. For the compiler, the result is a loan from `names`, so the list cannot change until `name` is no longer needed.\n\nThis works as long as only one reference comes in. If there are two, the compiler wants to know which of them the result is a loan from. How you tell it comes in a later module, Lifetimes.\n\n### Freed by hand\n\nWhat if you free the value yourself, with `drop`?"
         },
         {
           "type": "code",
@@ -2043,13 +2043,13 @@
         {
           "type": "callout",
           "tone": "contrast",
-          "text": "A garbage collector solves this from the other side. It keeps a value alive as long as anything still leads to it. In Rust, a reference never keeps anything alive. The owner decides how long the value lives, and the compiler makes sure that no reference is needed after that."
+          "text": "A garbage collector solves this from the other side. It keeps a value alive as long as anything still leads to it. In Rust, a reference to a variable never keeps its value alive. The owner decides how long the value lives, and the compiler makes sure that no reference is needed after that."
         },
         {
           "type": "check",
           "question": {
             "id": "which-can-return",
-            "ask": "Which of these functions can give back a reference to its result? There can be more than one.",
+            "ask": "Which of these functions can hand out their result as a reference? There can be more than one.",
             "options": [
               {
                 "text": "One that takes a `&Vec<String>` and picks out the first name",
@@ -2079,7 +2079,7 @@
             "ask": "The compiler says that `x` does not live long enough. What does that mean?",
             "options": [
               {
-                "text": "`x` goes out of scope while a reference to it is still needed",
+                "text": "`x` is gone, and a reference to it is still needed",
                 "correct": true,
                 "why": "Either `x` has to live longer, or the reference has to be used earlier."
               },
@@ -2110,7 +2110,7 @@
         "move",
         "string"
       ],
-      "prompt": "Both functions return a reference to a variable of their own, and the compiler refuses both. Repair them:\n\n**`label`** puts a number in front of a name. For `Ada` and 3 it gives `3. Ada`, with a full stop and one space after the number. The number is from 1 to 1000. The name can be any text, and it stays exactly as it is.\n\n**`first`** gives the first name in a list. The list has at least one name and at most 1000.\n\nThe names and the parameters of both functions have to stay the same, because the tests call them. **What they give back is up to you.** It only has to be a text, so `String` and `&String` are both fine, and the two functions do not have to do it the same way. Before you begin, ask yourself for each function: who owns the text that it gives back?",
+      "prompt": "Both functions return a reference to a variable of their own, and the compiler refuses both. Repair them:\n\n**`label`** puts a number in front of a name. For `Ada` and 3 it gives `3. Ada`, with a full stop and one space after the number. The number is from 1 to 1000. The name can be any text, and it stays exactly as it is.\n\n**`first`** gives the first name in a list. The list has at least one name and at most 1000. Here too, a name can be any text, also an empty one.\n\nThe names and the parameters of both functions have to stay the same, because the tests call them. **What they give back is up to you.** It only has to be a text, so `String` and `&String` are both fine, and the two functions do not have to do it the same way. Before you begin, ask yourself for each function: who owns the text that it gives back?",
       "files": [
         {
           "path": "src/lib.rs",
@@ -2127,7 +2127,7 @@
       "hints": [
         "`label` makes a new text. When the function ends, its variables are gone. How can the text get out before that?",
         "If a function gives back a `String` and not a `&String`, the text moves to the caller. The type in the first line and the value in the last line have to match.",
-        "In `first`, the name exists already, in a list that belongs to the caller. Do you need the clone at all?"
+        "In `first`, the name exists already, in a list that belongs to the caller. So you can lend it: `&names[0]`, without a clone. A plain `names[0]` does not work, because taking the text out would leave a hole in the list."
       ],
       "mustReject": [
         {
@@ -2165,7 +2165,7 @@
         },
         {
           "title": "Taking the name out of the list",
-          "why": "The list was only lent, so nothing can be moved out of it. Lend the name, or make a copy.",
+          "why": "`names[0]` would leave a hole in the list, and Rust does not allow that, not even in a list of your own. Lend the name, or make a copy.",
           "caughtBy": "E0507",
           "files": [
             {
@@ -2457,7 +2457,7 @@
             },
             {
               "text": "`for name in *names { println!(\"{name}\"); }`",
-              "why": "`names` is the list itself, so there is no reference to follow. This does not compile."
+              "why": "The star is for following a reference, and `names` is the list itself. A loop cannot go through what you get, so this does not compile."
             },
             {
               "text": "`for name in names.len() { println!(\"{name}\"); }`",
@@ -2489,25 +2489,25 @@
           ]
         },
         {
-          "id": "best-repair",
-          "ask": "This does not compile. Which change repairs it?\n\n```rust\nfn greeting(name: &String) -> &String {\n    let text = format!(\"Hello, {name}\");\n    &text\n}\n```",
+          "id": "new-or-lent",
+          "ask": "Both types after `->` are missing. Which of these functions has to give back a `String`, because a `&String` is not possible?\n\n```rust\nfn greeting(name: &String) -> ... {\n    let text = format!(\"Hello, {name}\");\n    // give back the text\n}\n\nfn leader(names: &Vec<String>) -> ... {\n    let name = &names[0];\n    // give back the name\n}\n```",
           "options": [
             {
-              "text": "Return a `String`, and give back `text` without the `&`",
+              "text": "Only `greeting`",
               "correct": true,
-              "why": "The new text moves to the caller, who owns it from then on."
+              "why": "Its text is new and belongs to the function, so it has to be handed over. The name in `leader` belongs to the caller's list and can be lent."
             },
             {
-              "text": "Write `&mut` instead of `&` in the last line",
-              "why": "The text is still freed at the end of the function, whatever kind of reference you return."
+              "text": "Only `leader`",
+              "why": "The name is in the caller's list, and it is still there after the call. A reference to it can go out again."
             },
             {
-              "text": "Write `&text.clone()` in the last line",
-              "why": "The clone also belongs to the function, and is freed in the same way."
+              "text": "Both",
+              "why": "One of the two texts already belongs to the caller. It can be lent."
             },
             {
-              "text": "Mark `text` as `mut`",
-              "why": "`mut` lets it change. It does not let it live longer."
+              "text": "Neither",
+              "why": "One of the two texts belongs to the function itself. It is freed at the end if it is not handed over."
             }
           ]
         },
@@ -2516,7 +2516,7 @@
           "ask": "From module 3: a `Vec<i32>` has length 4 and capacity 8. What happens to the block on the heap when you `push` one more number?",
           "options": [
             {
-              "text": "It stays where it is, and the number goes into a free place",
+              "text": "The number goes into a free place",
               "correct": true,
               "why": "There is room for four more, so nothing has to move."
             },
