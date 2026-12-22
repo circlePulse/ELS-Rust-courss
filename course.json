@@ -184,7 +184,7 @@
             },
             {
               "type": "prose",
-              "text": "- `fn` starts a function, and the program begins in the function called `main`.\n- Curly brackets hold what belongs together. The spaces at the start of a line are only for the reader.\n- `println!` prints a line of text. Text goes between double quotes.\n- A semicolon ends a statement.\n\nThe `!` says that `println!` is a **macro**: code that writes other code while your program is being compiled. Module 18 explains how. Until then, use it like a function and remember to write the `!`."
+              "text": "- `fn` starts a function, and the program begins in the function called `main`.\n- Curly brackets hold what belongs together. The spaces at the start of a line are only for the reader.\n- `println!` prints a line of text. Text goes between double quotes.\n- A semicolon ends a statement.\n\nThe `!` says that `println!` is a **macro**: code that writes other code while your program is being compiled. A later module, Macros, explains how. Until then, use it like a function and remember to write the `!`."
             },
             {
               "type": "prose",
@@ -1082,7 +1082,7 @@
             },
             {
               "type": "prose",
-              "text": "The compiler sometimes suggests `.into()` instead of `as`. That works too, but only where nothing can get lost, for example from `u8` to `i32`. Module 11 explains it."
+              "text": "The compiler sometimes suggests `.into()` instead of `as`. That works too, but only where nothing can get lost, for example from `u8` to `i32`. A later module, Traits and generics, explains it."
             },
             {
               "type": "check",
@@ -1517,7 +1517,7 @@
             },
             {
               "type": "prose",
-              "text": "`left` is what your function gave back, and `right` is what the test expected. So `double(-3)` gave -1 and should have given -6. Repair `double` and run it again.\n\n### What you will see in the exercises\n\n- **`todo!()`** marks a place where your code is still missing. It compiles, but it panics when the program gets there. Replace it.\n- **`pub`** in front of `fn` makes a function visible to other files. The tests need it, so leave it there. Module 10 explains it.\n- Keep the name, the parameters and the types in the first line of a function. The tests rely on them. You may add functions of your own.\n- If your code never finishes, the app stops it after a few seconds and tells you so.\n\nThe task always says everything that is tested. If you are sure that a correct answer was refused, press **I think my answer is right**."
+              "text": "`left` is what your function gave back, and `right` is what the test expected. So `double(-3)` gave -1 and should have given -6. Repair `double` and run it again.\n\n### What you will see in the exercises\n\n- **`todo!()`** marks a place where your code is still missing. It compiles, but it panics when the program gets there. Replace it.\n- **`pub`** in front of `fn` makes a function visible to other files. The tests need it, so leave it there. A later module, Crates and tests, explains it.\n- Keep the name, the parameters and the types in the first line of a function. The tests rely on them. You may add functions of your own.\n- If your code never finishes, the app stops it after a few seconds and tells you so.\n\nThe task always says everything that is tested. If you are sure that a correct answer was refused, press **I think my answer is right**."
             },
             {
               "type": "check",
@@ -1904,7 +1904,7 @@
             },
             {
               "title": "Functions that call themselves",
-              "tradeoff": "No loop and no `mut`. Each call does one step and leaves the rest to the next call. Module 3 shows what that costs in memory.",
+              "tradeoff": "No loop and no `mut`. Each call does one step and leaves the rest to the next call. A later module, Stack and heap, shows what that costs in memory.",
               "files": [
                 {
                   "path": "src/lib.rs",
@@ -1945,7 +1945,7 @@
             },
             {
               "type": "prose",
-              "text": "You reach a part by its position, starting at 0: `boat.0`. Or you take the tuple apart, as in `let (low, high) = ...`, and give every part a name.\n\nAn **array** holds a fixed number of values of the same type. Its length is part of its type: `[i32; 3]` means three numbers of type `i32`. An array can never grow or shrink. A list that can comes in module 3."
+              "text": "You reach a part by its position, starting at 0: `boat.0`. Or you take the tuple apart, as in `let (low, high) = ...`, and give every part a name.\n\nAn **array** holds a fixed number of values of the same type. Its length is part of its type: `[i32; 3]` means three numbers of type `i32`. An array can never grow or shrink. A list that can comes in a later module, Stack and heap."
             },
             {
               "type": "code",
@@ -2323,7 +2323,7 @@
             },
             {
               "id": "missing-build",
-              "ask": "From module 1: you are working on a program and want to see whether it still compiles, as quickly as possible. What do you type?",
+              "ask": "From “Toolchain and Cargo”: you are working on a program and want to see whether it still compiles, as quickly as possible. What do you type?",
               "options": [
                 {
                   "text": "`cargo check`",
@@ -2342,7 +2342,7 @@
             },
             {
               "id": "error-place",
-              "ask": "From module 1: what do you know from this part of a message?\n\n```\n --> src/main.rs:14:9\n```",
+              "ask": "From “Toolchain and Cargo”: what do you know from this part of a message?\n\n```\n --> src/main.rs:14:9\n```",
               "options": [
                 {
                   "text": "The compiler noticed the problem in line 14, at character 9",
@@ -3102,7 +3102,7 @@
             },
             {
               "type": "prose",
-              "text": "- `String::from(\"tide\")` makes a `String` out of a fixed text. The `::` reaches something that belongs to a type, here the function `from` that belongs to `String`.\n- `String::new()` makes an empty one.\n- `word.push_str(\" is high\")` adds a text at the end, and `word.push('!')` adds a single character. Both change `word`, so it needs `mut`.\n- `format!` works like `println!`, but it gives you a new `String` instead of printing.\n- `len()` counts bytes, not letters. An `é` takes two. Module 6 explains why.\n\n### Where is it?\n\nThe text can grow, so it lives on the heap. In the stack frame, `word` itself always has the same three parts:\n\n- a **pointer** to the text,\n- its **length**: how many bytes the text has,\n- its **capacity**: how many bytes the block on the heap has room for."
+              "text": "- `String::from(\"tide\")` makes a `String` out of a fixed text. The `::` reaches something that belongs to a type, here the function `from` that belongs to `String`.\n- `String::new()` makes an empty one.\n- `word.push_str(\" is high\")` adds a text at the end, and `word.push('!')` adds a single character. Both change `word`, so it needs `mut`.\n- `format!` works like `println!`, but it gives you a new `String` instead of printing.\n- `len()` counts bytes, not letters. An `é` takes two. A later module, Slices and strings, explains why.\n\n### Where is it?\n\nThe text can grow, so it lives on the heap. In the stack frame, `word` itself always has the same three parts:\n\n- a **pointer** to the text,\n- its **length**: how many bytes the text has,\n- its **capacity**: how many bytes the block on the heap has room for."
             },
             {
               "type": "diagram",
@@ -3184,7 +3184,7 @@
             },
             {
               "type": "prose",
-              "text": "Three parts of 8 bytes each make 24 bytes. That is the size of every `String` on the stack, whether its text has four letters or four million.\n\nIf you want to add a text that is in a variable, write an `&` in front of it: `line.push_str(&word)`. It lets `push_str` read `word` without taking it away from you. Module 5 is about that `&`."
+              "text": "Three parts of 8 bytes each make 24 bytes. That is the size of every `String` on the stack, whether its text has four letters or four million.\n\nIf you want to add a text that is in a variable, write an `&` in front of it: `line.push_str(&word)`. It lets `push_str` read `word` without taking it away from you. A later module, Borrowing, is about that `&`."
             },
             {
               "type": "check",
@@ -4498,7 +4498,7 @@
             },
             {
               "id": "earlier-loop",
-              "ask": "From module 2: what does this print?\n\n```rust\nlet mut text = String::new();\nfor i in 1..4 {\n    text.push_str(&format!(\"{i}\"));\n}\nprintln!(\"{text}\");\n```",
+              "ask": "From “Rust syntax, fast”: what does this print?\n\n```rust\nlet mut text = String::new();\nfor i in 1..4 {\n    text.push_str(&format!(\"{i}\"));\n}\nprintln!(\"{text}\");\n```",
               "options": [
                 {
                   "text": "`123`",
@@ -4517,7 +4517,7 @@
             },
             {
               "id": "earlier-value",
-              "ask": "From module 2: why does this function not compile?\n\n```rust\nfn shout(text: String) -> String {\n    format!(\"{text}!\");\n}\n```",
+              "ask": "From “Rust syntax, fast”: why does this function not compile?\n\n```rust\nfn shout(text: String) -> String {\n    format!(\"{text}!\");\n}\n```",
               "options": [
                 {
                   "text": "The semicolon throws the result away",
