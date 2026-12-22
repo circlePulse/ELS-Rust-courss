@@ -1,0 +1,42 @@
+{
+  "E0106": {
+    "note": "A function gives back a reference, but Rust cannot tell which value it leads to. If the function makes the value itself, let it return the value, without the `&`.",
+    "example": "fn name() -> &String {\n    todo!()\n}\n\nfn main() {\n    name();\n}\n"
+  },
+  "E0368": {
+    "note": "You tried to add to a reference, or something like it. The number is at the other end. Put a star in front to reach it, as in `*level += 1`.",
+    "example": "fn raise(level: &mut i32) {\n    level += 1;\n}\n\nfn main() {\n    let mut tide = 3;\n    raise(&mut tide);\n    println!(\"{tide}\");\n}\n"
+  },
+  "E0369": {
+    "note": "These two values cannot be combined or compared like this. If the message shows a type with an `&`, one of them is a reference. Put a star in front to reach the value behind it, as in `*level + 1`.",
+    "example": "fn next(level: &mut i32) -> i32 {\n    level + 1\n}\n\nfn main() {\n    let mut tide = 3;\n    println!(\"{}\", next(&mut tide));\n}\n"
+  },
+  "E0499": {
+    "note": "Two parts of the program want to change the same value at the same time. Look for the line that needs the first one again (“first borrow later used here”). Finish with the first before you create the second.",
+    "example": "fn main() {\n    let mut word = String::from(\"hi\");\n    let one = &mut word;\n    let two = &mut word;\n    one.push('!');\n    two.push('?');\n}\n"
+  },
+  "E0502": {
+    "note": "The same value is lent for reading and for changing at the same time. The full message shows three places: where the loan starts, where it clashes, and where it is needed again (“later used here”). Move that last use up, or copy what you need before the change.",
+    "example": "fn main() {\n    let mut list = vec![1, 2];\n    let first = &list[0];\n    list.push(3);\n    println!(\"{first}\");\n}\n"
+  },
+  "E0505": {
+    "note": "You gave a value away while it was still lent. Look for the line that uses the reference again (“later used here”), and give the value away after it.",
+    "example": "fn main() {\n    let word = String::from(\"hi\");\n    let kept = &word;\n    drop(word);\n    println!(\"{kept}\");\n}\n"
+  },
+  "E0506": {
+    "note": "You gave a variable a new value while the old one was still lent. Do it after the last use of the reference, or copy the old value first.",
+    "example": "fn main() {\n    let mut n = 1;\n    let seen = &n;\n    n = 2;\n    println!(\"{seen} {n}\");\n}\n"
+  },
+  "E0515": {
+    "note": "You return a reference to something that belongs to the function. It is freed when the function ends. Return the value itself: take away the `&`, here and in the type after `->`.",
+    "example": "fn loud(text: &String) -> &String {\n    let big = text.to_uppercase();\n    &big\n}\n\nfn main() {\n    println!(\"{}\", loud(&String::from(\"hi\")));\n}\n"
+  },
+  "E0594": {
+    "note": "You tried to give a new value to something that you may not change. If the message says “behind a `&` reference”, it was only lent to you for reading. To change it, it has to be lent with `&mut`.",
+    "example": "fn raise(level: &i32) {\n    *level = 4;\n}\n\nfn main() {\n    let tide = 3;\n    raise(&tide);\n    println!(\"{tide}\");\n}\n"
+  },
+  "E0597": {
+    "note": "A value goes out of scope while a reference to it is still needed. Create the value further out, so that it lives longer, or use the reference before the value ends.",
+    "example": "fn main() {\n    let kept;\n    {\n        let word = String::from(\"hi\");\n        kept = &word;\n    }\n    println!(\"{kept}\");\n}\n"
+  }
+}

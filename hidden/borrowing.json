@@ -1,0 +1,2559 @@
+{
+  "id": "borrowing",
+  "part": "memory",
+  "title": "Borrowing",
+  "goal": "Lend a value for reading or changing without giving it away, and see which borrows clash.",
+  "units": [
+    {
+      "id": "lend-it",
+      "type": "lesson",
+      "title": "Lend it instead",
+      "concepts": [
+        "shared-ref",
+        "loop-ref"
+      ],
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "In the module Ownership, a function that wanted to look at a `String` had to take it. The caller lost it, unless the function gave it back. This program runs into that:"
+        },
+        {
+          "type": "code",
+          "code": "fn measure(text: String) -> usize {\n    text.len()\n}\n\nfn main() {\n    let word = String::from(\"hey\");\n    let bytes = measure(word);\n    println!(\"{word} has {bytes} bytes\");\n}\n",
+          "actions": [
+            "run"
+          ],
+          "outcome": {
+            "builds": false,
+            "errorCode": "E0382"
+          }
+        },
+        {
+          "type": "prose",
+          "text": "`measure` only wants to look. It should not have to own the text for that. So lend it instead, with an `&` in two places:\n\n- in the first line of the function: `text: &String`. This says that `measure` works with a text that belongs to somebody else.\n- in the call: `measure(&word)`. This lends `word`.\n\nMake only one of the two changes first, and read what the compiler says. Then make the other one as well."
+        },
+        {
+          "type": "prose",
+          "text": "`&word` creates a **reference**: a value that leads to `word` without owning it. The type `&String` reads as “reference to a `String`”. Creating a reference is called **borrowing**, and as long as the reference is needed, `word` is lent."
+        },
+        {
+          "type": "diagram",
+          "diagram": {
+            "kind": "memory",
+            "steps": [
+              {
+                "title": "Before the call",
+                "note": "`word` owns the text, as always.",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": [
+                        {
+                          "id": "word",
+                          "name": "word",
+                          "type": "String",
+                          "value": "len 3, cap 3",
+                          "pointsTo": "h"
+                        }
+                      ]
+                    }
+                  ],
+                  "heap": [
+                    {
+                      "id": "h",
+                      "label": "3 bytes",
+                      "value": "hey"
+                    }
+                  ]
+                }
+              },
+              {
+                "title": "During the call",
+                "note": "`text` is a reference. Its blue cable leads to `word`, not to the letters, and `word` still owns them. Nothing has moved.",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": [
+                        {
+                          "id": "word",
+                          "name": "word",
+                          "type": "String",
+                          "value": "len 3, cap 3",
+                          "pointsTo": "h"
+                        }
+                      ]
+                    },
+                    {
+                      "frame": "measure",
+                      "slots": [
+                        {
+                          "id": "text",
+                          "name": "text",
+                          "type": "&String",
+                          "pointsTo": {
+                            "to": "word",
+                            "kind": "shared"
+                          }
+                        }
+                      ]
+                    }
+                  ],
+                  "heap": [
+                    {
+                      "id": "h",
+                      "label": "3 bytes",
+                      "value": "hey"
+                    }
+                  ]
+                }
+              },
+              {
+                "title": "After the call",
+                "note": "The reference is gone. It never owned anything, so nothing was freed, and `word` can be used as before.",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": [
+                        {
+                          "id": "word",
+                          "name": "word",
+                          "type": "String",
+                          "value": "len 3, cap 3",
+                          "pointsTo": "h"
+                        },
+                        {
+                          "id": "bytes",
+                          "name": "bytes",
+                          "type": "usize",
+                          "value": "value 3"
+                        }
+                      ]
+                    }
+                  ],
+                  "heap": [
+                    {
+                      "id": "h",
+                      "label": "3 bytes",
+                      "value": "hey"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "callout",
+          "tone": "rule",
+          "text": "A reference lets you use a value without owning it. When the reference goes, the value stays."
+        },
+        {
+          "type": "callout",
+          "tone": "contrast",
+          "text": "In many high-level languages, a function that gets an object always gets a hidden reference to it. You cannot see from the outside whether the function keeps the object or changes it. In Rust, the first line of the function tells you. `String` takes the text, and `&String` only looks at it."
+        },
+        {
+          "type": "prose",
+          "text": "### Go through a list and keep it\n\n`for depth in depths` moves the list into the loop, and afterwards it is gone. Lend it, and it stays:"
+        },
+        {
+          "type": "code",
+          "code": "fn total(depths: &Vec<i32>) -> i32 {\n    let mut sum = 0;\n    for depth in depths {\n        sum += depth;\n    }\n    sum\n}\n\nfn main() {\n    let depths = vec![4, 7, 9];\n    for depth in &depths {\n        println!(\"{depth} metres\");\n    }\n    println!(\"{} in total\", total(&depths));\n    println!(\"{depths:?} is still here\");\n}\n",
+          "actions": [
+            "run"
+          ],
+          "outcome": {
+            "builds": true,
+            "stdout": "4 metres\n7 metres\n9 metres\n20 in total\n[4, 7, 9] is still here\n"
+          }
+        },
+        {
+          "type": "prose",
+          "text": "Look at the two loops:\n\n- In `main`, `depths` is the list itself, so the loop needs the `&`.\n- In `total`, the parameter `depths` already is a reference. The loop takes it as it is, without another `&`.\n\nIn both loops, `depth` is a reference too. It leads to one number in the list. You can print it and add it to a sum as if it were the number itself. For the cases where that is not enough, there is a sign that you will meet soon, in the unit *Lend it to be changed*."
+        },
+        {
+          "type": "check",
+          "question": {
+            "id": "still-there",
+            "ask": "`word` is a `String`. After which of these lines can you still use `word`? There can be more than one.",
+            "options": [
+              {
+                "text": "`let n = measure(&word);`, where `measure` takes a `&String`",
+                "correct": true,
+                "why": "The text was only lent. The loan is over when the call ends."
+              },
+              {
+                "text": "`let r = &word;`",
+                "correct": true,
+                "why": "`r` is a reference. `word` stays the owner, and both can be read."
+              },
+              {
+                "text": "`let other = word;`",
+                "why": "This is a move. `other` is the owner now."
+              },
+              {
+                "text": "`keep(word);`, where `keep` takes a `String`",
+                "why": "Without the `&`, the text moves into the function."
+              }
+            ]
+          }
+        },
+        {
+          "type": "check",
+          "question": {
+            "id": "who-frees-it",
+            "ask": "`main` calls `measure(&word)`. What happens to the text when `measure` ends?",
+            "options": [
+              {
+                "text": "Nothing. `word` still owns it",
+                "correct": true,
+                "why": "The reference is gone, but it was never the owner. The text is freed when `word` goes out of scope."
+              },
+              {
+                "text": "It is freed, because `text` goes out of scope",
+                "why": "`text` does go out of scope, but it is only a reference. Only an owner frees its value."
+              },
+              {
+                "text": "It moves back into `word`",
+                "why": "It never left. Nothing has to move back."
+              },
+              {
+                "text": "A copy of it is freed",
+                "why": "No copy was made. The function read the original."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "loan-step-by-step",
+      "type": "trace",
+      "title": "A loan, step by step",
+      "concepts": [
+        "shared-ref",
+        "stack-frames"
+      ],
+      "intro": "In *Into a function and back*, a text moved into a function and out again. This time it is only lent. Watch what the new frame holds, and what stays where it is.",
+      "code": "fn size(text: &String) -> usize {\n    let bytes = text.len();\n    bytes\n}\n\nfn main() {\n    let word = String::from(\"hey\");\n    let n = size(&word);\n    println!(\"{word}: {n} bytes\");\n}\n",
+      "diagram": {
+        "kind": "memory",
+        "proof": {
+          "path": "tests/proof.rs",
+          "from": "code/loan-step-by-step/proof.rs"
+        },
+        "steps": [
+          {
+            "line": 7,
+            "title": "word owns the text",
+            "note": "This is the same start as with a move.",
+            "scene": {
+              "stack": [
+                {
+                  "frame": "main",
+                  "slots": [
+                    {
+                      "id": "word",
+                      "name": "word",
+                      "type": "String",
+                      "value": "len 3, cap 3",
+                      "pointsTo": "h"
+                    }
+                  ]
+                }
+              ],
+              "heap": [
+                {
+                  "id": "h",
+                  "label": "3 bytes",
+                  "value": "hey"
+                }
+              ]
+            }
+          },
+          {
+            "line": 1,
+            "title": "The call lends word",
+            "note": "`size` gets a frame of its own. Its parameter `text` is a single address, 8 bytes, and it leads to `word` in the frame of `main`. With a move, `word` could no longer be used from here on.",
+            "scene": {
+              "stack": [
+                {
+                  "frame": "main",
+                  "slots": [
+                    {
+                      "id": "word",
+                      "name": "word",
+                      "type": "String",
+                      "value": "len 3, cap 3",
+                      "pointsTo": "h"
+                    }
+                  ]
+                },
+                {
+                  "frame": "size",
+                  "slots": [
+                    {
+                      "id": "text",
+                      "name": "text",
+                      "type": "&String",
+                      "pointsTo": {
+                        "to": "word",
+                        "kind": "shared"
+                      }
+                    }
+                  ]
+                }
+              ],
+              "heap": [
+                {
+                  "id": "h",
+                  "label": "3 bytes",
+                  "value": "hey"
+                }
+              ]
+            }
+          },
+          {
+            "line": 2,
+            "title": "Reading through the reference",
+            "note": "`text.len()` follows the blue cable to `word` and reads the length there. The dot follows a reference by itself. The letters are not even needed for this.",
+            "scene": {
+              "stack": [
+                {
+                  "frame": "main",
+                  "slots": [
+                    {
+                      "id": "word",
+                      "name": "word",
+                      "type": "String",
+                      "value": "len 3, cap 3",
+                      "pointsTo": "h"
+                    }
+                  ]
+                },
+                {
+                  "frame": "size",
+                  "slots": [
+                    {
+                      "id": "text",
+                      "name": "text",
+                      "type": "&String",
+                      "pointsTo": {
+                        "to": "word",
+                        "kind": "shared"
+                      }
+                    },
+                    {
+                      "id": "bytes",
+                      "name": "bytes",
+                      "type": "usize",
+                      "value": "value 3"
+                    }
+                  ]
+                }
+              ],
+              "heap": [
+                {
+                  "id": "h",
+                  "label": "3 bytes",
+                  "value": "hey"
+                }
+              ]
+            }
+          },
+          {
+            "line": 3,
+            "title": "The result is ready",
+            "note": "`bytes` is a plain number. It has no connection to the text any more.",
+            "scene": {
+              "stack": [
+                {
+                  "frame": "main",
+                  "slots": [
+                    {
+                      "id": "word",
+                      "name": "word",
+                      "type": "String",
+                      "value": "len 3, cap 3",
+                      "pointsTo": "h"
+                    }
+                  ]
+                },
+                {
+                  "frame": "size",
+                  "slots": [
+                    {
+                      "id": "text",
+                      "name": "text",
+                      "type": "&String",
+                      "pointsTo": {
+                        "to": "word",
+                        "kind": "shared"
+                      }
+                    },
+                    {
+                      "id": "bytes",
+                      "name": "bytes",
+                      "type": "usize",
+                      "value": "value 3"
+                    }
+                  ]
+                }
+              ],
+              "heap": [
+                {
+                  "id": "h",
+                  "label": "3 bytes",
+                  "value": "hey"
+                }
+              ]
+            }
+          },
+          {
+            "line": 8,
+            "title": "The loan is over",
+            "note": "The frame of `size` is gone, and the reference with it. The number was copied into `n`. Nobody had to give anything back.",
+            "scene": {
+              "stack": [
+                {
+                  "frame": "main",
+                  "slots": [
+                    {
+                      "id": "word",
+                      "name": "word",
+                      "type": "String",
+                      "value": "len 3, cap 3",
+                      "pointsTo": "h"
+                    },
+                    {
+                      "id": "n",
+                      "name": "n",
+                      "type": "usize",
+                      "value": "value 3"
+                    }
+                  ]
+                }
+              ],
+              "heap": [
+                {
+                  "id": "h",
+                  "label": "3 bytes",
+                  "value": "hey"
+                }
+              ]
+            }
+          },
+          {
+            "line": 9,
+            "title": "word is as good as new",
+            "note": "It was the owner the whole time.",
+            "output": "hey: 3 bytes\n",
+            "scene": {
+              "stack": [
+                {
+                  "frame": "main",
+                  "slots": [
+                    {
+                      "id": "word",
+                      "name": "word",
+                      "type": "String",
+                      "value": "len 3, cap 3",
+                      "pointsTo": "h"
+                    },
+                    {
+                      "id": "n",
+                      "name": "n",
+                      "type": "usize",
+                      "value": "value 3"
+                    }
+                  ]
+                }
+              ],
+              "heap": [
+                {
+                  "id": "h",
+                  "label": "3 bytes",
+                  "value": "hey"
+                }
+              ]
+            }
+          },
+          {
+            "line": 10,
+            "title": "main ends",
+            "note": "`word` goes out of scope, and its text is freed. The reference had no say in that.",
+            "output": "hey: 3 bytes\n",
+            "scene": {
+              "stack": [
+                {
+                  "frame": "main",
+                  "slots": [
+                    {
+                      "id": "word",
+                      "name": "word",
+                      "type": "String",
+                      "value": "len 3, cap 3",
+                      "state": "dropped"
+                    },
+                    {
+                      "id": "n",
+                      "name": "n",
+                      "type": "usize",
+                      "value": "value 3",
+                      "state": "dropped"
+                    }
+                  ]
+                }
+              ],
+              "heap": [
+                {
+                  "id": "h",
+                  "label": "3 bytes",
+                  "value": "hey",
+                  "state": "freed"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "read-without-taking",
+      "type": "exercise",
+      "mode": "write",
+      "title": "Read without taking",
+      "concepts": [
+        "shared-ref",
+        "loop-ref",
+        "vec-basic",
+        "functions"
+      ],
+      "prompt": "Write three functions that measure texts they do not own. Keep the first lines as they are, because the tests call these functions. Any way of solving them is fine.\n\n**`same_length`** says whether two texts have the same length. For `boat` and `tide` it gives `true`, and for `boat` and `ropes` it gives `false`.\n\n**`total_length`** adds up the lengths of all the texts in a list. For `boat`, `at` and `sea` it gives 9, and for an empty list 0.\n\n**`count_longer`** counts the texts that are longer than `limit`. For `boat`, `at` and `sea` with a limit of 3 it gives 1, because `sea` is not longer than 3.\n\nIn all three, the length of a text is what `len()` gives, so it is counted in bytes. A list has from 0 to 1000 texts, and each text has from 0 to 1000 bytes. `limit` is from 0 to 1000.\n\nUseful to know: `words` is a reference already, so `for word in words` goes through the list without using it up.",
+      "files": [
+        {
+          "path": "src/lib.rs",
+          "from": "code/read-without-taking/start.rs",
+          "editable": true
+        }
+      ],
+      "tests": [
+        {
+          "path": "tests/measure.rs",
+          "from": "code/read-without-taking/tests.rs"
+        }
+      ],
+      "hints": [
+        "`a` and `b` are references, but you can write `a.len()` as if they were the texts themselves.",
+        "For `total_length`, keep a sum in a variable that is marked `mut`, and add `word.len()` in each round.",
+        "`count_longer` has the same shape. Instead of adding the length, add 1 if the length is greater than `limit`."
+      ],
+      "mustReject": [
+        {
+          "title": "Comparing the texts themselves",
+          "why": "`a == b` asks whether both say the same. `boat` and `tide` do not, but they have the same length.",
+          "caughtBy": "same_length_compares_two_lengths",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/read-without-taking/wrong-same-text.rs"
+            }
+          ]
+        },
+        {
+          "title": "Taking the list out of the reference",
+          "why": "`*words` is the list itself, and the loop would use it up. But the list was only lent to you, so you cannot give it away.",
+          "caughtBy": "E0507",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/read-without-taking/wrong-take-the-list.rs"
+            }
+          ]
+        },
+        {
+          "title": "A reference to a reference",
+          "why": "`words` already is a reference. Another `&` in front makes a reference to that, and a loop cannot go through it.",
+          "caughtBy": "E0277",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/read-without-taking/wrong-two-references.rs"
+            }
+          ]
+        },
+        {
+          "title": "Counting the limit itself",
+          "why": "With `>=`, a text that has exactly `limit` bytes is counted too.",
+          "caughtBy": "count_longer_leaves_out_the_limit_itself",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/read-without-taking/wrong-at-least.rs"
+            }
+          ]
+        },
+        {
+          "title": "Counting letters",
+          "why": "`é` is one letter and two bytes. The task asks for what `len()` gives.",
+          "caughtBy": "lengths_are_counted_in_bytes",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/read-without-taking/wrong-letters.rs"
+            }
+          ]
+        },
+        {
+          "title": "Keeping only the last length",
+          "why": "`=` replaces the sum. To add to it, write `+=`.",
+          "caughtBy": "total_length_adds_up_all_words",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/read-without-taking/wrong-last-one.rs"
+            }
+          ]
+        }
+      ],
+      "solutions": [
+        {
+          "title": "Go through the borrowed list",
+          "tradeoff": "The usual way. Each `word` is a reference to one text, and nothing is copied.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/read-without-taking/solution-loop.rs"
+            }
+          ]
+        },
+        {
+          "title": "Go through the positions",
+          "tradeoff": "`words[i].len()` reads one text where it is. It works, but it is longer, and each position is checked again.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/read-without-taking/solution-positions.rs"
+            }
+          ]
+        },
+        {
+          "title": "Let the list do the work",
+          "tradeoff": "`iter()` goes through the list by reference, and the rest says what to do with each text. A later module, Closures and iterators, explains this style.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/read-without-taking/solution-chain.rs"
+            }
+          ]
+        }
+      ],
+      "trials": {
+        "from": "code/read-without-taking/trials.rs"
+      }
+    },
+    {
+      "id": "lend-to-change",
+      "type": "lesson",
+      "title": "Lend it to be changed",
+      "concepts": [
+        "mut-ref",
+        "deref"
+      ],
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "With an `&`, a function may look and nothing else. This one wants more:"
+        },
+        {
+          "type": "code",
+          "code": "fn cheer(text: &String) {\n    text.push('!');\n}\n\nfn main() {\n    let word = String::from(\"hey\");\n    cheer(&word);\n    println!(\"{word}\");\n}\n",
+          "actions": [
+            "run"
+          ],
+          "outcome": {
+            "builds": false,
+            "errorCode": "E0596"
+          }
+        },
+        {
+          "type": "prose",
+          "text": "The compiler says that `text` is behind a `&` reference. What was lent for looking cannot be changed. To lend something for changing, write `&mut`. Everybody involved has to agree, so there are three places:\n\n- the function asks for it: `text: &mut String`\n- the call allows it: `cheer(&mut word)`\n- the owner has to be changeable at all: `let mut word`\n\nMake the changes one after the other, and run the program after each. Every message points to the next place."
+        },
+        {
+          "type": "prose",
+          "text": "A reference made with `&mut` is called a **mutable reference**. One made with `&` is a **shared reference**, because there can be several of them at once. The compiler's messages also say *immutable* for shared.\n\n### Reach the value behind it\n\nWith a number, one more thing is needed:"
+        },
+        {
+          "type": "code",
+          "code": "fn raise(level: &mut i32, by: i32) {\n    *level += by;\n}\n\nfn main() {\n    let mut tide = 3;\n    raise(&mut tide, 2);\n    println!(\"{tide}\");\n    raise(&mut tide, 1);\n    println!(\"{tide}\");\n}\n",
+          "actions": [
+            "run"
+          ],
+          "outcome": {
+            "builds": true,
+            "stdout": "5\n6\n"
+          }
+        },
+        {
+          "type": "prose",
+          "text": "`level` is the reference, and `*level` is the number it leads to. The star means: follow the reference. Take it away and run the program again. The compiler refuses to add a number to a reference, and even tells you where the star belongs."
+        },
+        {
+          "type": "diagram",
+          "diagram": {
+            "kind": "memory",
+            "steps": [
+              {
+                "title": "Before the call",
+                "note": "`tide` is an ordinary number in the frame of `main`.",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": [
+                        {
+                          "id": "tide",
+                          "name": "tide",
+                          "type": "i32",
+                          "value": "value 3"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "title": "Lent to be changed",
+                "note": "`level` leads to `tide`. The value of `level` is an address. The 3 is at the other end of the cable. `by` is a copy of the 2, as usual.",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": [
+                        {
+                          "id": "tide",
+                          "name": "tide",
+                          "type": "i32",
+                          "value": "value 3"
+                        }
+                      ]
+                    },
+                    {
+                      "frame": "raise",
+                      "slots": [
+                        {
+                          "id": "level",
+                          "name": "level",
+                          "type": "&mut i32",
+                          "pointsTo": {
+                            "to": "tide",
+                            "kind": "exclusive"
+                          }
+                        },
+                        {
+                          "id": "by",
+                          "name": "by",
+                          "type": "i32",
+                          "value": "value 2"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "title": "After `*level += by;`",
+                "note": "The change happens at the end of the cable, in the frame of `main`. `level` itself still holds the same address, so it does not need a `mut` of its own.",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": [
+                        {
+                          "id": "tide",
+                          "name": "tide",
+                          "type": "i32",
+                          "value": "value 5"
+                        }
+                      ]
+                    },
+                    {
+                      "frame": "raise",
+                      "slots": [
+                        {
+                          "id": "level",
+                          "name": "level",
+                          "type": "&mut i32",
+                          "pointsTo": {
+                            "to": "tide",
+                            "kind": "exclusive"
+                          }
+                        },
+                        {
+                          "id": "by",
+                          "name": "by",
+                          "type": "i32",
+                          "value": "value 2"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "title": "After the call",
+                "note": "The frame of `raise` is gone. The change stays, because it was made to `tide` itself and not to a copy.",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": [
+                        {
+                          "id": "tide",
+                          "name": "tide",
+                          "type": "i32",
+                          "value": "value 5"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "prose",
+          "text": "When do you need the star?\n\n- To give the value behind a reference a new value: `*level = 0;`\n- To compare it with an ordinary number, or to copy it out: `if *level > 10`, `let old = *level;`\n- Not before a dot. `text.push('!')` and `list.len()` follow the reference by themselves.\n- Not when printing. `println!` follows it too.\n\n### Change every value in a list\n\nA loop can borrow a list for changing as well. Each round then gets a mutable reference to one value:"
+        },
+        {
+          "type": "code",
+          "code": "fn double_all(depths: &mut Vec<i32>) {\n    for depth in depths {\n        *depth *= 2;\n    }\n}\n\nfn main() {\n    let mut depths = vec![4, 7, 9];\n    for depth in &mut depths {\n        if *depth > 5 {\n            *depth -= 5;\n        }\n    }\n    println!(\"{depths:?}\");\n    double_all(&mut depths);\n    println!(\"{depths:?}\");\n}\n",
+          "actions": [
+            "run"
+          ],
+          "outcome": {
+            "builds": true,
+            "stdout": "[4, 2, 4]\n[8, 4, 8]\n"
+          }
+        },
+        {
+          "type": "prose",
+          "text": "It is the same as before: `main` has the list itself and writes `&mut`. In `double_all`, `depths` already is a reference, so nothing is added."
+        },
+        {
+          "type": "callout",
+          "tone": "contrast",
+          "text": "In most high-level languages, a function cannot change a number that belongs to its caller, and it can change an object without anybody noticing. In Rust, both work the same way, and you can see it in the call. If you pass a variable of your own without `&mut`, the function cannot change it. Only a call with a dot does not show it: `text.push('!')` borrows `text` for changing by itself."
+        },
+        {
+          "type": "check",
+          "question": {
+            "kind": "connect",
+            "id": "read-the-first-line",
+            "ask": "`text` is a `String` of yours. Connect each function to what a call with `text` can do. Use every answer once.",
+            "left": [
+              "`fn a(text: String)`",
+              "`fn b(text: &String)`",
+              "`fn c(text: &mut String)`"
+            ],
+            "right": [
+              "May change the text, and you keep it",
+              "Takes the text away from you",
+              "Reads the text, and you keep it as it is"
+            ],
+            "pairs": [
+              [
+                "`fn a(text: String)`",
+                "Takes the text away from you"
+              ],
+              [
+                "`fn b(text: &String)`",
+                "Reads the text, and you keep it as it is"
+              ],
+              [
+                "`fn c(text: &mut String)`",
+                "May change the text, and you keep it"
+              ]
+            ],
+            "why": "The type of the parameter tells you what the function may do. You do not have to read the rest of it."
+          }
+        },
+        {
+          "type": "check",
+          "question": {
+            "id": "set-to-zero",
+            "ask": "`fn reset(count: &mut i32)` should set the caller's number to 0. What belongs inside?",
+            "options": [
+              {
+                "text": "`*count = 0;`",
+                "correct": true,
+                "why": "The star follows the reference, so the 0 ends up in the caller's variable."
+              },
+              {
+                "text": "`count = 0;`",
+                "why": "`count` is a reference, and 0 is a number. The types do not match, so this does not compile."
+              },
+              {
+                "text": "`let count = 0;`",
+                "why": "This makes a new variable with the same name. It compiles, and the caller's number stays as it was."
+              },
+              {
+                "text": "`&mut count = 0;`",
+                "why": "`&mut` creates a reference. To follow one, you need the star."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "change-in-place",
+      "type": "exercise",
+      "mode": "write",
+      "title": "Change it in place",
+      "concepts": [
+        "mut-ref",
+        "deref",
+        "loops",
+        "vec-basic"
+      ],
+      "prompt": "Write three functions that change what they were lent. None of them gives anything back. Keep the first lines as they are, because the tests call these functions. Any way of solving them is fine.\n\n**`swap`** exchanges two numbers. If `a` leads to 3 and `b` leads to 8, then afterwards `a` leads to 8 and `b` leads to 3. It has to work for any two `i32`.\n\n**`raise_all`** adds `by` to every number in the list. `[4, 7, 9]` raised by 2 becomes `[6, 9, 11]`. If `by` is negative, the numbers go down.\n\n**`limit_all`** makes sure that no number is higher than `highest`. Whatever is higher becomes `highest`, and the rest stays as it is. `[4, 12, 9, 30]` with a limit of 10 becomes `[4, 10, 9, 10]`.\n\nThe lists have from 0 to 1000 numbers, and the order never changes. The numbers in them, `by` and `highest` are from -1000 to 1000.\n\nUseful to know: `depths` is a reference already, so `for depth in depths` gives you a mutable reference to one number after the other.",
+      "files": [
+        {
+          "path": "src/lib.rs",
+          "from": "code/change-in-place/start.rs",
+          "editable": true
+        }
+      ],
+      "tests": [
+        {
+          "path": "tests/change.rs",
+          "from": "code/change-in-place/tests.rs"
+        }
+      ],
+      "hints": [
+        "To change a number behind a reference, put a star in front: `*depth += by;`.",
+        "In `swap`, the first number is lost as soon as you overwrite it. Where could you keep it in the meantime?",
+        "`let old = *a;` copies the number out. After that you can overwrite `*a`, and then use `old` for `*b`.",
+        "For `limit_all`, compare inside the loop: `if *depth > highest`."
+      ],
+      "mustReject": [
+        {
+          "title": "Overwriting before keeping",
+          "why": "After `*a = *b;` both are the same, and the old value of `a` is gone.",
+          "caughtBy": "swap_exchanges_two_numbers",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/change-in-place/wrong-lost-value.rs"
+            }
+          ]
+        },
+        {
+          "title": "Swapping two copies",
+          "why": "`let mut first = *a;` copies the number. The copies are exchanged, and the caller's numbers stay as they were.",
+          "caughtBy": "swap_exchanges_two_numbers",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/change-in-place/wrong-swapped-copies.rs"
+            }
+          ]
+        },
+        {
+          "title": "Forgetting the star",
+          "why": "`depth` is a reference, and you cannot add a number to that. `*depth` is the number.",
+          "caughtBy": "E0368",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/change-in-place/wrong-no-star.rs"
+            }
+          ]
+        },
+        {
+          "title": "Borrowing the list only to read",
+          "why": "`&` in the loop gives shared references, and nothing can be changed through them.",
+          "caughtBy": "E0594",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/change-in-place/wrong-only-lent-to-read.rs"
+            }
+          ]
+        },
+        {
+          "title": "Raising a clone",
+          "why": "The clone has the right numbers, but it is thrown away at the end. The caller's list has not changed.",
+          "caughtBy": "raise_all_changes_the_list_itself",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/change-in-place/wrong-a-copy.rs"
+            }
+          ]
+        },
+        {
+          "title": "Comparing the wrong way round",
+          "why": "This raises the low numbers instead of lowering the high ones.",
+          "caughtBy": "limit_all_lowers_what_is_too_high",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/change-in-place/wrong-way-round.rs"
+            }
+          ]
+        },
+        {
+          "title": "Stopping at the first one",
+          "why": "`return` leaves the whole function, so later numbers are never looked at.",
+          "caughtBy": "limit_all_lowers_what_is_too_high",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/change-in-place/wrong-stops-early.rs"
+            }
+          ]
+        }
+      ],
+      "solutions": [
+        {
+          "title": "Follow each reference",
+          "tradeoff": "The loop lends you one number at a time, and the star reaches it.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/change-in-place/solution-star.rs"
+            }
+          ]
+        },
+        {
+          "title": "Go through the positions",
+          "tradeoff": "`depths[i]` is the number itself, so no star is needed. The list is still changed in place.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/change-in-place/solution-positions.rs"
+            }
+          ]
+        },
+        {
+          "title": "Use what is there already",
+          "tradeoff": "`std::mem::swap` exchanges two values of any type, and `min` gives the smaller of two numbers. Both come with Rust.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/change-in-place/solution-library.rs"
+            }
+          ]
+        }
+      ],
+      "trials": {
+        "from": "code/change-in-place/trials.rs"
+      }
+    },
+    {
+      "id": "readers-or-one-writer",
+      "type": "lesson",
+      "title": "Many readers or one writer",
+      "concepts": [
+        "one-writer",
+        "growth"
+      ],
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "References come with one rule. You will understand it best if you first see what goes wrong without it.\n\n`first` leads to the first number in a list. Then the list grows. Suppose that nobody stopped you:"
+        },
+        {
+          "type": "diagram",
+          "diagram": {
+            "kind": "memory",
+            "proof": {
+              "path": "tests/proof.rs",
+              "from": "code/readers-or-one-writer/proof.rs"
+            },
+            "steps": [
+              {
+                "title": "A look into the list",
+                "note": "`first` leads straight to the first number on the heap. It is drawn as a raw pointer here, because in this story no rule protects it.",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": [
+                        {
+                          "id": "depths",
+                          "name": "depths",
+                          "type": "Vec<i32>",
+                          "value": "len 2, cap 2",
+                          "pointsTo": "v1"
+                        },
+                        {
+                          "id": "first",
+                          "name": "first",
+                          "type": "pointer",
+                          "pointsTo": {
+                            "to": "v1-0",
+                            "kind": "raw"
+                          }
+                        }
+                      ]
+                    }
+                  ],
+                  "heap": [
+                    {
+                      "id": "v1",
+                      "label": "2 numbers",
+                      "cells": [
+                        {
+                          "id": "v1-0",
+                          "value": "4"
+                        },
+                        {
+                          "id": "v1-1",
+                          "value": "7"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "title": "The list grows",
+                "note": "`depths.push(9)` finds the block full. The numbers move to a larger block, and the old one is freed. `depths` knows the new address. Nobody told `first`.",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": [
+                        {
+                          "id": "depths",
+                          "name": "depths",
+                          "type": "Vec<i32>",
+                          "value": "len 3, cap 4",
+                          "pointsTo": "v2"
+                        },
+                        {
+                          "id": "first",
+                          "name": "first",
+                          "type": "pointer",
+                          "pointsTo": {
+                            "to": "v1-0",
+                            "kind": "raw"
+                          }
+                        }
+                      ]
+                    }
+                  ],
+                  "heap": [
+                    {
+                      "id": "v1",
+                      "label": "2 numbers",
+                      "cells": [
+                        {
+                          "id": "v1-0",
+                          "value": "4"
+                        },
+                        {
+                          "id": "v1-1",
+                          "value": "7"
+                        }
+                      ],
+                      "state": "freed"
+                    },
+                    {
+                      "id": "v2",
+                      "label": "room for 4 numbers",
+                      "cells": [
+                        {
+                          "id": "v2-0",
+                          "value": "4"
+                        },
+                        {
+                          "id": "v2-1",
+                          "value": "7"
+                        },
+                        {
+                          "id": "v2-2",
+                          "value": "9"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "prose",
+          "text": "Reading `first` now would be a use after free. You know it from *Who gives it back?*, and a single harmless `push` was enough to cause it. The real compiler does not let it get that far:"
+        },
+        {
+          "type": "code",
+          "code": "fn main() {\n    let mut depths = vec![4, 7];\n    let first = &depths[0];\n    depths.push(9);\n    println!(\"{first}\");\n}\n",
+          "actions": [
+            "run"
+          ],
+          "outcome": {
+            "builds": false,
+            "errorCode": "E0502"
+          }
+        },
+        {
+          "type": "prose",
+          "text": "Read the full message like a story in three parts. *Immutable borrow occurs here*: a reader arrives. *Mutable borrow occurs here*: `push` wants to change the list, so it borrows it for changing. *Immutable borrow later used here*: the reader is not done yet. It takes all three to make a mistake."
+        },
+        {
+          "type": "callout",
+          "tone": "rule",
+          "text": "At any moment, a value can be lent to any number of readers, or to one writer. Never to both."
+        },
+        {
+          "type": "prose",
+          "text": "A reader is a shared reference, `&`. A writer is a mutable reference, `&mut`. Several readers cannot disturb each other, because none of them changes anything:"
+        },
+        {
+          "type": "code",
+          "code": "fn main() {\n    let depths = vec![4, 7];\n    let first = &depths[0];\n    let all = &depths;\n    println!(\"{first} is the first of {all:?}\");\n}\n",
+          "actions": [
+            "run"
+          ],
+          "outcome": {
+            "builds": true,
+            "stdout": "4 is the first of [4, 7]\n"
+          }
+        },
+        {
+          "type": "prose",
+          "text": "A second writer is a problem, though, because either of them could move the values that the other one is working on:"
+        },
+        {
+          "type": "code",
+          "code": "fn main() {\n    let mut depths = vec![4, 7];\n    let one = &mut depths;\n    let two = &mut depths;\n    one.push(9);\n    two.push(12);\n    println!(\"{depths:?}\");\n}\n",
+          "actions": [
+            "run"
+          ],
+          "outcome": {
+            "builds": false,
+            "errorCode": "E0499"
+          }
+        },
+        {
+          "type": "prose",
+          "text": "Two writers one *after* the other are fine. Swap the lines `let two = &mut depths;` and `one.push(9);` and run it again.\n\n### The owner has to wait too\n\nThe rule also holds for the variable that owns the value. While its value is lent, it is not completely free:\n\n- Lent to readers, it can still be read, but not changed.\n- Lent to a writer, it cannot even be read.\n\nHere the owner tries to change a number that somebody is looking at:"
+        },
+        {
+          "type": "code",
+          "code": "fn main() {\n    let mut tide = 3;\n    let seen = &tide;\n    tide = 4;\n    println!(\"{seen} {tide}\");\n}\n",
+          "actions": [
+            "run"
+          ],
+          "outcome": {
+            "builds": false,
+            "errorCode": "E0506"
+          }
+        },
+        {
+          "type": "prose",
+          "text": "There are only small numbers here, and nothing can move. The rule holds all the same. Whoever has a shared reference can rely on it: the value does not change under their eyes."
+        },
+        {
+          "type": "callout",
+          "tone": "contrast",
+          "text": "In most high-level languages, you can change a list while something else is going through it. Then you get an error while the program runs, or some values are skipped, or it happens to work. In Rust, such a program does not compile."
+        },
+        {
+          "type": "check",
+          "question": {
+            "id": "why-refused",
+            "ask": "A list has room for 10 numbers and holds 2. `first` is a reference to the first number and is still needed. Does the compiler allow `push`?",
+            "options": [
+              {
+                "text": "No, because `push` borrows the list for changing while `first` borrows it for reading",
+                "correct": true,
+                "why": "The compiler looks at what is borrowed, not at how much room is left. How much there is only shows when the program runs."
+              },
+              {
+                "text": "Yes, because nothing has to move",
+                "why": "That may be so while the program runs. But the compiler decides before that, and it goes by the rule."
+              },
+              {
+                "text": "Yes, because `push` only touches the end of the list",
+                "why": "`push` borrows the whole list for changing, and it may have to move everything."
+              },
+              {
+                "text": "Only if `first` is marked `mut`",
+                "why": "`mut` would let `first` lead somewhere else. It does not change what is borrowed."
+              }
+            ]
+          }
+        },
+        {
+          "type": "check",
+          "question": {
+            "id": "who-may-be-there",
+            "ask": "`list` is a `Vec<i32>`. Which of these are allowed at the same moment? There can be more than one.",
+            "options": [
+              {
+                "text": "Three shared references to `list`",
+                "correct": true,
+                "why": "Any number of readers is fine."
+              },
+              {
+                "text": "One mutable reference to `list`, and nothing else",
+                "correct": true,
+                "why": "One writer on its own is fine."
+              },
+              {
+                "text": "One mutable and one shared reference to `list`",
+                "why": "Never both. The writer could change what the reader is looking at."
+              },
+              {
+                "text": "Two mutable references to `list`",
+                "why": "There is only ever one writer."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "where-a-borrow-ends",
+      "type": "trace",
+      "title": "Where a borrow ends",
+      "concepts": [
+        "borrow-end",
+        "one-writer"
+      ],
+      "intro": "How long is a value lent? Not until the end of the block, as you might think. This picture shows it beside the program. Every variable has a line of its own that runs down along the code, and each loan is a stretch of it. Step through and watch what `depths` may do at each point.",
+      "code": "fn main() {\n    let mut depths = vec![4, 7];\n    let first = &depths[0];\n    let last = &depths[1];\n    println!(\"{first} and {last}\");\n    depths.push(9);\n    let newest = &mut depths[2];\n    *newest = 8;\n    println!(\"{depths:?}\");\n}\n",
+      "diagram": {
+        "kind": "loans",
+        "chart": {
+          "lanes": [
+            {
+              "id": "depths",
+              "name": "depths",
+              "type": "Vec<i32>",
+              "from": 2,
+              "to": 10,
+              "uses": [
+                {
+                  "line": 6,
+                  "how": "change"
+                },
+                {
+                  "line": 9,
+                  "how": "read"
+                }
+              ]
+            },
+            {
+              "id": "first",
+              "name": "first",
+              "type": "&i32",
+              "from": 3,
+              "to": 10,
+              "uses": [
+                {
+                  "line": 5,
+                  "how": "read"
+                }
+              ],
+              "borrows": [
+                {
+                  "of": "depths",
+                  "kind": "shared",
+                  "from": 3,
+                  "to": 5
+                }
+              ]
+            },
+            {
+              "id": "last",
+              "name": "last",
+              "type": "&i32",
+              "from": 4,
+              "to": 10,
+              "uses": [
+                {
+                  "line": 5,
+                  "how": "read"
+                }
+              ],
+              "borrows": [
+                {
+                  "of": "depths",
+                  "kind": "shared",
+                  "from": 4,
+                  "to": 5
+                }
+              ]
+            },
+            {
+              "id": "newest",
+              "name": "newest",
+              "type": "&mut i32",
+              "from": 7,
+              "to": 10,
+              "uses": [
+                {
+                  "line": 8,
+                  "how": "change"
+                }
+              ],
+              "borrows": [
+                {
+                  "of": "depths",
+                  "kind": "exclusive",
+                  "from": 7,
+                  "to": 8
+                }
+              ]
+            }
+          ]
+        },
+        "steps": [
+          {
+            "line": 2,
+            "title": "Nobody else is here",
+            "note": "`depths` owns the list and may do anything with it."
+          },
+          {
+            "line": 3,
+            "title": "The first reader",
+            "note": "`first` borrows from the list. From here on, `depths` can be read, but not changed."
+          },
+          {
+            "line": 4,
+            "title": "A second reader",
+            "note": "`last` borrows from it as well. Two readers are no problem."
+          },
+          {
+            "line": 5,
+            "title": "Both are used for the last time",
+            "note": "No line below needs `first` or `last` again. So both loans end here, although the two variables stay in scope until the end of `main`.",
+            "output": "4 and 7\n"
+          },
+          {
+            "line": 6,
+            "title": "The list may change again",
+            "note": "`push` needs the list for itself, and it gets it. If there were a `println!(\"{first}\");` further down, the first loan would last until there, and this line would be refused.",
+            "output": "4 and 7\n"
+          },
+          {
+            "line": 7,
+            "title": "Now a writer",
+            "note": "`newest` borrows from the list to change it. Until that is done, `depths` cannot even be read.",
+            "output": "4 and 7\n"
+          },
+          {
+            "line": 8,
+            "title": "The writer is done",
+            "note": "This is the last use of `newest`, so its loan ends here.",
+            "output": "4 and 7\n"
+          },
+          {
+            "line": 9,
+            "title": "Free again",
+            "note": "`depths` can be read, and the change is there.",
+            "output": "4 and 7\n[4, 7, 8]\n"
+          },
+          {
+            "line": 10,
+            "title": "The end of the block",
+            "note": "All four variables go out of scope. Three of the loans were over long before that. **A loan lasts from the line that creates the reference to the last line that needs it.**",
+            "output": "4 and 7\n[4, 7, 8]\n"
+          }
+        ]
+      }
+    },
+    {
+      "id": "do-these-clash",
+      "type": "predict",
+      "title": "Do these two clash?",
+      "concepts": [
+        "one-writer",
+        "borrow-end"
+      ],
+      "intro": "People wait in a queue, each with a number. This program looks at the list twice and then changes it. For each variable, ask yourself whether it still needs the list when the change comes.",
+      "code": "fn main() {\n    let mut queue = vec![21, 22];\n    let next = &queue[0];\n    let count = queue.len();\n    queue.push(23);\n    println!(\"{next} of {count}\");\n}\n",
+      "question": {
+        "id": "what-happens",
+        "ask": "What happens when you try to run this?",
+        "options": [
+          {
+            "text": "It does not compile, because of `next`",
+            "correct": true,
+            "why": "`next` is a reference into the list, and the last line still needs it. So the list is lent to a reader when `push` wants to change it."
+          },
+          {
+            "text": "It does not compile, because of `count`",
+            "why": "`count` is a plain number. `len()` borrows the list only for a moment, and the result has no connection to the list."
+          },
+          {
+            "text": "It prints `21 of 2`",
+            "why": "It would, if it compiled. But one of the two variables still borrows from the list when it changes."
+          },
+          {
+            "text": "It prints `21 of 3`",
+            "why": "`count` was worked out before 23 was added, and a number does not change by itself. But it does not come to that."
+          }
+        ]
+      },
+      "outcome": {
+        "builds": false,
+        "errorCode": "E0502"
+      },
+      "explain": "Two lines look at the list, and only one of them causes the trouble. `queue.len()` borrows the list, counts, and gives back a number. That loan is over at the end of the line. `&queue[0]` gives you a reference, and it is needed again in the last line. So this loan spans the `push`.\n\nThe full message shows exactly these three places: the loan, the change and the later use."
+    },
+    {
+      "id": "one-line-moved",
+      "type": "predict",
+      "title": "One line moved",
+      "concepts": [
+        "one-writer",
+        "borrow-end"
+      ],
+      "intro": "These are the same lines as in the last unit. Only the `push` has moved up.",
+      "code": "fn main() {\n    let mut queue = vec![21, 22];\n    queue.push(23);\n    let next = &queue[0];\n    let count = queue.len();\n    println!(\"{next} of {count}\");\n}\n",
+      "question": {
+        "id": "what-happens",
+        "ask": "What happens now?",
+        "options": [
+          {
+            "text": "It prints `21 of 3`",
+            "correct": true,
+            "why": "The change is over before anybody looks at the list. And 23 is already there when the list is counted."
+          },
+          {
+            "text": "It prints `21 of 2`",
+            "why": "It does compile now. But look at when the list is counted: before or after 23 is added?"
+          },
+          {
+            "text": "It does not compile, because the list changes while `next` borrows from it",
+            "why": "`next` is created after the `push`. When the list changes, there is no loan yet."
+          },
+          {
+            "text": "It does not compile, because `len()` looks at the list while `next` still borrows from it",
+            "why": "Both of them only read. Any number of readers may be there at once."
+          }
+        ]
+      },
+      "outcome": {
+        "builds": true,
+        "stdout": "21 of 3\n"
+      },
+      "explain": "The order of the lines decides whether two loans overlap. Often it is enough to move one line, and nothing has to be copied. But look closely at what you get: the program now counts 23 as well. Moving a line can change the result, so check that it is still the one you want."
+    },
+    {
+      "id": "rejected-line-by-line",
+      "type": "trace",
+      "title": "Rejected, line by line",
+      "concepts": [
+        "one-writer",
+        "borrow-end",
+        "read-error"
+      ],
+      "intro": "A new player joins a game. They start with half of the points of the leader, who is first in the list. The function also says how far ahead the leader is. The idea is sound, but the compiler refuses the program. Step through `add_player` and find the overlap. Beside the diagram you can also read the compiler's message.",
+      "code": "fn add_player(scores: &mut Vec<i32>) -> i32 {\n    let leader = &scores[0];\n    let start = *leader / 2;\n    scores.push(start);\n    *leader - start\n}\n\nfn main() {\n    let mut scores = vec![41, 25];\n    let ahead = add_player(&mut scores);\n    println!(\"{scores:?}, {ahead} ahead\");\n}\n",
+      "outcome": {
+        "builds": false,
+        "errorCode": "E0502"
+      },
+      "diagram": {
+        "kind": "loans",
+        "chart": {
+          "lanes": [
+            {
+              "id": "scores",
+              "name": "scores",
+              "type": "&mut Vec<i32>",
+              "from": 1,
+              "to": 6,
+              "uses": [
+                {
+                  "line": 4,
+                  "how": "change"
+                }
+              ]
+            },
+            {
+              "id": "leader",
+              "name": "leader",
+              "type": "&i32",
+              "from": 2,
+              "to": 6,
+              "uses": [
+                {
+                  "line": 3,
+                  "how": "read"
+                },
+                {
+                  "line": 5,
+                  "how": "read"
+                }
+              ],
+              "borrows": [
+                {
+                  "of": "scores",
+                  "kind": "shared",
+                  "from": 2,
+                  "to": 5
+                }
+              ]
+            }
+          ],
+          "clashes": [
+            {
+              "line": 4,
+              "lanes": [
+                "scores",
+                "leader"
+              ],
+              "code": "E0502"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "line": 1,
+            "title": "The list arrives",
+            "note": "`scores` is a mutable reference, so the function may change the list. Nobody else is using it."
+          },
+          {
+            "line": 2,
+            "title": "A reader",
+            "note": "`leader` leads to the first number in the list. From here on, the list is lent, and `scores` may only read it."
+          },
+          {
+            "line": 3,
+            "title": "Half of the points",
+            "note": "`*leader / 2` is a new number, and `start` holds it. `start` does not borrow anything."
+          },
+          {
+            "line": 4,
+            "title": "The clash",
+            "note": "`push` has to change the list. Is the loan to `leader` over? Look one line further down. `leader` is needed there, so it is not. This is where the compiler stops you."
+          },
+          {
+            "line": 5,
+            "title": "The line that keeps the loan open",
+            "note": "If this line did not need `leader`, the loan would have ended on line 3, and the `push` would be fine. So there are two places where you can start: the loan on line 2, and its last use on line 5."
+          }
+        ]
+      }
+    },
+    {
+      "id": "repair-the-overlap",
+      "type": "exercise",
+      "mode": "fix",
+      "title": "Repair the overlap",
+      "concepts": [
+        "one-writer",
+        "borrow-end",
+        "vec-basic"
+      ],
+      "prompt": "This is the function from the last unit, and the compiler still refuses it. Repair it, so that it does what it was meant to do:\n\n- The first number in `scores` belongs to the leader.\n- The new player starts with half of the leader's points, rounded down. That is what `/ 2` gives you.\n- The new player's points go to the end of the list. The other numbers stay as they are.\n- The function gives back how many points the leader is ahead of the new player.\n\nSo `[41, 25]` becomes `[41, 25, 20]`, and the result is 21.\n\nThere is always at least one player and never more than 1000. All scores are from 0 to 1000, and nobody has more points than the leader.\n\nKeep the first line, because the tests call the function. You may change everything else, and any way of solving it is fine.",
+      "files": [
+        {
+          "path": "src/lib.rs",
+          "from": "code/repair-the-overlap/start.rs",
+          "editable": true
+        }
+      ],
+      "tests": [
+        {
+          "path": "tests/join.rs",
+          "from": "code/repair-the-overlap/tests.rs"
+        }
+      ],
+      "hints": [
+        "The loan starts at `let leader = &scores[0];` and lasts until the last line. The `push` lies in between. What could you change, so that it does not?",
+        "One way: do everything that needs `leader` before the `push`.",
+        "Another way: do you need a reference at all? Without the `&`, `let leader = scores[0];` copies the number."
+      ],
+      "mustReject": [
+        {
+          "title": "Borrowing it for changing",
+          "why": "Now `leader` is a writer, and `push` is a second one. The loan still spans the `push`.",
+          "caughtBy": "E0499",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/repair-the-overlap/wrong-two-writers.rs"
+            }
+          ]
+        },
+        {
+          "title": "Leaving out the push",
+          "why": "It compiles, because nothing changes the list any more. But the new player is missing.",
+          "caughtBy": "the_new_player_goes_to_the_end",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/repair-the-overlap/wrong-no-push.rs"
+            }
+          ]
+        },
+        {
+          "title": "Adding the player to a clone",
+          "why": "The clone gets the new player and is thrown away at the end. The caller's list has not changed.",
+          "caughtBy": "the_new_player_goes_to_the_end",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/repair-the-overlap/wrong-copied-list.rs"
+            }
+          ]
+        },
+        {
+          "title": "Giving back the new player's points",
+          "why": "The function has to say how far ahead the leader is. For a leader with 41 points these are two different numbers.",
+          "caughtBy": "it_says_how_far_ahead_the_leader_is",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/repair-the-overlap/wrong-start-returned.rs"
+            }
+          ]
+        },
+        {
+          "title": "Looking at the last player instead",
+          "why": "After the `push`, the last number is the new player's own.",
+          "caughtBy": "it_says_how_far_ahead_the_leader_is",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/repair-the-overlap/wrong-newest-player.rs"
+            }
+          ]
+        }
+      ],
+      "solutions": [
+        {
+          "title": "Copy the number",
+          "tradeoff": "The smallest change. A number is `Copy`, so without the `&` you get your own, and nothing is borrowed. This works for small values. A `String` cannot be copied out of a list like this.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/repair-the-overlap/solution-copy.rs"
+            }
+          ]
+        },
+        {
+          "title": "Finish reading first",
+          "tradeoff": "The same steps in another order. The last use of `leader` is now above the `push`, so the loan is over in time. This also works for values that are expensive to copy.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/repair-the-overlap/solution-order.rs"
+            }
+          ]
+        },
+        {
+          "title": "Look again afterwards",
+          "tradeoff": "Each `scores[0]` borrows the list only for a moment. That is fine as long as the `push` does not change what is in first place.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/repair-the-overlap/solution-look-again.rs"
+            }
+          ]
+        }
+      ],
+      "followUp": [
+        {
+          "id": "why-it-helps",
+          "ask": "One way to repair this is to write `let leader = scores[0];`, without the `&`. Why does that help?",
+          "options": [
+            {
+              "text": "`leader` is a number of its own, so the list is not lent any more",
+              "correct": true,
+              "why": "An `i32` is `Copy`. The number is copied out, and after that line nothing leads into the list."
+            },
+            {
+              "text": "`leader` now owns the first place in the list",
+              "why": "The list still owns all of its numbers. `leader` has a copy."
+            },
+            {
+              "text": "Without the `&`, the loan ends one line earlier",
+              "why": "There is no loan left that could end. The number was copied."
+            },
+            {
+              "text": "The compiler does not check numbers",
+              "why": "It does. A reference to a number follows the same rule as any other."
+            }
+          ]
+        }
+      ],
+      "trials": {
+        "from": "code/repair-the-overlap/trials.rs"
+      }
+    },
+    {
+      "id": "no-reference-outlives",
+      "type": "lesson",
+      "title": "No reference outlives its value",
+      "concepts": [
+        "dangling",
+        "drop"
+      ],
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "There is a second way in which a reference could go wrong. Nobody changes the value, but it is gone. Such a reference is called **dangling**. It still leads somewhere, and nothing is there any more.\n\nTry to make one. Here, the value lives in an inner block and the reference outside of it:"
+        },
+        {
+          "type": "code",
+          "code": "fn main() {\n    let kept;\n    {\n        let word = String::from(\"hey\");\n        kept = &word;\n    }\n    println!(\"{kept}\");\n}\n",
+          "actions": [
+            "run"
+          ],
+          "outcome": {
+            "builds": false,
+            "errorCode": "E0597"
+          }
+        },
+        {
+          "type": "prose",
+          "text": "*`word` does not live long enough*, says the compiler. (`let kept;` without a value is allowed, as long as `kept` gets one before it is used.) This is what would happen if the program were allowed to run:"
+        },
+        {
+          "type": "diagram",
+          "diagram": {
+            "kind": "memory",
+            "steps": [
+              {
+                "title": "Inside the block",
+                "note": "`word` owns its text, and `kept` leads to `word`. It is drawn as a raw pointer, because in this story no rule protects it.",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": [
+                        {
+                          "id": "kept",
+                          "name": "kept",
+                          "type": "pointer",
+                          "pointsTo": {
+                            "to": "word",
+                            "kind": "raw"
+                          }
+                        },
+                        {
+                          "id": "word",
+                          "name": "word",
+                          "type": "String",
+                          "value": "len 3, cap 3",
+                          "pointsTo": "h"
+                        }
+                      ]
+                    }
+                  ],
+                  "heap": [
+                    {
+                      "id": "h",
+                      "label": "3 bytes",
+                      "value": "hey"
+                    }
+                  ]
+                }
+              },
+              {
+                "title": "After the block",
+                "note": "`word` went out of scope at the closing bracket, so its text was freed. `kept` still leads there. Printing it would be a use after free.",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": [
+                        {
+                          "id": "kept",
+                          "name": "kept",
+                          "type": "pointer",
+                          "pointsTo": {
+                            "to": "word",
+                            "kind": "raw"
+                          }
+                        },
+                        {
+                          "id": "word",
+                          "name": "word",
+                          "type": "String",
+                          "value": "len 3, cap 3",
+                          "state": "dropped"
+                        }
+                      ]
+                    }
+                  ],
+                  "heap": [
+                    {
+                      "id": "h",
+                      "label": "3 bytes",
+                      "value": "hey",
+                      "state": "freed"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "prose",
+          "text": "And this is how the compiler finds out before that. It compares how long the value lives with how long the loan is needed:"
+        },
+        {
+          "type": "diagram",
+          "code": "fn main() {\n    let kept;\n    {\n        let word = String::from(\"hey\");\n        kept = &word;\n    }\n    println!(\"{kept}\");\n}\n",
+          "outcome": {
+            "builds": false,
+            "errorCode": "E0597"
+          },
+          "diagram": {
+            "kind": "loans",
+            "chart": {
+              "lanes": [
+                {
+                  "id": "kept",
+                  "name": "kept",
+                  "type": "&String",
+                  "from": 5,
+                  "to": 8,
+                  "uses": [
+                    {
+                      "line": 7,
+                      "how": "read"
+                    }
+                  ],
+                  "borrows": [
+                    {
+                      "of": "word",
+                      "kind": "shared",
+                      "from": 5,
+                      "to": 7
+                    }
+                  ]
+                },
+                {
+                  "id": "word",
+                  "name": "word",
+                  "type": "String",
+                  "from": 4,
+                  "to": 6
+                }
+              ],
+              "clashes": [
+                {
+                  "line": 6,
+                  "lanes": [
+                    "word",
+                    "kept"
+                  ],
+                  "code": "E0597"
+                }
+              ]
+            },
+            "steps": [
+              {
+                "line": 4,
+                "title": "The value begins",
+                "note": "`word` lives from here to the end of the inner block."
+              },
+              {
+                "line": 5,
+                "title": "The loan begins",
+                "note": "`kept` borrows `word`."
+              },
+              {
+                "line": 6,
+                "title": "The value ends too early",
+                "note": "`word` goes out of scope here. But the loan is not over, because `kept` is needed again further down."
+              },
+              {
+                "line": 7,
+                "title": "The line that needs it",
+                "note": "If you take this line out, the loan ends on line 5, and the program compiles."
+              }
+            ]
+          }
+        },
+        {
+          "type": "callout",
+          "tone": "rule",
+          "text": "A value has to live at least as long as every reference to it is needed."
+        },
+        {
+          "type": "prose",
+          "text": "### Out of a function\n\nThe second way looks more innocent. `to_uppercase` makes a new `String` in capital letters, and this function wants to lend it to its caller:"
+        },
+        {
+          "type": "code",
+          "code": "fn loud(text: &String) -> &String {\n    let big = text.to_uppercase();\n    &big\n}\n\nfn main() {\n    let word = String::from(\"hey\");\n    println!(\"{}\", loud(&word));\n}\n",
+          "actions": [
+            "run"
+          ],
+          "outcome": {
+            "builds": false,
+            "errorCode": "E0515"
+          }
+        },
+        {
+          "type": "prose",
+          "text": "`big` belongs to `loud`. When the function ends, `big` goes out of scope and its text is freed, so the reference would lead to nothing. The way out: whoever makes a value hands over the value itself. Let the function return a `String` instead of a `&String`, and give back `big` without the `&`. Then the text moves to the caller. Try it.\n\nSo can a function never return a reference? It can, if the value lives outside of the function. Whatever came in as a reference can go out as one:"
+        },
+        {
+          "type": "code",
+          "code": "fn last(names: &Vec<String>) -> &String {\n    &names[names.len() - 1]\n}\n\nfn main() {\n    let names = vec![String::from(\"Ada\"), String::from(\"Bo\")];\n    let name = last(&names);\n    println!(\"{name} is the last of {}\", names.len());\n}\n",
+          "actions": [
+            "run"
+          ],
+          "outcome": {
+            "builds": true,
+            "stdout": "Bo is the last of 2\n"
+          }
+        },
+        {
+          "type": "prose",
+          "text": "The names belong to `main`, and they are still there when `last` ends. For the compiler, the result is a loan from `names`, so the list cannot change until `name` is no longer needed.\n\n### Freed by hand\n\nWhat if you free the value yourself, with `drop`?"
+        },
+        {
+          "type": "code",
+          "code": "fn main() {\n    let word = String::from(\"hey\");\n    let kept = &word;\n    drop(word);\n    println!(\"{kept}\");\n}\n",
+          "actions": [
+            "run"
+          ],
+          "outcome": {
+            "builds": false,
+            "errorCode": "E0505"
+          }
+        },
+        {
+          "type": "prose",
+          "text": "`drop` takes ownership, and a value that is lent cannot be given away. That holds for every move, not only for `drop`. Move the `println!` above the `drop`, and it works."
+        },
+        {
+          "type": "callout",
+          "tone": "contrast",
+          "text": "A garbage collector solves this from the other side. It keeps a value alive as long as anything still leads to it. In Rust, a reference never keeps anything alive. The owner decides how long the value lives, and the compiler makes sure that no reference is needed after that."
+        },
+        {
+          "type": "check",
+          "question": {
+            "id": "which-can-return",
+            "ask": "Which of these functions can give back a reference to its result? There can be more than one.",
+            "options": [
+              {
+                "text": "One that takes a `&Vec<String>` and picks out the first name",
+                "correct": true,
+                "why": "The name is in the caller's list, and it is still there afterwards."
+              },
+              {
+                "text": "One that takes a `&String` and gives the same reference back",
+                "correct": true,
+                "why": "The text belongs to somebody outside of the function."
+              },
+              {
+                "text": "One that puts a new text together with `format!`",
+                "why": "The new text belongs to the function and is freed when it ends. It has to be handed over itself."
+              },
+              {
+                "text": "One that makes a clone of a text and changes it",
+                "why": "The clone belongs to the function too, so it has to be handed over itself."
+              }
+            ]
+          }
+        },
+        {
+          "type": "check",
+          "question": {
+            "id": "why-refused",
+            "ask": "The compiler says that `x` does not live long enough. What does that mean?",
+            "options": [
+              {
+                "text": "`x` goes out of scope while a reference to it is still needed",
+                "correct": true,
+                "why": "Either `x` has to live longer, or the reference has to be used earlier."
+              },
+              {
+                "text": "`x` is never used",
+                "why": "That is only a warning."
+              },
+              {
+                "text": "The program takes too long to reach `x`",
+                "why": "This has nothing to do with time. It is about the part of the program in which `x` exists."
+              },
+              {
+                "text": "`x` was given away before it was used",
+                "why": "That is a use after a move, with the error E0382."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "return-what-lasts",
+      "type": "exercise",
+      "mode": "fix",
+      "title": "Return something that lasts",
+      "concepts": [
+        "dangling",
+        "move",
+        "string"
+      ],
+      "prompt": "Both functions return a reference to a variable of their own, and the compiler refuses both. Repair them:\n\n**`label`** puts a number in front of a name. For `Ada` and 3 it gives `3. Ada`, with a full stop and one space after the number. The number is from 1 to 1000. The name can be any text, and it stays exactly as it is.\n\n**`first`** gives the first name in a list. The list has at least one name and at most 1000.\n\nThe names and the parameters of both functions have to stay the same, because the tests call them. **What they give back is up to you.** It only has to be a text, so `String` and `&String` are both fine, and the two functions do not have to do it the same way. Before you begin, ask yourself for each function: who owns the text that it gives back?",
+      "files": [
+        {
+          "path": "src/lib.rs",
+          "from": "code/return-what-lasts/start.rs",
+          "editable": true
+        }
+      ],
+      "tests": [
+        {
+          "path": "tests/lasting.rs",
+          "from": "code/return-what-lasts/tests.rs"
+        }
+      ],
+      "hints": [
+        "`label` makes a new text. When the function ends, its variables are gone. How can the text get out before that?",
+        "If a function gives back a `String` and not a `&String`, the text moves to the caller. The type in the first line and the value in the last line have to match.",
+        "In `first`, the name exists already, in a list that belongs to the caller. Do you need the clone at all?"
+      ],
+      "mustReject": [
+        {
+          "title": "Changing only the last line of label",
+          "why": "Without the `&` it is a `String`, but the first line still promises a `&String`. Both have to match.",
+          "caughtBy": "E0308",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/return-what-lasts/wrong-only-the-line.rs"
+            }
+          ]
+        },
+        {
+          "title": "Changing only the type of label",
+          "why": "Now the first line promises a `String`, but the last line still gives a reference.",
+          "caughtBy": "E0308",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/return-what-lasts/wrong-only-the-type.rs"
+            }
+          ]
+        },
+        {
+          "title": "Giving back the name without the number",
+          "why": "`name` came in as a reference and may go out again, so this compiles. But the number is missing.",
+          "caughtBy": "label_puts_the_number_in_front",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/return-what-lasts/wrong-name-alone.rs"
+            }
+          ]
+        },
+        {
+          "title": "Taking the name out of the list",
+          "why": "The list was only lent, so nothing can be moved out of it. Lend the name, or make a copy.",
+          "caughtBy": "E0507",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/return-what-lasts/wrong-taken-out.rs"
+            }
+          ]
+        },
+        {
+          "title": "Repairing only one of them",
+          "why": "`first` still returns a reference to its own clone.",
+          "caughtBy": "E0515",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/return-what-lasts/wrong-one-of-two.rs"
+            }
+          ]
+        }
+      ],
+      "solutions": [
+        {
+          "title": "Hand over the new text, lend the old one",
+          "tradeoff": "`label` makes something new, so it gives it away. `first` only points out something that the caller has already, and copies nothing. This is what most Rust programmers would write.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/return-what-lasts/solution-own-and-lend.rs"
+            }
+          ]
+        },
+        {
+          "title": "Hand over both",
+          "tradeoff": "`first` gives away a copy of the name. That costs a new block on the heap, but the caller can keep the name even if the list changes or goes away.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/return-what-lasts/solution-own-both.rs"
+            }
+          ]
+        }
+      ],
+      "followUp": [
+        {
+          "id": "what-the-loan-costs",
+          "ask": "Suppose that `first` returns `&names[0]`. What can the caller *not* do while the result is still needed?",
+          "options": [
+            {
+              "text": "Add a name to the list",
+              "correct": true,
+              "why": "The result is a loan from the list. As long as it is needed, the list can only be read."
+            },
+            {
+              "text": "Print the list",
+              "why": "Printing only reads, and any number of readers is fine."
+            },
+            {
+              "text": "Call `first` again with the same list",
+              "why": "That is a second reader."
+            },
+            {
+              "text": "Read the result more than once",
+              "why": "A reference can be used as often as you like."
+            }
+          ]
+        }
+      ],
+      "trials": {
+        "from": "code/return-what-lasts/trials.rs"
+      }
+    },
+    {
+      "id": "make-them-clash",
+      "type": "exercise",
+      "mode": "break",
+      "title": "Make two borrows clash",
+      "concepts": [
+        "one-writer",
+        "borrow-end",
+        "read-error"
+      ],
+      "prompt": "This program works. Change it so that the compiler rejects it with error **E0502**: something is borrowed for reading and for changing at the same time. There may be no other kind of error. More than one E0502 is fine, and warnings do not matter.\n\nAny change will do, as long as the compiler gives that error.",
+      "files": [
+        {
+          "path": "src/main.rs",
+          "from": "code/make-them-clash/start.rs",
+          "editable": true
+        }
+      ],
+      "expect": {
+        "builds": false,
+        "errorCode": "E0502"
+      },
+      "hints": [
+        "At the moment, the loan to `first` is over before the list changes. What would keep it open?",
+        "A loan lasts until the reference is used for the last time. Use `first` once more, somewhere below the `push`."
+      ],
+      "mustReject": [
+        {
+          "title": "Two readers",
+          "why": "`first` and `again` both only look at the list, so they can be there at the same time. The program still compiles.",
+          "files": [
+            {
+              "path": "src/main.rs",
+              "from": "code/make-them-clash/wrong-still-works.rs"
+            }
+          ]
+        },
+        {
+          "title": "Two writers",
+          "why": "`first` borrows for changing now, and `push` does too. That is a clash as well, but its error is E0499.",
+          "caughtBy": "E0499",
+          "files": [
+            {
+              "path": "src/main.rs",
+              "from": "code/make-them-clash/wrong-two-writers.rs"
+            }
+          ]
+        },
+        {
+          "title": "Giving depths a new list",
+          "why": "The owner gets a new value while the old one is lent. That is error E0506.",
+          "caughtBy": "E0506",
+          "files": [
+            {
+              "path": "src/main.rs",
+              "from": "code/make-them-clash/wrong-new-list.rs"
+            }
+          ]
+        },
+        {
+          "title": "Leaving out mut",
+          "why": "The clash is there, but E0596 comes on top of it. The task asks for no other error.",
+          "caughtBy": "E0596",
+          "files": [
+            {
+              "path": "src/main.rs",
+              "from": "code/make-them-clash/wrong-no-mut.rs"
+            }
+          ]
+        }
+      ],
+      "solutions": [
+        {
+          "title": "Read it again at the end",
+          "tradeoff": "One more use of `first`, and its loan lasts until there. The `push` is now in the middle of it.",
+          "files": [
+            {
+              "path": "src/main.rs",
+              "from": "code/make-them-clash/solution-read-again.rs"
+            }
+          ]
+        },
+        {
+          "title": "Move the push up",
+          "tradeoff": "The same lines in another order are enough.",
+          "files": [
+            {
+              "path": "src/main.rs",
+              "from": "code/make-them-clash/solution-one-line-up.rs"
+            }
+          ]
+        },
+        {
+          "title": "Read while a writer is there",
+          "tradeoff": "The other way round: here the reader comes in the middle. `println!` borrows the list for reading while `first` may still change it.",
+          "files": [
+            {
+              "path": "src/main.rs",
+              "from": "code/make-them-clash/solution-writer-first.rs"
+            }
+          ]
+        }
+      ],
+      "trials": {
+        "from": "code/make-them-clash/trials.rs"
+      }
+    },
+    {
+      "id": "borrowing-quiz",
+      "type": "quiz",
+      "title": "Borrowing check",
+      "concepts": [
+        "shared-ref",
+        "mut-ref",
+        "one-writer",
+        "borrow-end",
+        "dangling",
+        "capacity",
+        "drop"
+      ],
+      "passAt": 0.8,
+      "questions": [
+        {
+          "id": "which-are-allowed",
+          "ask": "`list` is a `Vec<i32>`, marked `mut`. Which of these compile? There can be more than one.",
+          "options": [
+            {
+              "text": "`let a = &list; let b = &list; println!(\"{a:?} {b:?}\");`",
+              "correct": true,
+              "why": "Two readers are fine."
+            },
+            {
+              "text": "`let a = &mut list; a.push(3); println!(\"{list:?}\");`",
+              "correct": true,
+              "why": "`a` is not needed after the `push`, so the loan is over when `list` is printed."
+            },
+            {
+              "text": "`let a = &list; list.push(3); println!(\"{a:?}\");`",
+              "why": "`a` is still needed below the `push`. A reader and a writer at once is E0502."
+            },
+            {
+              "text": "`let a = &mut list; let b = &mut list; a.push(3); b.push(4);`",
+              "why": "When `b` is created, `a` is still needed. Two writers at once is E0499."
+            }
+          ]
+        },
+        {
+          "kind": "connect",
+          "id": "message-to-cause",
+          "ask": "Connect each message to what has happened. Use every answer once.",
+          "left": [
+            "cannot borrow `x` as mutable because it is also borrowed as immutable",
+            "cannot borrow `x` as mutable more than once at a time",
+            "`x` does not live long enough",
+            "cannot move out of `x` because it is borrowed"
+          ],
+          "right": [
+            "`x` is given away while it is lent",
+            "`x` is gone, but a reference to it is still needed",
+            "Somebody wants to change `x` while a reader still needs it",
+            "Two writers want `x` at the same time"
+          ],
+          "pairs": [
+            [
+              "cannot borrow `x` as mutable because it is also borrowed as immutable",
+              "Somebody wants to change `x` while a reader still needs it"
+            ],
+            [
+              "cannot borrow `x` as mutable more than once at a time",
+              "Two writers want `x` at the same time"
+            ],
+            [
+              "`x` does not live long enough",
+              "`x` is gone, but a reference to it is still needed"
+            ],
+            [
+              "cannot move out of `x` because it is borrowed",
+              "`x` is given away while it is lent"
+            ]
+          ],
+          "why": "*Mutable* means a writer, `&mut`. *Immutable* means a reader, `&`."
+        },
+        {
+          "id": "when-free-again",
+          "ask": "In which line does the loan to `top` end?\n\n```rust\nlet mut marks = vec![9, 7];     // 1\nlet top = &marks[0];            // 2\nlet count = marks.len();        // 3\nprintln!(\"{top} of {count}\");   // 4\nmarks.push(5);                  // 5\nprintln!(\"{count}\");            // 6\n```",
+          "options": [
+            {
+              "text": "Line 4",
+              "correct": true,
+              "why": "That is the last line that needs `top`. So the `push` in line 5 is fine."
+            },
+            {
+              "text": "Line 2",
+              "why": "The loan begins there, but `top` is needed again later."
+            },
+            {
+              "text": "Line 3",
+              "why": "`marks.len()` is a second reader. It does not end the first loan."
+            },
+            {
+              "text": "Line 6",
+              "why": "Line 6 needs only `count`, and that is a number of its own."
+            }
+          ]
+        },
+        {
+          "id": "keep-the-list",
+          "ask": "`names` is a `Vec<String>`. You want to print every name and use the list again afterwards. Which loop do you write?",
+          "options": [
+            {
+              "text": "`for name in &names { println!(\"{name}\"); }`",
+              "correct": true,
+              "why": "The loop borrows the list and leaves it where it is."
+            },
+            {
+              "text": "`for name in names { println!(\"{name}\"); }`",
+              "why": "This moves the list into the loop. It is gone afterwards."
+            },
+            {
+              "text": "`for name in *names { println!(\"{name}\"); }`",
+              "why": "`names` is the list itself, so there is no reference to follow. This does not compile."
+            },
+            {
+              "text": "`for name in names.len() { println!(\"{name}\"); }`",
+              "why": "`names.len()` is a single number, and a loop cannot go through that. This does not compile."
+            }
+          ]
+        },
+        {
+          "id": "who-changed",
+          "ask": "What does this print?\n\n```rust\nfn grow(size: &mut i32, step: i32) {\n    *size += step;\n}\n\nfn main() {\n    let mut boat = 10;\n    let step = 5;\n    grow(&mut boat, step);\n    println!(\"{boat} {step}\");\n}\n```",
+          "options": [
+            {
+              "text": "`15 5`",
+              "correct": true,
+              "why": "`boat` was lent for changing. `step` was copied into the function and stays as it was."
+            },
+            {
+              "text": "`10 5`",
+              "why": "`*size += step` changes the number that `size` leads to, and that is `boat`."
+            },
+            {
+              "text": "`15 10`",
+              "why": "`grow` changes only what `size` leads to."
+            },
+            {
+              "text": "Nothing, because `step` was moved into the function",
+              "why": "Numbers are copied, so `step` can still be used."
+            }
+          ]
+        },
+        {
+          "id": "best-repair",
+          "ask": "This does not compile. Which change repairs it?\n\n```rust\nfn greeting(name: &String) -> &String {\n    let text = format!(\"Hello, {name}\");\n    &text\n}\n```",
+          "options": [
+            {
+              "text": "Return a `String`, and give back `text` without the `&`",
+              "correct": true,
+              "why": "The new text moves to the caller, who owns it from then on."
+            },
+            {
+              "text": "Write `&mut` instead of `&` in the last line",
+              "why": "The text is still freed at the end of the function, whatever kind of reference you return."
+            },
+            {
+              "text": "Write `&text.clone()` in the last line",
+              "why": "The clone also belongs to the function, and is freed in the same way."
+            },
+            {
+              "text": "Mark `text` as `mut`",
+              "why": "`mut` lets it change. It does not let it live longer."
+            }
+          ]
+        },
+        {
+          "id": "earlier-capacity",
+          "ask": "From module 3: a `Vec<i32>` has length 4 and capacity 8. What happens to the block on the heap when you `push` one more number?",
+          "options": [
+            {
+              "text": "It stays where it is, and the number goes into a free place",
+              "correct": true,
+              "why": "There is room for four more, so nothing has to move."
+            },
+            {
+              "text": "The list always moves to a larger block",
+              "why": "Only when the block is full."
+            },
+            {
+              "text": "It gets exactly one place longer",
+              "why": "It has free places already. And when it does grow, it usually doubles."
+            }
+          ]
+        },
+        {
+          "id": "earlier-freed",
+          "ask": "From module 4: when is the text freed?\n\n```rust\nfn main() {\n    let a = String::from(\"hey\");   // 1\n    let b = a;                     // 2\n    println!(\"{b}\");               // 3\n    drop(b);                       // 4\n    println!(\"done\");              // 5\n}\n```",
+          "options": [
+            {
+              "text": "In line 4",
+              "correct": true,
+              "why": "`b` is the owner since line 2, and `drop` takes the text and frees it."
+            },
+            {
+              "text": "In line 2, when `a` gives it away",
+              "why": "A move frees nothing. The text only gets a new owner."
+            },
+            {
+              "text": "In line 3, because `b` is used there for the last time",
+              "why": "That is when a loan would end. An owner keeps its value until it goes out of scope or gives it away."
+            },
+            {
+              "text": "At the end of `main`",
+              "why": "It would be, without line 4."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+fn main() {
+    let depths = vec![4, 7];
+    let first = &depths[0];
+    depths.push(9);
+    println!("The first is {first}");
+    println!("All of them: {depths:?}");
+}
