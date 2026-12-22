@@ -33,11 +33,11 @@
       "example": "fn main() {\n    let n = 3;\n    let word = if n > 2 { \"many\" };\n    println!(\"{word}\");\n}\n"
     },
     "E0382": {
-      "note": "You used a value after giving it away. Find the line where it moved. In the full message, the compiler marks it with “value moved here”.",
+      "note": "You used a value after giving it away. Find the line where it moved. In the full message, look for the word “moved”, as in “value moved here”.",
       "example": "fn main() {\n    let a = String::from(\"hi\");\n    drop(a);\n    println!(\"{a}\");\n}\n"
     },
     "E0384": {
-      "note": "A variable keeps its first value, unless you create it with `let mut`. The same goes for a parameter of a function.",
+      "note": "A variable keeps its first value, unless it is marked `mut`, as in `let mut n`. For a parameter, `mut` goes in the first line of the function, as in `mut letter: String`.",
       "example": "fn main() {\n    let n = 1;\n    println!(\"{n}\");\n    n = 2;\n    println!(\"{n}\");\n}\n"
     },
     "E0423": {
@@ -45,7 +45,7 @@
       "example": "fn main() {\n    println(\"hi\");\n}\n"
     },
     "E0425": {
-      "note": "Rust does not know this name. Check the spelling, and check that it was created earlier in the same block or in a block around it.",
+      "note": "Rust does not know this name. Check the spelling. If it is a variable, check that it was created earlier, in the same block or in a block around it.",
       "example": "fn main() {\n    println!(\"{}\", cuont);\n}\n"
     },
     "E0435": {
@@ -57,7 +57,7 @@
       "example": "fn main() {\n    let list = vec![String::from(\"hi\")];\n    let word = list[0];\n    println!(\"{word}\");\n}\n"
     },
     "E0596": {
-      "note": "You tried to change something that is not marked as changeable. Write `mut` where the variable is created, as in `let mut x`.",
+      "note": "You tried to change something that is not marked as changeable. Usually `mut` is missing where the variable is created, as in `let mut x`. If the message says “behind a `&` reference”, you were only given the value to read.",
       "example": "fn main() {\n    let word = String::from(\"hi\");\n    word.push('!');\n    println!(\"{word}\");\n}\n"
     }
   },
@@ -537,7 +537,10 @@
                 }
               ]
             }
-          ]
+          ],
+          "trials": {
+            "from": "code/fix-the-build/trials.rs"
+          }
         },
         {
           "id": "break-a-name",
@@ -659,7 +662,10 @@
                 }
               ]
             }
-          ]
+          ],
+          "trials": {
+            "from": "code/break-a-name/trials.rs"
+          }
         },
         {
           "id": "toolchain-quiz",
@@ -1179,7 +1185,10 @@
                 }
               ]
             }
-          ]
+          ],
+          "trials": {
+            "from": "code/fix-the-numbers/trials.rs"
+          }
         },
         {
           "id": "functions",
@@ -1609,7 +1618,10 @@
                 }
               ]
             }
-          ]
+          ],
+          "trials": {
+            "from": "code/first-functions/trials.rs"
+          }
         },
         {
           "id": "loops",
@@ -1846,7 +1858,10 @@
                 }
               ]
             }
-          ]
+          ],
+          "trials": {
+            "from": "code/count-and-add/trials.rs"
+          }
         },
         {
           "id": "tuples-and-arrays",
@@ -2089,7 +2104,10 @@
                 }
               ]
             }
-          ]
+          ],
+          "trials": {
+            "from": "code/repair-the-statistics/trials.rs"
+          }
         },
         {
           "id": "syntax-quiz",
@@ -3310,7 +3328,10 @@
                 }
               ]
             }
-          ]
+          ],
+          "trials": {
+            "from": "code/build-text/trials.rs"
+          }
         },
         {
           "id": "text-outgrows-its-place",
@@ -3860,7 +3881,10 @@
                 }
               ]
             }
-          ]
+          ],
+          "trials": {
+            "from": "code/build-a-list/trials.rs"
+          }
         },
         {
           "id": "who-gives-it-back",

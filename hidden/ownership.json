@@ -15,21 +15,21 @@
       "blocks": [
         {
           "type": "prose",
-          "text": "When a program takes memory from the heap, somebody has to give it back. Give it back too early, and other code reads rubbish. Never give it back, and the program keeps growing. Give it back twice, and memory gets corrupted."
+          "text": "When a program takes memory from the heap, somebody has to give it back. Give it back too early, and other code can read rubbish. Never give it back, and the program can keep growing. Give it back twice, and memory can get corrupted."
         },
         {
           "type": "callout",
           "tone": "contrast",
-          "text": "Most high-level languages leave this to a garbage collector, a helper that runs alongside your program and looks for data nobody uses any more. Rust has no garbage collector. It settles the question while compiling, with one rule."
+          "text": "Most high-level languages leave this to a garbage collector, a helper that looks for data the program can no longer reach. Rust has no garbage collector. It settles the question while compiling, with one rule."
         },
         {
           "type": "callout",
           "tone": "rule",
-          "text": "Every value has exactly one owner. When the owner goes out of scope, the value is freed."
+          "text": "Every value has exactly one owner at a time. When the owner goes out of scope, the value is freed."
         },
         {
           "type": "prose",
-          "text": "The owner is usually a variable. Going out of scope means that the program reaches the closing bracket of the block where the variable was created.\n\nSo what should `let b = a;` do? If both variables owned the text, it would be freed twice. Rust avoids that by **moving** ownership from `a` to `b`. From then on, `a` cannot be used. Run this and read what the compiler says:"
+          "text": "The owner is usually a variable. A variable goes out of scope when the program leaves the block it was created in. Usually that is at the closing bracket, but leaving early with `return` counts too.\n\nSo what should `let b = a;` do? If both variables owned the text, it would be freed twice. Rust avoids that by **moving** ownership from `a` to `b`. From then on, the compiler does not let you read `a`. Run this and read what the compiler says:"
         },
         {
           "type": "code",
@@ -53,7 +53,7 @@
             "steps": [
               {
                 "title": "Before the move",
-                "note": "`a` owns the text. The orange cable shows who the owner is, and each piece of heap data has exactly one.",
+                "note": "`a` owns the text. The orange cable shows who the owner is, and each piece of heap data has exactly one at a time.",
                 "scene": {
                   "stack": [
                     {
@@ -135,8 +135,8 @@
                 "why": "That would free the same memory twice, which is exactly what the rule prevents."
               },
               {
-                "text": "Nobody, until the program ends",
-                "why": "The text is freed as soon as its owner goes out of scope, even if the program runs on."
+                "text": "Nobody, so it is never freed",
+                "why": "The rule always holds: the text is freed when its owner goes out of scope."
               }
             ]
           }
@@ -271,7 +271,7 @@
           {
             "line": 5,
             "title": "The text outgrows its place",
-            "note": "`hi there` needs 8 bytes, and there was room for 2. So `b` gets a bigger block and the old one is given back. The text may end up at a new address, as drawn here.",
+            "note": "`hi there` needs 8 bytes, and there was room for 2, so `b` needs a bigger block. It is drawn here as a new block, and the old one is given back. Sometimes the old block can be made longer instead.",
             "scene": {
               "stack": [
                 {
@@ -433,7 +433,7 @@
           },
           {
             "text": "It prints both lines, but the second name is empty",
-            "why": "A moved variable is not empty. It cannot be used at all."
+            "why": "A moved variable is not an empty text. The compiler does not let you read it."
           }
         ]
       },
@@ -441,7 +441,7 @@
         "builds": false,
         "errorCode": "E0382"
       },
-      "explain": "Passing a value to a function is a move, just like `let b = a;`. The parameter `name` becomes the owner, and the text is freed when `greet` ends.\n\nThe full compiler message also suggests ways out. One of them is to let `greet` *borrow* the text. That is the subject of the next module."
+      "explain": "Passing a `String` to a function is a move, just like `let b = a;`. The parameter `name` becomes the owner, and the text is freed when `greet` ends.\n\nThe full compiler message also suggests ways out. One of them is to let `greet` *borrow* the text. That is the subject of the next module."
     },
     {
       "id": "copy-and-clone",
@@ -469,7 +469,7 @@
         },
         {
           "type": "prose",
-          "text": "A number is small, has a fixed size and owns nothing on the heap. There is nothing to free, so two copies can do no harm, and Rust simply copies it. Types that behave like this are called `Copy`. They include whole numbers, floating-point numbers, `bool` and `char`.\n\nA `String` is not `Copy`. If you want a second one, you have to ask for it with `.clone()`:"
+          "text": "A number is small, has a fixed size and owns nothing on the heap. There is nothing to free, so two copies can do no harm, and Rust simply copies it. Types that Rust copies like this are called `Copy`. They include whole numbers, floating-point numbers, `bool` and `char`. A type that you make yourself moves, even if it holds only a number, unless you mark it as `Copy`.\n\nA `String` is not `Copy`. If you want a second one, you have to ask for it, usually with `.clone()`:"
         },
         {
           "type": "code",
@@ -604,7 +604,7 @@
         {
           "type": "callout",
           "tone": "warning",
-          "text": "When the compiler rejects a move, adding `.clone()` often makes the error go away. Sometimes that is the right answer. Sometimes it hides a better design, so first ask yourself whether you need two copies."
+          "text": "When the compiler rejects the use of a moved value, adding `.clone()` where it moved often makes the error go away. Sometimes that is the right answer. Sometimes it hides a better design, so first ask yourself whether you need two copies."
         },
         {
           "type": "check",
@@ -679,7 +679,7 @@
         "move",
         "clone"
       ],
-      "prompt": "`receipt` should return two lines in one text: the banner for the customer, and below it who paid. For `Ada` that is:\n\n```\n*** Ada ***\nPaid by Ada\n```\n\nIt does not compile, because the name has been given away by the time the second line needs it. Change the code so that it works. There is more than one good way.\n\n- From the outside, `receipt` has to stay the same: it takes a `String` and returns a `String`. You may change everything else, including `banner`.\n- `format!` works like `println!`, but returns the text instead of printing it. `\\n` starts a new line.",
+      "prompt": "`receipt` should return two lines in one text: the banner for the customer, and below it who paid. For `Ada` that is:\n\n```\n*** Ada ***\nPaid by Ada\n```\n\nIt does not compile, because the name has been given away by the time the second line needs it. Change the code so that it works. There is more than one good way.\n\n- From the outside, `receipt` has to stay the same: it takes a `String` and returns a `String`. You may change everything else, including `banner`.\n- It has to work for any name, and the name stays exactly as it is.\n- There is exactly one new line, `\\n`, between the two lines, and none after the second.\n- `format!` works like `println!`, but returns the text instead of printing it, and adds no new line at the end. `\\n` starts a new line.",
       "files": [
         {
           "path": "src/lib.rs",
@@ -695,7 +695,7 @@
       ],
       "hints": [
         "Which line gives the name away? After that line, `customer` can no longer be used.",
-        "There are three ways out: make a second copy, do everything that needs the name before giving it away, or do not give it away at all.",
+        "There are several ways out: make a second copy, do everything that needs the name before giving it away, do not give it away at all, or let `banner` give it back.",
         "Writing `.clone()` after a variable makes a copy, so `banner(customer.clone())` gives away the copy and keeps the original."
       ],
       "mustReject": [
@@ -746,7 +746,7 @@
         },
         {
           "title": "Let banner borrow the name",
-          "tradeoff": "Nothing is copied, and `receipt` stays the owner. This is what most Rust programmers would write. The `&` is explained in the next module, Borrowing.",
+          "tradeoff": "No extra copy is made, and `receipt` stays the owner. This is what most Rust programmers would write. The `&` is explained in the next module, Borrowing.",
           "files": [
             {
               "path": "src/lib.rs",
@@ -766,7 +766,7 @@
         },
         {
           "title": "Have banner give the name back",
-          "tradeoff": "The name moves in and out again, and nothing is copied. It is clumsy, which is one reason why borrowing exists.",
+          "tradeoff": "The name moves in and out again, without an extra copy. It is clumsy, which is one reason why borrowing exists.",
           "files": [
             {
               "path": "src/lib.rs",
@@ -786,7 +786,7 @@
               "why": "`clone` on a `String` asks for memory and copies the whole text. For a short name that hardly matters."
             },
             {
-              "text": "Nothing, because only the pointer is copied",
+              "text": "Nothing, because only the part on the stack is copied",
               "why": "That describes a move. A clone copies the text itself."
             },
             {
@@ -795,7 +795,10 @@
             }
           ]
         }
-      ]
+      ],
+      "trials": {
+        "from": "code/use-after-move/trials.rs"
+      }
     },
     {
       "id": "into-a-function",
@@ -932,7 +935,7 @@
           {
             "line": 3,
             "title": "The owner may change the text",
-            "note": "There was no room for one more letter, so the text gets a bigger block. Rust asks for some spare room, to avoid doing this for every letter.",
+            "note": "There was no room for one more letter, so the text needs a bigger block, drawn here as a new one. Rust asks for some spare room, to avoid doing this for every letter.",
             "scene": {
               "stack": [
                 {
@@ -1102,7 +1105,7 @@
         "move",
         "functions"
       ],
-      "prompt": "Write `sign`. It takes a letter and a name, adds a new line and then the name to the end of the letter, and returns the letter. So `See you soon.` signed by `Ada` becomes:\n\n```\nSee you soon.\nAda\n```\n\nReturn the letter you were given, with the name added. Do not build a second copy of it. The tests check this too.\n\nUseful to know:\n\n- `letter.push_str(\"some text\")` adds text to the end of `letter`.\n- To add a text that is in a variable, write `letter.push_str(&name)`. The `&` lets `push_str` read `name`.\n- You can only change a variable that is marked `mut`, as in `let mut signed = letter;`.",
+      "prompt": "Write `sign`. It takes a letter and a name, adds a new line and then the name to the end of the letter, and returns the letter. So `See you soon.` signed by `Ada` becomes:\n\n```\nSee you soon.\nAda\n```\n\nThree rules, and the tests check them all:\n\n- Always add exactly one new line, `\"\\n\"`, even if the letter is empty or ends with a new line already. Change nothing else in the letter, and add the name exactly as it is.\n- The text you return has to be the letter you were given, with the name added to it. A new text that says the same does not count.\n- Keep the types in the first line, so that the tests can call your function. You may add `mut` there.\n\nUseful to know:\n\n- `letter.push_str(\"some text\")` adds text to the end of `letter`.\n- To add a text that is in a variable, write `letter.push_str(&name)`. The `&` lets `push_str` read `name`.\n- You can only change a variable that is marked `mut`, as in `let mut signed = letter;`.",
       "files": [
         {
           "path": "src/lib.rs",
@@ -1124,7 +1127,7 @@
       "mustReject": [
         {
           "title": "Building a new text with format!",
-          "why": "The words are right, but this copies the whole letter into new memory and throws the original away. The task asks for the same letter back.",
+          "why": "The words are right, but this copies the letter into a new text and throws the original away. The task asks for the same letter back.",
           "caughtBy": "hands_back_the_same_letter",
           "files": [
             {
@@ -1209,7 +1212,10 @@
             }
           ]
         }
-      ]
+      ],
+      "trials": {
+        "from": "code/give-it-back/trials.rs"
+      }
     },
     {
       "id": "cleanup",
@@ -1222,7 +1228,7 @@
       "blocks": [
         {
           "type": "prose",
-          "text": "A variable is in scope from the line that creates it to the closing bracket of the block around it. A block can also stand inside a function, as here. At its closing bracket, everything it owns is freed."
+          "text": "A variable is in scope from the line that creates it to the closing bracket of the block around it. A block can also stand inside a function, as here. When the program leaves the block, everything its variables still own is freed. If there are several of them, the newest goes first."
         },
         {
           "type": "code",
@@ -1380,7 +1386,7 @@
         },
         {
           "type": "prose",
-          "text": "There is no magic in `drop`. It is a function that takes ownership of what you give it and then does nothing. When it ends, its parameter goes out of scope, and the value is freed."
+          "text": "There is no magic in the `drop` that `main` calls. It is a function that takes ownership of what you give it and then does nothing. When it ends, its parameter goes out of scope, and the value is freed. The `fn drop` in the first half is a different one. Rust calls it by itself, just before it frees a `Noisy`.\n\nGiving a `mut` variable a new value also frees the old one, right away."
         },
         {
           "type": "check",
@@ -1398,8 +1404,8 @@
                 "why": "There is no later. The text is freed before the next line runs."
               },
               {
-                "text": "It empties `x`, so that you can fill it again",
-                "why": "Afterwards, `x` has been moved. Reading it is error E0382."
+                "text": "It empties the text, but `x` stays a usable, empty `String`",
+                "why": "`drop` does not empty the text, it takes it away. Reading `x` afterwards is error E0382."
               }
             ]
           }
@@ -1455,7 +1461,7 @@
         "move",
         "compiler-errors"
       ],
-      "prompt": "This program works. Change it so that the compiler rejects it with error **E0382**, the use of a moved value, and with no other error.\n\nIf you can cause an error on purpose, you will recognise it when it happens by accident.",
+      "prompt": "This program works. Change it so that the compiler rejects it with error **E0382**, the use of a moved value, and with no other kind of error. More than one E0382 is fine, and warnings do not matter.\n\nIf you can cause an error on purpose, you will recognise it when it happens by accident.",
       "files": [
         {
           "path": "src/main.rs",
@@ -1469,12 +1475,12 @@
       },
       "hints": [
         "One of the two variables has already given its value away. Which one?",
-        "Use `ticket` anywhere below the line `let holder = ticket;`."
+        "Print `ticket` anywhere below the line `let holder = ticket;`."
       ],
       "mustReject": [
         {
           "title": "Printing holder twice",
-          "why": "`holder` is the owner, so it can be used as often as you like. The program still compiles.",
+          "why": "Printing only reads `holder`, so it is still the owner afterwards. The program still compiles.",
           "files": [
             {
               "path": "src/main.rs",
@@ -1535,7 +1541,10 @@
             }
           ]
         }
-      ]
+      ],
+      "trials": {
+        "from": "code/break-it/trials.rs"
+      }
     },
     {
       "id": "ownership-quiz",
@@ -1571,7 +1580,7 @@
         {
           "kind": "connect",
           "id": "what-it-does",
-          "ask": "`a` is a `String`. Connect each line to what it does.",
+          "ask": "`a` is a `String`. Connect each line to what it does. Use every answer once.",
           "left": [
             "`let b = a;`",
             "`let b = a.clone();`",
@@ -1579,7 +1588,7 @@
             "`println!(\"{a}\");`"
           ],
           "right": [
-            "Gives the text a new owner",
+            "Makes `b` the owner of the same text",
             "Makes a second text",
             "Frees the text now",
             "Only reads the text"
@@ -1587,7 +1596,7 @@
           "pairs": [
             [
               "`let b = a;`",
-              "Gives the text a new owner"
+              "Makes `b` the owner of the same text"
             ],
             [
               "`let b = a.clone();`",
@@ -1606,10 +1615,10 @@
         },
         {
           "id": "function-keeps-it",
-          "ask": "`main` passes a `String` to a function that returns nothing. When is the text freed?",
+          "ask": "`main` calls `show(text)`, and `text` is a `String`. When is it freed?\n\n```rust\nfn show(text: String) {\n    println!(\"{text}\");\n}\n```",
           "options": [
             {
-              "text": "When that function ends",
+              "text": "When `show` ends",
               "correct": true,
               "why": "The parameter became the owner, and it goes out of scope there."
             },
@@ -1618,7 +1627,7 @@
               "why": "`main` gave the text away, so its scope no longer matters."
             },
             {
-              "text": "Only if the function calls `drop`",
+              "text": "Only if `show` calls `drop`",
               "why": "That is not needed. Every owner frees its value when it goes out of scope."
             }
           ]
@@ -1642,7 +1651,7 @@
               "why": "It owns heap memory, so it moves."
             },
             {
-              "text": "`Vec<i32>`, a list of whole numbers",
+              "text": "`Vec<i32>`, a list of whole numbers that can grow",
               "why": "The list keeps its items on the heap, so it moves, even though each number in it is `Copy`."
             }
           ]
@@ -1671,9 +1680,9 @@
           "ask": "The compiler says `borrow of moved value: token`. What do you look for first?",
           "options": [
             {
-              "text": "An earlier line that gave `token` away",
+              "text": "The place where `token` was given away",
               "correct": true,
-              "why": "The compiler marks it with “value moved here”. That line, or the one that uses `token` afterwards, has to change."
+              "why": "The compiler marks it with the word “moved”, as in “value moved here”. That line, or the one that uses `token` afterwards, has to change."
             },
             {
               "text": "A place where `token` was never given a value",
@@ -1696,7 +1705,7 @@
         "move",
         "clone"
       ],
-      "intro": "A cloakroom is ownership in real life. Once you hand in your coat, you no longer have it. Once you get it back, the cloakroom no longer has it.\n\nHere a coat is a `String`, and the room is a `Vec<String>`: a list that owns the texts in it. `src/main.rs` is a small program that uses your functions. Press **Run** whenever you want to see it at work.",
+      "intro": "A cloakroom is ownership in real life. Once you hand in your coat, you no longer have it. Once you get it back, the cloakroom no longer has it.\n\nHere a coat is a `String` with any text in it, and two coats may have the same text. The room is a `Vec<String>`: a list that owns the texts in it. `src/main.rs` is a small program that uses your functions. Press **Run** to see it at work. It stops with “not yet implemented” at the first function you have not written yet.\n\nTwo rules for all three functions:\n\n- Keep the types in the first line, so that the tests can call the function. You may add `mut` there.\n- The coats in the room have to be the originals. The room itself may be the list you were given or a new one.",
       "files": [
         {
           "path": "src/lib.rs",
@@ -1718,7 +1727,7 @@
         {
           "id": "hand-in",
           "title": "Hand in a coat",
-          "prompt": "Write `hand_in`. It takes the room and a coat, adds the coat at the end of the room, and returns the room. Copy nothing: the coat itself has to hang there, next to the coats that were there already.\n\n`room.push(coat)` adds an item to the end of a list. To change a list, you need it in a variable marked `mut`.",
+          "prompt": "Write `hand_in`. It takes the room and a coat, adds the coat at the end of the room, and returns the room. It has to be the coat that was handed in, not a copy of it. The coats that were there already stay in the same order, and may not be replaced by copies either.\n\n`room.push(coat)` adds an item to the end of a list. To change a list, you need it in a variable marked `mut`.",
           "tests": [
             {
               "path": "tests/hand_in.rs",
@@ -1733,7 +1742,7 @@
             {
               "title": "Copying the whole room",
               "why": "The new coat is the real one, but every other coat has been replaced by a copy.",
-              "caughtBy": "the_other_coats_are_not_copied",
+              "caughtBy": "the_other_coats_are_still_the_same_ones",
               "files": [
                 {
                   "path": "src/lib.rs",
@@ -1744,7 +1753,7 @@
             {
               "title": "Hanging up a copy",
               "why": "The room gets a second coat that looks the same, and the real one is thrown away.",
-              "caughtBy": "the_coat_itself_is_in_the_room",
+              "caughtBy": "it_is_the_coat_itself_and_not_a_copy",
               "files": [
                 {
                   "path": "src/lib.rs",
@@ -1763,12 +1772,15 @@
                 }
               ]
             }
-          ]
+          ],
+          "trials": {
+            "from": "code/cloakroom/trials-hand-in.rs"
+          }
         },
         {
           "id": "inventory",
           "title": "Make a list for the office",
-          "prompt": "Write `inventory`. The office wants a list of everything in the room, which it can keep after the coats have gone.\n\nReturn two lists: first the original room, with the original coats in it, and then a separate copy. To return two values, put them in round brackets: `(room, list)`.",
+          "prompt": "Write `inventory`. The office wants a list of everything in the room, which it can keep after the coats have gone.\n\nReturn two lists: first the room with the original coats in it, and then a list of copies. Both are in the same order as the room you were given. To return two values, put them in round brackets: `(room, list)`.",
           "tests": [
             {
               "path": "tests/inventory.rs",
@@ -1813,12 +1825,15 @@
                 }
               ]
             }
-          ]
+          ],
+          "trials": {
+            "from": "code/cloakroom/trials-inventory.rs"
+          }
         },
         {
           "id": "hand-back",
           "title": "Hand a coat back",
-          "prompt": "Write `hand_back`. It takes the coat with the given number out of the room, and returns the room and that coat. The other coats stay in the same order. Copy nothing: return the coat itself, and leave the other coats as they are.\n\nThe first coat has number 0. You can rely on the number being valid. `room.remove(number)` takes an item out of a list and gives it to you.",
+          "prompt": "Write `hand_back`. It takes the coat with the given number out of the room, and returns the room and that coat. The other coats stay in the same order. Return the coat itself, not a copy of it. The coats that stay may not be replaced by copies either.\n\nThe first coat has number 0. You can rely on the number being valid. `room.remove(number)` takes an item out of a list and gives it to you.",
           "tests": [
             {
               "path": "tests/hand_back.rs",
@@ -1863,7 +1878,10 @@
                 }
               ]
             }
-          ]
+          ],
+          "trials": {
+            "from": "code/cloakroom/trials-hand-back.rs"
+          }
         }
       ],
       "solutions": [

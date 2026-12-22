@@ -7,7 +7,7 @@ So far there are three modules, with 32 units: **Toolchain and Cargo**, **Rust s
 ## What is in here
 
 - `course.json` is the course.
-- `code/` holds the longer pieces of code that the course refers to: starting code, tests, and right and wrong answers.
+- `code/` holds the longer pieces of code that the course refers to: starting code, tests, and right and wrong answers. **It gives away answers too.**
 - `hidden/` holds modules that are written but not shown in the app. To show one, add the contents of its file to the end of `modules` in `course.json`, then run the two commands at the end of this page.
 - `checked.json` records which units passed the course check, and with which compiler. A unit that was changed since stays closed until it is checked again.
 - [`ANSWERS.md`](ANSWERS.md) is the answer sheet for testing the app. **It gives away every answer.**
@@ -29,4 +29,6 @@ npm run check -- ../ELS-Rust-courss
 npm run answers -- ../ELS-Rust-courss
 ```
 
-One known limit, in the hidden module: in unit 8 of Ownership, a solution that shrinks the letter's spare memory before adding to it would be told that it made a copy.
+Every coding task has a file `trials.rs` with more right and wrong answers, which the check tries as well. Most of those for **Ownership** were written independently, from the text of the task alone, without seeing the tests. If the app ever judges an answer wrongly, add that answer there first, and then fix the tests or the text of the task.
+
+What the tests of the hidden module cannot see: a text or a coat that is emptied and then filled again with the same words still counts as the same one.
