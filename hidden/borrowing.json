@@ -34,7 +34,7 @@
         },
         {
           "type": "prose",
-          "text": "`&word` creates a **reference**: a value that leads to `word` without owning it. The type `&String` reads as “reference to a `String`”. Creating a reference is called **borrowing**, and as long as the reference is needed, `word` is lent. We call this a **loan**."
+          "text": "`&word` creates a **reference**: a value that leads to `word` without owning it. The type `&String` reads as “reference to a `String`”. Creating a reference is called **borrowing**, and as long as the reference is needed, `word` is lent. We call this a **loan**. The message above uses the same word: `println!` wanted to borrow `word`, but it had moved."
         },
         {
           "type": "diagram",
@@ -157,7 +157,7 @@
         },
         {
           "type": "prose",
-          "text": "### Go through a list and keep it\n\n`for depth in depths` takes the list, just as `let other = depths;` would. From then on the loop owns it, and frees it when it is done. Lend it, and it stays:"
+          "text": "### Go through a list and keep it\n\n`for depth in depths` takes the list, as you saw in *When you do get a copy*. From then on the loop owns it, and frees it when it is done. The compiler's message advised you to write `&depths` instead. That lends the list to the loop, and it stays:"
         },
         {
           "type": "code",
