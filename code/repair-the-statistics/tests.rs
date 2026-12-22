@@ -5,7 +5,7 @@ fn check(numbers: [i32; 5], smallest: i32, largest: i32, average: f64) {
     assert_eq!(result.0, smallest, "the smallest of {numbers:?}");
     assert_eq!(result.1, largest, "the largest of {numbers:?}");
     // f64 can be off by a tiny amount, so anything this close counts as equal
-    let close = (result.2 - average).abs() < 0.000001;
+    let close = (result.2 - average).abs() < 0.000000001;
     assert!(close, "the average of {numbers:?}\n  left: {}\n right: {average}", result.2);
 }
 
@@ -44,4 +44,12 @@ fn works_when_all_are_equal() {
 #[test]
 fn works_at_the_limits() {
     check([-1000, 1000, 1000, 1000, 1000], -1000, 1000, 600.0);
+    check([1000, 1000, 1000, 1000, 1000], 1000, 1000, 1000.0);
+    check([-1000, -1000, -1000, -1000, -1000], -1000, -1000, -1000.0);
+}
+
+#[test]
+fn every_call_starts_afresh() {
+    check([-1, 50, 3, 4, 5], -1, 50, 12.2);
+    check([7, 8, 9, 10, 11], 7, 11, 9.0);
 }

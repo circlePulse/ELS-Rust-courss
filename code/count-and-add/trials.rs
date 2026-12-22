@@ -1,3 +1,5 @@
+// More right and wrong answers for the course check to try. Learners never see this file.
+
 // === accept: loop with break when nothing is left
 pub fn digit_sum(n: u32) -> u32 {
     let mut rest = n;
@@ -328,6 +330,1361 @@ pub fn digit_sum(n: u32) -> u32 {
 
 pub fn steps_to_one(n: u32) -> u32 {
     std::iter::successors(Some(n), |&k| if k == 1 { None } else if k % 2 == 0 { Some(k / 2) } else { Some(k * 3 + 1) }).count() as u32 - 1
+}
+
+// === accept: `successors` twice, no loop and no `mut` at all
+use std::iter::successors;
+
+pub fn digit_sum(n: u32) -> u32 {
+    successors(Some(n), |rest| rest.checked_div(10).filter(|&rest| rest > 0))
+        .map(|rest| rest % 10)
+        .sum()
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    successors(Some(n), |&n| match n {
+        1 => None,
+        n if n.is_multiple_of(2) => Some(n / 2),
+        n => Some(3 * n + 1),
+    })
+    .skip(1)
+    .fold(0, |steps, _| steps + 1)
+}
+
+// === accept: the number as text on the stack with `NumBuffer`, `ControlFlow` in an endless range
+use std::fmt::NumBuffer;
+use std::ops::ControlFlow::{Break, Continue};
+
+pub fn digit_sum(n: u32) -> u32 {
+    n.format_into(&mut NumBuffer::new())
+        .bytes()
+        .map(|b| u32::from(b - b'0'))
+        .sum()
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    let result = (0..).try_fold(n, |x, step| match x {
+        1 => Break(step),
+        x if x & 1 == 0 => Continue(x >> 1),
+        x => Continue(x + (x << 1 | 1)),
+    });
+    let Break(steps) = result else { unreachable!("every number up to 10 000 arrives at 1") };
+    steps
+}
+
+// === accept: plain recursion for both
+pub fn digit_sum(n: u32) -> u32 {
+    if n < 10 { n } else { digit_sum(n / 10) + n % 10 }
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    match (n, n % 2) {
+        (1, _) => 0,
+        (_, 0) => 1 + steps_to_one(n / 2),
+        _ => 1 + steps_to_one(3 * n + 1),
+    }
+}
+
+// === accept: Legendre's formula, and all halvings at once with `trailing_zeros`
+pub fn digit_sum(n: u32) -> u32 {
+    // n minus 9 times (n/10 + n/100 + n/1000 + ...) is the sum of the digits.
+    let mut quotients = 0;
+    let mut rest = n / 10;
+    while rest > 0 {
+        quotients += rest;
+        rest /= 10;
+    }
+    n - 9 * quotients
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    let mut steps = n.trailing_zeros();
+    let mut n = n >> steps;
+    while n != 1 {
+        n = 3 * n + 1;
+        let halvings = n.trailing_zeros();
+        n >>= halvings;
+        steps += 1 + halvings;
+    }
+    steps
+}
+
+// === accept: double dabble without any division by 10, the game in `f32`
+pub fn digit_sum(n: u32) -> u32 {
+    let mut bcd = 0_u64;
+    for bit in (0..u32::BITS).rev() {
+        // Every decimal digit of 5 or more gets 3 extra, so that it carries when it is doubled.
+        let carries = ((bcd + 0x33_3333_3333) & 0x88_8888_8888) >> 3;
+        bcd = (bcd + 3 * carries) << 1 | u64::from(n >> bit & 1);
+    }
+    bcd.to_ne_bytes().into_iter().map(|pair| u32::from((pair >> 4) + (pair & 0xF))).sum()
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    // Looks dangerous above 2^24, but the numbers up there are even, and f32 still has those.
+    // The highest one from any start up to 10 000 is 27_114_424.
+    let mut x = n as f32;
+    let mut steps = 0;
+    while x > 1.0 {
+        x = if x % 2.0 == 0.0 { x * 0.5 } else { x.mul_add(3.0, 1.0) };
+        steps += 1;
+    }
+    steps
+}
+
+// === accept: tables, one made by the compiler and one on the first call
+use std::sync::LazyLock;
+
+static THREE_DIGITS: [u8; 1000] = {
+    let mut table = [0; 1000];
+    let mut i = 1;
+    while i < 1000 {
+        table[i] = table[i / 10] + (i % 10) as u8;
+        i += 1;
+    }
+    table
+};
+
+static STEPS: LazyLock<Box<[u32]>> = LazyLock::new(|| {
+    let mut table = vec![0; 10_001];
+    for start in 2..table.len() {
+        let (mut x, mut steps) = (start, 0);
+        // Everything below `start` is in the table already.
+        while x >= start {
+            x = if x % 2 == 0 { x / 2 } else { 3 * x + 1 };
+            steps += 1;
+        }
+        table[start] = steps + table[x];
+    }
+    table.into_boxed_slice()
+});
+
+pub fn digit_sum(n: u32) -> u32 {
+    let part = |i: u32| u32::from(THREE_DIGITS[(i % 1000) as usize]);
+    part(n) + part(n / 1_000) + part(n / 1_000_000) + part(n / 1_000_000_000)
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    STEPS[n as usize]
+}
+
+// === accept: two own iterators, one of them counts by itself
+struct Digits(Option<u32>);
+
+impl Iterator for Digits {
+    type Item = u32;
+
+    fn next(&mut self) -> Option<u32> {
+        let n = self.0?;
+        self.0 = if n >= 10 { Some(n / 10) } else { None };
+        Some(n % 10)
+    }
+}
+
+#[derive(Clone, Copy)]
+struct Hailstone {
+    current: u32,
+}
+
+impl Iterator for Hailstone {
+    type Item = u32;
+
+    fn next(&mut self) -> Option<Self::Item> {
+        self.current = match self.current {
+            0 | 1 => return None,
+            even if even.is_multiple_of(2) => even / 2,
+            odd => odd * 3 + 1,
+        };
+        Some(self.current)
+    }
+}
+
+pub fn digit_sum(n: u32) -> u32 {
+    Digits(Some(n)).sum()
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    Hailstone { current: n }.count().try_into().expect("a few hundred steps at most")
+}
+
+// === accept: a writer that adds up what is printed into it, and a function that returns only errors
+use std::fmt::{self, Write};
+
+#[derive(Default)]
+struct Adder {
+    total: u32,
+}
+
+impl Write for Adder {
+    fn write_str(&mut self, text: &str) -> fmt::Result {
+        for c in text.chars() {
+            self.total += c.to_digit(10).ok_or(fmt::Error)?;
+        }
+        Ok(())
+    }
+}
+
+pub fn digit_sum(n: u32) -> u32 {
+    let mut adder = Adder::default();
+    write!(adder, "{n:012}").expect("only digits are written");
+    adder.total
+}
+
+/// Can only end with an `Err`, which holds the number of steps.
+fn play(mut n: u32) -> Result<!, u32> {
+    let mut steps = 0;
+    loop {
+        if n == 1 {
+            return Err(steps);
+        }
+        n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 };
+        steps += 1;
+    }
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    let Err(steps) = play(n);
+    steps
+}
+
+// === accept: like paying with coins, digit after digit from the left; the whole way in a `Vec`
+pub fn digit_sum(mut n: u32) -> u32 {
+    let mut coins = 0;
+    let mut value = 1_000_000_000;
+    while value > 0 {
+        while n >= value {
+            n -= value;
+            coins += 1;
+        }
+        value /= 10;
+    }
+    coins
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    let mut way = vec![n];
+    while let Some(&last) = way.last() && last != 1 {
+        way.push([last / 2, last.wrapping_mul(3).wrapping_add(1)][last as usize % 2]);
+    }
+    way.len() as u32 - 1
+}
+
+// === accept: powers of ten with `ilog10`, a cache that is shared by all calls
+use std::cell::RefCell;
+use std::collections::BTreeMap;
+
+pub fn digit_sum(n: u32) -> u32 {
+    let highest = n.checked_ilog10().unwrap_or(0);
+    (0..=highest).rev().map(|exponent| n / 10_u32.pow(exponent) % 10).sum()
+}
+
+thread_local! {
+    static KNOWN: RefCell<BTreeMap<u32, u32>> = RefCell::new(BTreeMap::from([(1, 0)]));
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    if let Some(steps) = KNOWN.with_borrow(|known| known.get(&n).copied()) {
+        return steps;
+    }
+    let next = if n % 2 == 0 { n / 2 } else { 3 * n + 1 };
+    let steps = 1 + steps_to_one(next);
+    KNOWN.with_borrow_mut(|known| known.insert(n, steps));
+    steps
+}
+
+// === accept: `f64` for the digits, `i32` for the game, two steps in one for odd numbers
+pub fn digit_sum(n: u32) -> u32 {
+    let mut rest = f64::from(n);
+    let mut sum = 0.0;
+    while rest >= 1.0 {
+        sum += rest % 10.0;
+        rest = (rest / 10.0).floor();
+    }
+    sum as u32
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    let mut n = n as i32;
+    let mut steps = 0;
+    while n != 1 {
+        if n % 2 == 1 {
+            // 3n + 1 is always even, so the halving can follow at once
+            n = (3 * n + 1) / 2;
+            steps += 2;
+        } else {
+            n /= 2;
+            steps += 1;
+        }
+    }
+    steps
+}
+
+// === accept: strange layout, a multiplication in place of the division, output on the way
+pub fn digit_sum(n:u32)->u32{let mut n=n;let mut s=0;loop{let q=((n as u64*0xCCCC_CCCD)>>35)as u32;s+=n-q*10;n=q;if n==0{break s}}}
+
+    pub
+    fn steps_to_one
+    (
+        mut n
+            : u32 ,
+    )
+    -> u32
+    {
+let start = n; let mut steps = 0u32
+    ; while !(n == 1) { print!("{n} ")
+        ; (n, steps) = ( if (n / 2) * 2 == n { n / 2 } else { n * 3 + 1 } , steps + 1 )
+            ; }
+            println!("1");
+            eprintln!("{start}: {steps} steps");
+        steps }
+
+// === accept: `from_fn` and `div_rem` as an own function, `NonZero`, a labelled `loop` that breaks with a value
+use std::num::NonZero;
+
+const fn div_rem(n: u32, by: NonZero<u32>) -> (u32, u32) {
+    (n / by.get(), n % by.get())
+}
+
+pub fn digit_sum(n: u32) -> u32 {
+    const TEN: NonZero<u32> = NonZero::new(10).unwrap();
+    let mut rest = n;
+    std::iter::from_fn(|| {
+        let digit;
+        (rest, digit) = div_rem(rest, TEN);
+        (rest != 0 || digit != 0).then_some(digit)
+    })
+    .sum()
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    let mut n = u128::from(n);
+    let mut steps = 0;
+    'game: loop {
+        // all halvings in a row
+        while n % 2 == 0 {
+            n /= 2;
+            steps += 1;
+        }
+        if n == 1 {
+            break 'game steps;
+        }
+        n = 3 * n + 1;
+        steps += 1;
+    }
+}
+
+// === accept: counts how often each digit occurs, and stops early at a power of two
+pub fn digit_sum(n: u32) -> u32 {
+    let mut occurs = [0_u32; 10];
+    for digit in n.to_string().chars().filter_map(|c| c.to_digit(10)) {
+        occurs[digit as usize] += 1;
+    }
+    std::iter::zip(0.., occurs).map(|(digit, times)| digit * times).sum()
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    let mut n = n;
+    let mut steps = 0;
+    // From 2^k it takes exactly k halvings.
+    while !n.is_power_of_two() {
+        n = if n.is_multiple_of(2) { n.midpoint(0) } else { n.strict_mul(3).strict_add(1) };
+        steps += 1;
+    }
+    steps + n.ilog2()
+}
+
+// === accept: a generic helper with closures does the loop for both
+/// Repeats `step` until `done` says so, and adds up what it gives back.
+fn run<S>(mut state: S, done: impl Fn(&S) -> bool, step: impl Fn(&mut S) -> u32) -> u32 {
+    let mut total = 0;
+    while !done(&state) {
+        total += step(&mut state);
+    }
+    total
+}
+
+pub fn digit_sum(n: u32) -> u32 {
+    run(n, |&n| n == 0, |n| {
+        let digit = *n % 10;
+        *n /= 10;
+        digit
+    })
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    run(u64::from(n), |&n| n == 1, |n| {
+        match *n % 2 {
+            0 => *n /= 2,
+            _ => *n = *n * 3 + 1,
+        }
+        1
+    })
+}
+
+// === accept: digits through text and characters, as in Python
+pub fn digit_sum(n: u32) -> u32 {
+    let text = n.to_string();
+    let mut total = 0;
+    for character in text.chars() {
+        let digit = character.to_digit(10).unwrap();
+        total += digit;
+    }
+    return total;
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    let mut number = n;
+    let mut steps = 0;
+    while number != 1 {
+        if number % 2 == 0 {
+            number = number / 2;
+        } else {
+            number = number * 3 + 1;
+        }
+        steps += 1;
+    }
+    return steps;
+}
+
+// === accept: split("") as in JavaScript, and the path is kept in a list
+pub fn digit_sum(n: u32) -> u32 {
+    let text = format!("{}", n);
+    let parts: Vec<&str> = text.split("").collect();
+    let mut numbers: Vec<u32> = Vec::new();
+    for part in parts {
+        // split gives an empty piece at the beginning and at the end
+        if part != "" {
+            numbers.push(part.parse::<u32>().unwrap());
+        }
+    }
+    let sum: u32 = numbers.iter().sum();
+    sum
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    let mut path: Vec<u32> = vec![n];
+    loop {
+        let last = path[path.len() - 1];
+        if last == 1 {
+            break;
+        }
+        if last % 2 == 0 {
+            path.push(last / 2);
+        } else {
+            path.push(3 * last + 1);
+        }
+    }
+    let how_many = path.len() - 1;
+    how_many as u32
+}
+
+// === accept: writes mut in front of the parameters and stops the digits at the last one
+pub fn digit_sum(mut n: u32) -> u32 {
+    let mut sum = 0;
+    while n >= 10 {
+        sum += n % 10;
+        n /= 10;
+    }
+    // now n is the first digit
+    sum + n
+}
+
+pub fn steps_to_one(mut n: u32) -> u32 {
+    let mut count: u32 = 0;
+    while n > 1 {
+        n = if n % 2 == 1 { n * 3 + 1 } else { n / 2 };
+        count = count + 1;
+    }
+    count
+}
+
+// === accept: both functions call themselves instead of using a loop
+pub fn digit_sum(n: u32) -> u32 {
+    if n < 10 {
+        return n;
+    }
+    let last = n % 10;
+    let others = n / 10;
+    last + digit_sum(others)
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    if n == 1 {
+        0
+    } else if n % 2 == 0 {
+        1 + steps_to_one(n / 2)
+    } else {
+        1 + steps_to_one(3 * n + 1)
+    }
+}
+
+// === accept: adds the ASCII codes and takes 48 off for every digit
+pub fn digit_sum(n: u32) -> u32 {
+    let text: String = n.to_string();
+    let bytes: &[u8] = text.as_bytes();
+    let mut i: usize = 0;
+    let mut total: u32 = 0;
+    while i < bytes.len() {
+        total = total + bytes[i] as u32;
+        i = i + 1;
+    }
+    total - 48 * bytes.len() as u32
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    let mut value: u64 = n as u64;
+    let mut steps: usize = 0;
+    'game: loop {
+        if value == 1 {
+            break 'game;
+        }
+        steps += 1;
+        let text = value.to_string();
+        let even_endings = ["0", "2", "4", "6", "8"];
+        let last_letter = &text[text.len() - 1..];
+        if even_endings.contains(&last_letter) {
+            value = value / 2;
+            continue 'game;
+        }
+        value = value * 3 + 1;
+    }
+    steps.try_into().unwrap()
+}
+
+// === accept: f64 everywhere, because JavaScript has only one kind of number
+pub fn digit_sum(n: u32) -> u32 {
+    let mut rest: f64 = n as f64;
+    let mut sum: f64 = 0.0;
+    while rest > 0.0 {
+        let digit: f64 = rest % 10.0;
+        sum += digit;
+        rest = (rest / 10.0).floor();
+    }
+    sum as u32
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    let mut number: f64 = f64::from(n);
+    let mut steps: f64 = 0.0;
+    while number != 1.0 {
+        let half: f64 = number / 2.0;
+        if half == half.floor() {
+            number = half;
+        } else {
+            number = number * 3.0 + 1.0;
+        }
+        steps += 1.0;
+    }
+    steps.round() as u32
+}
+
+// === accept: goes over the ten places of a u32, and does the odd step and the halving together
+pub fn digit_sum(n: u32) -> u32 {
+    let mut sum = 0;
+    for place in 0..10 {
+        let power = 10_u32.pow(place);
+        let digit = (n / power) % 10;
+        sum += digit;
+    }
+    sum
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    let mut current = n;
+    let mut steps = 0;
+    while current != 1 {
+        let is_even = current % 2 == 0;
+        if is_even {
+            current = current / 2;
+            steps += 1;
+        } else {
+            // after an odd number there is always an even one, so do both
+            current = (current * 3 + 1) / 2;
+            steps += 2;
+        }
+    }
+    steps
+}
+
+// === accept: a HashMap remembers results that were already found, for the next calls too
+use std::cell::RefCell;
+use std::collections::HashMap;
+
+thread_local! {
+    static CACHE: RefCell<HashMap<u32, u32>> = RefCell::new(HashMap::new());
+}
+
+pub fn digit_sum(n: u32) -> u32 {
+    let mut counts: HashMap<char, u32> = HashMap::new();
+    for c in n.to_string().chars() {
+        let old = counts.get(&c).copied().unwrap_or(0);
+        counts.insert(c, old + 1);
+    }
+    let mut sum = 0;
+    for (character, times) in &counts {
+        let digit: u32 = character.to_string().parse().unwrap();
+        sum += digit * times;
+    }
+    sum
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    if n == 1 {
+        return 0;
+    }
+    let known = CACHE.with(|cache| cache.borrow().get(&n).copied());
+    if let Some(steps) = known {
+        return steps;
+    }
+    let next = if n % 2 == 0 { n / 2 } else { 3 * n + 1 };
+    let steps = steps_to_one(next) + 1;
+    CACHE.with(|cache| cache.borrow_mut().insert(n, steps));
+    steps
+}
+
+// === accept: a for loop without end, which returns from inside
+pub fn digit_sum(n: u32) -> u32 {
+    let mut remaining = n;
+    let mut digits: Vec<u32> = Vec::with_capacity(10);
+    loop {
+        digits.push(remaining % 10);
+        remaining = remaining / 10;
+        if remaining == 0 {
+            break;
+        }
+    }
+    digits.reverse();
+    let mut result = 0;
+    for index in 0..digits.len() {
+        result += digits[index];
+    }
+    result
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    let mut x = n;
+    for step in 0.. {
+        if x == 1 {
+            return step;
+        }
+        match x % 2 {
+            0 => x = x / 2,
+            1 => x = x * 3 + 1,
+            _ => unreachable!(),
+        }
+    }
+    unreachable!()
+}
+
+// === accept: map and reduce on the text, and an iterator that makes the path
+pub fn digit_sum(n: u32) -> u32 {
+    n.to_string()
+        .split_terminator("")
+        .filter(|s| !s.is_empty())
+        .map(|s| s.parse::<u32>().unwrap())
+        .reduce(|a, b| a + b)
+        .unwrap()
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    let next = |x: &u32| -> Option<u32> {
+        if *x == 1 {
+            None
+        } else if x % 2 == 0 {
+            Some(x / 2)
+        } else {
+            Some(x * 3 + 1)
+        }
+    };
+    let path = std::iter::successors(Some(n), next);
+    let numbers_seen = path.count();
+    (numbers_seen - 1) as u32
+}
+
+// === accept: a class for the game, and i64 because Python programmers do not think about sizes
+struct Game {
+    number: i64,
+    steps: i64,
+}
+
+impl Game {
+    fn new(number: i64) -> Game {
+        return Game { number: number, steps: 0 };
+    }
+
+    fn is_finished(&self) -> bool {
+        return self.number == 1;
+    }
+
+    fn play(&mut self) {
+        if self.number % 2 == 0 {
+            self.number = self.number / 2;
+        } else {
+            self.number = self.number * 3 + 1;
+        }
+        self.steps = self.steps + 1;
+    }
+}
+
+pub fn digit_sum(n: u32) -> u32 {
+    let mut value = n as i64;
+    let mut sum: i64 = 0;
+    while value != 0 {
+        let (rest, digit) = (value / 10, value % 10);
+        sum = sum + digit;
+        value = rest;
+    }
+    return sum as u32;
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    let mut game = Game::new(n as i64);
+    while !game.is_finished() {
+        game.play();
+    }
+    return game.steps as u32;
+}
+
+// === accept: small number types where they are just large enough
+pub fn digit_sum(n: u32) -> u32 {
+    // at most 3 + 9 * 9 = 84, that fits in a u8
+    let mut sum: u8 = 0;
+    for byte in n.to_string().bytes() {
+        sum += byte - b'0';
+    }
+    sum as u32
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    let mut n = n;
+    let mut steps: u16 = 0;
+    while n != 1 {
+        steps += 1;
+        if n & 1 == 0 {
+            n >>= 1;
+        } else {
+            n += (n << 1) + 1;
+        }
+    }
+    u32::from(steps)
+}
+
+// === accept: prints every step and keeps text and numbers next to each other
+pub fn digit_sum(n: u32) -> u32 {
+    let mut text = n.to_string();
+    let mut sum = 0;
+    while let Some(last) = text.pop() {
+        let value = last as u32 - '0' as u32;
+        println!("digit {} makes {}", last, sum + value);
+        sum += value;
+    }
+    println!("digit_sum({}) = {}", n, sum);
+    sum
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    let mut log = String::new();
+    let mut number = n;
+    while number != 1 {
+        number = if number % 2 == 0 { number / 2 } else { number * 3 + 1 };
+        log.push_str(&number.to_string());
+        log.push_str(",");
+    }
+    println!("{} -> {}", n, log);
+    // one comma for each step
+    log.matches(",").count() as u32
+}
+
+// === accept: does all halvings at once
+pub fn digit_sum(n: u32) -> u32 {
+    let mut sum = 0;
+    let mut divisor = 1_000_000_000;
+    let mut rest = n;
+    while divisor > 0 {
+        while rest >= divisor {
+            rest -= divisor;
+            sum += 1;
+        }
+        divisor /= 10;
+    }
+    sum
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    let halvings = n.trailing_zeros();
+    let mut odd = n >> halvings;
+    let mut steps = halvings;
+    while odd > 1 {
+        let even = odd * 3 + 1;
+        let zeros = even.trailing_zeros();
+        odd = even >> zeros;
+        steps += 1 + zeros;
+    }
+    steps
+}
+
+// === accept: counts even and odd steps in two variables, and sums a sorted list of digits
+pub fn digit_sum(n: u32) -> u32 {
+    let mut chars: Vec<char> = n.to_string().chars().collect();
+    chars.sort();
+    let digits: Vec<i32> = chars.iter().map(|c| c.to_string().parse::<i32>().unwrap()).collect();
+    let mut answer = 0i32;
+    for (_i, d) in digits.iter().enumerate() {
+        answer += *d;
+    }
+    answer as u32
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    let mut a = n;
+    let mut even_steps = 0;
+    let mut odd_steps = 0;
+    let mut done = a == 1;
+    while !done {
+        if a % 2 == 0 {
+            a /= 2;
+            even_steps += 1;
+        } else {
+            a = a + a + a + 1;
+            odd_steps += 1;
+        }
+        done = a == 1;
+    }
+    even_steps + odd_steps
+}
+
+// === accept: changes the first letter of the text to a number and keeps the rest, own tests below
+fn next_number(number: u32) -> u32 {
+    let even = number % 2 == 0;
+    match even {
+        true => number / 2,
+        false => number * 3 + 1,
+    }
+}
+
+pub fn digit_sum(n: u32) -> u32 {
+    fn sum_text(text: &str) -> u32 {
+        if text.is_empty() {
+            return 0;
+        }
+        let first: u32 = text[0..1].parse().unwrap();
+        first + sum_text(&text[1..])
+    }
+    sum_text(&n.to_string())
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    fn play(number: u32, steps: u32) -> u32 {
+        if number == 1 { steps } else { play(next_number(number), steps + 1) }
+    }
+    play(n, 0)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_digit_sum() {
+        assert_eq!(digit_sum(472), 13);
+        assert_eq!(digit_sum(0), 0);
+        assert_eq!(digit_sum(u32::MAX), 57);
+    }
+
+    #[test]
+    fn test_steps() {
+        assert_eq!(steps_to_one(6), 8);
+        assert_eq!(steps_to_one(1), 0);
+    }
+}
+
+// === accept: a safety limit of 1000 rounds, which no allowed number ever reaches
+pub fn digit_sum(n: u32) -> u32 {
+    let mut rest = n;
+    let mut sum = 0;
+    // a u32 has never more than ten digits, the extra rounds only add 0
+    for _ in 0..20 {
+        let digit = rest % 10;
+        sum += digit;
+        rest = rest / 10;
+    }
+    sum
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    let mut number = n;
+    let mut steps = 0;
+    for _ in 0..1000 {
+        if number == 1 {
+            break;
+        }
+        if number % 2 == 0 {
+            number = number / 2;
+        } else {
+            number = number * 3 + 1;
+        }
+        steps += 1;
+    }
+    steps
+}
+
+// === accept: plays the game with f32, which is still exact for every number up to 10 000
+pub fn digit_sum(n: u32) -> u32 {
+    let text = n.to_string();
+    let mut sum = 0.0;
+    for letter in text.chars() {
+        let digit: f32 = letter.to_string().parse().unwrap();
+        sum += digit;
+    }
+    sum as u32
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    let mut number: f32 = n as f32;
+    let mut steps = 0;
+    while number != 1.0 {
+        if number % 2.0 == 0.0 {
+            number = number / 2.0;
+        } else {
+            number = number * 3.0 + 1.0;
+        }
+        steps += 1;
+    }
+    steps
+}
+
+// === accept: two while loops, mut in front of the parameter
+pub fn digit_sum(mut n: u32) -> u32 {
+    let mut sum = 0;
+    while n > 0 {
+        sum += n % 10;
+        n /= 10;
+    }
+    sum
+}
+
+pub fn steps_to_one(mut n: u32) -> u32 {
+    let mut steps = 0;
+    while n != 1 {
+        if n % 2 == 0 {
+            n /= 2;
+        } else {
+            n = n * 3 + 1;
+        }
+        steps += 1;
+    }
+    steps
+}
+
+// === accept: loop and break, copies with other names, the last digit is added after the loop
+pub fn digit_sum(n: u32) -> u32 {
+    let mut rest = n;
+    let mut total = 0;
+    loop {
+        if rest < 10 {
+            break;
+        }
+        total = total + rest % 10;
+        rest = rest / 10;
+    }
+    total + rest
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    let mut current = n;
+    let mut count = 0;
+    loop {
+        if current == 1 {
+            break count;
+        }
+        current = if current % 2 == 1 { 3 * current + 1 } else { current / 2 };
+        count += 1;
+    }
+}
+
+// === accept: digits from text, the game as an iterator that is counted
+pub fn digit_sum(n: u32) -> u32 {
+    n.to_string().chars().filter_map(|c| c.to_digit(10)).sum()
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    let way = std::iter::successors(Some(n), |&x| match x {
+        1 => None,
+        x if x % 2 == 0 => Some(x / 2),
+        x => Some(3 * x + 1),
+    });
+    // the start is in there too
+    way.count() as u32 - 1
+}
+
+// === accept: both functions call themselves
+pub fn digit_sum(n: u32) -> u32 {
+    if n == 0 { 0 } else { digit_sum(n / 10) + n % 10 }
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    match (n, n % 2) {
+        (1, _) => 0,
+        (_, 0) => 1 + steps_to_one(n / 2),
+        _ => 1 + steps_to_one(n * 3 + 1),
+    }
+}
+
+// === accept: the sum fits in a u8 because it is never above 84, the game in f64
+pub fn digit_sum(n: u32) -> u32 {
+    let mut sum: u8 = 0;
+    for byte in format!("{n}").bytes() {
+        sum += byte - b'0';
+    }
+    sum as u32
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    let mut x = f64::from(n);
+    let mut steps = 0.0;
+    while x > 1.0 {
+        if x % 2.0 == 0.0 {
+            x /= 2.0;
+        } else {
+            x = x * 3.0 + 1.0;
+        }
+        steps += 1.0;
+    }
+    steps as u32
+}
+
+// === accept: takes 9 times the shorter numbers away, halves many times at once
+pub fn digit_sum(n: u32) -> u32 {
+    let mut result = n;
+    let mut shorter = n / 10;
+    while shorter != 0 {
+        result -= 9 * shorter;
+        shorter /= 10;
+    }
+    result
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    let mut n = n;
+    let mut steps = n.trailing_zeros();
+    n >>= steps;
+    while n != 1 {
+        n = 3 * n + 1;
+        let halvings = n.trailing_zeros();
+        n >>= halvings;
+        steps += 1 + halvings;
+    }
+    steps
+}
+
+// === accept: an odd step and the halving after it are done together and count 2
+pub fn digit_sum(n: u32) -> u32 {
+    let mut sum = 0;
+    let mut place: u64 = 1;
+    while place <= n as u64 {
+        sum += n as u64 / place % 10;
+        place *= 10;
+    }
+    sum as u32
+}
+
+pub fn steps_to_one(mut n: u32) -> u32 {
+    let mut steps = 0;
+    while n > 1 {
+        if n & 1 == 0 {
+            n >>= 1;
+            steps += 1;
+        } else {
+            n = (3 * n + 1) / 2;
+            steps += 2;
+        }
+    }
+    steps
+}
+
+// === accept: remembers old results between calls, but correctly
+use std::collections::HashMap;
+use std::sync::{LazyLock, Mutex};
+
+static KNOWN: LazyLock<Mutex<HashMap<u32, u32>>> =
+    LazyLock::new(|| Mutex::new(HashMap::from([(1, 0)])));
+
+static THREE_DIGITS: LazyLock<Vec<u32>> =
+    LazyLock::new(|| (0..1000).map(|n| n / 100 + n / 10 % 10 + n % 10).collect());
+
+pub fn digit_sum(mut n: u32) -> u32 {
+    let mut sum = 0;
+    while n > 0 {
+        sum += THREE_DIGITS[(n % 1000) as usize];
+        n /= 1000;
+    }
+    sum
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    let mut known = KNOWN.lock().unwrap();
+    let mut way = Vec::new();
+    let mut now = n;
+    while !known.contains_key(&now) {
+        way.push(now);
+        now = if now % 2 == 0 { now / 2 } else { now * 3 + 1 };
+    }
+    let mut steps = known[&now];
+    for number in way.into_iter().rev() {
+        steps += 1;
+        known.insert(number, steps);
+    }
+    steps
+}
+
+// === accept: for loops with fixed limits that are just big enough, 10 digits and 261 steps
+pub fn digit_sum(n: u32) -> u32 {
+    let mut n = n;
+    let mut sum = 0;
+    for _ in 0..10 {
+        sum += n % 10;
+        n /= 10;
+    }
+    sum
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    let mut n = n;
+    // I tried all numbers up to 10 000: none needs more than 261 steps
+    for steps in 0..=261 {
+        if n == 1 {
+            return steps;
+        }
+        n = if n % 2 == 0 { n / 2 } else { 3 * n + 1 };
+    }
+    unreachable!()
+}
+
+// === accept: keeps the whole way in a list and gives back its length
+pub fn digit_sum(n: u32) -> u32 {
+    let mut digits = vec![];
+    let mut n = n;
+    while n != 0 {
+        let (rest, digit) = (n / 10, n % 10);
+        digits.insert(0, digit);
+        n = rest;
+    }
+    digits.iter().sum()
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    let mut way = vec![n];
+    while way.last() != Some(&1) {
+        let last = way[way.len() - 1];
+        way.push(if last % 2 == 0 { last / 2 } else { last * 3 + 1 });
+    }
+    (way.len() - 1).try_into().unwrap()
+}
+
+// === accept: a struct with its own Iterator
+struct Game {
+    number: u32,
+}
+
+impl Iterator for Game {
+    type Item = u32;
+
+    fn next(&mut self) -> Option<u32> {
+        if self.number == 1 {
+            return None;
+        }
+        self.number = if self.number.is_multiple_of(2) {
+            self.number / 2
+        } else {
+            self.number * 3 + 1
+        };
+        Some(self.number)
+    }
+}
+
+struct Digits(u32);
+
+impl Iterator for Digits {
+    type Item = u32;
+
+    fn next(&mut self) -> Option<Self::Item> {
+        (self.0 > 0).then(|| {
+            let digit = self.0 % 10;
+            self.0 /= 10;
+            digit
+        })
+    }
+}
+
+pub fn digit_sum(n: u32) -> u32 {
+    Digits(n).fold(0, |sum, digit| sum + digit)
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    Game { number: n }.map(|_| 1).sum()
+}
+
+// === accept: one line, no spaces, signed numbers inside
+pub fn digit_sum(n:u32)->u32{let mut n=n as i64;let mut s=0i64;while n>0{s+=n%10;n/=10}s as u32}pub fn steps_to_one(n:u32)->u32{let mut n=n as i32;let mut s=0i16;while n!=1{n=if n%2==0{n/2}else{3*n+1};s+=1}s as u32}
+
+// === accept: two functions that call each other, digits split in halves
+fn even(n: u32, steps: u32) -> u32 {
+    let half = n / 2;
+    if half == 1 {
+        steps + 1
+    } else if half % 2 == 0 {
+        even(half, steps + 1)
+    } else {
+        odd(half, steps + 1)
+    }
+}
+
+fn odd(n: u32, steps: u32) -> u32 {
+    even(n * 3 + 1, steps + 1)
+}
+
+pub fn digit_sum(n: u32) -> u32 {
+    fn part(n: u32, zeros: u32) -> u32 {
+        if zeros == 0 {
+            return n;
+        }
+        let half = zeros / 2;
+        let cut = 10u32.pow(zeros - half);
+        // the upper part has at most half digits left, the lower one zeros - half
+        part(n / cut, half) + part(n % cut, zeros - half - 1)
+    }
+    part(n / 100_000, 4) + part(n % 100_000, 4)
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    if n == 1 {
+        0
+    } else if n % 2 == 0 {
+        even(n, 0)
+    } else {
+        odd(n, 0)
+    }
+}
+
+// === accept: prints, old todo!() lines in comments, an assert for the range, own tests
+//! The start was
+//!     todo!()
+
+pub fn digit_sum(n: u32) -> u32 {
+    // todo!()
+    println!("digit_sum({n})");
+    let mut left = n;
+    let mut sum = 0;
+    while left >= 1 {
+        let digit = left - left / 10 * 10;
+        sum += digit;
+        left = (left - digit) / 10;
+    }
+    sum
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    /* todo!() */
+    assert!((1..=10_000).contains(&n), "only 1 to 10 000");
+    let mut n = n;
+    let mut steps = 0;
+    while !(n == 1) {
+        steps += 1;
+        n = match n % 2 {
+            0 => n / 2,
+            _ => n + n + n + 1,
+        };
+    }
+    println!("{steps} steps");
+    steps
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn examples() {
+        assert_eq!(digit_sum(472), 13);
+        assert_eq!(steps_to_one(6), 8);
+    }
+}
+
+// === accept: counts how often each digit occurs, an endless range as counter
+pub fn digit_sum(n: u32) -> u32 {
+    let text = n.to_string();
+    let mut sum = 0;
+    for digit in '1'..='9' {
+        let times = text.matches(digit).count() as u32;
+        sum += times * (digit as u32 - '0' as u32);
+    }
+    sum
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    let mut x = n;
+    for steps in 0.. {
+        match x {
+            1 => return steps,
+            _ if x & 1 == 1 => x += (x << 1) + 1,
+            _ => x >>= 1,
+        }
+    }
+    0
+}
+
+// === accept: const functions with labelled loops
+pub const fn digit_sum(n: u32) -> u32 {
+    let mut sum = 0;
+    let mut place = 1_000_000_000;
+    'places: loop {
+        sum += (n / place) % 10;
+        if place == 1 {
+            break 'places;
+        }
+        place /= 10;
+    }
+    sum
+}
+
+pub const fn steps_to_one(n: u32) -> u32 {
+    let mut n = n;
+    let mut steps = 0;
+    'game: while n != 1 {
+        while n % 2 == 0 {
+            n /= 2;
+            steps += 1;
+            if n == 1 {
+                break 'game;
+            }
+        }
+        n = 3 * n + 1;
+        steps += 1;
+    }
+    steps
+}
+
+// === accept: adds up in one tuple, and stops at 4 with the right special cases
+pub fn digit_sum(n: u32) -> u32 {
+    let mut state = (n, 0);
+    while let (rest @ 1.., sum) = state {
+        state = (rest / 10, sum + rest % 10);
+    }
+    state.1
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    if n <= 2 {
+        return n - 1;
+    }
+    let mut n = n;
+    // from 4 it is always 4, 2, 1
+    let mut steps = 2;
+    while n != 4 {
+        n = if n % 2 == 0 { n / 2 } else { 3 * n + 1 };
+        steps += 1;
+    }
+    steps
 }
 
 // === reject: the number of digits
@@ -686,4 +2043,1131 @@ pub fn digit_sum(n: u32) -> u32 {
 
 pub fn steps_to_one(n: u32) -> u32 {
     todo!()
+}
+
+// === reject: `ilog10` panics for 0
+pub fn digit_sum(n: u32) -> u32 {
+    (0..=n.ilog10()).map(|exponent| n / 10_u32.pow(exponent) % 10).sum()
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    let mut n = n;
+    let mut steps = 0;
+    while n != 1 {
+        n = if n % 2 == 0 { n / 2 } else { 3 * n + 1 };
+        steps += 1;
+    }
+    steps
+}
+
+// === reject: only nine digits, the first digit of numbers from a thousand million is lost
+pub fn digit_sum(n: u32) -> u32 {
+    (0..9).map(|exponent| n / 10_u32.pow(exponent) % 10).sum()
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    let mut n = n;
+    let mut steps = 0;
+    while n != 1 {
+        n = if n % 2 == 0 { n / 2 } else { 3 * n + 1 };
+        steps += 1;
+    }
+    steps
+}
+
+// === reject: stops at the first 0 inside the number, so 105 gives 5
+pub fn digit_sum(n: u32) -> u32 {
+    std::iter::successors(Some(n), |rest| Some(rest / 10))
+        .map(|rest| rest % 10)
+        .take_while(|&digit| digit != 0)
+        .sum()
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    let mut n = n;
+    let mut steps = 0;
+    while n != 1 {
+        n = if n % 2 == 0 { n / 2 } else { 3 * n + 1 };
+        steps += 1;
+    }
+    steps
+}
+
+// === reject: `as i32` turns the upper half of the `u32` numbers negative, and the loop never starts
+pub fn digit_sum(n: u32) -> u32 {
+    let mut rest = n as i32;
+    let mut sum = 0;
+    while rest > 0 {
+        sum += rest % 10;
+        rest /= 10;
+    }
+    sum as u32
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    let mut n = n;
+    let mut steps = 0;
+    while n != 1 {
+        n = if n % 2 == 0 { n / 2 } else { 3 * n + 1 };
+        steps += 1;
+    }
+    steps
+}
+
+// === reject: `f32` cannot hold every `u32`, wrong from 16 777 217
+pub fn digit_sum(n: u32) -> u32 {
+    let mut rest = n as f32 as u32;
+    let mut sum = 0;
+    while rest > 0 {
+        sum += rest % 10;
+        rest /= 10;
+    }
+    sum
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    let mut n = n;
+    let mut steps = 0;
+    while n != 1 {
+        n = if n % 2 == 0 { n / 2 } else { 3 * n + 1 };
+        steps += 1;
+    }
+    steps
+}
+
+// === reject: `to_digit(9)` knows only the digits from 0 to 8, every 9 is left out
+pub fn digit_sum(n: u32) -> u32 {
+    n.to_string().chars().filter_map(|c| c.to_digit(9)).sum()
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    let mut n = n;
+    let mut steps = 0;
+    while n != 1 {
+        n = if n % 2 == 0 { n / 2 } else { 3 * n + 1 };
+        steps += 1;
+    }
+    steps
+}
+
+// === reject: the digits go through a set, so equal digits count only once
+use std::collections::HashSet;
+
+pub fn digit_sum(n: u32) -> u32 {
+    let digits: HashSet<u32> = n.to_string().chars().flat_map(|c| c.to_digit(10)).collect();
+    digits.into_iter().sum()
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    let mut n = n;
+    let mut steps = 0;
+    while n != 1 {
+        n = if n % 2 == 0 { n / 2 } else { 3 * n + 1 };
+        steps += 1;
+    }
+    steps
+}
+
+// === reject: exactly three digits as in the example, 1234 gives 12 + 3 + 4
+pub fn digit_sum(n: u32) -> u32 {
+    n / 100 + n / 10 % 10 + n % 10
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    let mut n = n;
+    let mut steps = 0;
+    while n != 1 {
+        n = if n % 2 == 0 { n / 2 } else { 3 * n + 1 };
+        steps += 1;
+    }
+    steps
+}
+
+// === reject: the sum is in a `static` and keeps growing from call to call
+use std::sync::atomic::{AtomicU32, Ordering::Relaxed};
+
+static SUM: AtomicU32 = AtomicU32::new(0);
+
+pub fn digit_sum(n: u32) -> u32 {
+    let mut rest = n;
+    while rest > 0 {
+        SUM.fetch_add(rest % 10, Relaxed);
+        rest /= 10;
+    }
+    SUM.load(Relaxed)
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    let mut n = n;
+    let mut steps = 0;
+    while n != 1 {
+        n = if n % 2 == 0 { n / 2 } else { 3 * n + 1 };
+        steps += 1;
+    }
+    steps
+}
+
+// === reject: the steps are counted in a `u8`, only three starts up to 10 000 need more than 255
+pub fn digit_sum(n: u32) -> u32 {
+    n.to_string().bytes().map(|b| u32::from(b - b'0')).sum()
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    let mut n = n;
+    let mut steps = 0_u8;
+    while n != 1 {
+        n = if n % 2 == 0 { n / 2 } else { 3 * n + 1 };
+        steps += 1;
+    }
+    steps.into()
+}
+
+// === reject: the game is played in `u16`, which is too small on the way from 703
+pub fn digit_sum(n: u32) -> u32 {
+    n.to_string().bytes().map(|b| u32::from(b - b'0')).sum()
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    let mut n = u16::try_from(n).expect("never more than 10 000");
+    let mut steps = 0;
+    while n != 1 {
+        n = if n % 2 == 0 { n / 2 } else { 3 * n + 1 };
+        steps += 1;
+    }
+    steps
+}
+
+// === reject: gives up after 200 steps
+pub fn digit_sum(n: u32) -> u32 {
+    n.to_string().bytes().map(|b| u32::from(b - b'0')).sum()
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    const PLENTY: usize = 200;
+    std::iter::successors(Some(n), |&n| Some(if n % 2 == 0 { n / 2 } else { 3 * n + 1 }))
+        .take(PLENTY)
+        .take_while(|&n| n != 1)
+        .count() as u32
+}
+
+// === reject: moves first and looks afterwards, so 1 goes round over 4 and 2 and gives 3
+pub fn digit_sum(n: u32) -> u32 {
+    n.to_string().bytes().map(|b| u32::from(b - b'0')).sum()
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    let mut n = n;
+    let mut steps = 0;
+    loop {
+        n = if n % 2 == 0 { n / 2 } else { 3 * n + 1 };
+        steps += 1;
+        if n == 1 {
+            break steps;
+        }
+    }
+}
+
+// === reject: counts the numbers on the way instead of the steps, one too many
+pub fn digit_sum(n: u32) -> u32 {
+    n.to_string().bytes().map(|b| u32::from(b - b'0')).sum()
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    std::iter::successors(Some(n), |&n| match n {
+        1 => None,
+        n if n.is_multiple_of(2) => Some(n / 2),
+        n => Some(3 * n + 1),
+    })
+    .count() as u32
+}
+
+// === reject: the cache saves the full count for every number on the way, so 3 gives 8 after a call with 6
+use std::collections::HashMap;
+use std::sync::{LazyLock, Mutex};
+
+static KNOWN: LazyLock<Mutex<HashMap<u32, u32>>> = LazyLock::new(Mutex::default);
+
+pub fn digit_sum(n: u32) -> u32 {
+    n.to_string().bytes().map(|b| u32::from(b - b'0')).sum()
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    let mut known = KNOWN.lock().unwrap();
+    if let Some(&steps) = known.get(&n) {
+        return steps;
+    }
+    let mut way = Vec::new();
+    let mut current = n;
+    while current != 1 {
+        way.push(current);
+        current = if current % 2 == 0 { current / 2 } else { 3 * current + 1 };
+    }
+    let steps = way.len() as u32;
+    known.extend(way.into_iter().map(|number| (number, steps)));
+    steps
+}
+
+// === reject: two `if`s without `else`, so it jumps over the 1 and never ends
+pub fn digit_sum(n: u32) -> u32 {
+    n.to_string().bytes().map(|b| u32::from(b - b'0')).sum()
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    let mut n = n;
+    let mut steps = 0_u32;
+    while n != 1 {
+        if n % 2 == 0 {
+            n /= 2;
+        }
+        if n % 2 == 1 {
+            n = 3 * n + 1;
+        }
+        steps = steps.wrapping_add(1);
+    }
+    steps
+}
+
+// === reject: does not compile, the parameter is changed without `mut`
+pub fn digit_sum(n: u32) -> u32 {
+    let mut sum = 0;
+    while n > 0 {
+        sum += n % 10;
+        n /= 10;
+    }
+    sum
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    let mut n = n;
+    let mut steps = 0;
+    while n != 1 {
+        n = if n % 2 == 0 { n / 2 } else { 3 * n + 1 };
+        steps += 1;
+    }
+    steps
+}
+
+// === reject: does not compile, `count` gives a `usize`
+pub fn digit_sum(n: u32) -> u32 {
+    n.to_string().bytes().map(|b| u32::from(b - b'0')).sum()
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    std::iter::successors(Some(n), |&n| Some(if n % 2 == 0 { n / 2 } else { 3 * n + 1 }))
+        .take_while(|&n| n != 1)
+        .count()
+}
+
+// === reject: the digits stop at n > 10, so 10 and 100 are wrong
+pub fn digit_sum(n: u32) -> u32 {
+    let mut rest = n;
+    let mut sum = 0;
+    while rest > 10 {
+        sum += rest % 10;
+        rest = rest / 10;
+    }
+    sum + rest
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    let mut current = n;
+    let mut steps = 0;
+    while current != 1 {
+        if current % 2 == 0 {
+            current = current / 2;
+        } else {
+            current = 3 * current + 1;
+        }
+        steps += 1;
+    }
+    steps
+}
+
+// === reject: only adds up the first three digits from the right
+pub fn digit_sum(n: u32) -> u32 {
+    let ones = n % 10;
+    let tens = n / 10 % 10;
+    let hundreds = n / 100 % 10;
+    ones + tens + hundreds
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    let mut i = 0;
+    let mut x = n;
+    loop {
+        if x == 1 {
+            return i;
+        }
+        if x % 2 == 0 {
+            x = x / 2;
+        } else {
+            x = x * 3 + 1;
+        }
+        i += 1;
+    }
+}
+
+// === reject: takes nine places, but a u32 can have ten digits
+pub fn digit_sum(n: u32) -> u32 {
+    let mut total = 0;
+    for place in 0..9 {
+        let digit = n / 10u32.pow(place) % 10;
+        total += digit;
+    }
+    total
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    let mut number = n as u64;
+    let mut count = 0;
+    while number > 1 {
+        if number % 2 == 0 {
+            number /= 2;
+        } else {
+            number = number * 3 + 1;
+        }
+        count += 1;
+    }
+    count
+}
+
+// === reject: the divisor grows past the end of u32 for numbers with ten digits
+pub fn digit_sum(n: u32) -> u32 {
+    let mut sum = 0;
+    let mut divisor = 1;
+    while divisor <= n {
+        let digit = (n / divisor) % 10;
+        sum += digit;
+        divisor = divisor * 10;
+    }
+    sum
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    let mut list = Vec::new();
+    let mut now = n;
+    while now != 1 {
+        now = if now % 2 == 0 { now / 2 } else { now * 3 + 1 };
+        list.push(now);
+    }
+    list.len() as u32
+}
+
+// === reject: finds the number of digits with a logarithm, which breaks for 0
+pub fn digit_sum(n: u32) -> u32 {
+    let length = n.ilog10() + 1;
+    let mut sum = 0;
+    let mut rest = n;
+    for _ in 0..length {
+        sum += rest % 10;
+        rest /= 10;
+    }
+    sum
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    let mut steps = 0;
+    let mut value = n;
+    while value != 1 {
+        steps += 1;
+        let odd = value % 2 != 0;
+        if odd {
+            value = value * 3 + 1;
+        } else {
+            value = value / 2;
+        }
+    }
+    steps
+}
+
+// === reject: turns the number into an i32, large ones become negative
+pub fn digit_sum(n: u32) -> u32 {
+    let mut number: i32 = n as i32;
+    let mut sum: i32 = 0;
+    while number > 0 {
+        sum += number % 10;
+        number = number / 10;
+    }
+    sum as u32
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    let mut number: i32 = n as i32;
+    let mut steps: i32 = 0;
+    while number != 1 {
+        if number % 2 == 0 {
+            number = number / 2;
+        } else {
+            number = number * 3 + 1;
+        }
+        steps += 1;
+    }
+    steps as u32
+}
+
+// === reject: calculates the digits with f32, which cannot hold every large number
+pub fn digit_sum(n: u32) -> u32 {
+    let mut rest = n as f32;
+    let mut sum = 0.0;
+    while rest >= 1.0 {
+        sum += rest % 10.0;
+        rest = (rest / 10.0).floor();
+    }
+    sum as u32
+}
+
+pub fn steps_to_one(mut n: u32) -> u32 {
+    let mut steps = 0;
+    while n != 1 {
+        match n % 2 == 0 {
+            true => n = n / 2,
+            false => n = n * 3 + 1,
+        }
+        steps += 1;
+    }
+    steps
+}
+
+// === reject: adds up again and again until one digit is left
+pub fn digit_sum(n: u32) -> u32 {
+    let mut result = n;
+    while result > 9 {
+        let text = result.to_string();
+        result = 0;
+        for c in text.chars() {
+            result += c.to_digit(10).unwrap();
+        }
+    }
+    result
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    let mut x = n;
+    let mut count = 0;
+    while x != 1 {
+        if x % 2 == 0 {
+            x = x / 2;
+        }
+        else {
+            x = x * 3 + 1;
+        }
+        count = count + 1;
+    }
+    count
+}
+
+// === reject: plays first and looks afterwards, so 1 needs three steps
+pub fn digit_sum(n: u32) -> u32 {
+    let mut n = n;
+    let mut sum = 0;
+    while n > 0 {
+        sum += n % 10;
+        n = n / 10;
+    }
+    sum
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    let mut n = n;
+    let mut steps = 0;
+    loop {
+        if n % 2 == 0 {
+            n = n / 2;
+        } else {
+            n = n * 3 + 1;
+        }
+        steps += 1;
+        if n == 1 {
+            break;
+        }
+    }
+    steps
+}
+
+// === reject: counts the steps in a u8, but some numbers need more than 255
+pub fn digit_sum(n: u32) -> u32 {
+    n.to_string().chars().map(|c| c.to_digit(10).unwrap()).sum()
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    let mut steps: u8 = 0;
+    let mut number = n;
+    while number != 1 {
+        if number % 2 == 0 {
+            number = number / 2;
+        } else {
+            number = number * 3 + 1;
+        }
+        steps += 1;
+    }
+    steps as u32
+}
+
+// === reject: the number of the game is a u16, too small for the way up
+pub fn digit_sum(n: u32) -> u32 {
+    let mut sum = 0;
+    for b in n.to_string().bytes() {
+        sum += (b - 48) as u32;
+    }
+    sum
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    // 10 000 fits in a u16
+    let mut number: u16 = n as u16;
+    let mut steps = 0;
+    while number != 1 {
+        if number % 2 == 0 {
+            number = number / 2;
+        } else {
+            number = number * 3 + 1;
+        }
+        steps += 1;
+    }
+    steps
+}
+
+// === reject: gives up after 200 rounds to be safe from an endless loop
+pub fn digit_sum(n: u32) -> u32 {
+    let digits: Vec<u32> = n
+        .to_string()
+        .chars()
+        .map(|c| c as u32 - 48)
+        .collect();
+    digits.iter().sum()
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    let mut number = n;
+    let mut steps = 0;
+    for _ in 0..200 {
+        if number == 1 {
+            break;
+        }
+        if number % 2 == 0 {
+            number = number / 2;
+        } else {
+            number = number * 3 + 1;
+        }
+        steps += 1;
+    }
+    steps
+}
+
+// === reject: a global counter that is never set back, so only the first call is right
+use std::sync::atomic::{AtomicU32, Ordering};
+
+static STEPS: AtomicU32 = AtomicU32::new(0);
+
+pub fn digit_sum(n: u32) -> u32 {
+    let mut total = 0;
+    let mut rest = n;
+    while rest != 0 {
+        total += rest % 10;
+        rest /= 10;
+    }
+    total
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    let mut number = n;
+    while number != 1 {
+        if number % 2 == 0 {
+            number = number / 2;
+        } else {
+            number = number * 3 + 1;
+        }
+        STEPS.fetch_add(1, Ordering::SeqCst);
+    }
+    STEPS.load(Ordering::SeqCst)
+}
+
+// === reject: the odd step and the halving after it are counted as one
+pub fn digit_sum(n: u32) -> u32 {
+    if n == 0 {
+        return 0;
+    }
+    n % 10 + digit_sum(n / 10)
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    let mut n = n;
+    let mut steps = 0;
+    while n != 1 {
+        if n % 2 == 1 {
+            n = n * 3 + 1;
+        }
+        n = n / 2;
+        steps += 1;
+    }
+    steps
+}
+
+// === reject: Python's // is a comment in Rust, so the number is never halved and the loop never ends
+pub fn digit_sum(n: u32) -> u32 {
+    let text = n.to_string();
+    let mut sum = 0;
+    for i in 0..text.len() {
+        let letter = &text[i..i + 1];
+        let digit: u32 = letter.parse().unwrap();
+        sum += digit;
+    }
+    sum
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    let mut number = n;
+    let mut steps = 0;
+    while number != 1 {
+        steps += 1;
+        if number % 2 == 0 {
+            number = number // 2
+        } else {
+            number = number * 3 + 1
+        }
+    }
+    steps
+}
+
+// === reject: changes the parameter without mut, does not compile
+pub fn digit_sum(n: u32) -> u32 {
+    let mut sum = 0;
+    while n > 0 {
+        sum += n % 10;
+        n = n / 10;
+    }
+    sum
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    let mut m = n;
+    let mut steps = 0;
+    while m != 1 {
+        if m % 2 == 0 {
+            m = m / 2;
+        } else {
+            m = m * 3 + 1;
+        }
+        steps += 1;
+    }
+    steps
+}
+
+// === reject: steps++ from JavaScript, does not compile
+pub fn digit_sum(n: u32) -> u32 {
+    let mut number = n;
+    let mut sum = 0;
+    while number > 0 {
+        let digit = number % 10;
+        sum = sum + digit;
+        number = (number - digit) / 10;
+    }
+    return sum;
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    let mut number = n;
+    let mut steps = 0;
+    while number != 1 {
+        if number % 2 == 0 {
+            number /= 2;
+        } else {
+            number = 3 * number + 1;
+        }
+        steps++;
+    }
+    return steps;
+}
+
+// === reject: adds the characters themselves to a number, does not compile
+pub fn digit_sum(n: u32) -> u32 {
+    let text = n.to_string();
+    let mut sum: u32 = 0;
+    for digit in text.chars() {
+        sum += digit;
+    }
+    sum
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    let mut current: u32 = n;
+    let mut steps: u32 = 0;
+    while !(current == 1) {
+        let half = current / 2;
+        if half * 2 == current {
+            current = half;
+        } else {
+            current = current * 3 + 1;
+        }
+        steps += 1;
+    }
+    steps
+}
+
+// === reject: digit_sum counts in an i32, so numbers above 2 147 483 647 give 0
+pub fn digit_sum(n: u32) -> u32 {
+    let mut n = n as i32;
+    let mut sum = 0;
+    while n > 0 {
+        sum += n % 10;
+        n /= 10;
+    }
+    sum as u32
+}
+
+pub fn steps_to_one(mut n: u32) -> u32 {
+    let mut steps = 0;
+    while n != 1 {
+        n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 };
+        steps += 1;
+    }
+    steps
+}
+
+// === reject: digit_sum looks at nine digits only
+pub fn digit_sum(n: u32) -> u32 {
+    let mut n = n;
+    let mut sum = 0;
+    for _ in 0..9 {
+        sum += n % 10;
+        n /= 10;
+    }
+    sum
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    let mut n = n;
+    let mut steps = 0;
+    while n != 1 {
+        if n % 2 == 0 {
+            n = n / 2;
+        } else {
+            n = 3 * n + 1;
+        }
+        steps = steps + 1;
+    }
+    steps
+}
+
+// === reject: the place value overflows for numbers with ten digits
+pub fn digit_sum(n: u32) -> u32 {
+    let mut sum = 0;
+    let mut place = 1;
+    while place <= n {
+        sum += n / place % 10;
+        place *= 10;
+    }
+    sum
+}
+
+pub fn steps_to_one(mut n: u32) -> u32 {
+    let mut steps = 0;
+    while n != 1 {
+        n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 };
+        steps += 1;
+    }
+    steps
+}
+
+// === reject: digit_sum panics for 0, because 0 has no logarithm
+pub fn digit_sum(n: u32) -> u32 {
+    let mut sum = 0;
+    for i in 0..=n.ilog10() {
+        sum += n / 10u32.pow(i) % 10;
+    }
+    sum
+}
+
+pub fn steps_to_one(mut n: u32) -> u32 {
+    let mut steps = 0;
+    while n != 1 {
+        n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 };
+        steps += 1;
+    }
+    steps
+}
+
+// === reject: digit_sum stops at the first digit 0 from the right
+pub fn digit_sum(n: u32) -> u32 {
+    let mut n = n;
+    let mut sum = 0;
+    while n % 10 != 0 {
+        sum += n % 10;
+        n /= 10;
+    }
+    sum
+}
+
+pub fn steps_to_one(mut n: u32) -> u32 {
+    let mut steps = 0;
+    while n != 1 {
+        n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 };
+        steps += 1;
+    }
+    steps
+}
+
+// === reject: > 10 instead of >= 10, wrong only for numbers that begin with 10
+pub fn digit_sum(n: u32) -> u32 {
+    let mut n = n;
+    let mut sum = 0;
+    while n > 10 {
+        sum += n % 10;
+        n /= 10;
+    }
+    sum + n
+}
+
+pub fn steps_to_one(mut n: u32) -> u32 {
+    let mut steps = 0;
+    while n != 1 {
+        n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 };
+        steps += 1;
+    }
+    steps
+}
+
+// === reject: the sum of the last call is still there
+use std::cell::Cell;
+
+thread_local! {
+    static SUM: Cell<u32> = Cell::new(0);
+}
+
+pub fn digit_sum(mut n: u32) -> u32 {
+    while n > 0 {
+        SUM.set(SUM.get() + n % 10);
+        n /= 10;
+    }
+    SUM.get()
+}
+
+pub fn steps_to_one(mut n: u32) -> u32 {
+    let mut steps = 0;
+    while n != 1 {
+        n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 };
+        steps += 1;
+    }
+    steps
+}
+
+// === reject: goes through f32, which cannot hold big numbers exactly
+pub fn digit_sum(n: u32) -> u32 {
+    let mut rest = n as f32;
+    let mut sum = 0.0;
+    while rest >= 1.0 {
+        sum += rest % 10.0;
+        rest = (rest / 10.0).floor();
+    }
+    sum as u32
+}
+
+pub fn steps_to_one(mut n: u32) -> u32 {
+    let mut steps = 0;
+    while n != 1 {
+        n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 };
+        steps += 1;
+    }
+    steps
+}
+
+// === reject: counts the steps in a u8, wrong only for the three numbers with more than 255 steps
+pub fn digit_sum(mut n: u32) -> u32 {
+    let mut sum = 0;
+    while n > 0 {
+        sum += n % 10;
+        n /= 10;
+    }
+    sum
+}
+
+pub fn steps_to_one(mut n: u32) -> u32 {
+    let mut steps: u8 = 0;
+    while n != 1 {
+        n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 };
+        steps += 1;
+    }
+    steps.into()
+}
+
+// === reject: plays with u16 numbers, right up to 702
+pub fn digit_sum(mut n: u32) -> u32 {
+    let mut sum = 0;
+    while n > 0 {
+        sum += n % 10;
+        n /= 10;
+    }
+    sum
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    let mut n = n as u16;
+    let mut steps = 0;
+    while n != 1 {
+        n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 };
+        steps += 1;
+    }
+    steps
+}
+
+// === reject: gives up above a million
+pub fn digit_sum(mut n: u32) -> u32 {
+    let mut sum = 0;
+    while n > 0 {
+        sum += n % 10;
+        n /= 10;
+    }
+    sum
+}
+
+pub fn steps_to_one(mut n: u32) -> u32 {
+    let mut steps = 0;
+    while n != 1 && n < 1_000_000 {
+        n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 };
+        steps += 1;
+    }
+    steps
+}
+
+// === reject: gives up after 250 steps, wrong for four numbers
+pub fn digit_sum(mut n: u32) -> u32 {
+    let mut sum = 0;
+    while n > 0 {
+        sum += n % 10;
+        n /= 10;
+    }
+    sum
+}
+
+pub fn steps_to_one(mut n: u32) -> u32 {
+    let mut steps = 0;
+    for _ in 0..250 {
+        if n == 1 {
+            break;
+        }
+        n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 };
+        steps += 1;
+    }
+    steps
+}
+
+// === reject: the table of known results is too short for the numbers on the way
+pub fn digit_sum(mut n: u32) -> u32 {
+    let mut sum = 0;
+    while n > 0 {
+        sum += n % 10;
+        n /= 10;
+    }
+    sum
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    let mut seen = [false; 10_001];
+    let mut n = n as usize;
+    while n != 1 {
+        seen[n] = true;
+        n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 };
+    }
+    seen.iter().filter(|&&s| s).count() as u32
+}
+
+// === reject: plays before it looks, so 1 takes 3 steps
+pub fn digit_sum(mut n: u32) -> u32 {
+    let mut sum = 0;
+    while n > 0 {
+        sum += n % 10;
+        n /= 10;
+    }
+    sum
+}
+
+pub fn steps_to_one(mut n: u32) -> u32 {
+    let mut steps = 0;
+    loop {
+        n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 };
+        steps += 1;
+        if n == 1 {
+            return steps;
+        }
+    }
+}
+
+// === reject: stops at 4 and adds 2, wrong only for the number 2
+pub fn digit_sum(mut n: u32) -> u32 {
+    let mut sum = 0;
+    while n > 0 {
+        sum += n % 10;
+        n /= 10;
+    }
+    sum
+}
+
+pub fn steps_to_one(mut n: u32) -> u32 {
+    if n == 1 {
+        return 0;
+    }
+    let mut steps = 2;
+    while n != 4 {
+        n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 };
+        steps += 1;
+    }
+    steps
+}
+
+// === reject: waits for 0, which never comes
+pub fn digit_sum(mut n: u32) -> u32 {
+    let mut sum = 0;
+    while n > 0 {
+        sum += n % 10;
+        n /= 10;
+    }
+    sum
+}
+
+pub fn steps_to_one(mut n: u32) -> u32 {
+    let mut steps: u64 = 0;
+    while n > 0 {
+        n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 };
+        steps += 1;
+    }
+    steps as u32
+}
+
+// === reject: counts the numbers and not the steps
+pub fn digit_sum(mut n: u32) -> u32 {
+    let mut sum = 0;
+    while n > 0 {
+        sum += n % 10;
+        n /= 10;
+    }
+    sum
+}
+
+pub fn steps_to_one(mut n: u32) -> u32 {
+    let mut numbers = vec![n];
+    while n != 1 {
+        n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 };
+        numbers.push(n);
+    }
+    numbers.len() as u32
+}
+
+// === reject: does not compile, changes the parameters without mut
+pub fn digit_sum(n: u32) -> u32 {
+    let mut sum = 0;
+    while n > 0 {
+        sum += n % 10;
+        n /= 10;
+    }
+    sum
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    let mut n = n;
+    let mut steps = 0;
+    while n != 1 {
+        n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 };
+        steps += 1;
+    }
+    steps
 }

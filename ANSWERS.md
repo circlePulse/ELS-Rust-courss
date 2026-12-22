@@ -724,7 +724,7 @@ A wrong answer is marked, without giving the right one away. The unit is finishe
 
 *Exercise*
 
-If you change nothing: 6 of 6 tests fail: “Larger finds the larger number”, “Larger works for equal numbers”, “Leap years are divisible by 4”, “Shipping adds 1 for every kilo above 10”, “Shipping has a fixed price up to 10 kilos”, “Whole centuries are an exception”.
+If you change nothing: 8 of 8 tests fail: “Larger finds the larger number”, “Larger works for equal numbers”, “Larger works for every i32”, “Leap years are divisible by 4”, “No leap year is missing”, “Shipping adds 1 for every kilo above 10”, “Shipping has a fixed price up to 10 kilos”, “Whole centuries are an exception”.
 
 #### Correct: Values all the way
 
@@ -748,7 +748,7 @@ pub fn is_leap_year(year: i32) -> bool {
 }
 ```
 
-The app should accept it: all 6 tests pass.
+The app should accept it: all 8 tests pass.
 
 #### Correct: Early return
 
@@ -778,7 +778,7 @@ pub fn is_leap_year(year: i32) -> bool {
 }
 ```
 
-The app should accept it: all 6 tests pass.
+The app should accept it: all 8 tests pass.
 
 #### Correct: Let the standard library help
 
@@ -802,7 +802,7 @@ pub fn is_leap_year(year: i32) -> bool {
 }
 ```
 
-The app should accept it: all 6 tests pass.
+The app should accept it: all 8 tests pass.
 
 #### Wrong: Only dividing by 4
 
@@ -826,7 +826,7 @@ pub fn is_leap_year(year: i32) -> bool {
 }
 ```
 
-The app should reject it: 1 of 6 tests fails: “Whole centuries are an exception”.
+The app should reject it: 2 of 8 tests fail: “No leap year is missing”, “Whole centuries are an exception”.
 
 Why it is wrong: This is right for most years. 1900 can be divided by 4 too, but it was not a leap year.
 
@@ -852,7 +852,7 @@ pub fn is_leap_year(year: i32) -> bool {
 }
 ```
 
-The app should reject it: 1 of 6 tests fails: “Whole centuries are an exception”.
+The app should reject it: 2 of 8 tests fail: “No leap year is missing”, “Whole centuries are an exception”.
 
 Why it is wrong: 2000 is a whole century, but it can be divided by 400, so it was a leap year.
 
@@ -878,7 +878,7 @@ pub fn is_leap_year(year: i32) -> bool {
 }
 ```
 
-The app should reject it: 1 of 6 tests fails: “Shipping has a fixed price up to 10 kilos”.
+The app should reject it: 1 of 8 tests fails: “Shipping has a fixed price up to 10 kilos”.
 
 Why it is wrong: A parcel of exactly 2 kilos still belongs to the cheapest group, and one of exactly 10 kilos to the second.
 
@@ -904,7 +904,7 @@ pub fn is_leap_year(year: i32) -> bool {
 }
 ```
 
-The app should reject it: 1 of 6 tests fails: “Shipping adds 1 for every kilo above 10”.
+The app should reject it: 1 of 8 tests fails: “Shipping adds 1 for every kilo above 10”.
 
 Why it is wrong: Only the kilos above 10 cost extra. 11 kilos cost 10, not 20.
 
@@ -956,7 +956,7 @@ pub fn is_leap_year(year: i32) -> bool {
 }
 ```
 
-The app should reject it: 1 of 6 tests fails: “Larger finds the larger number”.
+The app should reject it: 2 of 8 tests fail: “Larger finds the larger number”, “Larger works for every i32”.
 
 Why it is wrong: This gives back the smaller number.
 
@@ -990,7 +990,7 @@ A wrong answer is marked, without giving the right one away. The unit is finishe
 
 *Exercise*
 
-If you change nothing: 7 of 7 tests fail: “Digit sum adds every digit”, “Digit sum copes with zeros”, “Digit sum works for the largest number”, “Steps to one copes with large numbers on the way”, “Steps to one follows the example”, “Steps to one needs no step for 1”, “Steps to one works for other numbers”.
+If you change nothing: 11 of 11 tests fail: “Digit sum adds every digit”, “Digit sum copes with zeros”, “Digit sum works for every small number”, “Digit sum works for the largest number”, “Every call starts afresh”, “Steps to one can take long”, “Steps to one copes with large numbers on the way”, “Steps to one follows the example”, “Steps to one needs no step for 1”, “Steps to one works for every number up to 10 000”, “Steps to one works for other numbers”.
 
 #### Correct: while, with a copy of the number
 
@@ -1020,7 +1020,7 @@ pub fn steps_to_one(n: u32) -> u32 {
 }
 ```
 
-The app should accept it: all 7 tests pass.
+The app should accept it: all 11 tests pass.
 
 #### Correct: mut in front of the parameter
 
@@ -1044,7 +1044,7 @@ pub fn steps_to_one(mut n: u32) -> u32 {
 }
 ```
 
-The app should accept it: all 7 tests pass.
+The app should accept it: all 11 tests pass.
 
 #### Correct: loop, with the result after break
 
@@ -1072,7 +1072,7 @@ pub fn steps_to_one(n: u32) -> u32 {
 }
 ```
 
-The app should accept it: all 7 tests pass.
+The app should accept it: all 11 tests pass.
 
 #### Correct: Functions that call themselves
 
@@ -1092,7 +1092,7 @@ pub fn steps_to_one(n: u32) -> u32 {
 }
 ```
 
-The app should accept it: all 7 tests pass.
+The app should accept it: all 11 tests pass.
 
 #### Wrong: Changing the parameter without mut
 
@@ -1153,7 +1153,7 @@ pub fn steps_to_one(n: u32) -> u32 {
 }
 ```
 
-The app should reject it: 3 of 7 tests fail: “Digit sum adds every digit”, “Digit sum copes with zeros”, “Digit sum works for the largest number”.
+The app should reject it: 4 of 11 tests fail: “Digit sum adds every digit”, “Digit sum copes with zeros”, “Digit sum works for every small number”, “Digit sum works for the largest number”.
 
 Why it is wrong: With `>= 10` the loop ends while one digit is still left, and that digit is never added.
 
@@ -1185,7 +1185,7 @@ pub fn steps_to_one(n: u32) -> u32 {
 }
 ```
 
-The app should reject it: 1 of 7 tests fails: “Digit sum copes with zeros”.
+The app should reject it: 2 of 11 tests fail: “Digit sum copes with zeros”, “Digit sum works for every small number”.
 
 Why it is wrong: A zero in the middle of a number is not its end. The loop begins at the last digit, so in 10203 it never gets to the 2 and the 1.
 
@@ -1217,7 +1217,7 @@ pub fn steps_to_one(n: u32) -> u32 {
 }
 ```
 
-The app should reject it: 4 of 7 tests fail: “Steps to one copes with large numbers on the way”, “Steps to one follows the example”, “Steps to one needs no step for 1”, “Steps to one works for other numbers”.
+The app should reject it: 7 of 11 tests fail: “Every call starts afresh”, “Steps to one can take long”, “Steps to one copes with large numbers on the way”, “Steps to one follows the example”, “Steps to one needs no step for 1”, “Steps to one works for every number up to 10 000”, “Steps to one works for other numbers”.
 
 Why it is wrong: For 1 there is nothing to do, so the count has to begin at 0.
 
@@ -1253,7 +1253,7 @@ pub fn steps_to_one(n: u32) -> u32 {
 }
 ```
 
-The app should reject it: 3 of 7 tests fail: “Steps to one copes with large numbers on the way”, “Steps to one follows the example”, “Steps to one works for other numbers”.
+The app should reject it: 6 of 11 tests fail: “Every call starts afresh”, “Steps to one can take long”, “Steps to one copes with large numbers on the way”, “Steps to one follows the example”, “Steps to one works for every number up to 10 000”, “Steps to one works for other numbers”.
 
 Why it is wrong: If the first `if` halves the number, the second one looks at the new number and may change it again in the same round. The two cases need an `else`.
 
@@ -1280,7 +1280,7 @@ A wrong answer is marked, without giving the right one away. The unit is finishe
 
 *Exercise*
 
-If you change nothing: 7 of 7 tests fail: “Does not round the average”, “Looks at the first and the last number”, “Works at the limits”, “Works for the example”, “Works when all are above zero”, “Works when all are below zero”, “Works when all are equal”.
+If you change nothing: 8 of 8 tests fail: “Does not round the average”, “Every call starts afresh”, “Looks at the first and the last number”, “Works at the limits”, “Works for the example”, “Works when all are above zero”, “Works when all are below zero”, “Works when all are equal”.
 
 #### Correct: Go through the numbers, not the positions
 
@@ -1302,7 +1302,7 @@ pub fn stats(numbers: [i32; 5]) -> (i32, i32, f64) {
 }
 ```
 
-The app should accept it: all 7 tests pass.
+The app should accept it: all 8 tests pass.
 
 #### Correct: Keep the positions and repair the range
 
@@ -1325,7 +1325,7 @@ pub fn stats(numbers: [i32; 5]) -> (i32, i32, f64) {
 }
 ```
 
-The app should accept it: all 7 tests pass.
+The app should accept it: all 8 tests pass.
 
 #### Correct: Start with the extreme values of the type
 
@@ -1347,7 +1347,7 @@ pub fn stats(numbers: [i32; 5]) -> (i32, i32, f64) {
 }
 ```
 
-The app should accept it: all 7 tests pass.
+The app should accept it: all 8 tests pass.
 
 #### Correct: Use min and max
 
@@ -1365,7 +1365,7 @@ pub fn stats(numbers: [i32; 5]) -> (i32, i32, f64) {
 }
 ```
 
-The app should accept it: all 7 tests pass.
+The app should accept it: all 8 tests pass.
 
 #### Wrong: Leaving both starts at 0
 
@@ -1387,7 +1387,7 @@ pub fn stats(numbers: [i32; 5]) -> (i32, i32, f64) {
 }
 ```
 
-The app should reject it: 4 of 7 tests fail: “Looks at the first and the last number”, “Works when all are above zero”, “Works when all are below zero”, “Works when all are equal”.
+The app should reject it: 6 of 8 tests fail: “Every call starts afresh”, “Looks at the first and the last number”, “Works at the limits”, “Works when all are above zero”, “Works when all are below zero”, “Works when all are equal”.
 
 Why it is wrong: Now every number is looked at. But `smallest` still starts at 0, and no positive number is smaller than that.
 
@@ -1411,7 +1411,7 @@ pub fn stats(numbers: [i32; 5]) -> (i32, i32, f64) {
 }
 ```
 
-The app should reject it: 2 of 7 tests fail: “Does not round the average”, “Works for the example”.
+The app should reject it: 3 of 8 tests fail: “Does not round the average”, “Every call starts afresh”, “Works for the example”.
 
 Why it is wrong: `sum / 5` divides two whole numbers. The part after the point is gone before `as f64` can save it.
 
@@ -1436,7 +1436,7 @@ pub fn stats(numbers: [i32; 5]) -> (i32, i32, f64) {
 }
 ```
 
-The app should reject it: 7 of 7 tests fail: “Does not round the average”, “Looks at the first and the last number”, “Works at the limits”, “Works for the example”, “Works when all are above zero”, “Works when all are below zero”, “Works when all are equal”.
+The app should reject it: 8 of 8 tests fail: “Does not round the average”, “Every call starts afresh”, “Looks at the first and the last number”, “Works at the limits”, “Works for the example”, “Works when all are above zero”, “Works when all are below zero”, “Works when all are equal”.
 
 Why it is wrong: `0..=5` also asks for position 5. The last position is 4, so the program panics.
 
@@ -1460,7 +1460,7 @@ pub fn stats(numbers: [i32; 5]) -> (i32, i32, f64) {
 }
 ```
 
-The app should reject it: 1 of 7 tests fails: “Works when all are below zero”.
+The app should reject it: 2 of 8 tests fail: “Works at the limits”, “Works when all are below zero”.
 
 Why it is wrong: The smallest is right now. But if all numbers are below zero, 0 is larger than any of them, although it is not in the array.
 
@@ -1485,7 +1485,7 @@ pub fn stats(numbers: [i32; 5]) -> (i32, i32, f64) {
 }
 ```
 
-The app should reject it: 7 of 7 tests fail: “Does not round the average”, “Looks at the first and the last number”, “Works at the limits”, “Works for the example”, “Works when all are above zero”, “Works when all are below zero”, “Works when all are equal”.
+The app should reject it: 8 of 8 tests fail: “Does not round the average”, “Every call starts afresh”, “Looks at the first and the last number”, “Works at the limits”, “Works for the example”, “Works when all are above zero”, “Works when all are below zero”, “Works when all are equal”.
 
 Why it is wrong: The start is right, so the smallest and the largest are too. But the first number is missing from the sum.
 
@@ -1580,7 +1580,7 @@ The pass mark is 7 of 8. Get more than 1 wrong on the first try and the unit sho
 - Wrong: 88, because the length is stored too. *The length is part of the type. The compiler knows it, so it is not stored with the array.*
 - Wrong: It depends on the numbers. *The size depends only on the type.*
 
-**`a` is an `i32` with the value 1. `b` is an `i32` with the value 2 000 000 000. Which one takes more memory?**
+**`a` is an `i32` with the value 1. `b` is an `i32` with the value 2 000 000 000. Which one takes more memory?**
 
 - Correct: Both take the same. *The type decides, and both are `i32`: 4 bytes each.*
 - Wrong: `b`, because its number is larger. *All 4 bytes are always there. For a small number, most of the bits are simply 0.*
@@ -1642,7 +1642,7 @@ A wrong answer is marked, without giving the right one away. The unit is finishe
 
 *Exercise*
 
-If you change nothing: 6 of 6 tests fail: “Bar can be empty or full”, “Bar can be long”, “Bar shows both parts”, “Countdown counts down to go”, “Countdown from 0 is only go”, “Countdown works with longer numbers”.
+If you change nothing: 7 of 7 tests fail: “Bar can be empty or full”, “Bar shows both parts”, “Bar works for every width up to 50”, “Countdown counts down to go”, “Countdown from 0 is only go”, “Countdown works for every number up to 100”, “Countdown works with longer numbers”.
 
 #### Correct: Add piece by piece
 
@@ -1670,7 +1670,7 @@ pub fn bar(filled: usize, width: usize) -> String {
 }
 ```
 
-The app should accept it: all 6 tests pass.
+The app should accept it: all 7 tests pass.
 
 #### Correct: Make a new String each time
 
@@ -1693,7 +1693,7 @@ pub fn bar(filled: usize, width: usize) -> String {
 }
 ```
 
-The app should accept it: all 6 tests pass.
+The app should accept it: all 7 tests pass.
 
 #### Correct: Count with while
 
@@ -1721,7 +1721,7 @@ pub fn bar(filled: usize, width: usize) -> String {
 }
 ```
 
-The app should accept it: all 6 tests pass.
+The app should accept it: all 7 tests pass.
 
 #### Correct: Let repeat do the work
 
@@ -1742,7 +1742,7 @@ pub fn bar(filled: usize, width: usize) -> String {
 }
 ```
 
-The app should accept it: all 6 tests pass.
+The app should accept it: all 7 tests pass.
 
 #### Wrong: Forgetting mut
 
@@ -1800,7 +1800,7 @@ pub fn bar(filled: usize, width: usize) -> String {
 }
 ```
 
-The app should reject it: 2 of 6 tests fail: “Countdown counts down to go”, “Countdown works with longer numbers”.
+The app should reject it: 3 of 7 tests fail: “Countdown counts down to go”, “Countdown works for every number up to 100”, “Countdown works with longer numbers”.
 
 Why it is wrong: Without `.rev()`, the range goes from 1 upwards.
 
@@ -1830,7 +1830,7 @@ pub fn bar(filled: usize, width: usize) -> String {
 }
 ```
 
-The app should reject it: 2 of 6 tests fail: “Countdown counts down to go”, “Countdown works with longer numbers”.
+The app should reject it: 3 of 7 tests fail: “Countdown counts down to go”, “Countdown works for every number up to 100”, “Countdown works with longer numbers”.
 
 Why it is wrong: `1..from` stops before `from`. To include it, write `1..=from`.
 
@@ -1860,7 +1860,7 @@ pub fn bar(filled: usize, width: usize) -> String {
 }
 ```
 
-The app should reject it: 3 of 6 tests fail: “Countdown counts down to go”, “Countdown from 0 is only go”, “Countdown works with longer numbers”.
+The app should reject it: 4 of 7 tests fail: “Countdown counts down to go”, “Countdown from 0 is only go”, “Countdown works for every number up to 100”, “Countdown works with longer numbers”.
 
 Why it is wrong: The countdown ends at 1. Here a 0 comes before `Go!`.
 
@@ -1890,7 +1890,7 @@ pub fn bar(filled: usize, width: usize) -> String {
 }
 ```
 
-The app should reject it: 3 of 6 tests fail: “Bar can be empty or full”, “Bar can be long”, “Bar shows both parts”.
+The app should reject it: 3 of 7 tests fail: “Bar can be empty or full”, “Bar shows both parts”, “Bar works for every width up to 50”.
 
 Why it is wrong: Positions start at 0, so the first `filled` positions are those with `i < filled`. With `<=` there is one more.
 
@@ -1919,7 +1919,7 @@ pub fn bar(filled: usize, width: usize) -> String {
 }
 ```
 
-The app should reject it: 3 of 6 tests fail: “Bar can be empty or full”, “Bar can be long”, “Bar shows both parts”.
+The app should reject it: 3 of 7 tests fail: “Bar can be empty or full”, “Bar shows both parts”, “Bar works for every width up to 50”.
 
 Why it is wrong: The `-` only fill what is left, so there are `width - filled` of them.
 
@@ -1958,7 +1958,7 @@ A wrong answer is marked, without giving the right one away. The unit is finishe
 
 *Exercise*
 
-If you change nothing: 7 of 7 tests fail: “Multiples are in order”, “Multiples can be many”, “Multiples can be none”, “Running total adds as it goes”, “Running total can go down”, “Running total of nothing is nothing”, “Running total works for a long list”.
+If you change nothing: 8 of 8 tests fail: “Multiples are in order”, “Multiples can be many”, “Multiples can be none”, “Running total adds as it goes”, “Running total can go down”, “Running total of nothing is nothing”, “Running total works for a long list”, “Running total works for a mixed list”.
 
 #### Correct: Push in a loop
 
@@ -1982,7 +1982,7 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
 }
 ```
 
-The app should accept it: all 7 tests pass.
+The app should accept it: all 8 tests pass.
 
 #### Correct: Change the list you were given
 
@@ -2003,7 +2003,7 @@ pub fn running_total(mut numbers: Vec<i32>) -> Vec<i32> {
 }
 ```
 
-The app should accept it: all 7 tests pass.
+The app should accept it: all 8 tests pass.
 
 #### Correct: Ask for the room at once
 
@@ -2029,7 +2029,7 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
 }
 ```
 
-The app should accept it: all 7 tests pass.
+The app should accept it: all 8 tests pass.
 
 #### Wrong: Multiplying different types
 
@@ -2079,7 +2079,7 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
 }
 ```
 
-The app should reject it: 2 of 7 tests fail: “Multiples are in order”, “Multiples can be many”.
+The app should reject it: 2 of 8 tests fail: “Multiples are in order”, “Multiples can be many”.
 
 Why it is wrong: The first multiple is the number itself, not 0.
 
@@ -2105,7 +2105,7 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
 }
 ```
 
-The app should reject it: 2 of 7 tests fail: “Multiples are in order”, “Multiples can be many”.
+The app should reject it: 2 of 8 tests fail: “Multiples are in order”, “Multiples can be many”.
 
 Why it is wrong: `1..count` leaves out the last one.
 
@@ -2131,7 +2131,7 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
 }
 ```
 
-The app should reject it: 3 of 7 tests fail: “Running total adds as it goes”, “Running total can go down”, “Running total works for a long list”.
+The app should reject it: 4 of 8 tests fail: “Running total adds as it goes”, “Running total can go down”, “Running total works for a long list”, “Running total works for a mixed list”.
 
 Why it is wrong: Then every position holds the sum of the numbers *before* it.
 
@@ -2157,7 +2157,7 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
 }
 ```
 
-The app should reject it: 4 of 7 tests fail: “Running total adds as it goes”, “Running total can go down”, “Running total of nothing is nothing”, “Running total works for a long list”.
+The app should reject it: 5 of 8 tests fail: “Running total adds as it goes”, “Running total can go down”, “Running total of nothing is nothing”, “Running total works for a long list”, “Running total works for a mixed list”.
 
 Why it is wrong: The task asks for the sum at each position, not only at the end.
 
@@ -2181,7 +2181,7 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
 }
 ```
 
-The app should reject it: 1 of 7 tests fails: “Running total of nothing is nothing”.
+The app should reject it: 1 of 8 tests fails: “Running total of nothing is nothing”.
 
 Why it is wrong: That works until somebody gives you an empty list. Then position 0 is not there, and the program panics.
 

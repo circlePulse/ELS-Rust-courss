@@ -29,6 +29,9 @@ npm run check -- ../ELS-Rust-courss
 npm run answers -- ../ELS-Rust-courss
 ```
 
-Every coding task has a file `trials.rs` with more right and wrong answers, which the check tries as well. Most of those for **Ownership** were written independently, from the text of the task alone, without seeing the tests. If the app ever judges an answer wrongly, add that answer there first, and then fix the tests or the text of the task.
+Every coding task has a file `trials.rs` with more right and wrong answers, which the check tries as well. Most of them were written independently, from the text of the task alone, without seeing the tests. If the app ever judges an answer wrongly, add that answer there first, and then fix the tests or the text of the task.
 
-What the tests of the hidden module cannot see: a text or a coat that is emptied and then filled again with the same words still counts as the same one.
+What the checks cannot see:
+
+- In tasks that are judged by what the program prints, such as **Make the numbers fit**, the app cannot tell a calculated result from one that was typed in.
+- In the hidden module, a text or a coat that is emptied and then filled again with the same words still counts as the same one.

@@ -14,9 +14,22 @@ fn countdown_from_0_is_only_go() {
 #[test]
 fn countdown_works_with_longer_numbers() {
     assert_eq!(countdown(12), "12 11 10 9 8 7 6 5 4 3 2 1 Go!", "countdown(12)");
-    let long = countdown(100);
-    assert!(long.starts_with("100 99 98 "), "countdown(100) starts with 100 99 98, but this is what it gave: {long}");
-    assert!(long.ends_with(" 3 2 1 Go!"), "countdown(100) ends with 3 2 1 Go!, but this is what it gave: {long}");
+}
+
+#[test]
+fn countdown_works_for_every_number_up_to_100() {
+    for from in 0..=100 {
+        let text = countdown(from);
+        // cut the text at every space
+        let mut parts = text.split(' ');
+        let mut expected = from;
+        while expected > 0 {
+            assert_eq!(parts.next(), Some(expected.to_string().as_str()), "a part of countdown({from}), which gave: {text}");
+            expected -= 1;
+        }
+        assert_eq!(parts.next(), Some("Go!"), "the last part of countdown({from}), which gave: {text}");
+        assert_eq!(parts.next(), None, "what comes after Go! in countdown({from}), which gave: {text}");
+    }
 }
 
 #[test]
@@ -34,9 +47,15 @@ fn bar_can_be_empty_or_full() {
 }
 
 #[test]
-fn bar_can_be_long() {
-    let long = bar(20, 50);
-    assert_eq!(long.len(), 52, "the length of bar(20, 50)");
-    assert!(long.starts_with("[####################-"), "bar(20, 50) begins with 20 marks, but this is what it gave: {long}");
-    assert!(long.ends_with("-]"), "bar(20, 50) ends with -], but this is what it gave: {long}");
+fn bar_works_for_every_width_up_to_50() {
+    for width in 1..=50 {
+        for filled in 0..=width {
+            let text = bar(filled, width);
+            let rest = width - filled;
+            let brackets = text.len() == width + 2 && text.starts_with('[') && text.ends_with(']');
+            let marks = text.matches('#').count() == filled && text.matches('-').count() == rest;
+            let right = brackets && marks && !text.contains("-#");
+            assert!(right, "bar({filled}, {width}) should have {filled} times # and then {rest} times - between square brackets, but this is what it gave: {text}");
+        }
+    }
 }

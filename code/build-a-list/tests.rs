@@ -18,6 +18,9 @@ fn multiples_can_be_many() {
     assert_eq!(many.len(), 100, "the length of multiples(100, 100)");
     assert_eq!(many[0], 100, "the first value of multiples(100, 100)");
     assert_eq!(many[99], 10_000, "the last value of multiples(100, 100)");
+    for i in 1..100 {
+        assert_eq!(many[i] - many[i - 1], 100, "the step from position {i} - 1 to {i} in multiples(100, 100)");
+    }
 }
 
 #[test]
@@ -38,6 +41,20 @@ fn running_total_works_for_a_long_list() {
     assert_eq!(long.len(), 1000, "the length of running_total(vec![1000; 1000])");
     assert_eq!(long[499], 500_000, "position 499 of running_total(vec![1000; 1000])");
     assert_eq!(long[999], 1_000_000, "position 999 of running_total(vec![1000; 1000])");
+}
+
+#[test]
+fn running_total_works_for_a_mixed_list() {
+    // 1000 numbers that go up and down: 0, -7, 14, -21, 28 and so on
+    let mut numbers = Vec::new();
+    for i in 0..1000 {
+        numbers.push(if i % 2 == 0 { i * 7 % 1000 } else { -(i * 7 % 1000) });
+    }
+    let totals = running_total(numbers.clone());
+    assert_eq!(totals.len(), 1000, "the length of the running total of 1000 numbers");
+    for i in 1..1000 {
+        assert_eq!(totals[i] - totals[i - 1], numbers[i], "how much position {i} adds to the running total");
+    }
 }
 
 #[test]

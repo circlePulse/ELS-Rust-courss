@@ -1510,7 +1510,7 @@
             "expressions",
             "course-tests"
           ],
-          "prompt": "Write three short functions.\n\n**`larger`** gives back the larger of two numbers. If they are equal, it gives back that number.\n\n**`shipping`** gives back what it costs to send a parcel. The weight is in whole kilos, from 1 to 1000.\n\n- Up to and including 2 kilos: 5\n- Up to and including 10 kilos: 9\n- Above that: 9, plus 1 for every kilo above 10. So 14 kilos cost 13.\n\n**`is_leap_year`** says whether a year has 366 days. The years are from 1 to 9999.\n\n- Years that can be divided by 4 are leap years, such as 2024.\n- Whole centuries are not, such as 1900.\n- But centuries that can be divided by 400 are, such as 2000.\n\n`a % b` is what is left over when you divide `a` by `b`. If it is 0, then `a` can be divided by `b`.",
+          "prompt": "Write three short functions.\n\n**`larger`** gives back the larger of two numbers. If they are equal, it gives back that number. It has to work for every `i32`.\n\n**`shipping`** gives back what it costs to send a parcel. The weight is in whole kilos, from 1 to 1000.\n\n- Up to and including 2 kilos: 5\n- Up to and including 10 kilos: 9\n- Above that: 9, plus 1 for every kilo above 10. So 14 kilos cost 13.\n\n**`is_leap_year`** says whether a year has 366 days. The years are from 1 to 9999.\n\n- Years that can be divided by 4 are leap years, such as 2024.\n- Whole centuries are not, such as 1900.\n- But centuries that can be divided by 400 are, such as 2000.\n\n`a % b` is what is left over when you divide `a` by `b`. If it is 0, then `a` can be divided by `b`.\n\nKeep the first line of each function as it is, because the tests call them. Everything else is up to you.",
           "files": [
             {
               "path": "src/lib.rs",
@@ -1751,7 +1751,7 @@
             "mut",
             "functions"
           ],
-          "prompt": "Write two functions that need a loop.\n\n**`digit_sum`** adds up the digits of a number. `digit_sum(472)` is 4 + 7 + 2, so 13. It has to work for every `u32`, also for 0.\n\n**`steps_to_one`** plays a small game with a number:\n\n- If the number is even, halve it.\n- If it is odd, multiply it by 3 and add 1.\n- Stop as soon as the number is 1.\n\nThe function gives back how many steps that takes. From 6 it goes 3, 10, 5, 16, 8, 4, 2, 1, so `steps_to_one(6)` is 8. For 1 it is 0. The numbers you are given are from 1 to 10 000, but on the way they can climb into the millions.\n\nA parameter cannot be changed, just like a variable without `mut`. Either copy it into a variable with `let mut`, or write `mut` in front of its name.",
+          "prompt": "Write two functions. The usual way is with a loop, but any way that gives the right results is fine.\n\n**`digit_sum`** adds up the digits of a number. `digit_sum(472)` is 4 + 7 + 2, so 13. It has to work for every `u32`, also for 0.\n\n**`steps_to_one`** plays a small game with a number:\n\n- If the number is even, halve it.\n- If it is odd, multiply it by 3 and add 1.\n- Stop as soon as the number is 1.\n\nThe function gives back how many steps that takes. From 6 it goes 3, 10, 5, 16, 8, 4, 2, 1, so `steps_to_one(6)` is 8. For 1 it is 0. The numbers you are given are from 1 to 10 000, but on the way they can climb into the millions.\n\nA parameter cannot be changed, just like a variable without `mut`. Either copy it into a variable with `let mut`, or write `mut` in front of its name. Leave the rest of the first lines as they are, because the tests call these functions.",
           "files": [
             {
               "path": "src/lib.rs",
@@ -1997,7 +1997,7 @@
             "convert",
             "loops"
           ],
-          "prompt": "`stats` looks at five temperatures and gives back three things in a tuple: the smallest, the largest, and the average. For `[4, 9, -2, 7, 4]` that is `(-2, 9, 4.4)`.\n\nIt compiles, but the results are wrong, because there are mistakes in four of its lines. The compiler cannot see mistakes like these. The tests can.\n\nThe temperatures are whole numbers from -1000 to 1000. All five may be above zero, and all five may be below. The average must not be rounded.",
+          "prompt": "`stats` looks at five temperatures and gives back three things in a tuple: the smallest, the largest, and the average. For `[4, 9, -2, 7, 4]` that is `(-2, 9, 4.4)`.\n\nIt compiles, but the results are wrong, because there are mistakes in four of its lines. The compiler cannot see mistakes like these. The tests can.\n\nThe temperatures are whole numbers from -1000 to 1000. All five may be above zero, and all five may be below. The average must not be rounded. (An `f64` can be off by a tiny amount in its last digits. The tests allow for that.)\n\nKeep the first line of the function as it is.",
           "files": [
             {
               "path": "src/lib.rs",
@@ -2472,7 +2472,7 @@
               "type": "check",
               "question": {
                 "id": "small-and-large",
-                "ask": "`a` is an `i32` with the value 1. `b` is an `i32` with the value 2 000 000 000. Which one takes more memory?",
+                "ask": "`a` is an `i32` with the value 1. `b` is an `i32` with the value 2 000 000 000. Which one takes more memory?",
                 "options": [
                   {
                     "text": "Both take the same",
@@ -2867,7 +2867,7 @@
                   },
                   {
                     "title": "A block on the heap",
-                    "note": "Now the program asks the heap for room for 5 numbers. The block is on the heap, and `places` in the frame holds its address. The cable shows where the pointer leads. The word *owner* will matter in the next module.",
+                    "note": "Now the program asks the heap for room for 5 numbers. The block is on the heap, and `places` in the frame holds its address. The cable shows where the pointer leads. The word *owner* will matter in a later module.",
                     "scene": {
                       "stack": [
                         {
@@ -3210,7 +3210,7 @@
             "format",
             "functions"
           ],
-          "prompt": "Write two functions that build a `String` in a loop.\n\n**`countdown`** counts down to 1 and then says `Go!`. There is one space between the parts, and none at the beginning or the end. `countdown(3)` gives `3 2 1 Go!`, and `countdown(0)` gives only `Go!`. You are given numbers from 0 to 100.\n\n**`bar`** draws how far something has got, between square brackets. It has `width` characters inside: first `filled` times a `#`, and then `-` for the rest. `bar(3, 5)` gives `[###--]`. The width is from 1 to 50, and `filled` is never more than the width.\n\nUseful to know:\n\n- `text.push_str(\"...\")` adds a fixed text, and `text.push('#')` a single character.\n- `format!(\"{n} \")` makes a `String` from a number. To add it to another one, put an `&` in front: `text.push_str(&format!(\"{n} \"))`.",
+          "prompt": "Write two functions that build a `String`, piece by piece. The usual way is with a loop, but any way that gives the right text is fine. Keep the types in the first lines, because the tests call these functions.\n\n**`countdown`** counts down to 1 and then says `Go!`. There is one space between the parts, and none at the beginning or the end. `countdown(3)` gives `3 2 1 Go!`, and `countdown(0)` gives only `Go!`. You are given numbers from 0 to 100.\n\n**`bar`** draws how far something has got, between square brackets. It has `width` characters inside: first `filled` times a `#`, and then `-` for the rest. `bar(3, 5)` gives `[###--]`. The width is from 1 to 50, and `filled` is never more than the width.\n\nUseful to know:\n\n- `text.push_str(\"...\")` adds a fixed text, and `text.push('#')` a single character.\n- `format!(\"{n} \")` makes a `String` from a number. To add it to another one, put an `&` in front: `text.push_str(&format!(\"{n} \"))`.",
           "files": [
             {
               "path": "src/lib.rs",
@@ -3530,7 +3530,7 @@
               {
                 "line": 7,
                 "title": "main ends",
-                "note": "The frame goes, and the block on the heap is given back as well. Who takes care of that? That is what the next module is about.",
+                "note": "The frame goes, and the block on the heap is given back as well. Who takes care of that? A later module, Ownership, answers that.",
                 "output": "tides in!\n",
                 "scene": {
                   "stack": [
@@ -3710,7 +3710,7 @@
             {
               "type": "callout",
               "tone": "warning",
-              "text": "After `for depth in depths`, the list is used up, and you cannot use `depths` again. The next module explains why, and module 5 shows how to keep it. Until then, make this loop the last thing you do with a list, or go through the positions with `for i in 0..depths.len()`."
+              "text": "After `for depth in depths`, the list is used up, and you cannot use `depths` again. A later module, Ownership, explains why, and the one after it, Borrowing, shows how to keep it. Until then, make this loop the last thing you do with a list, or go through the positions with `for i in 0..depths.len()`."
             },
             {
               "type": "check",
@@ -3773,7 +3773,7 @@
             "functions",
             "convert"
           ],
-          "prompt": "Write two functions that give back a list.\n\n**`multiples`** gives back the first `count` multiples of a number. `multiples(3, 4)` gives `[3, 6, 9, 12]`. If `count` is 0, the list is empty. `of` is from 1 to 100, and `count` is from 0 to 100.\n\n**`running_total`** gets a list of numbers and gives back a new list of the same length. At each position it holds the sum of all the numbers up to and including that position. `running_total(vec![4, 7, 9])` gives `[4, 11, 20]`. The numbers are from -1000 to 1000. There can be up to 1000 of them, or none at all.\n\n`count` is a `usize` and `of` is an `i32`. You know what to do when they have to be multiplied.",
+          "prompt": "Write two functions that give back a list. Keep the types in the first lines, because the tests call these functions.\n\n**`multiples`** gives back the first `count` multiples of a number. `multiples(3, 4)` gives `[3, 6, 9, 12]`. If `count` is 0, the list is empty. `of` is from 1 to 100, and `count` is from 0 to 100.\n\n**`running_total`** gets a list of numbers and gives back a new list of the same length. At each position it holds the sum of all the numbers up to and including that position. `running_total(vec![4, 7, 9])` gives `[4, 11, 20]`. The numbers are from -1000 to 1000. There can be up to 1000 of them, or none at all.\n\n`count` is a `usize` and `of` is an `i32`. You know what to do when they have to be multiplied.",
           "files": [
             {
               "path": "src/lib.rs",
@@ -4247,7 +4247,7 @@
             },
             {
               "type": "prose",
-              "text": "### The second answer: a garbage collector\n\nMost high-level languages took this job away from you. A helper inside the running program, the **garbage collector**, looks for blocks that nobody can reach any more and frees them. Stories 2 and 3 cannot happen, and story 1 becomes rare.\n\nThat is why you never had to think about it. But the helper needs time and extra memory, and you do not decide when it works.\n\n### The third answer\n\nRust has no garbage collector, and you do not have to free anything by hand either. The **compiler** works out where each block has to be freed and puts that into your program. For this it needs a rule that makes the answer clear for every single block. The next module, Ownership, is about that rule."
+              "text": "### The second answer: a garbage collector\n\nMost high-level languages took this job away from you. A helper inside the running program, the **garbage collector**, looks for blocks that nobody can reach any more and frees them. Stories 2 and 3 cannot happen, and story 1 becomes rare.\n\nThat is why you never had to think about it. But the helper needs time and extra memory, and you do not decide when it works.\n\n### The third answer\n\nRust has no garbage collector, and you do not have to free anything by hand either. The **compiler** works out where each block has to be freed and puts that into your program. For this it needs a rule that makes the answer clear for every single block. A later module, Ownership, is about that rule."
             },
             {
               "type": "check",
