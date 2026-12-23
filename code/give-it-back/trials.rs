@@ -2430,3 +2430,8 @@ pub fn sign(mut letter: String, name: String) -> String {
     letter.push_str(&ending);
     letter
 }
+
+// === accept: the plus sign for texts
+pub fn sign(letter: String, name: String) -> String {
+    letter + "\n" + &name
+}

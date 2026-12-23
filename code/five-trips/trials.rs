@@ -1538,3 +1538,27 @@ fn main() { let p = [31, 18, 44, 27, 12]; let e = [0; 5]; println!("Passengers: 
 
 // === reject: by a tester: an average that is a little off
 fn main() { let mut s: f32 = 0.0; for x in [31.0, 18.0, 44.0, 27.0, 12.0f32] { s += x / 5.0; } println!("Passengers: [31, 18, 44, 27, 12]"); println!("Empty seats: [19, 32, 6, 23, 38]"); println!("2 busy trips, 3 quiet trips"); println!("Average: {}", s as f64); }
+
+// === accept: one loop that counts in the two parts of a tuple
+const SEATS: i32 = 50;
+
+fn main() {
+    let passengers = [31, 18, 44, 27, 12];
+    let mut empty = [0; 5];
+    let mut trips = (0, 0);
+    let mut average = 0;
+    for i in 0..passengers.len() {
+        empty[i] = SEATS - passengers[i];
+        average += passengers[i];
+        if passengers[i] >= 30 {
+            trips.0 += 1;
+        } else {
+            trips.1 += 1;
+        }
+    }
+    let average: f64 = average as f64 / passengers.len() as f64;
+    println!("Passengers: {passengers:?}");
+    println!("Empty seats: {empty:?}");
+    println!("{} busy trips, {} quiet trips", trips.0, trips.1);
+    println!("Average: {average}");
+}
