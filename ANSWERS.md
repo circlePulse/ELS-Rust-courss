@@ -12,10 +12,10 @@ The file is written by `npm run answers`, which ran every code answer below thro
 
 *Lesson*
 
-**You read that a new version of Rust is out. Which tool gets it for you?**
+**A new version of Rust is out. Which tool installs it?**
 
 - Correct: `rustup`. *`rustup` manages Rust itself. The command is `rustup update`.*
-- Wrong: `cargo`. *Cargo looks after your projects and the libraries they use, not after Rust itself.*
+- Wrong: `cargo`. *Cargo manages your projects and the libraries they use, not Rust itself.*
 - Wrong: `rustc`. *`rustc` is the compiler. It is one of the things that gets updated.*
 
 A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
@@ -31,45 +31,45 @@ let a = 3;
 println!("{a} + {a} = {}", a + a);
 ```
 
-- Correct: `3 + 3 = 6`. *`{a}` is replaced by the value of `a`. The empty brackets get what comes after the text, which is `a + a`.*
-- Wrong: `6 = 6`. *The `+` stands inside the text, between two pairs of brackets, so it is printed as it is.*
-- Wrong: `{a} + {a} = 6`. *`println!` fills in every name between curly brackets, not only the empty ones.*
-- Wrong: `3 + 3 = {}`. *The empty brackets are filled with the value after the text.*
+- Correct: `3 + 3 = 6`. *`{a}` is replaced by the value of `a`. The empty braces are filled with the expression after the string, `a + a`.*
+- Wrong: `6 = 6`. *The `+` is part of the string and not between braces, so it is printed as it is.*
+- Wrong: `{a} + {a} = 6`. *`println!` fills in every name between braces, not only the empty ones.*
+- Wrong: `3 + 3 = {}`. *The empty braces are filled with the value after the string.*
 
 A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
 
-### 3. Checked before it runs
+### 3. Compiling and running
 
 *Lesson*
 
 **A program prints `Start` in line 2. Line 900 uses a name that does not exist. What do you see when you try to run it?**
 
-- Correct: Only a message from the compiler. *The whole program is checked first. One mistake anywhere means that there is no program to run.*
-- Wrong: `Start`, and then an error. *That would need the program to start before line 900 has been checked. Rust checks everything first.*
-- Wrong: `Start`, and line 900 is skipped. *Rust never skips a line that it does not understand.*
+- Correct: Only a message from the compiler. *The whole program is checked first. A single error anywhere means that there is no program to run.*
+- Wrong: `Start`, and then an error. *The program would have to start before line 900 was checked. Rust checks everything first.*
+- Wrong: `Start`, and line 900 is skipped. *Rust never skips a line with an error.*
 
 A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
 
-### 4. A project of your own
+### 4. Cargo projects
 
 *Lesson*
 
 **You changed twenty lines and only want to know whether they compile. Which command is made for that?**
 
-- Correct: `cargo check`. *It does nearly all the checking and leaves out the slow part, which is producing the program.*
-- Wrong: `cargo build`. *This tells you too, but it also produces a program that you do not need yet.*
-- Wrong: `cargo build --release`. *This is the slowest one, because it also makes the program fast.*
-- Wrong: `cargo new`. *This makes a new project.*
+- Correct: `cargo check`. *It checks nearly everything and leaves out the slow part, which is producing the program.*
+- Wrong: `cargo build`. *This tells you too, but it also produces a program that you don't need yet.*
+- Wrong: `cargo build --release`. *This is the slowest one, because it also optimises the program.*
+- Wrong: `cargo new`. *This creates a new project.*
 
-**You delete the folder `target`. What have you lost?**
+**You delete the folder `target`. What is lost?**
 
-- Correct: Nothing that you wrote. *`target` only holds what Cargo produced. The next `cargo run` makes it again and takes a little longer.*
+- Correct: Nothing that you wrote. *`target` only contains what Cargo produced. The next `cargo run` creates it again and takes a little longer.*
 - Wrong: Your code. *Your code is in `src`.*
 - Wrong: The list of libraries that the project needs. *That list is in `Cargo.toml`.*
 
 A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
 
-### 5. Read a compiler error
+### 5. Reading compiler errors
 
 *Lesson*
 
@@ -86,9 +86,9 @@ error: expected `;`, found `println`
 ```
 
 - Correct: Line 2. *The semicolon is missing at the end of line 2. The compiler noticed it when line 3 began.*
-- Wrong: Line 3. *Nothing is wrong with line 3. It is only the place where the compiler could no longer make sense of the code.*
+- Wrong: Line 3. *Nothing is wrong with line 3. It is only the place where the compiler noticed that something was missing.*
 
-**What did the author of this program forget?**
+**What is missing in this program?**
 
 ```
 error[E0423]: cannot find function `println` in this scope
@@ -104,8 +104,8 @@ help: use `!` to invoke the macro
   |            +
 ```
 
-- Correct: A `!` after `println` in line 3. *`println!` is a macro. Without the `!`, Rust looks for a function with that name and does not find one.*
-- Wrong: A function called `println`, written by you. *That would make the message go away, but Rust already has what you need. The `help` shows how to write it.*
+- Correct: A `!` after `println` in line 3. *`println!` is a macro. Without the `!`, Rust looks for a function with that name and doesn't find one.*
+- Wrong: A function called `println`, written by you. *That would get rid of the message, but Rust already has what you need. The `help` shows how to write it.*
 - Wrong: A variable called `crab`. *The marks are under `println`, not under `crab`.*
 
 **This one is harder. Here is a program, and the start of the first message that it causes.**
@@ -127,13 +127,13 @@ error: prefix `noon` is unknown
 
 Where is the mistake?
 
-- Correct: In line 2. *The closing quote is missing after `six`. So the text ran on to the next quote, in line 3, and from there on the compiler took text for code and code for text.*
-- Wrong: In line 3, at the word `noon`. *Line 3 is fine by itself. The compiler got confused before that. Look at the quotes in the line above.*
-- Wrong: In line 4. *The last bracket is right. Look for a quote that is missing.*
+- Correct: In line 2. *The closing quote is missing after `six`. So the string continues up to the next quote, in line 3. From there on, the compiler reads strings as code and code as strings.*
+- Wrong: In line 3, at the word `noon`. *Line 3 is correct. Look at the quotes in the line above.*
+- Wrong: In line 4. *The closing brace is correct. Look for a quote that is missing.*
 
 A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
 
-### 6. Fix what the compiler found
+### 6. Fix three compiler errors
 
 *Exercise*
 
@@ -153,7 +153,7 @@ fn main() {
 
 The app should accept it: “Correct”.
 
-#### Correct: Use print! and start the new line yourself
+#### Correct: Use print! with a newline
 
 ```rs
 fn main() {
@@ -162,20 +162,6 @@ fn main() {
     let harbour = "Vlissingen";
     print!("The {boat} sails with a crew of {crew}.\n");
     println!("It leaves from {harbour}.");
-}
-```
-
-The app should accept it: “Correct”.
-
-#### Correct: Rename the variable
-
-```rs
-fn main() {
-    let boat = "Alma";
-    let crew = 4;
-    let harbor = "Vlissingen";
-    println!("The {boat} sails with a crew of {crew}.");
-    println!("It leaves from {harbor}.");
 }
 ```
 
@@ -195,7 +181,7 @@ fn main() {
 
 The app should reject it: “Expected it to print "The Alma sails with a crew of 4.\nIt leaves from Vlissingen.", but it printed "The Alma sails with a crew of 4.It leaves from Vlissingen."”.
 
-Why it is wrong: The compiler suggests `print!`, which is one letter away. `println!` is just as close. `print!` exists, but it does not start a new line afterwards, so both sentences end up on one line. A suggestion is only a guess.
+Why it is wrong: The compiler suggests `print!`, which is one letter away. `println!` is just as close. `print!` exists, but it doesn't start a new line afterwards, so both sentences end up on one line.
 
 #### Wrong: Removing the line with the unknown name
 
@@ -225,9 +211,9 @@ fn main() {
 
 The app should reject it: “It does not compile yet”.
 
-Why it is wrong: The name `harbor` is still unknown. As long as one mistake is left, there is no program.
+Why it is wrong: The name `harbor` is still unknown. As long as one error is left, there is no program.
 
-#### Wrong: Printing the brackets
+#### Wrong: Printing the braces
 
 ```rs
 fn main() {
@@ -240,9 +226,9 @@ fn main() {
 
 The app should reject it: “Expected it to print "The Alma sails with a crew of 4.\nIt leaves from Vlissingen.", but it printed "The Alma sails with a crew of 4.\nIt leaves from {harbour}."”.
 
-Why it is wrong: With doubled brackets, `println!` prints a bracket instead of filling in the variable.
+Why it is wrong: With doubled braces, `println!` prints a brace instead of the value of the variable.
 
-### 7. Break it on purpose
+### 7. Cause an error on purpose
 
 *Exercise*
 
@@ -261,19 +247,7 @@ fn main() {
 
 The app should accept it: “Correct”.
 
-#### Correct: Remove the line that creates the variable
-
-```rs
-fn main() {
-    let depth = 7;
-    println!("The tide is {tide}.");
-    println!("The water is {depth} metres deep.");
-}
-```
-
-The app should accept it: “Correct”.
-
-#### Correct: Use it before it is created
+#### Correct: Use a variable before it is created
 
 ```rs
 fn main() {
@@ -286,7 +260,7 @@ fn main() {
 
 The app should accept it: “Correct”.
 
-#### Wrong: Changing only the text
+#### Wrong: Changing only the string
 
 ```rs
 fn main() {
@@ -299,7 +273,7 @@ fn main() {
 
 The app should reject it: “It should be refused by the compiler, but it ran”.
 
-Why it is wrong: The words outside the curly brackets are up to you, so the program still compiles.
+Why it is wrong: You can put any words outside the braces, so the program still compiles.
 
 #### Wrong: Removing a semicolon
 
@@ -314,7 +288,7 @@ fn main() {
 
 The app should reject it: “Expected error E0425, but the compiler reported “expected `;`, found keyword `let`””.
 
-Why it is wrong: This does not compile either, but for another reason: the code is not finished. This error has no code.
+Why it is wrong: This is a different error, and one without a code: the end of the statement is missing.
 
 #### Wrong: Removing the ! from println!
 
@@ -344,7 +318,7 @@ fn main() {
 
 The app should reject it: “Expected error E0425, but the compiler reported “cannot find macro `printn` in this scope””.
 
-Why it is wrong: `println!` is a macro. A macro that Rust does not know is an error without a code. The task asks for a variable or a function.
+Why it is wrong: `println!` is a macro. An unknown macro is an error without a code. The task asks for a variable or a function.
 
 #### Wrong: The right error plus another one
 
@@ -360,7 +334,7 @@ The app should reject it: “E0425 is there, but so is another error: E0423”.
 
 Why it is wrong: E0425 is there, but the task asks for no other error. The missing `!` adds E0423.
 
-#### Wrong: Creating a variable that nobody uses
+#### Wrong: Creating a variable that is never used
 
 ```rs
 fn main() {
@@ -374,9 +348,9 @@ fn main() {
 
 The app should reject it: “It should be refused by the compiler, but it ran”.
 
-Why it is wrong: That is only a warning. The program is still made, and it runs.
+Why it is wrong: That is only a warning. The program is still compiled, and it runs.
 
-### 8. Write one yourself
+### 8. Write a program from scratch
 
 *Exercise*
 
@@ -397,7 +371,7 @@ fn main() {
 
 The app should accept it: “Correct”.
 
-#### Correct: Give the result a name
+#### Correct: Store the result in a variable
 
 ```rs
 fn main() {
@@ -408,21 +382,6 @@ fn main() {
     println!("The {boat} carries {crates} crates.");
     println!("Each crate weighs {weight} kilos.");
     println!("Together that is {total} kilos.");
-}
-```
-
-The app should accept it: “Correct”.
-
-#### Correct: Empty brackets everywhere
-
-```rs
-fn main() {
-    let boat = "Meeuw";
-    let crates = 8;
-    let weight = 25;
-    println!("The {} carries {} crates.", boat, crates);
-    println!("Each crate weighs {} kilos.", weight);
-    println!("Together that is {} kilos.", crates * weight);
 }
 ```
 
@@ -443,7 +402,7 @@ fn main() {
 
 The app should reject it: “It does not compile yet”.
 
-Why it is wrong: Rust looks for a function called `println` and does not find one. `println!` is a macro.
+Why it is wrong: Rust looks for a function called `println` and doesn't find one. `println!` is a macro.
 
 #### Wrong: Leaving out main
 
@@ -458,9 +417,9 @@ println!("Together that is {} kilos.", crates * weight);
 
 The app should reject it: “It does not compile yet”.
 
-Why it is wrong: The lines are all right, but they stand outside of every function. A program needs a `main` where it can begin.
+Why it is wrong: The lines are correct, but they are not inside a function. A program needs a `main` to start in.
 
-#### Wrong: A calculation between the brackets
+#### Wrong: A calculation between the braces
 
 ```rs
 fn main() {
@@ -475,7 +434,7 @@ fn main() {
 
 The app should reject it: “It does not compile yet”.
 
-Why it is wrong: Only a name can stand there. For anything longer, leave the brackets empty and put it after the text.
+Why it is wrong: Only a name can go there. Leave the braces empty and write the calculation after the string.
 
 #### Wrong: Adding instead of multiplying
 
@@ -509,9 +468,9 @@ fn main() {
 
 The app should reject it: “Expected it to print "The Meeuw carries 8 crates.\nEach crate weighs 25 kilos.\nTogether that is 200 kilos.", but it printed "The Meeuw carries 8 crates.Each crate weighs 25 kilos.Together that is 200 kilos."”.
 
-Why it is wrong: `print!` does not start a new line afterwards, so all three sentences end up on one line.
+Why it is wrong: `print!` doesn't start a new line, so all three sentences end up on one line.
 
-### 9. Errors and their causes
+### 9. Quiz: Toolchain and Cargo
 
 *Quiz*
 
@@ -520,70 +479,70 @@ The pass mark is 5 of 6. Get more than 1 wrong on the first try and the unit sho
 1. **Connect each message to its cause.**
    
    - cannot find value `dept` in this scope goes to: A name is misspelled, or was never created
-   - expected `;`, found `println` goes to: The line above is not finished
-   - unterminated double quote string goes to: A text has a beginning and no end
-   - warning: unused variable: `spare` goes to: Nothing is broken, but a value is never used
+   - expected `;`, found `println` goes to: The semicolon is missing in the line above
+   - unterminated double quote string goes to: The closing quote of a string is missing
+   - warning: unused variable: `spare` goes to: The program runs, but a variable is never used
    
    Why: The first line of a message usually tells you which kind of mistake to look for.
 
 2. **Connect each command to what it does.**
    
-   - `cargo new tide` goes to: Makes a folder with a small program in it
-   - `cargo check` goes to: Says whether the code compiles, and stops there
-   - `cargo run` goes to: Compiles if needed, then starts the program
-   - `cargo build --release` goes to: Makes a fast program, but does not start it
+   - `cargo new tide` goes to: Creates a folder with a small program in it
+   - `cargo check` goes to: Checks whether the code compiles, and doesn't create a program
+   - `cargo run` goes to: Compiles the project if needed, then starts the program
+   - `cargo build --release` goes to: Creates an optimised program, but doesn't start it
    
    Why: While you work, `cargo check` and `cargo run` are the two you need most.
 
 3. **You change one line, and suddenly the compiler reports eleven errors. What do you do first?**
    
    - Correct: Fix the first one and compile again. *One mistake often causes several messages. After the first fix, many of the others may be gone.*
-   - Wrong: Fix the last one, because it is closest on the screen. *Later messages are often only consequences of an earlier mistake.*
-   - Wrong: Read all eleven before you change anything. *Sometimes useful, but usually a waste of time, because many of them may have the same cause.*
+   - Wrong: Fix the last one, because it is closest on the screen. *Later messages are often caused by an earlier mistake.*
+   - Wrong: Read all eleven before you change anything. *Many of them may have the same cause, so this usually takes longer than fixing the first one.*
 
 4. **The compiler adds a line that starts with `help`. What is it?**
    
-   - Correct: A guess at what you meant, which is often right. *The compiler knows the rules of Rust, but not your intention. Read the suggestion before you use it.*
-   - Wrong: The correct solution. *It usually makes the code compile. Whether the program then does what you want is another matter.*
-   - Wrong: A second error that you also have to fix. *It belongs to the error above it.*
+   - Correct: A suggestion, which is often right. *The compiler knows the rules of Rust, but not your intention. Read the suggestion before you use it.*
+   - Wrong: The correct solution. *It usually makes the code compile, but the program may not do what you want.*
+   - Wrong: A second error, which you also have to fix. *It belongs to the error above it.*
 
 5. **The compiler reports one error in your program, in the last line. Which lines of the program's output do you see?**
    
-   - Correct: None. *An error means that no program is made. That is true wherever the mistake is.*
+   - Correct: None. *If there is an error anywhere, the compiler produces no program.*
    - Wrong: All except the last. *The compiler checks the whole program before any of it runs.*
-   - Wrong: All of them. *That is what happens with a warning. After an error there is no program to run.*
+   - Wrong: All of them. *That is what happens with a warning. With an error, there is no program to run.*
 
 6. **Where does a Cargo project keep the code that you write?**
    
    - Correct: `src`. *The program starts in `src/main.rs`.*
-   - Wrong: `target`. *That is where Cargo puts what it makes.*
-   - Wrong: `Cargo.toml`. *This file describes the project. It holds no Rust code.*
+   - Wrong: `target`. *That is where Cargo puts the compiled programs.*
+   - Wrong: `Cargo.toml`. *This file describes the project. It contains no Rust code.*
 
 ## Rust syntax, fast
 
-### 1. Variables that stay put
+### 1. Variables, mut and shadowing
 
 *Lesson*
 
-**Which of these compile and print `6`? There can be more than one.**
+**Which of these compile and print `6`?**
 
-- Correct: `let mut n = 5; n = 6; println!("{n}");`. *`mut` allows the variable to change.*
-- Correct: `let n = 5; let n = 6; println!("{n}");`. *The second `let` creates a new variable with the same name. The first one has not changed, but its name now means something else.*
-- Wrong: `let n = 5; n = 6; println!("{n}");`. *Without `mut`, the second statement is an error.*
-- Wrong: `let n = 5; { let n = 6; } println!("{n}");`. *The inner `n` only exists inside the block. After it, the name means the outer `n` again, which is still 5.*
+- Correct: `let mut n = 5; n = 6; println!("{n}");`. *`mut` allows you to assign a new value.*
+- Correct: `let n = 5; let n = 6; println!("{n}");`. *The second `let` creates a new variable that shadows the first one.*
+- Wrong: `let n = 5; n = 6; println!("{n}");`. *Without `mut`, you can't assign to `n` again.*
+- Wrong: `let n = 5; { let n = 6; } println!("{n}");`. *The inner `n` is only in scope inside the block. After it, the name refers to the outer `n` again, which is still 5.*
 
 A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
 
-### 2. Same name, twice
+### 2. Shadowing and blocks
 
 *Predict*
 
 **What does it print?**
 
-- Correct: `inside: 20`, then `outside: 2`. *The third `boats` is made from the second one and only exists inside the block. After the block, the name means the second one again.*
-- Wrong: `inside: 20`, then `outside: 20`. *That would be right if line 5 changed the variable. But it starts with `let`, so it creates a new one, which is gone after the block.*
-- Wrong: `inside: 10`, then `outside: 1`. *Line 3 already created a second `boats` with the value 2. From there on, the name means that one.*
-- Wrong: Nothing, because it does not compile. *Without `mut` you cannot change a variable, but nothing is changed here. Each `let` makes a new one.*
+- Correct: `inside: 20`, then `outside: 2`. *The third `boats` is calculated from the second one, and is only in scope inside the block. After the block, the name refers to the second one again.*
+- Wrong: `inside: 20`, then `outside: 20`. *That would be right if line 5 changed the variable. But it starts with `let`, so it creates a new one that ends with the block.*
+- Wrong: `inside: 10`, then `outside: 1`. *Line 3 already created a second `boats` with the value 2. From there on, the name refers to that one.*
+- Wrong: Nothing, because it does not compile. *Without `mut` you can't assign to a variable again, but nothing is reassigned here. Each `let` creates a new variable.*
 
 A wrong guess is marked, without giving the right one away. Once the guess is right, or its answer was shown, the unit is finished and the app runs the program. It shows its output:
 
@@ -592,27 +551,33 @@ inside: 20
 outside: 2
 ```
 
-### 3. Numbers have sizes
+### 3. Number types
+
+*Lesson*
+
+**You count the visitors of a website. This year there may be several billion. Which integer type has room for that?**
+
+- Correct: `u64`. *It is never negative, and with 64 bits it goes far beyond what you will ever need.*
+- Wrong: `i32`. *Its limit is about 2.1 billion.*
+- Wrong: `u8`. *Its limit is 255.*
+- Wrong: `f64`. *It would be large enough, but it isn't an integer type. Use an integer to count things: it is always exact.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 4. Converting numbers
 
 *Lesson*
 
 **`n` is an `i32` with the value 5. Which one gives `2.5`?**
 
-- Correct: `n as f64 / 2.0`. *`n` is converted first, and then two numbers of type `f64` are divided.*
-- Wrong: `n / 2`. *Both are whole numbers, so the result is one too: 2.*
-- Wrong: `(n / 2) as f64`. *The division comes first and gives 2. Converting 2 does not bring back what was dropped.*
-- Wrong: `n / 2.0`. *An `i32` and an `f64` do not mix, so this does not compile.*
-
-**You count the visitors of a website. This year there may be several billion. Which whole-number type has room for that?**
-
-- Correct: `u64`. *It cannot be negative, and with 64 bits it reaches far beyond what you will ever need.*
-- Wrong: `i32`. *It ends at about 2.1 billion.*
-- Wrong: `u8`. *It ends at 255.*
-- Wrong: `f64`. *It would be large enough, but it is not a whole-number type. A whole number says what you mean, and it is always exact.*
+- Correct: `n as f64 / 2.0`. *`n` is converted first, and then one `f64` is divided by another.*
+- Wrong: `n / 2`. *Both are integers, so the result is an integer too: 2.*
+- Wrong: `(n / 2) as f64`. *The division comes first and gives 2. Converting 2 doesn't bring back what was dropped.*
+- Wrong: `n / 2.0`. *You can't divide an `i32` by an `f64`, so this doesn't compile.*
 
 A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
 
-### 4. Make the numbers fit
+### 5. Repair the ticket prices
 
 *Exercise*
 
@@ -628,24 +593,6 @@ fn main() {
     let child_price = 6.25;
 
     let people = adults + children;
-    let total = adults as f64 * adult_price + children as f64 * child_price;
-    println!("{people} people pay {total}");
-    println!("That is {} each", total / people as f64);
-}
-```
-
-The app should accept it: “Correct”.
-
-#### Correct: Keep the u8 and convert it
-
-```rs
-fn main() {
-    let adults = 2;
-    let children: u8 = 3;
-    let adult_price = 12.5;
-    let child_price = 6.25;
-
-    let people: i32 = adults + children as i32;
     let total = adults as f64 * adult_price + children as f64 * child_price;
     println!("{people} people pay {total}");
     println!("That is {} each", total / people as f64);
@@ -672,7 +619,7 @@ fn main() {
 
 The app should accept it: “Correct”.
 
-#### Wrong: Converting the prices to whole numbers
+#### Wrong: Converting the prices to integers
 
 ```rs
 fn main() {
@@ -690,7 +637,7 @@ fn main() {
 
 The app should reject it: “Expected it to print "5 people pay 43.75\nThat is 8.75 each", but it printed "5 people pay 42\nThat is 8 each"”.
 
-Why it is wrong: Now everything is a whole number and it compiles, but `as i32` cuts 12.5 down to 12 and 6.25 down to 6. The family pays too little.
+Why it is wrong: Now everything is an integer and it compiles, but `as i32` cuts 12.5 down to 12 and 6.25 down to 6. The family pays too little.
 
 #### Wrong: Converting only at the end
 
@@ -710,7 +657,7 @@ fn main() {
 
 The app should reject it: “Expected it to print "5 people pay 43.75\nThat is 8.75 each", but it printed "5 people pay 43.75\nThat is 8 each"”.
 
-Why it is wrong: The total is right, but the division happens between whole numbers. The part after the point is gone before `as f64` can save it.
+Why it is wrong: The total is right, but one integer is divided by another. The part after the decimal point is gone before `as f64` can save it.
 
 #### Wrong: Removing only the u8
 
@@ -730,7 +677,7 @@ fn main() {
 
 The app should reject it: “It does not compile yet”.
 
-Why it is wrong: Now the sum is an `i32`, as `people` asks. Whole numbers and prices still do not mix.
+Why it is wrong: Now the sum is an `i32`, as `people` asks. But an integer still can't be multiplied by a price.
 
 #### Wrong: Forgetting that children is a u8
 
@@ -750,54 +697,35 @@ fn main() {
 
 The app should reject it: “It does not compile yet”.
 
-Why it is wrong: The multiplications are repaired. But the sum of two `u8` numbers is a `u8` too, and `people` asks for an `i32`.
+Why it is wrong: The multiplications are repaired. But the sum of two `u8` values is a `u8` too, and `people` asks for an `i32`.
 
-### 5. Functions and if
+### 6. Functions and return values
 
 *Lesson*
 
-**What does `fee(10)` give back?**
+**A function takes a depth in metres and returns whether it is safe. Which signature is correct?**
 
-```rust
-fn fee(days: i32) -> i32 {
-    if days > 10 {
-        return 0;
-    }
-    if days > 5 {
-        return 20;
-    }
-    50
-}
-```
-
-- Correct: `20`. *10 is not greater than 10, so the first `if` is skipped. It is greater than 5, so the second one returns 20.*
-- Wrong: `0`. *`>` means greater than. For 10 and above you would write `>=`.*
-- Wrong: `50`. *This line is only reached if no `return` came before it.*
-- Wrong: `20`, and then `50`. *`return` ends the function, so it gives back one value.*
-
-**A function takes a depth in metres and gives back whether it is safe. Which first line is correct?**
-
-- Correct: `fn is_safe(depth: f64) -> bool`. *The parameter has a type, and the result is `true` or `false`.*
+- Correct: `fn is_safe(depth: f64) -> bool`. *The parameter has a type, and the function returns `true` or `false`.*
 - Wrong: `fn is_safe(depth) -> bool`. *A parameter always needs a type.*
-- Wrong: `fn is_safe(depth: f64)`. *Without `->`, the function gives back nothing.*
+- Wrong: `fn is_safe(depth: f64)`. *Without `->`, the function returns nothing.*
 - Wrong: `fn is_safe(f64 depth) -> bool`. *In Rust, the name comes first, then a colon, then the type.*
 
 A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
 
-### 6. One more than the largest
+### 7. One more than the maximum
 
 *Predict*
 
-**What happens when you run this with a debug build, as this app does?**
+**What happens when you run this in a debug build, which is what this app uses?**
 
-- Correct: It prints `255`, then it crashes. *The second call needs 256, which a `u8` cannot hold. A debug build checks every sum and stops the program rather than going on with a wrong number.*
-- Wrong: It prints `255`, then `256`. *256 does not fit into one byte. The type of a value never changes to make room.*
-- Wrong: It prints `255`, then `0`. *That is what a release build does. A debug build checks for this.*
-- Wrong: It does not compile. *Inside `one_more`, the compiler only knows that `n` is some `u8`. Most of them are fine.*
+- Correct: It prints `255`, then it panics. *The second call needs 256, which doesn't fit into a `u8`. A debug build checks every addition and stops the program instead of continuing with a wrong number.*
+- Wrong: It prints `255`, then `256`. *256 doesn't fit into one byte. A value never changes its type to make room.*
+- Wrong: It prints `255`, then `0`. *That is what a release build does. A debug build checks for overflow.*
+- Wrong: It does not compile. *Inside `one_more`, the compiler only knows that `n` is some `u8`. For most values, adding one is fine.*
 
 A wrong guess is marked, without giving the right one away. Once the guess is right, or its answer was shown, the unit is finished and the app runs the program. It shows the crash.
 
-### 7. Almost everything has a value
+### 8. if as a condition and as a value
 
 *Lesson*
 
@@ -812,18 +740,37 @@ let n = {
 ```
 
 - Correct: `10`. *The last line has no semicolon, so its value is the value of the block. `b` is 5, and twice that is 10.*
-- Wrong: `5`. *This is the value of `b`. The line after it is the last one.*
-- Wrong: `()`. *That would be right if there was a semicolon after `b * 2`. The one after the closing bracket belongs to `let n = ...`.*
+- Wrong: `5`. *This is the value of `b`. There is one more line after it.*
+- Wrong: `()`. *That would be right with a semicolon after `b * 2`. The one after the closing brace belongs to `let n = ...`.*
 
 **`x` is an `i32`. Which of these compiles?**
 
-- Correct: `let sign = if x < 0 { -1 } else { 1 };`. *Both sides are whole numbers, and every case is covered.*
+- Correct: `let sign = if x < 0 { -1 } else { 1 };`. *Both branches are integers, and every case is covered.*
 - Wrong: `let sign = if x < 0 { -1 };`. *What would `sign` be if `x` is 5? The `else` is missing.*
-- Wrong: `let sign = if x < 0 { -1 } else { "plus" };`. *A number on one side and a text on the other. `sign` can only have one type.*
+- Wrong: `let sign = if x < 0 { -1 } else { "plus" };`. *One branch is an integer and the other a string. `sign` can only have one type.*
+
+**What does `fee(10)` return?**
+
+```rust
+fn fee(days: i32) -> i32 {
+    if days > 10 {
+        return 0;
+    }
+    if days > 5 {
+        return 20;
+    }
+    50
+}
+```
+
+- Correct: `20`. *10 is not greater than 10, so the first `if` is skipped. It is greater than 5, so the second one returns 20.*
+- Wrong: `0`. *`>` means greater than. To include 10, you would write `>=`.*
+- Wrong: `50`. *This line is only reached if no `return` came before it.*
+- Wrong: `20`, and then `50`. *`return` ends the function, so nothing after it runs.*
 
 A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
 
-### 8. How your answers are checked
+### 9. How your answers are checked
 
 *Lesson*
 
@@ -835,25 +782,141 @@ assertion `left == right` failed: larger(4, 9)
  right: 9
 ```
 
-- Correct: `larger(4, 9)` gave back 4, but 9 was expected. *`left` is the result of your function, and `right` is what the test wanted.*
-- Wrong: `larger(4, 9)` gave back 9, but 4 was expected. *It is the other way round. The tests in this course always put your result on the left.*
-- Wrong: The function was called with the wrong numbers. *The test chooses the numbers. It called `larger` with 4 and 9 on purpose.*
+- Correct: `larger(4, 9)` returned 4, but 9 was expected. *`left` is what your function returned, and `right` is what the test expected.*
+- Wrong: `larger(4, 9)` returned 9, but 4 was expected. *It is the other way round. The tests in this course always put your result on the left.*
+- Wrong: The function was called with the wrong arguments. *The test chooses the arguments. It called `larger` with 4 and 9 on purpose.*
 
 A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
 
-### 9. First functions
+### 10. First functions
 
 *Exercise*
 
 If you change nothing: the code compiles, but the tests cannot use it (E0432).
 
-#### Correct: Values all the way
+#### Correct: One function uses the other
 
 ```rs
 pub fn larger(a: i32, b: i32) -> i32 {
     if a > b { a } else { b }
 }
 
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
+}
+```
+
+The app should accept it: all 6 tests pass.
+
+#### Correct: The method max
+
+```rs
+pub fn larger(a: i32, b: i32) -> i32 {
+    a.max(b)
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    a.max(b).max(c)
+}
+```
+
+The app should accept it: all 6 tests pass.
+
+#### Wrong: A semicolon after the result
+
+```rs
+pub fn larger(a: i32, b: i32) -> i32 {
+    if a > b { a } else { b };
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
+}
+```
+
+The app should reject it: it does not compile, with error E0308.
+
+Why it is wrong: With the semicolon, the function returns `()`, although its signature promises an `i32`.
+
+#### Wrong: Turning the comparison round
+
+```rs
+pub fn larger(a: i32, b: i32) -> i32 {
+    if a < b { a } else { b }
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
+}
+```
+
+The app should reject it: 5 of 6 tests fail: “Larger finds the larger number”, “Larger works for every i32”, “Largest finds the largest of three”, “Largest works for equal numbers”, “Largest works for every i32”.
+
+Why it is wrong: This returns the smaller number.
+
+#### Wrong: Leaving out the third number
+
+```rs
+pub fn larger(a: i32, b: i32) -> i32 {
+    if a > b { a } else { b }
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(a, b)
+}
+```
+
+The app should reject it: 2 of 6 tests fail: “Largest finds the largest of three”, “Largest works for every i32”.
+
+Why it is wrong: This is right as long as `c` is not the largest. `largest(4, 7, 9)` has to be 9.
+
+#### Wrong: Forgetting that numbers can be equal
+
+```rs
+pub fn larger(a: i32, b: i32) -> i32 {
+    if a > b { a } else { b }
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    if a > b && a > c {
+        a
+    } else if b > a && b > c {
+        b
+    } else {
+        c
+    }
+}
+```
+
+The app should reject it: 2 of 6 tests fail: “Largest works for equal numbers”, “Largest works for every i32”.
+
+Why it is wrong: For `largest(9, 9, 4)`, neither of the first two is larger than the other, so the last case returns the 4.
+
+#### Wrong: A function without pub
+
+```rs
+pub fn larger(a: i32, b: i32) -> i32 {
+    if a > b { a } else { b }
+}
+
+fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
+}
+```
+
+The app should reject it: the code compiles, but the tests cannot use it (E0603).
+
+Why it is wrong: Without `pub`, only the code in the same file can use the function. The tests are in another file.
+
+### 11. Prices and leap years
+
+*Exercise*
+
+If you change nothing: 5 of 5 tests fail: “Leap years are divisible by 4”, “No leap year is missing”, “Shipping adds 1 for every kilo above 10”, “Shipping has a fixed price up to 10 kilos”, “Whole centuries are an exception”.
+
+#### Correct: One expression for each function
+
+```rs
 pub fn shipping(weight: i32) -> i32 {
     if weight <= 2 {
         5
@@ -867,21 +930,13 @@ pub fn shipping(weight: i32) -> i32 {
 pub fn is_leap_year(year: i32) -> bool {
     year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
 }
-
-pub fn largest(a: i32, b: i32, c: i32) -> i32 {
-    larger(larger(a, b), c)
-}
 ```
 
-The app should accept it: all 11 tests pass.
+The app should accept it: all 5 tests pass.
 
-#### Correct: Early return
+#### Correct: Return early
 
 ```rs
-pub fn larger(a: i32, b: i32) -> i32 {
-    if a > b { a } else { b }
-}
-
 pub fn shipping(weight: i32) -> i32 {
     if weight <= 2 {
         return 5;
@@ -901,25 +956,13 @@ pub fn is_leap_year(year: i32) -> bool {
     }
     year % 4 == 0
 }
-
-pub fn largest(a: i32, b: i32, c: i32) -> i32 {
-    if a >= b && a >= c {
-        a
-    } else {
-        larger(b, c)
-    }
-}
 ```
 
-The app should accept it: all 11 tests pass.
+The app should accept it: all 5 tests pass.
 
-#### Wrong: Only dividing by 4
+#### Wrong: Only checking for 4
 
 ```rs
-pub fn larger(a: i32, b: i32) -> i32 {
-    if a > b { a } else { b }
-}
-
 pub fn shipping(weight: i32) -> i32 {
     if weight <= 2 {
         5
@@ -933,23 +976,15 @@ pub fn shipping(weight: i32) -> i32 {
 pub fn is_leap_year(year: i32) -> bool {
     year % 4 == 0
 }
-
-pub fn largest(a: i32, b: i32, c: i32) -> i32 {
-    larger(larger(a, b), c)
-}
 ```
 
-The app should reject it: 2 of 11 tests fail: “No leap year is missing”, “Whole centuries are an exception”.
+The app should reject it: 2 of 5 tests fail: “No leap year is missing”, “Whole centuries are an exception”.
 
-Why it is wrong: This is right for most years. 1900 can be divided by 4 too, but it was not a leap year.
+Why it is wrong: This is right for most years. 1900 is divisible by 4 too, but it was not a leap year.
 
 #### Wrong: Leaving out the rule for 400
 
 ```rs
-pub fn larger(a: i32, b: i32) -> i32 {
-    if a > b { a } else { b }
-}
-
 pub fn shipping(weight: i32) -> i32 {
     if weight <= 2 {
         5
@@ -963,23 +998,15 @@ pub fn shipping(weight: i32) -> i32 {
 pub fn is_leap_year(year: i32) -> bool {
     year % 4 == 0 && year % 100 != 0
 }
-
-pub fn largest(a: i32, b: i32, c: i32) -> i32 {
-    larger(larger(a, b), c)
-}
 ```
 
-The app should reject it: 2 of 11 tests fail: “No leap year is missing”, “Whole centuries are an exception”.
+The app should reject it: 2 of 5 tests fail: “No leap year is missing”, “Whole centuries are an exception”.
 
-Why it is wrong: 2000 is a whole century, but it can be divided by 400, so it was a leap year.
+Why it is wrong: 2000 is divisible by 100, but also by 400, so it was a leap year.
 
 #### Wrong: Using < where <= is needed
 
 ```rs
-pub fn larger(a: i32, b: i32) -> i32 {
-    if a > b { a } else { b }
-}
-
 pub fn shipping(weight: i32) -> i32 {
     if weight < 2 {
         5
@@ -993,23 +1020,15 @@ pub fn shipping(weight: i32) -> i32 {
 pub fn is_leap_year(year: i32) -> bool {
     year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
 }
-
-pub fn largest(a: i32, b: i32, c: i32) -> i32 {
-    larger(larger(a, b), c)
-}
 ```
 
-The app should reject it: 1 of 11 tests fails: “Shipping has a fixed price up to 10 kilos”.
+The app should reject it: 1 of 5 tests fails: “Shipping has a fixed price up to 10 kilos”.
 
 Why it is wrong: A parcel of exactly 2 kilos still belongs to the cheapest group, and one of exactly 10 kilos to the second.
 
 #### Wrong: Adding the whole weight
 
 ```rs
-pub fn larger(a: i32, b: i32) -> i32 {
-    if a > b { a } else { b }
-}
-
 pub fn shipping(weight: i32) -> i32 {
     if weight <= 2 {
         5
@@ -1023,173 +1042,13 @@ pub fn shipping(weight: i32) -> i32 {
 pub fn is_leap_year(year: i32) -> bool {
     year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
 }
-
-pub fn largest(a: i32, b: i32, c: i32) -> i32 {
-    larger(larger(a, b), c)
-}
 ```
 
-The app should reject it: 1 of 11 tests fails: “Shipping adds 1 for every kilo above 10”.
+The app should reject it: 1 of 5 tests fails: “Shipping adds 1 for every kilo above 10”.
 
 Why it is wrong: Only the kilos above 10 cost extra. 11 kilos cost 10, not 20.
 
-#### Wrong: A semicolon after the result
-
-```rs
-pub fn larger(a: i32, b: i32) -> i32 {
-    if a > b { a } else { b };
-}
-
-pub fn shipping(weight: i32) -> i32 {
-    if weight <= 2 {
-        5
-    } else if weight <= 10 {
-        9
-    } else {
-        9 + weight - 10
-    }
-}
-
-pub fn is_leap_year(year: i32) -> bool {
-    year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
-}
-
-pub fn largest(a: i32, b: i32, c: i32) -> i32 {
-    larger(larger(a, b), c)
-}
-```
-
-The app should reject it: it does not compile, with error E0308.
-
-Why it is wrong: With the semicolon, the function has no result, although it promises an `i32`.
-
-#### Wrong: Turning the comparison round
-
-```rs
-pub fn larger(a: i32, b: i32) -> i32 {
-    if a < b { a } else { b }
-}
-
-pub fn shipping(weight: i32) -> i32 {
-    if weight <= 2 {
-        5
-    } else if weight <= 10 {
-        9
-    } else {
-        9 + weight - 10
-    }
-}
-
-pub fn is_leap_year(year: i32) -> bool {
-    year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
-}
-
-pub fn largest(a: i32, b: i32, c: i32) -> i32 {
-    larger(larger(a, b), c)
-}
-```
-
-The app should reject it: 5 of 11 tests fail: “Larger finds the larger number”, “Larger works for every i32”, “Largest finds the largest of three”, “Largest works for equal numbers”, “Largest works for every i32”.
-
-Why it is wrong: This gives back the smaller number.
-
-#### Wrong: Leaving out the third number
-
-```rs
-pub fn larger(a: i32, b: i32) -> i32 {
-    if a > b { a } else { b }
-}
-
-pub fn shipping(weight: i32) -> i32 {
-    if weight <= 2 {
-        5
-    } else if weight <= 10 {
-        9
-    } else {
-        9 + weight - 10
-    }
-}
-
-pub fn is_leap_year(year: i32) -> bool {
-    year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
-}
-
-pub fn largest(a: i32, b: i32, c: i32) -> i32 {
-    larger(a, b)
-}
-```
-
-The app should reject it: 2 of 11 tests fail: “Largest finds the largest of three”, “Largest works for every i32”.
-
-Why it is wrong: This is right as long as `c` is not the largest. `largest(4, 7, 9)` has to be 9.
-
-#### Wrong: Forgetting that numbers can be equal
-
-```rs
-pub fn larger(a: i32, b: i32) -> i32 {
-    if a > b { a } else { b }
-}
-
-pub fn shipping(weight: i32) -> i32 {
-    if weight <= 2 {
-        5
-    } else if weight <= 10 {
-        9
-    } else {
-        9 + weight - 10
-    }
-}
-
-pub fn is_leap_year(year: i32) -> bool {
-    year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
-}
-
-pub fn largest(a: i32, b: i32, c: i32) -> i32 {
-    if a > b && a > c {
-        a
-    } else if b > a && b > c {
-        b
-    } else {
-        c
-    }
-}
-```
-
-The app should reject it: 2 of 11 tests fail: “Largest works for equal numbers”, “Largest works for every i32”.
-
-Why it is wrong: For `largest(9, 9, 4)`, neither of the first two is larger than the other, so the last case gives back the 4.
-
-#### Wrong: A function without pub
-
-```rs
-pub fn larger(a: i32, b: i32) -> i32 {
-    if a > b { a } else { b }
-}
-
-pub fn shipping(weight: i32) -> i32 {
-    if weight <= 2 {
-        5
-    } else if weight <= 10 {
-        9
-    } else {
-        9 + weight - 10
-    }
-}
-
-pub fn is_leap_year(year: i32) -> bool {
-    year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
-}
-
-fn largest(a: i32, b: i32, c: i32) -> i32 {
-    larger(larger(a, b), c)
-}
-```
-
-The app should reject it: the code compiles, but the tests cannot use it (E0603).
-
-Why it is wrong: Without `pub`, only the code in the same file can use the function. The tests are in another file.
-
-### 10. Loops
+### 12. for and while loops
 
 *Lesson*
 
@@ -1202,26 +1061,20 @@ for n in 0..4 {
 }
 ```
 
-- Correct: `6`. *The range gives 0, 1, 2 and 3. The 4 is left out.*
+- Correct: `6`. *The range gives 0, 1, 2 and 3. The 4 is not included.*
 - Wrong: `10`. *That would be `0..=4`, which includes the 4.*
 - Wrong: `4`. *The loop runs four times, but it adds `n`, not 1.*
-- Wrong: It does not compile, because `n` has no `mut`. *`n` is created anew in each round, so it never changes. Only `sum` changes, and that one is marked `mut`.*
-
-**You want to try again and again until something works, and then keep the result. Which loop is made for that?**
-
-- Correct: `loop`, with a value after `break`. *The loop has no condition at the top, and `break` hands out the result.*
-- Wrong: `for`. *`for` goes through something that has items. Here you do not know how many rounds you need.*
-- Wrong: `while`. *It can be done with a variable outside of the loop. Of the three loops, only `loop` can hand out a value with `break`.*
+- Wrong: It does not compile, because `n` has no `mut`. *Every iteration creates a new `n`, so it is never reassigned. Only `sum` changes, and it is marked `mut`.*
 
 A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
 
-### 11. Count and add
+### 13. Counting with loops
 
 *Exercise*
 
-If you change nothing: the code compiles, but the tests cannot use it (E0432).
+If you change nothing: 11 of 11 tests fail: “Digit sum adds every digit”, “Digit sum copes with zeros”, “Digit sum works for every small number”, “Digit sum works for the largest number”, “Every call starts afresh”, “Steps to one can take long”, “Steps to one copes with large numbers on the way”, “Steps to one follows the example”, “Steps to one needs no step for 1”, “Steps to one works for every number up to 10 000”, “Steps to one works for other numbers”.
 
-#### Correct: while, with a copy of the number
+#### Correct: Copy the number into a mutable variable
 
 ```rs
 pub fn digit_sum(n: u32) -> u32 {
@@ -1247,29 +1100,11 @@ pub fn steps_to_one(n: u32) -> u32 {
     }
     steps
 }
-
-pub fn largest_divisor(n: u32) -> u32 {
-    let mut found = 1;
-    for d in 1..n {
-        if n % d == 0 {
-            found = d;
-        }
-    }
-    found
-}
-
-pub fn meet_again(a: u32, b: u32) -> u32 {
-    let mut time = a;
-    while time % b != 0 {
-        time += a;
-    }
-    time
-}
 ```
 
-The app should accept it: all 18 tests pass.
+The app should accept it: all 11 tests pass.
 
-#### Correct: mut in front of the parameter
+#### Correct: Make the parameter mutable
 
 ```rs
 pub fn digit_sum(mut n: u32) -> u32 {
@@ -1289,111 +1124,9 @@ pub fn steps_to_one(mut n: u32) -> u32 {
     }
     steps
 }
-
-pub fn largest_divisor(n: u32) -> u32 {
-    for d in (1..n).rev() {
-        if n % d == 0 {
-            return d;
-        }
-    }
-    1
-}
-
-pub fn meet_again(a: u32, b: u32) -> u32 {
-    let mut time = a;
-    loop {
-        if time % b == 0 {
-            break time;
-        }
-        time += a;
-    }
-}
 ```
 
-The app should accept it: all 18 tests pass.
-
-#### Correct: loop, with the result after break
-
-```rs
-pub fn digit_sum(n: u32) -> u32 {
-    let mut rest = n;
-    let mut sum = 0;
-    while rest > 0 {
-        sum += rest % 10;
-        rest /= 10;
-    }
-    sum
-}
-
-pub fn steps_to_one(n: u32) -> u32 {
-    let mut current = n;
-    let mut steps = 0;
-    loop {
-        if current == 1 {
-            break steps;
-        }
-        current = if current % 2 == 0 { current / 2 } else { current * 3 + 1 };
-        steps += 1;
-    }
-}
-
-pub fn largest_divisor(n: u32) -> u32 {
-    for d in (1..n).rev() {
-        if n % d == 0 {
-            return d;
-        }
-    }
-    1
-}
-
-pub fn meet_again(a: u32, b: u32) -> u32 {
-    let mut time = a;
-    loop {
-        if time % b == 0 {
-            break time;
-        }
-        time += a;
-    }
-}
-```
-
-The app should accept it: all 18 tests pass.
-
-#### Correct: Functions that call themselves
-
-```rs
-pub fn digit_sum(n: u32) -> u32 {
-    if n == 0 { 0 } else { n % 10 + digit_sum(n / 10) }
-}
-
-pub fn steps_to_one(n: u32) -> u32 {
-    if n == 1 {
-        0
-    } else if n % 2 == 0 {
-        1 + steps_to_one(n / 2)
-    } else {
-        1 + steps_to_one(n * 3 + 1)
-    }
-}
-
-fn divisor_from(n: u32, d: u32) -> u32 {
-    if n % d == 0 { d } else { divisor_from(n, d - 1) }
-}
-
-pub fn largest_divisor(n: u32) -> u32 {
-    divisor_from(n, n - 1)
-}
-
-fn departure_from(time: u32, a: u32, b: u32) -> u32 {
-    if time % b == 0 { time } else { departure_from(time + a, a, b) }
-}
-
-pub fn meet_again(a: u32, b: u32) -> u32 {
-    departure_from(a, a, b)
-}
-```
-
-The app should accept it: all 18 tests pass.
+The app should accept it: all 11 tests pass.
 
 #### Wrong: Changing the parameter without mut
 
@@ -1420,30 +1153,11 @@ pub fn steps_to_one(n: u32) -> u32 {
     }
     steps
 }
-
-pub fn largest_divisor(n: u32) -> u32 {
-    for d in (1..n).rev() {
-        if n % d == 0 {
-            return d;
-        }
-    }
-    1
-}
-
-pub fn meet_again(a: u32, b: u32) -> u32 {
-    let mut time = a;
-    loop {
-        if time % b == 0 {
-            break time;
-        }
-        time += a;
-    }
-}
 ```
 
 The app should reject it: it does not compile, with error E0384.
 
-Why it is wrong: Parameters stay put, like any other variable.
+Why it is wrong: Parameters are immutable, like any other variable without `mut`.
 
 #### Wrong: Stopping one digit too early
 
@@ -1471,28 +1185,9 @@ pub fn steps_to_one(n: u32) -> u32 {
     }
     steps
 }
-
-pub fn largest_divisor(n: u32) -> u32 {
-    for d in (1..n).rev() {
-        if n % d == 0 {
-            return d;
-        }
-    }
-    1
-}
-
-pub fn meet_again(a: u32, b: u32) -> u32 {
-    let mut time = a;
-    loop {
-        if time % b == 0 {
-            break time;
-        }
-        time += a;
-    }
-}
 ```
 
-The app should reject it: 4 of 18 tests fail: “Digit sum adds every digit”, “Digit sum copes with zeros”, “Digit sum works for every small number”, “Digit sum works for the largest number”.
+The app should reject it: 4 of 11 tests fail: “Digit sum adds every digit”, “Digit sum copes with zeros”, “Digit sum works for every small number”, “Digit sum works for the largest number”.
 
 Why it is wrong: With `>= 10` the loop ends while one digit is still left, and that digit is never added.
 
@@ -1522,28 +1217,9 @@ pub fn steps_to_one(n: u32) -> u32 {
     }
     steps
 }
-
-pub fn largest_divisor(n: u32) -> u32 {
-    for d in (1..n).rev() {
-        if n % d == 0 {
-            return d;
-        }
-    }
-    1
-}
-
-pub fn meet_again(a: u32, b: u32) -> u32 {
-    let mut time = a;
-    loop {
-        if time % b == 0 {
-            break time;
-        }
-        time += a;
-    }
-}
 ```
 
-The app should reject it: 2 of 18 tests fail: “Digit sum copes with zeros”, “Digit sum works for every small number”.
+The app should reject it: 2 of 11 tests fail: “Digit sum copes with zeros”, “Digit sum works for every small number”.
 
 Why it is wrong: A zero in the middle of a number is not its end. The loop begins at the last digit, so in 10203 it never gets to the 2 and the 1.
 
@@ -1573,28 +1249,9 @@ pub fn steps_to_one(n: u32) -> u32 {
     }
     steps
 }
-
-pub fn largest_divisor(n: u32) -> u32 {
-    for d in (1..n).rev() {
-        if n % d == 0 {
-            return d;
-        }
-    }
-    1
-}
-
-pub fn meet_again(a: u32, b: u32) -> u32 {
-    let mut time = a;
-    loop {
-        if time % b == 0 {
-            break time;
-        }
-        time += a;
-    }
-}
 ```
 
-The app should reject it: 7 of 18 tests fail: “Every call starts afresh”, “Steps to one can take long”, “Steps to one copes with large numbers on the way”, “Steps to one follows the example”, “Steps to one needs no step for 1”, “Steps to one works for every number up to 10 000”, “Steps to one works for other numbers”.
+The app should reject it: 7 of 11 tests fail: “Every call starts afresh”, “Steps to one can take long”, “Steps to one copes with large numbers on the way”, “Steps to one follows the example”, “Steps to one needs no step for 1”, “Steps to one works for every number up to 10 000”, “Steps to one works for other numbers”.
 
 Why it is wrong: For 1 there is nothing to do, so the count has to begin at 0.
 
@@ -1628,7 +1285,50 @@ pub fn steps_to_one(n: u32) -> u32 {
     }
     steps
 }
+```
 
+The app should reject it: 6 of 11 tests fail: “Every call starts afresh”, “Steps to one can take long”, “Steps to one copes with large numbers on the way”, “Steps to one follows the example”, “Steps to one works for every number up to 10 000”, “Steps to one works for other numbers”.
+
+Why it is wrong: If the first `if` halves the number, the second one checks the new number and may change it again in the same iteration. The two cases need an `else`.
+
+### 14. loop, break and labels
+
+*Lesson*
+
+**You want to try something again and again until it works, and then keep the result. Which loop is made for that?**
+
+- Correct: `loop`, with a value after `break`. *You don't know how many attempts you need, and `break` returns the result.*
+- Wrong: `for`. *A `for` loop goes through a range or a collection. Here you don't know how many iterations you need.*
+- Wrong: `while`. *It can be done, with a mutable variable outside of the loop. Only `loop` can return a value with `break`.*
+
+**What is the value of `x`?**
+
+```rust
+let mut n = 1;
+let x = loop {
+    n *= 2;
+    if n > 10 {
+        break n - 1;
+    }
+};
+```
+
+- Correct: `15`. *`n` becomes 2, 4, 8 and 16. 16 is greater than 10, so the loop ends with the value 16 - 1.*
+- Wrong: `16`. *This is the value of `n`. The value of the loop is what stands after `break`.*
+- Wrong: `10`. *The loop ends when `n` is greater than 10, but `n` never is exactly 10.*
+- Wrong: `()`. *That would be the value with a plain `break`. Here there is an expression after it.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 15. Searching with loops
+
+*Exercise*
+
+If you change nothing: the code compiles, but the tests cannot use it (E0432).
+
+#### Correct: Stop at the first match
+
+```rs
 pub fn largest_divisor(n: u32) -> u32 {
     for d in (1..n).rev() {
         if n % d == 0 {
@@ -1649,37 +1349,35 @@ pub fn meet_again(a: u32, b: u32) -> u32 {
 }
 ```
 
-The app should reject it: 6 of 18 tests fail: “Every call starts afresh”, “Steps to one can take long”, “Steps to one copes with large numbers on the way”, “Steps to one follows the example”, “Steps to one works for every number up to 10 000”, “Steps to one works for other numbers”.
+The app should accept it: all 7 tests pass.
 
-Why it is wrong: If the first `if` halves the number, the second one looks at the new number and may change it again in the same round. The two cases need an `else`.
+#### Correct: Keep the last match
+
+```rs
+pub fn largest_divisor(n: u32) -> u32 {
+    let mut found = 1;
+    for d in 1..n {
+        if n % d == 0 {
+            found = d;
+        }
+    }
+    found
+}
+
+pub fn meet_again(a: u32, b: u32) -> u32 {
+    let mut time = a;
+    while time % b != 0 {
+        time += a;
+    }
+    time
+}
+```
+
+The app should accept it: all 7 tests pass.
 
 #### Wrong: Going one number too far
 
 ```rs
-pub fn digit_sum(n: u32) -> u32 {
-    let mut rest = n;
-    let mut sum = 0;
-    while rest > 0 {
-        sum += rest % 10;
-        rest /= 10;
-    }
-    sum
-}
-
-pub fn steps_to_one(n: u32) -> u32 {
-    let mut current = n;
-    let mut steps = 0;
-    while current != 1 {
-        if current % 2 == 0 {
-            current /= 2;
-        } else {
-            current = current * 3 + 1;
-        }
-        steps += 1;
-    }
-    steps
-}
-
 pub fn largest_divisor(n: u32) -> u32 {
     for d in (1..=n).rev() {
         if n % d == 0 {
@@ -1700,37 +1398,13 @@ pub fn meet_again(a: u32, b: u32) -> u32 {
 }
 ```
 
-The app should reject it: 4 of 18 tests fail: “Largest divisor can be 1”, “Largest divisor finds the largest”, “Largest divisor is smaller than the number”, “Largest divisor works for every number up to 1000”.
+The app should reject it: 4 of 7 tests fail: “Largest divisor can be 1”, “Largest divisor finds the largest”, “Largest divisor is smaller than the number”, “Largest divisor works for every number up to 1000”.
 
-Why it is wrong: `1..=n` ends with `n` itself. Every number can be divided by itself, so the function always gives back `n`.
+Why it is wrong: `1..=n` ends with `n` itself. Every number is divisible by itself, so the function always returns `n`.
 
 #### Wrong: Going up instead of down
 
 ```rs
-pub fn digit_sum(n: u32) -> u32 {
-    let mut rest = n;
-    let mut sum = 0;
-    while rest > 0 {
-        sum += rest % 10;
-        rest /= 10;
-    }
-    sum
-}
-
-pub fn steps_to_one(n: u32) -> u32 {
-    let mut current = n;
-    let mut steps = 0;
-    while current != 1 {
-        if current % 2 == 0 {
-            current /= 2;
-        } else {
-            current = current * 3 + 1;
-        }
-        steps += 1;
-    }
-    steps
-}
-
 pub fn largest_divisor(n: u32) -> u32 {
     for d in 1..n {
         if n % d == 0 {
@@ -1751,37 +1425,13 @@ pub fn meet_again(a: u32, b: u32) -> u32 {
 }
 ```
 
-The app should reject it: 2 of 18 tests fail: “Largest divisor finds the largest”, “Largest divisor works for every number up to 1000”.
+The app should reject it: 2 of 7 tests fail: “Largest divisor finds the largest”, “Largest divisor works for every number up to 1000”.
 
 Why it is wrong: Counting up from 1, the first number that fits is 1.
 
 #### Wrong: Multiplying the two numbers
 
 ```rs
-pub fn digit_sum(n: u32) -> u32 {
-    let mut rest = n;
-    let mut sum = 0;
-    while rest > 0 {
-        sum += rest % 10;
-        rest /= 10;
-    }
-    sum
-}
-
-pub fn steps_to_one(n: u32) -> u32 {
-    let mut current = n;
-    let mut steps = 0;
-    while current != 1 {
-        if current % 2 == 0 {
-            current /= 2;
-        } else {
-            current = current * 3 + 1;
-        }
-        steps += 1;
-    }
-    steps
-}
-
 pub fn largest_divisor(n: u32) -> u32 {
     for d in (1..n).rev() {
         if n % d == 0 {
@@ -1796,37 +1446,13 @@ pub fn meet_again(a: u32, b: u32) -> u32 {
 }
 ```
 
-The app should reject it: 3 of 18 tests fail: “Meet again can be the first departure”, “Meet again finds the first time”, “Meet again works for long waits”.
+The app should reject it: 3 of 7 tests fail: “Meet again can be the first departure”, “Meet again finds the first time”, “Meet again works for long waits”.
 
 Why it is wrong: After 4 times 6 minutes, both ferries leave together. But that is not the first time: they also do after 12 minutes.
 
 #### Wrong: Beginning at 0
 
 ```rs
-pub fn digit_sum(n: u32) -> u32 {
-    let mut rest = n;
-    let mut sum = 0;
-    while rest > 0 {
-        sum += rest % 10;
-        rest /= 10;
-    }
-    sum
-}
-
-pub fn steps_to_one(n: u32) -> u32 {
-    let mut current = n;
-    let mut steps = 0;
-    while current != 1 {
-        if current % 2 == 0 {
-            current /= 2;
-        } else {
-            current = current * 3 + 1;
-        }
-        steps += 1;
-    }
-    steps
-}
-
 pub fn largest_divisor(n: u32) -> u32 {
     for d in (1..n).rev() {
         if n % d == 0 {
@@ -1847,86 +1473,54 @@ pub fn meet_again(a: u32, b: u32) -> u32 {
 }
 ```
 
-The app should reject it: 3 of 18 tests fail: “Meet again can be the first departure”, “Meet again finds the first time”, “Meet again works for long waits”.
+The app should reject it: 3 of 7 tests fail: “Meet again can be the first departure”, “Meet again finds the first time”, “Meet again works for long waits”.
 
-Why it is wrong: 0 can be divided by everything, so the search is over before it begins. The task asks for the next time.
+Why it is wrong: 0 is divisible by everything, so the search is over before it begins. The task asks for the next time.
 
-### 12. Tuples and arrays
+### 16. Tuples
 
 *Lesson*
 
-**`depths` is an array with 10 values. What is the position of the last one?**
+**`trip` is `("Texel", 12, 2.5)`. How do you get the 12?**
 
-- Correct: `depths.len() - 1`, which is 9. *Positions start at 0, so the last one is one less than the length.*
-- Wrong: `depths.len()`, which is 10. *This position is just past the end. Reading it panics.*
-- Wrong: `depths[10]`. *This is not a position. It tries to read the value at position 10, which does not exist.*
-
-**What is the type of `[1.5, 2.5]`?**
-
-- Correct: `[f64; 2]`. *Two values of type `f64`. The length belongs to the type.*
-- Wrong: `(f64, f64)`. *This is a tuple, written with round brackets.*
-- Wrong: `[f64]`. *The length is missing. An array always knows its length.*
-- Wrong: `[2; f64]`. *The type of the values comes first, and then their number.*
+- Correct: `trip.1`. *Indexes start at 0, so the second part has the index 1.*
+- Wrong: `trip.2`. *This is the third part, 2.5.*
+- Wrong: `trip[1]`. *Square brackets are for arrays. A tuple uses a dot.*
+- Wrong: `trip(1)`. *This would call `trip` as a function.*
 
 A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
 
-### 13. Repair the statistics
+### 17. Arrays
+
+*Lesson*
+
+**`depths` is an array with 10 elements. What is the index of the last one?**
+
+- Correct: `depths.len() - 1`, which is 9. *Indexes start at 0, so the last one is one less than the length.*
+- Wrong: `depths.len()`, which is 10. *This index is just past the end. Reading it panics.*
+- Wrong: `depths[10]`. *This is not an index. It tries to read the element at index 10, which doesn't exist.*
+
+**What is the type of `[1.5, 2.5]`?**
+
+- Correct: `[f64; 2]`. *Two elements of type `f64`. The length is part of the type.*
+- Wrong: `(f64, f64)`. *This is a tuple, written with parentheses.*
+- Wrong: `[f64]`. *The length is missing.*
+- Wrong: `[2; f64]`. *The type of the elements comes first, then the length.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 18. Repair the statistics
 
 *Exercise*
 
 If you change nothing: 8 of 8 tests fail: “Does not round the average”, “Every call starts afresh”, “Looks at the first and the last number”, “Works at the limits”, “Works for the example”, “Works when all are above zero”, “Works when all are below zero”, “Works when all are equal”.
 
-#### Correct: Go through the numbers, not the positions
+#### Correct: Loop over the values
 
 ```rs
 pub fn stats(numbers: [i32; 5]) -> (i32, i32, f64) {
     let mut smallest = numbers[0];
     let mut largest = numbers[0];
-    let mut sum = 0;
-    for number in numbers {
-        if number < smallest {
-            smallest = number;
-        }
-        if number > largest {
-            largest = number;
-        }
-        sum += number;
-    }
-    (smallest, largest, sum as f64 / 5.0)
-}
-```
-
-The app should accept it: all 8 tests pass.
-
-#### Correct: Keep the positions and repair the range
-
-```rs
-pub fn stats(numbers: [i32; 5]) -> (i32, i32, f64) {
-    let mut smallest = numbers[0];
-    let mut largest = numbers[0];
-    let mut sum = 0;
-    for i in 0..numbers.len() {
-        let number = numbers[i];
-        if number < smallest {
-            smallest = number;
-        }
-        if number > largest {
-            largest = number;
-        }
-        sum += number;
-    }
-    (smallest, largest, sum as f64 / numbers.len() as f64)
-}
-```
-
-The app should accept it: all 8 tests pass.
-
-#### Correct: Start with the extreme values of the type
-
-```rs
-pub fn stats(numbers: [i32; 5]) -> (i32, i32, f64) {
-    let mut smallest = i32::MAX;
-    let mut largest = i32::MIN;
     let mut sum = 0;
     for number in numbers {
         if number < smallest {
@@ -2007,9 +1601,9 @@ pub fn stats(numbers: [i32; 5]) -> (i32, i32, f64) {
 
 The app should reject it: 3 of 8 tests fail: “Does not round the average”, “Every call starts afresh”, “Works for the example”.
 
-Why it is wrong: `sum / 5` divides two whole numbers. The part after the point is gone before `as f64` can save it.
+Why it is wrong: `sum / 5` divides one integer by another. The part after the decimal point is gone before `as f64` can save it.
 
-#### Wrong: Going one position too far
+#### Wrong: Going one index too far
 
 ```rs
 pub fn stats(numbers: [i32; 5]) -> (i32, i32, f64) {
@@ -2032,7 +1626,7 @@ pub fn stats(numbers: [i32; 5]) -> (i32, i32, f64) {
 
 The app should reject it: 8 of 8 tests fail: “Does not round the average”, “Every call starts afresh”, “Looks at the first and the last number”, “Works at the limits”, “Works for the example”, “Works when all are above zero”, “Works when all are below zero”, “Works when all are equal”.
 
-Why it is wrong: `0..=5` also asks for position 5. The last position is 4, so the program panics.
+Why it is wrong: `0..=5` also reads index 5. The last index is 4, so the program panics.
 
 #### Wrong: Starting smallest at a large number, and largest at 0
 
@@ -2083,7 +1677,7 @@ The app should reject it: 8 of 8 tests fail: “Does not round the average”, �
 
 Why it is wrong: The start is right, so the smallest and the largest are too. But the first number is missing from the sum.
 
-### 14. Five trips
+### 19. Write a program with arrays and tuples
 
 *Exercise*
 
@@ -2125,36 +1719,6 @@ fn main() {
         average += number;
     }
     let average: f64 = average as f64 / 5.0;
-    println!("Average: {average}");
-}
-```
-
-The app should accept it: “Correct”.
-
-#### Correct: Do everything in one loop
-
-```rs
-const SEATS: i32 = 50;
-
-fn main() {
-    let passengers = [31, 18, 44, 27, 12];
-    let mut empty = [0; 5];
-    let mut busy = 0;
-    let mut quiet = 0;
-    let mut average = 0;
-    for i in 0..passengers.len() {
-        empty[i] = SEATS - passengers[i];
-        average += passengers[i];
-        if passengers[i] >= 30 {
-            busy += 1;
-        } else {
-            quiet += 1;
-        }
-    }
-    let average: f64 = average as f64 / passengers.len() as f64;
-    println!("Passengers: {passengers:?}");
-    println!("Empty seats: {empty:?}");
-    println!("{busy} busy trips, {quiet} quiet trips");
     println!("Average: {average}");
 }
 ```
@@ -2468,7 +2032,7 @@ The app should reject it: “It does not compile yet”.
 
 Why it is wrong: For a constant, you always have to write down the type.
 
-### 15. Syntax check
+### 20. Quiz: Rust syntax
 
 *Quiz*
 
@@ -2485,38 +2049,38 @@ The pass mark is 7 of 8. Get more than 1 wrong on the first try and the unit sho
    }
    ```
    
-   - Correct: Only `position`. *It is the only one that gets a new value after its `let`.*
-   - Wrong: `position` and `step`. *`step` is read in every round, but it never changes.*
+   - Correct: Only `position`. *It is the only one that is assigned a new value after its `let`.*
+   - Wrong: `position` and `step`. *`step` is read in every iteration, but it never changes.*
    - Wrong: All three. *`start` and `step` keep their first value.*
-   - Wrong: None. *`position += step` gives `position` a new value.*
+   - Wrong: None. *`position += step` assigns a new value to `position`.*
 
 2. **The compiler says: expected `bool`, found `()`. What do you look for?**
    
-   - Correct: A semicolon after the last line of a function. *With the semicolon, the function has no result. `()` stands for nothing.*
-   - Wrong: A missing pair of round brackets. *`()` in this message is a type. It means that there is no value.*
-   - Wrong: A condition that is always false. *The compiler does not judge what a condition gives, only what type it has.*
+   - Correct: A semicolon after the last expression of a function. *With the semicolon, the function returns `()`, which means that there is no value.*
+   - Wrong: A missing pair of parentheses. *`()` in this message is a type. It means that there is no value.*
+   - Wrong: A condition that is always false. *The compiler checks the type of a condition, not its value.*
 
 3. **`a` is 3 and `b` is 4, both `i32`. Which one gives the exact average?**
    
    - Correct: `(a + b) as f64 / 2.0`. *The sum, 7, is converted before it is divided. The result is 3.5.*
-   - Wrong: `((a + b) / 2) as f64`. *The division of two whole numbers gives 3, and `as f64` cannot bring back the rest.*
-   - Wrong: `(a + b) / 2`. *Whole numbers in, whole number out: 3.*
-   - Wrong: `(a + b) / 2.0`. *An `i32` cannot be divided by an `f64`. This does not compile.*
+   - Wrong: `((a + b) / 2) as f64`. *Integer division gives 3, and `as f64` can't bring back the remainder.*
+   - Wrong: `(a + b) / 2`. *Dividing two integers gives an integer: 3.*
+   - Wrong: `(a + b) / 2.0`. *You can't divide an `i32` by an `f64`. This doesn't compile.*
 
 4. **Connect each piece of code to what happens.**
    
    - A `u8` parameter holds 255, and you add 1, in a debug build goes to: It panics while running
-   - You read a variable outside of its block goes to: It does not compile
+   - You use a variable outside of its block goes to: It does not compile
    - You create a variable and never use it goes to: It runs, with a warning
-   - `7 / 2` goes to: It runs, and the rest is dropped
+   - `7 / 2` goes to: It runs, and the remainder is dropped
    
-   Why: The compiler refuses what it can be sure about. What depends on values that are only known later is checked while the program runs.
+   Why: The compiler rejects what it can be sure about. What depends on values that are only known later is checked while the program runs.
 
-5. **How often does the body of `for i in 2..6` run?**
+5. **How many times does the body of `for i in 2..6` run?**
    
    - Correct: 4 times. *For 2, 3, 4 and 5.*
    - Wrong: 5 times. *That would be `2..=6`.*
-   - Wrong: 6 times. *The 6 is where the range ends, not the number of rounds.*
+   - Wrong: 6 times. *The 6 is where the range ends, not the number of iterations.*
    - Wrong: 3 times. *The start of a range is included.*
 
 6. **Does this compile?**
@@ -2526,13 +2090,13 @@ The pass mark is 7 of 8. Get more than 1 wrong on the first try and the unit sho
    let count = 3;
    ```
    
-   - Correct: Yes, there are two variables with the same name. *The second `let` creates a new variable. It may have a different type.*
-   - Wrong: No, the type changed. *The type of a variable cannot change, but these are two variables.*
-   - Wrong: No, `mut` is missing. *`mut` is for giving the same variable a new value. Nothing is changed here.*
+   - Correct: Yes, there are two variables with the same name. *The second `let` creates a new variable that shadows the first. It may have a different type.*
+   - Wrong: No, the type changed. *The type of a variable can't change, but these are two variables.*
+   - Wrong: No, `mut` is missing. *`mut` is for assigning a new value to the same variable. Nothing is reassigned here.*
 
 7. **From “Toolchain and Cargo”: you are working on a program and want to see whether it still compiles, as quickly as possible. What do you type?**
    
-   - Correct: `cargo check`. *It checks nearly everything, but does not produce a program.*
+   - Correct: `cargo check`. *It checks the code, but doesn't produce a program.*
    - Wrong: `cargo run`. *This also produces the program and starts it.*
    - Wrong: `cargo build --release`. *This is the slowest, because the program is also made fast.*
 
@@ -2542,7 +2106,7 @@ The pass mark is 7 of 8. Get more than 1 wrong on the first try and the unit sho
     --> src/main.rs:14:9
    ```
    
-   - Correct: The compiler noticed the problem in line 14, at character 9. *First the line, then the column. The mistake is there or a little earlier.*
+   - Correct: The compiler noticed the problem in line 14, column 9. *First the line, then the column. The mistake is there or a little earlier.*
    - Wrong: There are 14 errors, and this is number 9. *The numbers are a place in the file.*
    - Wrong: The problem is in line 9. *The line comes first, and then the column.*
 

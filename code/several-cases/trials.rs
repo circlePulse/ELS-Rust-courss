@@ -1,0 +1,2191 @@
+// More right and wrong answers for the course check to try. Learners never see this file.
+
+// === accept: comparison with or equal
+pub fn shipping(weight: i32) -> i32 {
+    if weight <= 2 {
+        5
+    } else if weight <= 10 {
+        9
+    } else {
+        9 + weight - 10
+    }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+// === accept: return with semicolons everywhere
+pub fn shipping(weight: i32) -> i32 {
+    if weight <= 2 {
+        return 5;
+    } else if weight <= 10 {
+        return 9;
+    }
+    return weight - 1;
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    return (year % 4 == 0 && year % 100 != 0) || year % 400 == 0;
+}
+
+// === accept: match with ranges
+pub fn shipping(weight: i32) -> i32 {
+    match weight {
+        1..=2 => 5,
+        3..=10 => 9,
+        _ => weight - 1,
+    }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+// === accept: match on what is left over
+pub fn shipping(weight: i32) -> i32 {
+    if weight <= 2 {
+        5
+    } else if weight <= 10 {
+        9
+    } else {
+        9 + weight - 10
+    }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    match (year % 400, year % 100, year % 4) {
+        (0, _, _) => true,
+        (_, 0, _) => false,
+        (_, _, 0) => true,
+        _ => false,
+    }
+}
+
+// === accept: a base price plus the extra kilos
+pub fn shipping(weight: i32) -> i32 {
+    let base = if weight <= 2 { 5 } else { 9 };
+    base + (weight - 10).max(0)
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+// === accept: a loop that adds the extra kilos
+pub fn shipping(weight: i32) -> i32 {
+    if weight <= 2 {
+        return 5;
+    }
+    let mut price = 9;
+    for _ in 10..weight {
+        price += 1;
+    }
+    price
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+// === accept: a result variable with mut
+pub fn shipping(weight: i32) -> i32 {
+    let mut price = 5;
+    if weight > 2 {
+        price = 9;
+    }
+    if weight > 10 {
+        price += weight - 10;
+    }
+    price
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    let mut leap = year % 4 == 0;
+    if year % 100 == 0 {
+        leap = year % 400 == 0;
+    }
+    leap
+}
+
+// === accept: nested conditions
+pub fn shipping(weight: i32) -> i32 {
+    if weight <= 2 {
+        5
+    } else if weight <= 10 {
+        9
+    } else {
+        9 + weight - 10
+    }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    if year % 4 == 0 {
+        if year % 100 == 0 {
+            if year % 400 == 0 { true } else { false }
+        } else {
+            true
+        }
+    } else {
+        false
+    }
+}
+
+// === accept: one question about centuries
+pub fn shipping(weight: i32) -> i32 {
+    if weight <= 2 {
+        5
+    } else if weight <= 10 {
+        9
+    } else {
+        9 + weight - 10
+    }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    if year % 100 == 0 { year % 400 == 0 } else { year % 4 == 0 }
+}
+
+// === accept: a helper function
+pub fn shipping(weight: i32) -> i32 {
+    if weight <= 2 {
+        5
+    } else if weight <= 10 {
+        9
+    } else {
+        9 + weight - 10
+    }
+}
+
+fn divides(year: i32, by: i32) -> bool {
+    year % by == 0
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    divides(year, 400) || (divides(year, 4) && !divides(year, 100))
+}
+
+// === accept: divisible by 16 or not by 25
+pub fn shipping(weight: i32) -> i32 {
+    if weight <= 2 {
+        5
+    } else if weight <= 10 {
+        9
+    } else {
+        9 + weight - 10
+    }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    year % 4 == 0 && (year % 25 != 0 || year % 16 == 0)
+}
+
+// === accept: heaviest parcels first
+pub fn shipping(weight: i32) -> i32 {
+    if weight > 10 {
+        9 + (weight - 10)
+    } else if weight > 2 {
+        9
+    } else {
+        5
+    }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+// === accept: other names for the parameters
+pub fn shipping(kilos: i32) -> i32 {
+    if kilos <= 2 {
+        5
+    } else if kilos <= 10 {
+        9
+    } else {
+        kilos - 1
+    }
+}
+
+pub fn is_leap_year(y: i32) -> bool {
+    y % 400 == 0 || y % 4 == 0 && y % 100 != 0
+}
+
+// === accept: `max` as a method, range patterns, an `if` as the right operand of `%`
+pub fn shipping(weight: i32) -> i32 {
+    match weight {
+        ..=2 => 5,
+        3..=10 => 9,
+        _ => weight - 1,
+    }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    year % if year % 100 == 0 { 400 } else { 4 } == 0
+}
+
+// === accept: everything is `const fn`, leap year with bit masks and 25/16 instead of 100/400
+//! Crate documentation, because the file may start with it.
+#![forbid(unsafe_code)]
+
+/// Cost of a parcel, without any branch.
+#[must_use]
+pub const fn shipping(weight: i32) -> i32 {
+    let over = weight.saturating_sub(10);
+    5 + 4 * (weight > 2) as i32 + over * (over > 0) as i32
+}
+
+/// Every fourth year, but a century has to be divisible by 16 as well.
+#[must_use]
+pub const fn is_leap_year(year: i32) -> bool {
+    year & 3 == 0 && (year % 25 != 0 || year & 15 == 0)
+}
+
+const _: () = assert!(shipping(14) == 13 && is_leap_year(2000) && !is_leap_year(1900));
+
+// === accept: the magic multiplication for leap years, `Reverse` for the larger number
+use std::cmp::Reverse;
+
+pub fn shipping(weight: i32) -> i32 {
+    const LIMITS: [i32; 2] = [2, 10];
+    const PRICES: [i32; 3] = [5, 9, 9];
+    let step = LIMITS.partition_point(|&limit| limit < weight);
+    PRICES[step] + (weight - LIMITS[1]).max(0)
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    // One multiplication, one mask, one comparison; correct for 0..=102_499.
+    let y = year.cast_unsigned();
+    y.wrapping_mul(1_073_750_999) & 3_221_352_463 <= 126_976
+}
+
+// === accept: tables that the compiler fills in
+static PRICE: [u16; 1001] = {
+    let mut table = [9; 1001];
+    table[0] = 0;
+    table[1] = 5;
+    table[2] = 5;
+    let mut kilos = 11;
+    while kilos < table.len() {
+        table[kilos] = table[kilos - 1] + 1;
+        kilos += 1;
+    }
+    table
+};
+
+static LEAP: [bool; 10_000] = {
+    let mut table = [false; 10_000];
+    let mut year = 4;
+    while year < 10_000 {
+        table[year] = true;
+        year += 4;
+    }
+    let mut century = 100;
+    while century < 10_000 {
+        table[century] = century % 400 == 0;
+        century += 100;
+    }
+    table
+};
+
+pub fn shipping(weight: i32) -> i32 {
+    PRICE[weight as usize].into()
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    LEAP[year as usize]
+}
+
+// === accept: `let` chains, an `if let` guard and a tuple match with the 400 case first
+use std::cmp::Ordering::{Equal, Greater, Less};
+
+pub fn shipping(weight: i32) -> i32 {
+    match weight {
+        w if let Some(extra) = w.checked_sub(10) && extra > 0 => 9 + extra,
+        w if let 1 | 2 = w => 5,
+        _ => 9,
+    }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    match (year % 4, year % 100, year % 400) {
+        (_, _, 0) => true,
+        (_, 0, _) => false,
+        (0, ..) => true,
+        _ => false,
+    }
+}
+
+// === accept: one kilo at a time by recursion, a leap year is where the number of leap days goes up
+pub fn shipping(weight: i32) -> i32 {
+    if weight > 10 {
+        return shipping(weight - 1) + 1;
+    }
+    if weight > 2 {
+        return 9;
+    }
+    5
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    let leap_days_until = |y: i32| y / 4 - y / 100 + y / 400;
+    leap_days_until(year) != leap_days_until(year - 1)
+}
+
+// === accept: a tariff with iterators, `then_some` and `find_map`
+struct Tier {
+    up_to: std::ops::RangeToInclusive<i32>,
+    price: i32,
+}
+
+const TARIFF: &[Tier] = &[
+    Tier { up_to: ..=2, price: 5 },
+    Tier { up_to: ..=10, price: 9 },
+];
+
+pub fn shipping(weight: i32) -> i32 {
+    TARIFF
+        .iter()
+        .find_map(|Tier { up_to, price }| up_to.contains(&weight).then_some(*price))
+        .unwrap_or_else(|| 9 + (11..=weight).count() as i32)
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    [400, 100, 4]
+        .into_iter()
+        .position(|n| year % n == 0)
+        .is_some_and(|rule| rule != 1)
+}
+
+// === accept: arithmetic in `i64`, prices as `f64`, the leap rule as an exclusive or
+pub fn shipping(weight: i32) -> i32 {
+    // All these values are small whole numbers, so f64 holds them exactly.
+    let kilos = f64::from(weight);
+    let base: f64 = if kilos < 2.5 { 5.0 } else { 9.0 };
+    (base + (kilos - 10.0).clamp(0.0, f64::INFINITY)).round() as i32
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    (year % 4 == 0) ^ (year % 100 == 0) ^ (year % 400 == 0)
+}
+
+// === accept: an extension trait, an enum made with `From`, and the last one of a `BTreeSet`
+use std::collections::BTreeSet;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct Kilos(i32);
+
+#[derive(Debug, Clone, Copy)]
+enum Parcel {
+    Small,
+    Medium,
+    Heavy { extra: Kilos },
+}
+
+impl From<Kilos> for Parcel {
+    fn from(Kilos(weight): Kilos) -> Self {
+        match weight {
+            i32::MIN..=2 => Self::Small,
+            3..11 => Self::Medium,
+            11.. => Self::Heavy { extra: Kilos(weight - 10) },
+        }
+    }
+}
+
+impl Parcel {
+    fn price(self) -> i32 {
+        match self {
+            Self::Small => 5,
+            Self::Medium => 9,
+            Self::Heavy { extra: Kilos(extra) } => 9 + extra,
+        }
+    }
+}
+
+trait Divisible {
+    fn by(self, n: u32) -> bool;
+}
+
+impl Divisible for i32 {
+    fn by(self, n: u32) -> bool {
+        self.unsigned_abs().is_multiple_of(n)
+    }
+}
+
+pub fn shipping(weight: i32) -> i32 {
+    Parcel::from(Kilos(weight)).price()
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    year.by(4) && !year.by(100) || year.by(400)
+}
+
+// === accept: `std::cmp::max` with borrowed values, a loop with labels, the days of the year counted
+pub fn shipping(weight: i32) -> i32 {
+    let price = 'price: {
+        if weight <= 2 {
+            break 'price 5;
+        }
+        let mut price = 9;
+        let mut paid_until = 10;
+        while paid_until < weight {
+            paid_until += 1;
+            price += 1;
+        }
+        price
+    };
+    price
+}
+
+fn days_in_february(year: i32) -> i32 {
+    if year % 4 != 0 {
+        28
+    } else if year % 100 != 0 {
+        29
+    } else if year % 400 != 0 {
+        28
+    } else {
+        29
+    }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    let february = days_in_february(year);
+    let days: i32 = [31, february, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31].iter().sum();
+    days == 366
+}
+
+// === accept: strange layout, mutable parameters, `return` everywhere, output on stderr and stdout
+pub fn larger (mut a : i32
+             , b : i32) -> i32
+{ if b > a { a = b ; } ; return a ; }
+
+        pub fn shipping(mut weight: i32) -> i32 {
+    println!("shipping({weight})"); eprintln!("the weight is {weight:>5} kg");
+            weight
+                -= 10
+                ;
+                    if weight <= -8 { return 5 }   // 2 - 10
+    if weight <= /* 10 - 10 */ 0 { return 9 }
+return 9 + weight; }
+
+pub fn is_leap_year(year:i32)->bool{if year%400==0{return true}else if year%100==0{return false};if year%4==0{return true;}else{return!true;}}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    a.max(b).max(c)
+}
+
+// === accept: `ControlFlow`, `abs_diff` and a year written as text
+use std::ops::ControlFlow::{self, Break, Continue};
+
+pub fn shipping(weight: i32) -> i32 {
+    let bill = (1..=weight).try_fold(5, |price, kilo| -> ControlFlow<i32, i32> {
+        match kilo {
+            1 | 2 => Continue(price),
+            3 => Continue(price + 4),
+            4..=10 => Continue(price),
+            // From here on the rest of the price is known at once.
+            _ => Break(price + (weight - 10)),
+        }
+    });
+    match bill {
+        Continue(price) | Break(price) => price,
+    }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    let text = format!("{year:04}");
+    let (century, rest) = text.split_at(2);
+    let relevant = if rest == "00" { century } else { rest };
+    relevant.parse::<u8>().is_ok_and(|n| n.is_multiple_of(4))
+}
+
+// === accept: function pointers and closures in statics, a cache that stays filled between two calls
+use std::collections::HashMap;
+use std::sync::{LazyLock, Mutex, PoisonError};
+
+static LARGER: fn(i32, i32) -> i32 = |a, b| if a >= b { a } else { b };
+
+static CACHE: LazyLock<Mutex<HashMap<i32, i32>>> = LazyLock::new(Mutex::default);
+
+static LEAP_CENTURIES: LazyLock<Vec<i32>> = LazyLock::new(|| (0..=9999).step_by(400).collect());
+
+pub fn shipping(weight: i32) -> i32 {
+    let mut cache = CACHE.lock().unwrap_or_else(PoisonError::into_inner);
+    *cache.entry(weight).or_insert_with(|| match weight {
+        1..=2 => 5,
+        3..=10 => 9,
+        kilos => 9 + (kilos - 10),
+    })
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    if year % 100 == 0 {
+        LEAP_CENTURIES.binary_search(&year).is_ok()
+    } else {
+        year % 4 == 0
+    }
+}
+
+// === accept: functions made by a macro, `Option` ordering, own tests in the same file
+macro_rules! functions {
+    ($($(#[$meta:meta])* $name:ident($($arg:ident),+) -> $out:ty = $body:expr;)+) => {
+        $($(#[$meta])* pub fn $name($($arg: i32),+) -> $out { $body })+
+    };
+}
+
+functions! {
+    /// `None` is smaller than every `Some`, so this is never `None`.
+    larger(a, b) -> i32 = None.max(Some(a)).max(Some(b)).unwrap_or_default();
+    shipping(weight) -> i32 = weight.clamp(10, i32::MAX) - 1 - 4 * i32::from(weight < 3);
+    is_leap_year(year) -> bool = !(year % 4 != 0 || year % 100 == 0 && year % 400 != 0);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn examples() {
+        assert_eq!(larger(3, 3), 3);
+        assert_eq!(shipping(14), 13);
+        assert!([2024, 2000].into_iter().all(is_leap_year));
+        assert!(!is_leap_year(1900));
+    }
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
+}
+
+// === accept: `no_std`, a private module with re-exports, only remainders of remainders
+#![no_std]
+
+mod answers {
+    use core::hint::select_unpredictable;
+
+    pub fn larger(a: i32, b: i32) -> i32 {
+        select_unpredictable(b > a, b, a)
+    }
+
+    pub fn shipping(weight: i32) -> i32 {
+        let (small, normal) = (weight <= 2, weight <= 10);
+        match (small, normal) {
+            (true, _) => 5,
+            (false, true) => 9,
+            (false, false) => weight.strict_sub(1),
+        }
+    }
+
+    pub fn is_leap_year(year: i32) -> bool {
+        let in_cycle = year % 400;
+        in_cycle == 0 || in_cycle % 4 == 0 && ![100, 200, 300].contains(&in_cycle)
+    }
+}
+
+pub use answers::*;
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    let first = larger(a, b);
+    larger(first, c)
+}
+
+// === accept: sorts a list to find the larger one, counts the price up kilo by kilo
+pub fn shipping(weight: i32) -> i32 {
+    let mut cost = 5;
+    let mut kilo = 1;
+    while kilo <= weight {
+        if kilo == 3 {
+            cost = 9;
+        }
+        if kilo > 10 {
+            cost += 1;
+        }
+        kilo += 1;
+    }
+    return cost;
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    let mut result = false;
+    if year % 4 == 0 {
+        result = true;
+    }
+    if year % 100 == 0 {
+        result = false;
+    }
+    if year % 400 == 0 {
+        result = true;
+    }
+    return result;
+}
+
+// === accept: works on the year as four characters of text
+pub fn shipping(weight: i32) -> i32 {
+    let mut price: i32 = 0;
+    if weight <= 2 {
+        price = price + 5;
+    } else if weight <= 10 {
+        price = price + 9;
+    } else {
+        let extra_kilos = weight - 10;
+        price = price + 9 + extra_kilos;
+    }
+    price
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    let text: String = format!("{:04}", year);
+    let century: String = text[0..2].to_string();
+    let rest: String = text[2..4].to_string();
+    let century_number: i32 = century.parse::<i32>().unwrap();
+    let rest_number: i32 = rest.parse::<i32>().unwrap();
+    if rest == "00" {
+        century_number % 4 == 0
+    } else {
+        rest_number % 4 == 0
+    }
+}
+
+// === accept: calculates everything with f64, like a JavaScript number
+pub fn shipping(weight: i32) -> i32 {
+    let w: f64 = weight as f64;
+    let cost: f64 = if w <= 2.0 {
+        5.0
+    } else if w <= 10.0 {
+        9.0
+    } else {
+        9.0 + (w - 10.0) * 1.0
+    };
+    cost.round() as i32
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    let year = year as f64;
+    let by_4 = (year / 4.0).fract() == 0.0;
+    let by_100 = (year / 100.0).fract() == 0.0;
+    let by_400 = (year / 400.0).fract() == 0.0;
+    (by_4 == true && by_100 == false) || by_400 == true
+}
+
+// === accept: round brackets and semicolons everywhere, as in JavaScript
+pub fn shipping(weight: i32) -> i32 {
+    if (weight <= 2) {
+        return 5;
+    }
+    else if ((weight > 2) && (weight <= 10)) {
+        return 9;
+    }
+    else {
+        return (9 + (1 * (weight - 10)));
+    };
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    if (((year % 4) == 0) && (((year % 100) != 0) || ((year % 400) == 0))) {
+        return true;
+    } else {
+        return false;
+    };
+}
+
+// === accept: the functions call themselves
+pub fn shipping(weight: i32) -> i32 {
+    if weight == 1 {
+        return 5;
+    }
+    let one_less = shipping(weight - 1);
+    if weight == 3 {
+        one_less + 4
+    } else if weight > 10 {
+        one_less + 1
+    } else {
+        one_less
+    }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    // the calendar repeats after 400 years
+    if year > 400 {
+        return is_leap_year(year - 400);
+    }
+    if year == 400 {
+        return true;
+    }
+    year % 4 == 0 && year != 100 && year != 200 && year != 300
+}
+
+// === accept: builds a price table and a list of all leap years, then looks things up
+fn price_table() -> Vec<i32> {
+    let mut prices: Vec<i32> = vec![0]; // place 0 is not used
+    for kilo in 1..=1000 {
+        if kilo <= 2 {
+            prices.push(5);
+        } else if kilo <= 10 {
+            prices.push(9);
+        } else {
+            let previous = prices[prices.len() - 1];
+            prices.push(previous + 1);
+        }
+    }
+    prices
+}
+
+fn all_leap_years() -> Vec<i32> {
+    let mut years = vec![];
+    let mut y = 0;
+    while y < 10000 {
+        let whole_century = y % 100 == 0;
+        if !whole_century || y % 400 == 0 {
+            years.push(y);
+        }
+        y = y + 4;
+    }
+    years
+}
+
+pub fn shipping(weight: i32) -> i32 {
+    let table = price_table();
+    let index = weight as usize;
+    table[index]
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    let list = all_leap_years();
+    list.contains(&year)
+}
+
+// === accept: a struct with methods for each function, as with classes
+struct Pair {
+    first: i32,
+    second: i32,
+}
+
+impl Pair {
+    fn new(first: i32, second: i32) -> Pair {
+        Pair { first: first, second: second }
+    }
+
+    fn get_larger(&self) -> i32 {
+        if self.first > self.second { self.first } else { self.second }
+    }
+}
+
+struct Parcel {
+    weight: i32,
+    cost: i32,
+}
+
+impl Parcel {
+    fn new(weight: i32) -> Self {
+        let mut parcel = Parcel { weight: weight, cost: 0 };
+        parcel.calculate();
+        parcel
+    }
+
+    fn calculate(&mut self) {
+        self.cost = 9;
+        if self.weight <= 2 {
+            self.cost = 5;
+        }
+        if self.weight > 10 {
+            self.cost += self.weight - 10;
+        }
+    }
+}
+
+struct Year(i32);
+
+impl Year {
+    fn days(&self) -> i32 {
+        let mut days = 365;
+        if self.0 % 4 == 0 { days += 1; }
+        if self.0 % 100 == 0 { days -= 1; }
+        if self.0 % 400 == 0 { days += 1; }
+        days
+    }
+}
+
+pub fn shipping(weight: i32) -> i32 {
+    let parcel = Parcel::new(weight);
+    parcel.cost
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    Year(year).days() == 366
+}
+
+// === accept: small closures as in JavaScript, with the leap rules joined by ^
+pub fn shipping(weight: i32) -> i32 {
+    let is_light = |w: i32| w <= 2;
+    let is_heavy = |w: i32| w > 10;
+    let extra = |w: i32| w - 10;
+    match (is_light(weight), is_heavy(weight)) {
+        (true, _) => 5,
+        (false, false) => 9,
+        (false, true) => 9 + extra(weight),
+    }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    let can_be_divided_by = |d: i32| year % d == 0;
+    // every rule turns the one before it around
+    can_be_divided_by(4) ^ can_be_divided_by(100) ^ can_be_divided_by(400)
+}
+
+// === accept: the limit of ten kilos is written with <, which gives the same price
+pub fn shipping(weight: i32) -> i32 {
+    if weight < 3 {
+        5
+    } else if weight < 10 {
+        9
+    } else {
+        // 10 kilos also come here, but then nothing is added
+        9 + (weight - 10)
+    }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    if year % 4 != 0 {
+        return false;
+    }
+    if year % 100 != 0 {
+        return true;
+    }
+    if year % 400 != 0 {
+        return false;
+    }
+    true
+}
+
+// === accept: the price is put together as text and then parsed
+pub fn shipping(weight: i32) -> i32 {
+    let mut answer = String::from("9");
+    if weight <= 2 {
+        answer = "5".to_string();
+    }
+    if weight > 10 {
+        let number = weight - 10 + answer.parse::<i32>().unwrap();
+        answer = format!("{}", number);
+    }
+    let result: i32 = answer.trim().parse().expect("not a number");
+    result
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    let year_text = year.to_string();
+    let answer: &str;
+    if year_text.ends_with("00") {
+        answer = if year % 400 == 0 { "true" } else { "false" };
+    } else {
+        answer = if year % 4 == 0 { "true" } else { "false" };
+    }
+    answer.parse::<bool>().unwrap()
+}
+
+// === accept: counts how many of the three numbers divide the year
+pub fn shipping(weight: i32) -> i32 {
+    let kilos: Vec<i32> = (1..=weight).collect();
+    let above_ten: Vec<&i32> = kilos.iter().filter(|k| **k > 10).collect();
+    if kilos.len() <= 2 {
+        5
+    } else {
+        9 + above_ten.len() as i32
+    }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    let divisors = [4, 100, 400];
+    let how_many = divisors.iter().filter(|d| year % *d == 0).count();
+    // 0 = normal, 1 = leap, 2 = century, 3 = leap century
+    how_many == 1 || how_many == 3
+}
+
+// === accept: debug output, a main function and own tests are still in the file
+pub fn larger(a: i32, b: i32) -> i32 {
+    println!("larger got {} and {}", a, b);
+    let result = std::cmp::max(a, b);
+    println!("result: {result}");
+    result
+}
+
+pub fn shipping(weight: i32) -> i32 {
+    let cost = match weight {
+        1 | 2 => 5,
+        3..=10 => 9,
+        _ => 9 + weight - 10,
+    };
+    println!("{} kg -> {}", weight, cost);
+    cost
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    let remainders = (year % 4, year % 100, year % 400);
+    println!("{:?}", remainders);
+    match remainders {
+        (_, _, 0) => true,
+        (_, 0, _) => false,
+        (0, _, _) => true,
+        _ => false,
+    }
+}
+
+#[allow(dead_code)]
+fn main() {
+    println!("{}", larger(1, 2));
+    println!("{}", shipping(14));
+    println!("{}", is_leap_year(2024));
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn it_works() {
+        assert_eq!(larger(3, 3), 3);
+        assert_eq!(shipping(14), 13);
+        assert!(is_leap_year(2000));
+        assert!(!is_leap_year(1900));
+    }
+}
+
+pub fn largest(x: i32, y: i32, z: i32) -> i32 {
+    return larger(z, larger(x, y));
+}
+
+// === accept: shorter prices with max, and leap years with bits
+pub fn shipping(weight: i32) -> i32 {
+    // above 10 kilos: 9 + weight - 10 is just weight - 1
+    if weight <= 2 { 5 } else { (weight - 1).max(9) }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    // a century can be divided by 400 if it can be divided by 16
+    year & 3 == 0 && (year % 25 != 0 || year & 15 == 0)
+}
+
+// === accept: checks with whole division whether something is left over
+pub fn shipping(weight: i32) -> i32 {
+    let mut remaining = weight;
+    let mut total = 5;
+    if remaining > 2 {
+        total += 4;
+    }
+    while remaining > 10 {
+        total += 1;
+        remaining -= 1;
+    }
+    total
+}
+
+fn divides(year: i32, by: i32) -> bool {
+    let whole = year / by;
+    let back = whole * by;
+    back == year
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    if divides(year, 100) {
+        divides(year, 400)
+    } else {
+        divides(year, 4)
+    }
+}
+
+// === accept: Option and unsigned numbers, with subtraction that stops at zero
+pub fn shipping(weight: i32) -> i32 {
+    let kilos: u32 = weight.try_into().unwrap();
+    let above_ten: u32 = kilos.saturating_sub(10);
+    let base: u32 = if (1..=2).contains(&kilos) { 5 } else { 9 };
+    i32::try_from(base + above_ten).unwrap()
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    let year = year as u32;
+    let normal_leap = year.is_multiple_of(4) && !year.is_multiple_of(100);
+    let special_leap = year.is_multiple_of(400);
+    normal_leap | special_leap
+}
+
+// === accept: the difference between the leap days up to this year and the last one
+fn leap_days_until(year: i32) -> i32 {
+    year / 4 - year / 100 + year / 400
+}
+
+pub fn shipping(weight: i32) -> i32 {
+    let prices = vec![(2, 5), (10, 9)];
+    for (limit, price) in &prices {
+        if weight <= *limit {
+            return *price;
+        }
+    }
+    let (last_limit, last_price) = prices[prices.len() - 1];
+    last_price + (weight - last_limit)
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    let days = 365 + leap_days_until(year) - leap_days_until(year - 1);
+    if days == 366 { true } else { false }
+}
+
+// === accept: std max, a match on ranges, one bool expression
+use std::cmp::max;
+
+pub fn shipping(weight: i32) -> i32 {
+    match weight {
+        ..=2 => 5,
+        3..=10 => 9,
+        _ => 9 + (weight - 10),
+    }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+// === accept: 10 kilos fall in the last case, which gives 9 + 0
+pub fn shipping(weight: i32) -> i32 {
+    if weight < 3 {
+        5
+    } else if weight < 10 {
+        9
+    } else {
+        9 + weight - 10
+    }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    if year % 100 == 0 {
+        year % 400 == 0
+    } else {
+        year % 4 == 0
+    }
+}
+
+// === accept: price is weight - 1 from 10 kilos on, heaviest case first
+pub fn shipping(weight: i32) -> i32 {
+    if weight >= 10 {
+        return weight - 1;
+    }
+    if weight > 2 {
+        return 9;
+    }
+    5
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    if year % 400 == 0 {
+        return true;
+    }
+    if year % 100 == 0 {
+        return false;
+    }
+    if year % 4 == 0 {
+        return true;
+    }
+    false
+}
+
+// === accept: sorts two numbers, adds the extra kilos in a loop
+pub fn shipping(weight: i32) -> i32 {
+    let mut price = 5;
+    if weight > 2 {
+        price += 4;
+    }
+    let mut kilo = 11;
+    while kilo <= weight {
+        price += 1;
+        kilo += 1;
+    }
+    price
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    let mut leap = false;
+    if year % 4 == 0 {
+        leap = true;
+    }
+    if year % 100 == 0 {
+        leap = false;
+    }
+    if year % 400 == 0 {
+        leap = true;
+    }
+    leap
+}
+
+// === accept: recursion, one kilo and 400 years at a time
+pub fn shipping(weight: i32) -> i32 {
+    match weight {
+        1 | 2 => 5,
+        3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 => 9,
+        more => shipping(more - 1) + 1,
+    }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    if year > 400 {
+        is_leap_year(year - 400)
+    } else {
+        year == 400 || year % 4 == 0 && year % 100 != 0
+    }
+}
+
+// === accept: everything on one line, almost no spaces
+pub fn larger(a:i32,b:i32)->i32{if a>b{a}else{b}}pub fn shipping(weight:i32)->i32{if weight<=2{5}else if weight<=10{9}else{weight-1}}pub fn is_leap_year(year:i32)->bool{year%4==0&&year%100!=0||year%400==0}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(a, larger(b, c))
+}
+
+// === accept: no if at all, bools become numbers, bit masks
+pub fn shipping(weight: i32) -> i32 {
+    5 + 4 * i32::from(weight > 2) + (weight - 10).max(0)
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    (year & 3 == 0) & ((year % 25 != 0) | (year & 15 == 0))
+}
+
+// === accept: looks at the year as text
+pub fn shipping(weight: i32) -> i32 {
+    let extra = if weight > 10 { weight - 10 } else { 0 };
+    let base = if weight <= 2 { 5 } else { 9 };
+    base + extra
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    let text = year.to_string();
+    if text.ends_with("00") {
+        // 1900 becomes "19", 100 becomes "1"
+        let century: i32 = text[..text.len() - 2].parse().unwrap();
+        century % 4 == 0
+    } else {
+        year % 4 == 0
+    }
+}
+
+// === accept: counts the leap days before and after the year
+fn leap_days_until(year: i32) -> i32 {
+    year / 4 - year / 100 + year / 400
+}
+
+pub fn shipping(weight: i32) -> i32 {
+    let mut price = 0;
+    for kilo in 1..=weight {
+        price += match kilo {
+            1 => 5,
+            3 => 4,
+            k if k > 10 => 1,
+            _ => 0,
+        };
+    }
+    price
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    leap_days_until(year) - leap_days_until(year - 1) == 1
+}
+
+// === accept: panics for weights and years that are never given
+pub fn shipping(weight: i32) -> i32 {
+    assert!(weight >= 1 && weight <= 1000, "a parcel weighs 1 to 1000 kilos");
+    match weight {
+        1..=2 => 5,
+        3..=10 => 9,
+        11..=1000 => weight - 1,
+        _ => unreachable!(),
+    }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    if !(1..=9999).contains(&year) {
+        panic!("year {year} is out of range");
+    }
+    matches!((year % 4, year % 100, year % 400), (0, 1.., _) | (_, _, 0))
+}
+
+// === accept: tables that are made at compile time
+const PRICES: [i32; 1001] = {
+    let mut table = [0; 1001];
+    let mut kilo = 1;
+    while kilo <= 1000 {
+        table[kilo] = if kilo <= 2 { 5 } else if kilo <= 10 { 9 } else { kilo as i32 - 1 };
+        kilo += 1;
+    }
+    table
+};
+
+static LEAP: [bool; 400] = {
+    let mut table = [false; 400];
+    let mut year = 0;
+    while year < 400 {
+        table[year] = year % 4 == 0;
+        year += 1;
+    }
+    table[100] = false;
+    table[200] = false;
+    table[300] = false;
+    table
+};
+
+pub fn shipping(weight: i32) -> i32 {
+    PRICES[weight as usize]
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    LEAP[year as usize % 400]
+}
+
+// === accept: an enum, a struct and a trait do the work
+enum Parcel {
+    Small,
+    Medium,
+    Large { extra: i32 },
+}
+
+impl From<i32> for Parcel {
+    fn from(weight: i32) -> Self {
+        match weight {
+            w if w <= 2 => Parcel::Small,
+            w if w <= 10 => Parcel::Medium,
+            w => Parcel::Large { extra: w - 10 },
+        }
+    }
+}
+
+struct Year(i32);
+
+trait Leap {
+    fn divides(&self, by: i32) -> bool;
+    fn has_366_days(&self) -> bool {
+        self.divides(400) || (self.divides(4) && !self.divides(100))
+    }
+}
+
+impl Leap for Year {
+    fn divides(&self, by: i32) -> bool {
+        self.0 % by == 0
+    }
+}
+
+pub fn shipping(weight: i32) -> i32 {
+    match Parcel::from(weight) {
+        Parcel::Small => 5,
+        Parcel::Medium => 9,
+        Parcel::Large { extra } => 9 + extra,
+    }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    Year(year).has_366_days()
+}
+
+// === accept: the words todo!() in a comment, prints, a main and own tests
+//! My solution.
+// The start had todo!() here three times.
+
+/// todo!() is gone
+pub fn larger(a: i32, b: i32) -> i32 {
+    println!("larger: {a} and {b}");
+    if a > b {
+        a
+    } else {
+        b
+    }
+}
+
+pub fn shipping(weight: i32) -> i32 {
+    /* todo!() */
+    let price;
+    if weight <= 2 {
+        price = 5;
+    } else if weight <= 10 {
+        price = 9;
+    } else {
+        price = 9 + (weight - 10) * 1;
+    }
+    println!("{weight} kilos cost {price}");
+    price
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    if year % 4 != 0 { false }
+    else if year % 100 != 0 { true }
+    else if year % 400 != 0 { false }
+    else { true }
+}
+
+fn main() {
+    println!("{}", larger(1, 2));
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn works() {
+        assert_eq!(larger(1, 2), 2);
+        assert_eq!(shipping(14), 13);
+        assert!(is_leap_year(2024));
+    }
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(a, larger(b, c))
+}
+
+// === accept: iterators and closures instead of conditions
+pub fn shipping(weight: i32) -> i32 {
+    let above = |limit: i32| (limit..weight).count() as i32;
+    let base = [(2, 5), (i32::MAX, 9)]
+        .iter()
+        .find(|(limit, _)| weight <= *limit)
+        .map(|&(_, price)| price)
+        .unwrap();
+    base + above(10)
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    [4, 100, 400].iter().filter(|&&n| year % n == 0).count() % 2 == 1
+}
+
+// === accept: adds up the days of the twelve months
+pub fn shipping(weight: i32) -> i32 {
+    let steps = [(1, 5), (3, 9)];
+    let mut price = 0;
+    for (from, cost) in steps {
+        if weight >= from {
+            price = cost;
+        }
+    }
+    price + weight.saturating_sub(10).clamp(0, 990)
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    let february = if year % 400 == 0 {
+        29
+    } else if year % 100 == 0 {
+        28
+    } else if year % 4 == 0 {
+        29
+    } else {
+        28
+    };
+    let months = [31, february, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    months.iter().sum::<i32>() == 366
+}
+
+// === accept: the functions live in private modules and are re-exported
+#![allow(dead_code)]
+
+mod numbers {
+    pub fn larger(a: i32, b: i32) -> i32 {
+        i32::max(a, b)
+    }
+    pub(super) fn divides(small: i32, big: i32) -> bool {
+        big / small * small == big
+    }
+}
+
+mod post {
+    const SMALL: i32 = 5;
+    const MEDIUM: i32 = 9;
+
+    pub fn shipping(weight: i32) -> i32 {
+        if weight <= 2 { SMALL } else { MEDIUM.max(weight - 1) }
+    }
+}
+
+pub use numbers::larger;
+pub use post::shipping;
+
+pub fn is_leap_year(year: i32) -> bool {
+    use numbers::divides;
+    divides(4, year) && !divides(100, year) || divides(400, year)
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    let mut result = a;
+    if b > result {
+        result = b;
+    }
+    if c > result {
+        result = c;
+    }
+    result
+}
+
+// === accept: other parameter names, mut parameters, const fn, only return statements
+pub const fn shipping(mut kilos: i32) -> i32 {
+    let mut price = if kilos <= 2 { 5 } else { 9 };
+    while kilos > 10 {
+        kilos -= 1;
+        price += 1;
+    }
+    return price;
+}
+
+pub const fn is_leap_year(mut y: i32) -> bool {
+    if y % 100 == 0 {
+        y /= 100;
+    }
+    return y % 4 == 0;
+}
+
+// === accept: works with unsigned numbers and is_multiple_of inside
+pub fn shipping(weight: i32) -> i32 {
+    let weight = weight as u16;
+    let price: u16 = if weight <= 2 { 5 } else { 9 + weight.saturating_sub(10) };
+    price.into()
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    let year = year.unsigned_abs();
+    match year {
+        y if y.is_multiple_of(400) => true,
+        y if y.is_multiple_of(100) => false,
+        y => y.is_multiple_of(4),
+    }
+}
+
+// === accept: by a tester: larger twice, nested
+pub fn shipping(weight: i32) -> i32 { if weight <= 2 { 5 } else if weight <= 10 { 9 } else { weight - 1 } }
+pub fn is_leap_year(year: i32) -> bool { year % 4 == 0 && (year % 100 != 0 || year % 400 == 0) }
+
+// === accept: by a tester: std::cmp::max
+pub fn shipping(weight: i32) -> i32 { if weight <= 2 { 5 } else if weight <= 10 { 9 } else { weight - 1 } }
+pub fn is_leap_year(year: i32) -> bool { year % 4 == 0 && (year % 100 != 0 || year % 400 == 0) }
+use std::cmp::max;
+
+// === reject: one function still missing
+pub fn shipping(weight: i32) -> i32 {
+    if weight <= 2 {
+        5
+    } else if weight <= 10 {
+        9
+    } else {
+        9 + weight - 10
+    }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    todo!()
+}
+
+// === reject: the limit at 10 is off by one
+pub fn shipping(weight: i32) -> i32 {
+    if weight <= 2 {
+        5
+    } else if weight <= 11 {
+        9
+    } else {
+        9 + weight - 10
+    }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+// === reject: the limit at 2 is off by one
+pub fn shipping(weight: i32) -> i32 {
+    if weight < 2 {
+        5
+    } else if weight <= 10 {
+        9
+    } else {
+        9 + weight - 10
+    }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+// === reject: every kilo above 2 costs extra
+pub fn shipping(weight: i32) -> i32 {
+    if weight <= 2 { 5 } else { 9 + weight - 3 }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+// === reject: above 10 kilos there is one extra fee
+pub fn shipping(weight: i32) -> i32 {
+    if weight <= 2 {
+        5
+    } else if weight <= 10 {
+        9
+    } else {
+        10
+    }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+// === reject: the wide case comes first
+pub fn shipping(weight: i32) -> i32 {
+    if weight <= 10 {
+        9
+    } else if weight <= 2 {
+        5
+    } else {
+        9 + weight - 10
+    }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+// === reject: and and or mixed up
+pub fn shipping(weight: i32) -> i32 {
+    if weight <= 2 {
+        5
+    } else if weight <= 10 {
+        9
+    } else {
+        9 + weight - 10
+    }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    year % 4 == 0 && year % 100 != 0 && year % 400 == 0
+}
+
+// === reject: every century is a leap year
+pub fn shipping(weight: i32) -> i32 {
+    if weight <= 2 {
+        5
+    } else if weight <= 10 {
+        9
+    } else {
+        9 + weight - 10
+    }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    year % 4 == 0 || year % 100 == 0
+}
+
+// === reject: the answer is the wrong way round
+pub fn shipping(weight: i32) -> i32 {
+    if weight <= 2 {
+        5
+    } else if weight <= 10 {
+        9
+    } else {
+        9 + weight - 10
+    }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    !(year % 4 == 0 && (year % 100 != 0 || year % 400 == 0))
+}
+
+// === reject: a wrong type for the weight
+pub fn shipping(weight: f64) -> f64 {
+    if weight <= 2.0 { 5.0 } else { 9.0 }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+// === reject: only the examples from the task
+pub fn shipping(weight: i32) -> i32 {
+    if weight == 14 { 13 } else { 5 }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+// === reject: `binary_search` on the limits, so exactly 2 kilos cost 9
+pub fn shipping(weight: i32) -> i32 {
+    const LIMITS: [i32; 2] = [2, 10];
+    // index of the first limit that is above the weight
+    let tier = match LIMITS.binary_search(&weight) {
+        Ok(found) => found + 1,
+        Err(insert_at) => insert_at,
+    };
+    [5, 9, weight - 1][tier]
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+// === reject: `%` instead of `-` for the kilos above 10, right up to 19 kilos
+pub fn shipping(weight: i32) -> i32 {
+    match weight {
+        ..=2 => 5,
+        3..=10 => 9,
+        _ => 9 + weight % 10,
+    }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    year % 400 == 0 || (year % 4 == 0 && year % 100 != 0)
+}
+
+// === reject: the extra kilos go through a `u8`, so they start again at 256
+pub fn shipping(weight: i32) -> i32 {
+    let base = if weight <= 2 { 5 } else { 9 };
+    let extra = (weight - 10).max(0) as u8;
+    base + i32::from(extra)
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+// === reject: `OnceLock` keeps the first price for every later parcel
+use std::sync::OnceLock;
+
+pub fn shipping(weight: i32) -> i32 {
+    static PRICE: OnceLock<i32> = OnceLock::new();
+    *PRICE.get_or_init(|| match weight {
+        ..=2 => 5,
+        3..=10 => 9,
+        _ => weight - 1,
+    })
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+// === reject: an atomic price that is not set back, so only the first heavy parcel is right
+use std::sync::atomic::{AtomicI32, Ordering};
+
+static PRICE: AtomicI32 = AtomicI32::new(9);
+
+pub fn shipping(weight: i32) -> i32 {
+    if weight <= 2 {
+        return 5;
+    }
+    if weight <= 10 {
+        return 9;
+    }
+    for _ in 10..weight {
+        PRICE.fetch_add(1, Ordering::Relaxed);
+    }
+    PRICE.load(Ordering::Relaxed)
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+// === reject: 5 for the first 2 kilos is forgotten as soon as the 10 kilo test comes first
+pub fn shipping(weight: i32) -> i32 {
+    if weight <= 10 {
+        9
+    } else if weight <= 2 {
+        5
+    } else {
+        9 + (weight - 10)
+    }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+// === reject: the rule for 400 is missing, 2000 is not a leap year
+pub fn shipping(weight: i32) -> i32 {
+    if weight <= 2 {
+        5
+    } else {
+        9 + (weight - 10).max(0)
+    }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    let year = year.unsigned_abs();
+    year.is_multiple_of(4) && !year.is_multiple_of(100)
+}
+
+// === reject: all three examples are right, but every century since 2000 is a leap year
+pub fn shipping(weight: i32) -> i32 {
+    if weight <= 2 {
+        5
+    } else {
+        9 + (weight - 10).max(0)
+    }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    match (year % 4, year % 100) {
+        (0, 0) => year >= 2000,
+        (0, _) => true,
+        _ => false,
+    }
+}
+
+// === reject: knows too much history, and uses the old calendar before 1583
+pub fn shipping(weight: i32) -> i32 {
+    if weight <= 2 {
+        5
+    } else {
+        9 + (weight - 10).max(0)
+    }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    const GREGORIAN_SINCE: i32 = 1583;
+    if year < GREGORIAN_SINCE {
+        return year % 4 == 0;
+    }
+    year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+// === reject: `find` meets 4 before 100 and 400, so 1900 is a leap year
+pub fn shipping(weight: i32) -> i32 {
+    match weight {
+        ..=2 => 5,
+        3..=10 => 9,
+        _ => weight - 1,
+    }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    [(4, true), (100, false), (400, true)]
+        .into_iter()
+        .find(|&(n, _)| year % n == 0)
+        .is_some_and(|(_, leap)| leap)
+}
+
+// === reject: `!year` flips the bits instead of saying "not divisible", does compile
+pub fn shipping(weight: i32) -> i32 {
+    match weight {
+        ..=2 => 5,
+        3..=10 => 9,
+        _ => weight - 1,
+    }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    year % 4 == 0 && !year % 100 == 0 || year % 400 == 0
+}
+
+// === reject: does not compile, the match has no arm for 0 and below
+pub fn shipping(weight: i32) -> i32 {
+    match weight {
+        1..=2 => 5,
+        3..=10 => 9,
+        11.. => weight - 1,
+    }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+// === reject: does not compile, `is_multiple_of` exists only for unsigned numbers
+pub fn shipping(weight: i32) -> i32 {
+    match weight {
+        ..=2 => 5,
+        3..=10 => 9,
+        _ => weight - 1,
+    }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    year.is_multiple_of(4) && (!year.is_multiple_of(100) || year.is_multiple_of(400))
+}
+
+// === reject: two kilos already cost 9
+pub fn shipping(weight: i32) -> i32 {
+    let mut cost = 9;
+    if weight < 2 {
+        cost = 5;
+    } else if weight > 10 {
+        cost = cost + (weight - 10);
+    }
+    cost
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    let mut leap = year % 4 == 0;
+    if year % 100 == 0 {
+        leap = year % 400 == 0;
+    }
+    leap
+}
+
+// === reject: the second if overwrites the price of the light parcels
+pub fn shipping(weight: i32) -> i32 {
+    let mut cost = 0;
+    if weight <= 2 {
+        cost = 5;
+    }
+    if weight <= 10 {
+        cost = 9;
+    }
+    if weight > 10 {
+        cost = 9 + (weight - 10);
+    }
+    cost
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    if year % 400 == 0 { return true; }
+    if year % 100 == 0 { return false; }
+    if year % 4 == 0 { return true; }
+    false
+}
+
+// === reject: the loop over the extra kilos begins at 10 and adds one too many
+pub fn shipping(weight: i32) -> i32 {
+    if weight <= 2 {
+        return 5;
+    }
+    let mut cost = 9;
+    if weight > 10 {
+        for _kilo in 10..=weight {
+            cost += 1;
+        }
+    }
+    cost
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    let is_century = year.to_string().ends_with("00");
+    if is_century { year % 400 == 0 } else { year % 4 == 0 }
+}
+
+// === reject: the weight is squeezed into a u8, wrong from 256 kilos
+pub fn shipping(weight: i32) -> i32 {
+    // a parcel is never very heavy
+    let kilos = weight as u8;
+    if kilos <= 2 {
+        5
+    } else if kilos <= 10 {
+        9
+    } else {
+        let extra = kilos - 10;
+        9 + extra as i32
+    }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    let rest_4 = year % 4;
+    let rest_100 = year % 100;
+    let rest_400 = year % 400;
+    if rest_400 == 0 {
+        return true;
+    }
+    rest_4 == 0 && rest_100 != 0
+}
+
+// === reject: the price table ends at 999 kilos
+pub fn shipping(weight: i32) -> i32 {
+    let mut prices = vec![0, 5, 5, 9, 9, 9, 9, 9, 9, 9, 9];
+    for kilo in 11..1000 {
+        prices.push(9 + kilo - 10);
+    }
+    prices[weight as usize]
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    let divisible = |by: i32| -> bool { year % by == 0 };
+    (divisible(4) && !divisible(100)) || divisible(400)
+}
+
+// === reject: every parcel above ten kilos costs 13, as in the example
+pub fn shipping(weight: i32) -> i32 {
+    let result: i32;
+    if weight <= 2 {
+        result = 5;
+    } else if weight <= 10 {
+        result = 9;
+    } else {
+        result = 13;
+    }
+    result
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    !(year % 4 != 0 || (year % 100 == 0 && year % 400 != 0))
+}
+
+// === reject: the rule for 400 comes too late, 2000 is not a leap year
+pub fn shipping(weight: i32) -> i32 {
+    let small = weight <= 2;
+    let medium = weight > 2 && weight <= 10;
+    if small {
+        5
+    } else if medium {
+        9
+    } else {
+        weight - 10 + 9
+    }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    if year % 100 == 0 {
+        return false;
+    } else if year % 400 == 0 {
+        return true;
+    } else if year % 4 == 0 {
+        return true;
+    }
+    return false;
+}
+
+// === reject: cuts the year at a fixed place, breaks for years below 1000
+pub fn shipping(weight: i32) -> i32 {
+    if weight > 10 {
+        9 + (weight - 10)
+    } else if weight > 2 {
+        9
+    } else {
+        5
+    }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    let text = year.to_string();
+    let first_half = &text[0..2];
+    let second_half = &text[2..4];
+    if second_half == "00" {
+        first_half.parse::<i32>().unwrap() % 4 == 0
+    } else {
+        second_half.parse::<i32>().unwrap() % 4 == 0
+    }
+}
+
+// === reject: a fixed list of centuries without a leap day, 1000 and 2500 are missing
+pub fn shipping(weight: i32) -> i32 {
+    let mut cost: i32 = 5;
+    if weight > 2 { cost += 4; }
+    if weight > 10 { cost += weight - 10; }
+    cost
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    let not_leap = [1700, 1800, 1900, 2100, 2200, 2300];
+    if not_leap.contains(&year) {
+        return false;
+    }
+    year % 4 == 0
+}
+
+// === reject: uses the remainder itself as true or false, does not compile
+pub fn shipping(weight: i32) -> i32 {
+    if weight <= 2 {
+        5
+    } else if weight <= 10 {
+        9
+    } else {
+        let extra = weight - 10;
+        9 + extra
+    }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    if !(year % 400) {
+        return true;
+    }
+    if !(year % 100) {
+        return false;
+    }
+    !(year % 4)
+}
+
+// === reject: 3 kilos still cost 5
+pub fn shipping(weight: i32) -> i32 {
+    match weight {
+        1..=3 => 5,
+        4..=10 => 9,
+        _ => 9 + weight - 10,
+    }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    year % 400 == 0 || (year % 4 == 0 && year % 100 != 0)
+}
+
+// === reject: the extra kilos go through a u8, wrong from 266 kilos
+pub fn shipping(weight: i32) -> i32 {
+    if weight <= 2 {
+        5
+    } else if weight <= 10 {
+        9
+    } else {
+        let extra = (weight - 10) as u8;
+        9 + extra as i32
+    }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    if year % 100 == 0 { year % 400 == 0 } else { year % 4 == 0 }
+}
+
+// === reject: 1000 kilos fall out of the range, only that weight is wrong
+pub fn shipping(weight: i32) -> i32 {
+    match weight {
+        1..=2 => 5,
+        3..=10 => 9,
+        11..1000 => 9 + weight - 10,
+        _ => 0,
+    }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+// === reject: every parcel above 10 kilos costs 13, as in the example
+pub fn shipping(weight: i32) -> i32 {
+    if weight <= 2 {
+        5
+    } else if weight <= 10 {
+        9
+    } else {
+        13
+    }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+// === reject: the loop counts kilo 10 too, so heavy parcels cost 1 too much
+pub fn shipping(weight: i32) -> i32 {
+    if weight <= 2 {
+        return 5;
+    }
+    let mut price = 9;
+    if weight > 10 {
+        for _ in 10..=weight {
+            price += 1;
+        }
+    }
+    price
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+// === reject: forgets the rule for 400
+pub fn shipping(weight: i32) -> i32 {
+    if weight <= 2 { 5 } else if weight <= 10 { 9 } else { weight - 1 }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    year % 4 == 0 && year % 100 != 0
+}
+
+// === reject: 1000 instead of 400, right for 1900 and 2000 but not for 1600
+pub fn shipping(weight: i32) -> i32 {
+    if weight <= 2 { 5 } else if weight <= 10 { 9 } else { weight - 1 }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    if year % 1000 == 0 {
+        true
+    } else if year % 100 == 0 {
+        false
+    } else {
+        year % 4 == 0
+    }
+}
+
+// === reject: 200 instead of 400, right for 1900, 2000 and 2100 but not for 1800
+pub fn shipping(weight: i32) -> i32 {
+    if weight <= 2 { 5 } else if weight <= 10 { 9 } else { 9 + weight - 10 }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    year % 4 == 0 && (year % 100 != 0 || year % 200 == 0)
+}
+
+// === reject: an extra rule for 4000 that the text does not have
+pub fn shipping(weight: i32) -> i32 {
+    if weight <= 2 { 5 } else if weight <= 10 { 9 } else { weight - 1 }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    // I read that every 4000 years one leap day is left out
+    if year % 4000 == 0 {
+        return false;
+    }
+    year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+// === reject: before 1582 every fourth year, so 1500 is wrong
+pub fn shipping(weight: i32) -> i32 {
+    if weight <= 2 { 5 } else if weight <= 10 { 9 } else { weight - 1 }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    if year < 1582 {
+        // the old calendar
+        year % 4 == 0
+    } else {
+        year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+    }
+}
+
+// === reject: only the centuries near today are written down
+pub fn shipping(weight: i32) -> i32 {
+    if weight <= 2 { 5 } else if weight <= 10 { 9 } else { weight - 1 }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    match year {
+        1700 | 1800 | 1900 | 2100 | 2200 | 2300 => false,
+        _ => year % 4 == 0,
+    }
+}
+
+// === reject: cuts the year into two halves of text, panics for years below 1000
+pub fn shipping(weight: i32) -> i32 {
+    if weight <= 2 { 5 } else if weight <= 10 { 9 } else { weight - 1 }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    let text = year.to_string();
+    let century: i32 = text[0..2].parse().unwrap();
+    let rest: i32 = text[2..4].parse().unwrap();
+    if rest == 0 { century % 4 == 0 } else { rest % 4 == 0 }
+}
+
+// === reject: does not compile, the remainder is no bool
+pub fn shipping(weight: i32) -> i32 {
+    if weight <= 2 { 5 } else if weight <= 10 { 9 } else { weight - 1 }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    if year % 100 == 0 { year % 400 } else { year % 4 }
+}
+
+// === accept: an earlier solution, solution-return.rs
+pub fn shipping(weight: i32) -> i32 {
+    if weight <= 2 {
+        return 5;
+    }
+    if weight <= 10 {
+        return 9;
+    }
+    9 + (weight - 10)
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    if year % 400 == 0 {
+        return true;
+    }
+    if year % 100 == 0 {
+        return false;
+    }
+    year % 4 == 0
+}

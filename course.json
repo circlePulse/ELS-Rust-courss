@@ -36,22 +36,22 @@
           "blocks": [
             {
               "type": "prose",
-              "text": "You already write programs, so this course does not explain what a variable or a loop is for. It spends its time on what is different in Rust, and most of that is about memory.\n\nAlmost every page lets you run code. That code goes through the real Rust compiler on this computer, so the compiler has to be here first.\n\nRust comes with several tools. These three matter now:\n\n- **`rustup`** installs Rust and keeps it up to date.\n- **`rustc`** is the compiler. It turns your code into a program.\n- **`cargo`** is the one you will use every day. It creates projects, calls `rustc` for you, runs your programs and tests, and fetches libraries."
+              "text": "You already write programs, so this course doesn't explain what a variable or a loop is for. It covers what is different in Rust, and most of that is about memory.\n\nAlmost every page lets you run code. The app compiles it with the real Rust compiler on this computer, so you need to install Rust first. It comes with these tools:\n\n- **`rustup`** installs Rust and keeps it up to date.\n- **`rustc`** is the compiler. It turns your code into a program.\n- **`cargo`** creates projects, calls `rustc` for you, runs your programs and tests, and downloads libraries. This is the one you will use every day."
             },
             {
               "type": "prose",
-              "text": "### See what you have\n\nOpen **Setup and checks** at the top of this page. If it says **Ready** three times, Rust is installed and works, and you can go on to the question below.\n\nIf something is missing, open Terminal and do this:\n\n1. Run `xcode-select --install`. On a Mac, Rust needs Apple's command line tools for the last step of building a program. If it says they are already installed, that is fine.\n2. Install Rust with the command from [rust-lang.org](https://rust-lang.org/tools/install), and accept the standard installation:\n\n   ```sh\n   curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh\n   ```\n\n3. Open a new Terminal window, so that it finds the new tools, and run `cargo --version`. It should answer with a version number.\n4. Restart this app and look at **Setup and checks** again."
+              "text": "### Check your installation\n\nOpen **Setup and checks** at the top of this page. If it says **Ready** three times, Rust is installed and works. You can skip the steps below.\n\nIf something is missing, open Terminal and do this:\n\n1. Run `xcode-select --install`. On a Mac, Rust needs Apple's command line tools to finish building a program. If it says that they are already installed, that is fine.\n2. Install Rust with the command from [rust-lang.org](https://rust-lang.org/tools/install), and accept the standard installation:\n\n   ```sh\n   curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh\n   ```\n\n3. Open a new Terminal window, so that it finds the new tools, and run `cargo --version`. It should print a version number.\n4. Restart this app and look at **Setup and checks** again."
             },
             {
               "type": "callout",
               "tone": "note",
-              "text": "A new version of Rust comes out every six weeks. `rustup update` gets it. Code that worked with an older version keeps working, apart from rare exceptions."
+              "text": "A new version of Rust comes out every six weeks. To get it, run `rustup update`. Code that worked with an older version keeps working, apart from rare exceptions."
             },
             {
               "type": "check",
               "question": {
                 "id": "which-tool",
-                "ask": "You read that a new version of Rust is out. Which tool gets it for you?",
+                "ask": "A new version of Rust is out. Which tool installs it?",
                 "options": [
                   {
                     "text": "`rustup`",
@@ -60,7 +60,7 @@
                   },
                   {
                     "text": "`cargo`",
-                    "why": "Cargo looks after your projects and the libraries they use, not after Rust itself."
+                    "why": "Cargo manages your projects and the libraries they use, not Rust itself."
                   },
                   {
                     "text": "`rustc`",
@@ -98,11 +98,11 @@
             },
             {
               "type": "prose",
-              "text": "- `fn` starts a function, and the program begins in the function called `main`.\n- Curly brackets hold what belongs together. The spaces at the start of a line are only for the reader.\n- `println!` prints a line of text. Text goes between double quotes. There is also `print!`, which does not start a new line afterwards. Inside a text, `\\n` starts a new line.\n- A semicolon ends a statement.\n\nThe `!` says that `println!` is a **macro**: code that writes other code while your program is being compiled. A later module, Macros, explains how. Until then, use it like a function and remember to write the `!`."
+              "text": "- `fn` defines a function. The program starts in the function called `main`.\n- The braces, `{` and `}`, mark the start and the end of the function's body. Indentation has no meaning for the compiler.\n- `println!` prints a string and then starts a new line. `print!` does the same without starting a new line.\n- Strings go between double quotes. Inside a string, `\\n` is a **newline**: what follows it is printed on the next line.\n- A semicolon ends a statement.\n\nThe `!` means that `println!` is a **macro** and not a function. A macro generates code while your program is being compiled. For now, use it like a function and remember the `!`."
             },
             {
               "type": "prose",
-              "text": "`let` creates a variable. To print it, write its name between curly brackets inside the text."
+              "text": "### Variables\n\n`let` creates a variable. To print it, write its name between braces inside the string:"
             },
             {
               "type": "code",
@@ -117,12 +117,12 @@
             },
             {
               "type": "prose",
-              "text": "Only a name can go between the brackets. For anything longer, such as `ships * 2`, leave the brackets empty and put it after the text. If there are several empty brackets, they are filled in order.\n\nNow make the program yours. Change the harbour and the number, add a line, and press **Run** again. You cannot break anything, and **Reset** brings the original back."
+              "text": "Only a name can go between the braces. For any other expression, such as `ships * 2`, leave the braces empty and write the expression after the string. If there are several empty pairs of braces, they are filled in order.\n\nChange the harbour and the number, add a line, and press **Run** again. You can't break anything, and **Reset** brings the original back."
             },
             {
               "type": "callout",
               "tone": "contrast",
-              "text": "You did not have to say that `ships` is a number and `harbour` a text. Rust works that out from the values. It looks like a language without types, but each variable has exactly one type, and that is settled before the program runs."
+              "text": "You did not have to write that `ships` is an integer and `harbour` a string. Rust **infers** the types from the values. Every variable still has exactly one type, and it is fixed before the program runs."
             },
             {
               "type": "check",
@@ -133,19 +133,19 @@
                   {
                     "text": "`3 + 3 = 6`",
                     "correct": true,
-                    "why": "`{a}` is replaced by the value of `a`. The empty brackets get what comes after the text, which is `a + a`."
+                    "why": "`{a}` is replaced by the value of `a`. The empty braces are filled with the expression after the string, `a + a`."
                   },
                   {
                     "text": "`6 = 6`",
-                    "why": "The `+` stands inside the text, between two pairs of brackets, so it is printed as it is."
+                    "why": "The `+` is part of the string and not between braces, so it is printed as it is."
                   },
                   {
                     "text": "`{a} + {a} = 6`",
-                    "why": "`println!` fills in every name between curly brackets, not only the empty ones."
+                    "why": "`println!` fills in every name between braces, not only the empty ones."
                   },
                   {
                     "text": "`3 + 3 = {}`",
-                    "why": "The empty brackets are filled with the value after the text."
+                    "why": "The empty braces are filled with the value after the string."
                   }
                 ]
               }
@@ -155,7 +155,7 @@
         {
           "id": "checked-first",
           "type": "lesson",
-          "title": "Checked before it runs",
+          "title": "Compiling and running",
           "concepts": [
             "compile-first",
             "main"
@@ -163,7 +163,7 @@
           "blocks": [
             {
               "type": "prose",
-              "text": "Many high-level languages work through a program line by line while it runs. A misspelled name in the last line only shows up when the program gets there.\n\nRust works in two steps. First the compiler reads the **whole** program, checks it, and translates it into instructions that your processor can carry out directly. The result is a separate file. Only then can the program run.\n\nThe last line of this program uses a name that does not exist. Before you press **Run**, decide how many lines it will print."
+              "text": "Many high-level languages run a program line by line. If a name is misspelled in the last line, you only find out when the program gets there.\n\nWith Rust there are two steps. First, the compiler checks the **whole** program and translates it into machine code, which it writes to a separate file. Only then can the program run.\n\nThe last line of this program uses a name that doesn't exist. Before you press **Run**, decide how many lines it will print."
             },
             {
               "type": "code",
@@ -178,16 +178,16 @@
             },
             {
               "type": "prose",
-              "text": "It printed nothing, not even `Step one`. The compiler found a mistake, so it did not produce a program, and there was nothing to run.\n\nReplace `{three}` with `three` and run it again."
+              "text": "It printed nothing, not even `Step one`. The compiler found an error, so it didn't produce a program, and there was nothing to run.\n\nReplace `{three}` with `three` and run it again."
             },
             {
               "type": "callout",
               "tone": "contrast",
-              "text": "In a language that checks as it goes, this mistake waits until somebody reaches that line. With Rust, it cannot leave your desk. In the next modules you will see that the compiler checks much more than names: types, and also who may use which piece of memory."
+              "text": "In a language without this step, the mistake stays hidden until a user reaches that line. In Rust, you have to fix it before the program can run at all. Later you will see that the compiler checks much more than names: it also checks types, and how your code uses memory."
             },
             {
               "type": "prose",
-              "text": "The compiler cannot know what you meant, though. If you write `+` where you needed `-`, the program compiles and gives the wrong answer.\n\n### Two ways to translate\n\n- A **debug build** is made quickly, and the program checks a few extra things while it runs. This is what you use while you work, and what this app uses.\n- A **release build** takes longer to make, because the compiler works hard to make the program fast. This is what you give to other people. It can be many times faster than the debug build."
+              "text": "The compiler can't know what you meant, though. If you write `+` where you needed `-`, the program compiles and gives the wrong result."
             },
             {
               "type": "check",
@@ -198,15 +198,15 @@
                   {
                     "text": "Only a message from the compiler",
                     "correct": true,
-                    "why": "The whole program is checked first. One mistake anywhere means that there is no program to run."
+                    "why": "The whole program is checked first. A single error anywhere means that there is no program to run."
                   },
                   {
                     "text": "`Start`, and then an error",
-                    "why": "That would need the program to start before line 900 has been checked. Rust checks everything first."
+                    "why": "The program would have to start before line 900 was checked. Rust checks everything first."
                   },
                   {
                     "text": "`Start`, and line 900 is skipped",
-                    "why": "Rust never skips a line that it does not understand."
+                    "why": "Rust never skips a line with an error."
                   }
                 ]
               }
@@ -216,7 +216,7 @@
         {
           "id": "own-project",
           "type": "lesson",
-          "title": "A project of your own",
+          "title": "Cargo projects",
           "concepts": [
             "cargo-commands",
             "toolchain"
@@ -224,15 +224,15 @@
           "blocks": [
             {
               "type": "prose",
-              "text": "In this app you can run code right away. Outside of it, Cargo does the work. Open Terminal, go to a folder where you keep your projects, and type:\n\n```sh\ncargo new tide\ncd tide\ncargo run\n```\n\n`cargo new` makes a folder with a small program that is ready to run. `cargo run` compiles it and starts it:\n\n```\n   Compiling tide v0.1.0 (/Users/you/projects/tide)\n    Finished `dev` profile [...] target(s) in 0.42s\n     Running `target/debug/tide`\nHello, world!\n```\n\nThe first three lines are from Cargo, and the second is shortened here. `dev` is its name for a debug build. Only the last line is from your program."
+              "text": "In this app you can run code right away. Outside of it, you use Cargo. Open Terminal, go to the folder where you keep your projects, and type:\n\n```sh\ncargo new tide\ncd tide\ncargo run\n```\n\n`cargo new` creates a folder with a small program in it. `cargo run` compiles the program and starts it:\n\n```\n   Compiling tide v0.1.0 (/Users/you/projects/tide)\n    Finished `dev` profile [...] target(s) in 0.42s\n     Running `target/debug/tide`\nHello, world!\n```\n\nThe first three lines come from Cargo, and the second one is shortened here. Only the last line is printed by your program."
             },
             {
               "type": "prose",
-              "text": "### What is in the folder\n\n- **`src/main.rs`** is your code. Files with Rust code end in `.rs`.\n- **`Cargo.toml`** describes the project: its name, its version, and the libraries it needs. It also names the **edition**, the version of the language rules that the project follows. New projects get the newest one, 2024.\n- **`target`** appears when you build for the first time. The finished programs are in there. You can delete it at any time, because Cargo can make it again.\n- **`Cargo.lock`** appears at the same time. Cargo uses it to remember exactly which versions of the libraries it used.\n\nCargo also sets the folder up for Git, unless it is already inside a Git project."
+              "text": "### What is in the folder\n\n- **`src/main.rs`** is your code. Files with Rust code end in `.rs`.\n- **`Cargo.toml`** describes the project: its name, its version, and the libraries it needs. It also names the **edition**, which is the version of the language rules that the project follows. New projects get the newest one, 2024.\n- **`target`** appears when you build for the first time and contains the compiled programs. You can delete it at any time, because Cargo can create it again.\n- **`Cargo.lock`** appears at the same time. It records the exact version of every library that was used.\n\nCargo also creates a Git repository in the folder, unless the folder is already inside one."
             },
             {
               "type": "prose",
-              "text": "### The commands you need\n\n- **`cargo run`** compiles if something has changed, then starts the program.\n- **`cargo check`** only checks whether the code compiles, which is quicker.\n- **`cargo build`** compiles, but does not start the program.\n- **`cargo build --release`** makes a release build. You find it in `target/release`.\n\nTry this in your own project:\n\n1. Open `src/main.rs` in your editor, change the text, and run `cargo run` again.\n2. Remove the last double quote in the file and run `cargo check`. Look at the message, then put the quote back.\n3. Run `cargo run` twice without changing anything. The second time there is no `Compiling` line."
+              "text": "### The commands you need\n\n- **`cargo run`** compiles the project if something has changed, then starts the program.\n- **`cargo check`** only checks whether the code compiles, which is faster.\n- **`cargo build`** compiles the project, but doesn't start the program.\n\nTry this in your own project:\n\n1. Open `src/main.rs` in your editor, change the string, and run `cargo run` again.\n2. Remove the last double quote in the file and run `cargo check`. Read the message, then put the quote back.\n3. Run `cargo run` twice without changing anything. The second time there is no `Compiling` line.\n\n### Debug and release builds\n\n- A **debug build** compiles quickly, and the program checks for some extra mistakes while it runs. This is what `cargo run` and `cargo build` give you, and what this app uses. Cargo calls it `dev`.\n- A **release build** takes longer to compile, because the compiler optimises the program. The program can be many times faster, so this is the one you give to other people. Create it with **`cargo build --release`**. You find it in `target/release`."
             },
             {
               "type": "check",
@@ -243,19 +243,19 @@
                   {
                     "text": "`cargo check`",
                     "correct": true,
-                    "why": "It does nearly all the checking and leaves out the slow part, which is producing the program."
+                    "why": "It checks nearly everything and leaves out the slow part, which is producing the program."
                   },
                   {
                     "text": "`cargo build`",
-                    "why": "This tells you too, but it also produces a program that you do not need yet."
+                    "why": "This tells you too, but it also produces a program that you don't need yet."
                   },
                   {
                     "text": "`cargo build --release`",
-                    "why": "This is the slowest one, because it also makes the program fast."
+                    "why": "This is the slowest one, because it also optimises the program."
                   },
                   {
                     "text": "`cargo new`",
-                    "why": "This makes a new project."
+                    "why": "This creates a new project."
                   }
                 ]
               }
@@ -264,12 +264,12 @@
               "type": "check",
               "question": {
                 "id": "delete-target",
-                "ask": "You delete the folder `target`. What have you lost?",
+                "ask": "You delete the folder `target`. What is lost?",
                 "options": [
                   {
                     "text": "Nothing that you wrote",
                     "correct": true,
-                    "why": "`target` only holds what Cargo produced. The next `cargo run` makes it again and takes a little longer."
+                    "why": "`target` only contains what Cargo produced. The next `cargo run` creates it again and takes a little longer."
                   },
                   {
                     "text": "Your code",
@@ -287,7 +287,7 @@
         {
           "id": "read-an-error",
           "type": "lesson",
-          "title": "Read a compiler error",
+          "title": "Reading compiler errors",
           "concepts": [
             "read-error",
             "compile-first"
@@ -295,7 +295,7 @@
           "blocks": [
             {
               "type": "prose",
-              "text": "You will see many messages from the Rust compiler, and so does everybody who writes Rust. They are long because they try to help. This is a real one:\n\n```\nerror[E0425]: cannot find value `color` in this scope\n --> src/main.rs:3:28\n  |\n3 |     println!(\"The crab is {color}\");\n  |                            ^^^^^ not found in this scope\n  |\nhelp: a local variable with a similar name exists\n  |\n3 |     println!(\"The crab is {colour}\");\n  |                                +\n```\n\nRead it from top to bottom:\n\n1. **What is wrong.** The first line says it in one sentence. *In this scope* means at this place in the program. Many errors also have a code, here `E0425`.\n2. **Where.** The arrow gives the file, the line and the column: line 3, character 28.\n3. **Which part.** The `^^^^^` marks underline the exact spot in your code.\n4. **A way out.** `help` suggests a change. The `+` marks what it would add.\n\nRun the program, find these four parts, and fix it."
+              "text": "You will see many messages from the Rust compiler, and so does everybody who writes Rust. They are long because they try to help. Here is one:\n\n```\nerror[E0425]: cannot find value `color` in this scope\n --> src/main.rs:3:28\n  |\n3 |     println!(\"The crab is {color}\");\n  |                            ^^^^^ not found in this scope\n  |\nhelp: a local variable with a similar name exists\n  |\n3 |     println!(\"The crab is {colour}\");\n  |                                +\n```\n\nRead it from top to bottom:\n\n1. **What is wrong.** The first line describes the error. *In this scope* means at this place in the program. Most errors also have a code, here `E0425`.\n2. **Where it is.** The arrow points to the file, the line and the column: line 3, column 28.\n3. **Which part of the line.** The `^^^^^` marks underline it.\n4. **How to fix it.** `help` suggests a change. The `+` marks what it would add.\n\nRun the program, find these four parts in the message, and fix the error."
             },
             {
               "type": "code",
@@ -310,11 +310,11 @@
             },
             {
               "type": "prose",
-              "text": "In Terminal, `rustc --explain E0425` tells you more about an error, with examples.\n\n### Four habits that save time\n\n- **Start with the first message.** One mistake can cause several messages. Fix the first, compile again, and see what is left. New ones can appear too, because some mistakes hide others.\n- **Look just before the marked spot.** The compiler marks the place where it *noticed* something. The mistake itself can be a little earlier, especially when a quote, a bracket or a semicolon is missing.\n- **Treat `help` as a guess.** It is right surprisingly often, but the compiler does not know what your program is meant to do.\n- **Trust the first arrow.** A message sometimes also shows a place in a file you have never seen, such as `macros.rs`. That is Rust's own library, and the mistake is not there."
+              "text": "In Terminal, `rustc --explain E0425` tells you more about an error, with examples.\n\n### Working through errors\n\n- **Start with the first message.** One mistake can cause several messages. Fix the first, compile again, and see what is left. New errors can appear too, because some mistakes hide others.\n- **Look just before the marked place.** The compiler marks where it *noticed* the problem. The mistake itself can be a little earlier, especially if a quote, a parenthesis or a semicolon is missing.\n- **Read `help` as a suggestion.** It is often right, but the compiler doesn't know what your program is meant to do.\n- **Use the first arrow.** Some messages also show a place in a file that isn't yours, such as `macros.rs`. That file belongs to Rust's own library, and the mistake is not there."
             },
             {
               "type": "prose",
-              "text": "A **warning** is different from an error. The program is still made, and it runs. The compiler only thinks that something looks odd, like a variable that nobody uses:"
+              "text": "### Warnings\n\nA **warning** is not an error. The program is still compiled, and it runs. The compiler only points out that something looks odd, such as a variable that is never used:"
             },
             {
               "type": "code",
@@ -344,7 +344,7 @@
                   },
                   {
                     "text": "Line 3",
-                    "why": "Nothing is wrong with line 3. It is only the place where the compiler could no longer make sense of the code."
+                    "why": "Nothing is wrong with line 3. It is only the place where the compiler noticed that something was missing."
                   }
                 ]
               }
@@ -353,16 +353,16 @@
               "type": "check",
               "question": {
                 "id": "missing-mark",
-                "ask": "What did the author of this program forget?\n\n```\nerror[E0423]: cannot find function `println` in this scope\n --> src/main.rs:3:5\n  |\n3 |     println(\"Hello, {crab}!\");\n  |     ^^^^^^^ not found in this scope\n  |\n  = note: a macro named `println` exists in another namespace\nhelp: use `!` to invoke the macro\n  |\n3 |     println!(\"Hello, {crab}!\");\n  |            +\n```",
+                "ask": "What is missing in this program?\n\n```\nerror[E0423]: cannot find function `println` in this scope\n --> src/main.rs:3:5\n  |\n3 |     println(\"Hello, {crab}!\");\n  |     ^^^^^^^ not found in this scope\n  |\n  = note: a macro named `println` exists in another namespace\nhelp: use `!` to invoke the macro\n  |\n3 |     println!(\"Hello, {crab}!\");\n  |            +\n```",
                 "options": [
                   {
                     "text": "A `!` after `println` in line 3",
                     "correct": true,
-                    "why": "`println!` is a macro. Without the `!`, Rust looks for a function with that name and does not find one."
+                    "why": "`println!` is a macro. Without the `!`, Rust looks for a function with that name and doesn't find one."
                   },
                   {
                     "text": "A function called `println`, written by you",
-                    "why": "That would make the message go away, but Rust already has what you need. The `help` shows how to write it."
+                    "why": "That would get rid of the message, but Rust already has what you need. The `help` shows how to write it."
                   },
                   {
                     "text": "A variable called `crab`",
@@ -380,15 +380,15 @@
                   {
                     "text": "In line 2",
                     "correct": true,
-                    "why": "The closing quote is missing after `six`. So the text ran on to the next quote, in line 3, and from there on the compiler took text for code and code for text."
+                    "why": "The closing quote is missing after `six`. So the string continues up to the next quote, in line 3. From there on, the compiler reads strings as code and code as strings."
                   },
                   {
                     "text": "In line 3, at the word `noon`",
-                    "why": "Line 3 is fine by itself. The compiler got confused before that. Look at the quotes in the line above."
+                    "why": "Line 3 is correct. Look at the quotes in the line above."
                   },
                   {
                     "text": "In line 4",
-                    "why": "The last bracket is right. Look for a quote that is missing."
+                    "why": "The closing brace is correct. Look for a quote that is missing."
                   }
                 ]
               }
@@ -399,12 +399,12 @@
           "id": "fix-the-build",
           "type": "exercise",
           "mode": "fix",
-          "title": "Fix what the compiler found",
+          "title": "Fix three compiler errors",
           "concepts": [
             "read-error",
             "println"
           ],
-          "prompt": "This program should print two lines:\n\n```\nThe Alma sails with a crew of 4.\nIt leaves from Vlissingen.\n```\n\nIt does not compile, because there are three separate mistakes in it. Press **Check my answer** to see what the compiler says, and work through the messages from the top.\n\nYou may change anything, as long as the program prints exactly these two lines.",
+          "prompt": "This program should print two lines:\n\n```\nThe Alma sails with a crew of 4.\nIt leaves from Vlissingen.\n```\n\nIt doesn't compile, because it contains three separate mistakes. Press **Check my answer** to see the messages, and work through them from the top.\n\nYou may change anything, as long as the program prints exactly these two lines.",
           "files": [
             {
               "path": "src/main.rs",
@@ -419,12 +419,12 @@
           "hints": [
             "The first message is about the end of line 3.",
             "The second message suggests a macro with a similar name. Is that the one you want? Compare it with the last line of the program.",
-            "In the third message, look at how the name is spelled, and at how it was spelled where it was created."
+            "For the third message, compare how the name is spelled there with how it is spelled after `let`."
           ],
           "mustReject": [
             {
               "title": "Taking the second suggestion",
-              "why": "The compiler suggests `print!`, which is one letter away. `println!` is just as close. `print!` exists, but it does not start a new line afterwards, so both sentences end up on one line. A suggestion is only a guess.",
+              "why": "The compiler suggests `print!`, which is one letter away. `println!` is just as close. `print!` exists, but it doesn't start a new line afterwards, so both sentences end up on one line.",
               "files": [
                 {
                   "path": "src/main.rs",
@@ -444,7 +444,7 @@
             },
             {
               "title": "Repairing two of the three",
-              "why": "The name `harbor` is still unknown. As long as one mistake is left, there is no program.",
+              "why": "The name `harbor` is still unknown. As long as one error is left, there is no program.",
               "caughtBy": "E0425",
               "files": [
                 {
@@ -454,8 +454,8 @@
               ]
             },
             {
-              "title": "Printing the brackets",
-              "why": "With doubled brackets, `println!` prints a bracket instead of filling in the variable.",
+              "title": "Printing the braces",
+              "why": "With doubled braces, `println!` prints a brace instead of the value of the variable.",
               "files": [
                 {
                   "path": "src/main.rs",
@@ -467,7 +467,7 @@
           "solutions": [
             {
               "title": "Repair the three places",
-              "tradeoff": "The smallest change: a semicolon, the right macro, and the right spelling.",
+              "tradeoff": "This is the usual way: add the semicolon, and correct the name of the macro and the name of the variable.",
               "files": [
                 {
                   "path": "src/main.rs",
@@ -476,22 +476,12 @@
               ]
             },
             {
-              "title": "Use print! and start the new line yourself",
-              "tradeoff": "This is how to make the compiler's suggestion work. `\\n` inside a text starts a new line. `println!` is shorter.",
+              "title": "Use print! with a newline",
+              "tradeoff": "This makes the compiler's suggestion work. `print!` doesn't start a new line, so the string has to end with `\\n`. `println!` is shorter.",
               "files": [
                 {
                   "path": "src/main.rs",
                   "from": "code/fix-the-build/solution-new-line.rs"
-                }
-              ]
-            },
-            {
-              "title": "Rename the variable",
-              "tradeoff": "Changing the name where it is created works just as well. If the name is used in many places, it is more work.",
-              "files": [
-                {
-                  "path": "src/main.rs",
-                  "from": "code/fix-the-build/solution-rename.rs"
                 }
               ]
             }
@@ -504,12 +494,12 @@
           "id": "break-a-name",
           "type": "exercise",
           "mode": "break",
-          "title": "Break it on purpose",
+          "title": "Cause an error on purpose",
           "concepts": [
             "read-error",
             "let-basic"
           ],
-          "prompt": "This program works. Change it so that the compiler rejects it with error **E0425**, a variable or a function that it does not know, and with no other kind of error. More than one E0425 is fine, and warnings do not matter.\n\nIt is easier to recognise an error when you have caused it yourself.",
+          "prompt": "This program works. Change it so that the compiler rejects it with error **E0425**, which means that it can't find a variable or a function with that name.\n\nThere must be no errors of any other kind. More than one E0425 is fine, and warnings don't matter.",
           "files": [
             {
               "path": "src/main.rs",
@@ -522,13 +512,13 @@
             "errorCode": "E0425"
           },
           "hints": [
-            "You saw this error in the unit about reading messages. What had gone wrong there?",
-            "Make the program use a name that was never created with `let`. Leave the rest of the code correct."
+            "You saw this error in *Reading compiler errors*. What was wrong there?",
+            "Use a name that was never created with `let`. Leave the rest of the code correct."
           ],
           "mustReject": [
             {
-              "title": "Changing only the text",
-              "why": "The words outside the curly brackets are up to you, so the program still compiles.",
+              "title": "Changing only the string",
+              "why": "You can put any words outside the braces, so the program still compiles.",
               "files": [
                 {
                   "path": "src/main.rs",
@@ -538,7 +528,7 @@
             },
             {
               "title": "Removing a semicolon",
-              "why": "This does not compile either, but for another reason: the code is not finished. This error has no code.",
+              "why": "This is a different error, and one without a code: the end of the statement is missing.",
               "files": [
                 {
                   "path": "src/main.rs",
@@ -559,7 +549,7 @@
             },
             {
               "title": "Misspelling println!",
-              "why": "`println!` is a macro. A macro that Rust does not know is an error without a code. The task asks for a variable or a function.",
+              "why": "`println!` is a macro. An unknown macro is an error without a code. The task asks for a variable or a function.",
               "files": [
                 {
                   "path": "src/main.rs",
@@ -579,8 +569,8 @@
               ]
             },
             {
-              "title": "Creating a variable that nobody uses",
-              "why": "That is only a warning. The program is still made, and it runs.",
+              "title": "Creating a variable that is never used",
+              "why": "That is only a warning. The program is still compiled, and it runs.",
               "files": [
                 {
                   "path": "src/main.rs",
@@ -592,7 +582,7 @@
           "solutions": [
             {
               "title": "Misspell a name",
-              "tradeoff": "The most common way to meet this error.",
+              "tradeoff": "This is the most common way to get this error.",
               "files": [
                 {
                   "path": "src/main.rs",
@@ -601,18 +591,8 @@
               ]
             },
             {
-              "title": "Remove the line that creates the variable",
-              "tradeoff": "Now the name was never created, so it cannot be found.",
-              "files": [
-                {
-                  "path": "src/main.rs",
-                  "from": "code/break-a-name/solution-removed.rs"
-                }
-              ]
-            },
-            {
-              "title": "Use it before it is created",
-              "tradeoff": "A variable exists from its `let` onwards. Above that line, the name is unknown.",
+              "title": "Use a variable before it is created",
+              "tradeoff": "A variable exists only after its `let`. Above that line, the compiler doesn't know the name.",
               "files": [
                 {
                   "path": "src/main.rs",
@@ -629,13 +609,13 @@
           "id": "write-a-program",
           "type": "exercise",
           "mode": "write",
-          "title": "Write one yourself",
+          "title": "Write a program from scratch",
           "concepts": [
             "main",
             "println",
             "let-basic"
           ],
-          "prompt": "So far you have changed programs that were already there. Now write one from an empty editor. It should print these three lines:\n\n```\nThe Meeuw carries 8 crates.\nEach crate weighs 25 kilos.\nTogether that is 200 kilos.\n```\n\nUse three variables: one for the name of the boat, one for the number of crates, and one for the weight of a crate. What you call them is up to you. Fill them into the texts, and let the program calculate the 200.\n\nThe app only looks at what is printed, so it cannot tell whether you typed a number into a text. You can: change the weight of a crate, press **Check my answer**, and look at what your program prints. If the last line has followed by itself, you have it. Then change the weight back.",
+          "prompt": "Write a program from an empty editor. It should print these three lines:\n\n```\nThe Meeuw carries 8 crates.\nEach crate weighs 25 kilos.\nTogether that is 200 kilos.\n```\n\nUse three variables: the name of the boat, the number of crates, and the weight of a crate. Let the program calculate the 200.\n\nThe app only checks what is printed, so it can't tell whether you typed a number into a string. To test that yourself, change the weight of a crate and press **Check my answer**. The last line of the output should change too. Then change the weight back.",
           "files": [
             {
               "path": "src/main.rs",
@@ -648,14 +628,14 @@
             "stdout": "The Meeuw carries 8 crates.\nEach crate weighs 25 kilos.\nTogether that is 200 kilos.\n"
           },
           "hints": [
-            "Every program begins in the function `main`. Look at *Your first program* if you are not sure how to write it. Everything else goes between its curly brackets.",
-            "First create the three variables, each in a line of its own that starts with `let` and ends with a semicolon. Then write one `println!` for each line of the output.",
-            "A name can stand between the curly brackets inside a text, but a calculation cannot. For the last line, leave the brackets empty and write the calculation after the text, with a comma before it."
+            "Every program starts in the function `main`. Look at *Your first program* to see how it is written. Everything else goes between its braces.",
+            "First create the three variables, each on a line of its own that starts with `let` and ends with a semicolon. Then write one `println!` for each line of the output.",
+            "A name can go between the braces inside a string, but a calculation can't. For the last line, leave the braces empty. After the string, write a comma and the calculation."
           ],
           "mustReject": [
             {
               "title": "println without the !",
-              "why": "Rust looks for a function called `println` and does not find one. `println!` is a macro.",
+              "why": "Rust looks for a function called `println` and doesn't find one. `println!` is a macro.",
               "caughtBy": "E0423",
               "files": [
                 {
@@ -666,7 +646,7 @@
             },
             {
               "title": "Leaving out main",
-              "why": "The lines are all right, but they stand outside of every function. A program needs a `main` where it can begin.",
+              "why": "The lines are correct, but they are not inside a function. A program needs a `main` to start in.",
               "files": [
                 {
                   "path": "src/main.rs",
@@ -675,8 +655,8 @@
               ]
             },
             {
-              "title": "A calculation between the brackets",
-              "why": "Only a name can stand there. For anything longer, leave the brackets empty and put it after the text.",
+              "title": "A calculation between the braces",
+              "why": "Only a name can go there. Leave the braces empty and write the calculation after the string.",
               "files": [
                 {
                   "path": "src/main.rs",
@@ -696,7 +676,7 @@
             },
             {
               "title": "print! instead of println!",
-              "why": "`print!` does not start a new line afterwards, so all three sentences end up on one line.",
+              "why": "`print!` doesn't start a new line, so all three sentences end up on one line.",
               "files": [
                 {
                   "path": "src/main.rs",
@@ -708,7 +688,7 @@
           "solutions": [
             {
               "title": "Calculate where it is printed",
-              "tradeoff": "Short, and the sum stands exactly where it is needed.",
+              "tradeoff": "This is the usual way for a short calculation that you need only once.",
               "files": [
                 {
                   "path": "src/main.rs",
@@ -717,22 +697,12 @@
               ]
             },
             {
-              "title": "Give the result a name",
-              "tradeoff": "One line more, but now the text is easy to read, and you could use the total again.",
+              "title": "Store the result in a variable",
+              "tradeoff": "One line longer, but the string is easier to read, and you can use the total again.",
               "files": [
                 {
                   "path": "src/main.rs",
                   "from": "code/write-a-program/solution-fourth-variable.rs"
-                }
-              ]
-            },
-            {
-              "title": "Empty brackets everywhere",
-              "tradeoff": "The values after the text are filled in from left to right. This works for names too, but in a longer text you have to count.",
-              "files": [
-                {
-                  "path": "src/main.rs",
-                  "from": "code/write-a-program/solution-empty-brackets.rs"
                 }
               ]
             }
@@ -744,7 +714,7 @@
         {
           "id": "toolchain-quiz",
           "type": "quiz",
-          "title": "Errors and their causes",
+          "title": "Quiz: Toolchain and Cargo",
           "concepts": [
             "read-error",
             "cargo-commands",
@@ -763,10 +733,10 @@
                 "warning: unused variable: `spare`"
               ],
               "right": [
-                "The line above is not finished",
-                "Nothing is broken, but a value is never used",
+                "The semicolon is missing in the line above",
+                "The program runs, but a variable is never used",
                 "A name is misspelled, or was never created",
-                "A text has a beginning and no end"
+                "The closing quote of a string is missing"
               ],
               "pairs": [
                 [
@@ -775,15 +745,15 @@
                 ],
                 [
                   "expected `;`, found `println`",
-                  "The line above is not finished"
+                  "The semicolon is missing in the line above"
                 ],
                 [
                   "unterminated double quote string",
-                  "A text has a beginning and no end"
+                  "The closing quote of a string is missing"
                 ],
                 [
                   "warning: unused variable: `spare`",
-                  "Nothing is broken, but a value is never used"
+                  "The program runs, but a variable is never used"
                 ]
               ],
               "why": "The first line of a message usually tells you which kind of mistake to look for."
@@ -799,27 +769,27 @@
                 "`cargo build --release`"
               ],
               "right": [
-                "Compiles if needed, then starts the program",
-                "Makes a folder with a small program in it",
-                "Makes a fast program, but does not start it",
-                "Says whether the code compiles, and stops there"
+                "Compiles the project if needed, then starts the program",
+                "Creates a folder with a small program in it",
+                "Creates an optimised program, but doesn't start it",
+                "Checks whether the code compiles, and doesn't create a program"
               ],
               "pairs": [
                 [
                   "`cargo new tide`",
-                  "Makes a folder with a small program in it"
+                  "Creates a folder with a small program in it"
                 ],
                 [
                   "`cargo check`",
-                  "Says whether the code compiles, and stops there"
+                  "Checks whether the code compiles, and doesn't create a program"
                 ],
                 [
                   "`cargo run`",
-                  "Compiles if needed, then starts the program"
+                  "Compiles the project if needed, then starts the program"
                 ],
                 [
                   "`cargo build --release`",
-                  "Makes a fast program, but does not start it"
+                  "Creates an optimised program, but doesn't start it"
                 ]
               ],
               "why": "While you work, `cargo check` and `cargo run` are the two you need most."
@@ -835,11 +805,11 @@
                 },
                 {
                   "text": "Fix the last one, because it is closest on the screen",
-                  "why": "Later messages are often only consequences of an earlier mistake."
+                  "why": "Later messages are often caused by an earlier mistake."
                 },
                 {
                   "text": "Read all eleven before you change anything",
-                  "why": "Sometimes useful, but usually a waste of time, because many of them may have the same cause."
+                  "why": "Many of them may have the same cause, so this usually takes longer than fixing the first one."
                 }
               ]
             },
@@ -848,16 +818,16 @@
               "ask": "The compiler adds a line that starts with `help`. What is it?",
               "options": [
                 {
-                  "text": "A guess at what you meant, which is often right",
+                  "text": "A suggestion, which is often right",
                   "correct": true,
                   "why": "The compiler knows the rules of Rust, but not your intention. Read the suggestion before you use it."
                 },
                 {
                   "text": "The correct solution",
-                  "why": "It usually makes the code compile. Whether the program then does what you want is another matter."
+                  "why": "It usually makes the code compile, but the program may not do what you want."
                 },
                 {
-                  "text": "A second error that you also have to fix",
+                  "text": "A second error, which you also have to fix",
                   "why": "It belongs to the error above it."
                 }
               ]
@@ -869,7 +839,7 @@
                 {
                   "text": "None",
                   "correct": true,
-                  "why": "An error means that no program is made. That is true wherever the mistake is."
+                  "why": "If there is an error anywhere, the compiler produces no program."
                 },
                 {
                   "text": "All except the last",
@@ -877,7 +847,7 @@
                 },
                 {
                   "text": "All of them",
-                  "why": "That is what happens with a warning. After an error there is no program to run."
+                  "why": "That is what happens with a warning. With an error, there is no program to run."
                 }
               ]
             },
@@ -892,11 +862,11 @@
                 },
                 {
                   "text": "`target`",
-                  "why": "That is where Cargo puts what it makes."
+                  "why": "That is where Cargo puts the compiled programs."
                 },
                 {
                   "text": "`Cargo.toml`",
-                  "why": "This file describes the project. It holds no Rust code."
+                  "why": "This file describes the project. It contains no Rust code."
                 }
               ]
             }
@@ -913,7 +883,7 @@
         {
           "id": "variables",
           "type": "lesson",
-          "title": "Variables that stay put",
+          "title": "Variables, mut and shadowing",
           "concepts": [
             "mut",
             "shadowing",
@@ -922,7 +892,7 @@
           "blocks": [
             {
               "type": "prose",
-              "text": "In most high-level languages, any variable can be given a new value at any time. Try that here:"
+              "text": "You create a variable with `let`. In most high-level languages, you can assign a new value to a variable at any time. Try that here:"
             },
             {
               "type": "code",
@@ -937,26 +907,30 @@
             },
             {
               "type": "prose",
-              "text": "A variable in Rust keeps its first value unless you say otherwise. The compiler also tells you how: write `let mut tide = 3;`. Make that change and run it again.\n\n`mut` is short for *mutable*, which means changeable. It is a promise in both directions. Where you see `mut`, expect the value to change. Where you do not, that variable keeps its value, however long the function is."
+              "text": "Variables are **immutable** unless you say otherwise: once a variable has a value, you can't assign another one. The compiler also tells you the fix. Write `let mut tide = 3;` and run the program again.\n\n`mut` makes a variable **mutable**. So when you read Rust code and see a plain `let`, you know that this variable is never reassigned."
             },
             {
               "type": "prose",
-              "text": "### Two more ways to name a value\n\nA **constant** is a value that is fixed before the program runs. It can stand outside of every function, its name is written in capitals, and you have to write down its type. `i32` is a whole number. The unit *Numbers have sizes* explains the types.\n\nYou may also use `let` with a name that already exists. That does not change the old variable. It creates a new one that happens to have the same name, and from then on the name means the new one. This is called **shadowing**."
+              "text": "### Shadowing\n\nYou can use `let` again with a name that already exists. This doesn't change the old variable. It creates a new one that **shadows** the old one: from that line on, the name refers to the new variable."
             },
             {
               "type": "code",
-              "code": "const LANES: i32 = 8;\n\nfn main() {\n    let width = \"12 metres\";\n    println!(\"{width}\");\n    let width = 12;\n    println!(\"{}\", width * LANES);\n}\n",
+              "code": "fn main() {\n    let width = \"12 metres\";\n    println!(\"{width}\");\n    let width = 12;\n    println!(\"{}\", width * 2);\n}\n",
               "actions": [
                 "run"
               ],
               "outcome": {
                 "builds": true,
-                "stdout": "12 metres\n96\n"
+                "stdout": "12 metres\n24\n"
               }
             },
             {
               "type": "prose",
-              "text": "The first `width` is a text and the second is a number. With `mut` that would not work, because a variable can change its value but never its type. Shadowing is handy when you turn something into a better form and no longer need the old one.\n\n### Names live in blocks\n\nEverything between a pair of curly brackets is a **block**. A variable can be used from its `let` to the end of its block. A block inside can see the variables around it, but not the other way round:"
+              "text": "The first `width` is a string and the second is an integer. That works because they are two different variables. With `mut` it would not compile, because a variable can never change its type.\n\nShadowing is useful when you convert a value and no longer need the original. You don't have to invent a second name for it."
+            },
+            {
+              "type": "prose",
+              "text": "### Scope\n\nThe code between a pair of braces, `{` and `}`, is a **block**. A variable is **in scope** from its `let` to the end of its block, and you can only use it there. Inner blocks can use the variables of outer blocks, but not the other way round:"
             },
             {
               "type": "code",
@@ -971,31 +945,31 @@
             },
             {
               "type": "prose",
-              "text": "Try to print `inside` in the last line as well. You know the error that you get."
+              "text": "Add a line at the end of `main` that prints `inside`, and run it again. You already know the error you get."
             },
             {
               "type": "check",
               "question": {
                 "id": "ends-as-six",
-                "ask": "Which of these compile and print `6`? There can be more than one.",
+                "ask": "Which of these compile and print `6`?",
                 "options": [
                   {
                     "text": "`let mut n = 5; n = 6; println!(\"{n}\");`",
                     "correct": true,
-                    "why": "`mut` allows the variable to change."
+                    "why": "`mut` allows you to assign a new value."
                   },
                   {
                     "text": "`let n = 5; let n = 6; println!(\"{n}\");`",
                     "correct": true,
-                    "why": "The second `let` creates a new variable with the same name. The first one has not changed, but its name now means something else."
+                    "why": "The second `let` creates a new variable that shadows the first one."
                   },
                   {
                     "text": "`let n = 5; n = 6; println!(\"{n}\");`",
-                    "why": "Without `mut`, the second statement is an error."
+                    "why": "Without `mut`, you can't assign to `n` again."
                   },
                   {
                     "text": "`let n = 5; { let n = 6; } println!(\"{n}\");`",
-                    "why": "The inner `n` only exists inside the block. After it, the name means the outer `n` again, which is still 5."
+                    "why": "The inner `n` is only in scope inside the block. After it, the name refers to the outer `n` again, which is still 5."
                   }
                 ]
               }
@@ -1005,12 +979,12 @@
         {
           "id": "same-name-twice",
           "type": "predict",
-          "title": "Same name, twice",
+          "title": "Shadowing and blocks",
           "concepts": [
             "shadowing",
             "block-scope"
           ],
-          "intro": "Four lines mention `boats`, but they do not all mean the same variable. Decide what the program prints before you find out.",
+          "intro": "`boats` appears again and again in this program, but it isn't always the same variable. Decide what the program prints before you find out.",
           "code": "fn main() {\n    let boats = 1;\n    let boats = boats + 1;\n    {\n        let boats = boats * 10;\n        println!(\"inside: {boats}\");\n    }\n    println!(\"outside: {boats}\");\n}\n",
           "question": {
             "id": "what-prints",
@@ -1019,19 +993,19 @@
               {
                 "text": "`inside: 20`, then `outside: 2`",
                 "correct": true,
-                "why": "The third `boats` is made from the second one and only exists inside the block. After the block, the name means the second one again."
+                "why": "The third `boats` is calculated from the second one, and is only in scope inside the block. After the block, the name refers to the second one again."
               },
               {
                 "text": "`inside: 20`, then `outside: 20`",
-                "why": "That would be right if line 5 changed the variable. But it starts with `let`, so it creates a new one, which is gone after the block."
+                "why": "That would be right if line 5 changed the variable. But it starts with `let`, so it creates a new one that ends with the block."
               },
               {
                 "text": "`inside: 10`, then `outside: 1`",
-                "why": "Line 3 already created a second `boats` with the value 2. From there on, the name means that one."
+                "why": "Line 3 already created a second `boats` with the value 2. From there on, the name refers to that one."
               },
               {
                 "text": "Nothing, because it does not compile",
-                "why": "Without `mut` you cannot change a variable, but nothing is changed here. Each `let` makes a new one."
+                "why": "Without `mut` you can't assign to a variable again, but nothing is reassigned here. Each `let` creates a new variable."
               }
             ]
           },
@@ -1039,35 +1013,121 @@
             "builds": true,
             "stdout": "inside: 20\noutside: 2\n"
           },
-          "explain": "There are three variables in this program, and each has the name `boats`. On the right of `let boats = boats + 1;`, the name still means the old one. The new one exists as soon as the line is finished.\n\nA block never changes what a name means outside of it."
+          "explain": "This program has three variables, all called `boats`. On the right-hand side of `let boats = boats + 1;`, the name still refers to the old variable. The new one is in scope from the next line on.\n\nA variable that is created inside a block never affects the code after it."
         },
         {
           "id": "number-types",
           "type": "lesson",
-          "title": "Numbers have sizes",
+          "title": "Number types",
           "concepts": [
             "num-types",
-            "convert"
+            "overflow"
           ],
           "blocks": [
             {
               "type": "prose",
-              "text": "Many high-level languages have one kind of number, or two. Rust has more than a dozen, because it wants to know exactly how much memory each value takes. These are the types you will meet most:\n\n- **`i32`** is a whole number, positive or negative. It takes 32 bits, which is 4 bytes, and reaches from about minus 2.1 billion to plus 2.1 billion. If nothing else is said, a whole number is an `i32`.\n- **`u8`** is a whole number from 0 to 255, in a single byte.\n- **`usize`** is a whole number from 0 up, used for counting and for positions in a list. On today's computers it takes 8 bytes.\n- **`f64`** is a number with a decimal point, in 8 bytes. If nothing else is said, `2.5` is an `f64`.\n- **`bool`** is `true` or `false`.\n- **`char`** is a single character, written between single quotes, like `'x'`.\n\nThe names of the whole numbers are easy to read. `i` can be negative and `u` cannot, and the number says how many bits there are. So there are also `i64`, `u32`, `u64` and so on.\n\nThe limits have names too: `i32::MAX` is the largest `i32` there is, and `i32::MIN` the smallest. The `::` reaches something that belongs to a type. In long numbers you may write underscores, so `1_000_000` is a million.\n\nYou can write the type after a colon. Usually you do not have to, because Rust sees it from the value and from how you use it."
+              "text": "Many high-level languages have one number type, or two. Rust has more than a dozen, because the type decides exactly how much memory a number takes. These are the types you will use most, together with two that aren't numbers:\n\n- **`i32`** is an integer from about -2.1 billion to 2.1 billion. It takes 32 bits, which is 4 bytes. This is the default type for integers.\n- **`u8`** is an integer from 0 to 255, in a single byte.\n- **`usize`** is an integer from 0 up, used for lengths and indexes. It takes 8 bytes on today's computers.\n- **`f64`** is a floating-point number, in 8 bytes. This is the default type for numbers with a decimal point.\n- **`bool`** is `true` or `false`.\n- **`char`** is a single character in single quotes, like `'x'`.\n\nIn the names of integer types, `i` means signed, so it can be negative, and `u` means unsigned, so it can't. The number is the size in bits. So there are also `i64`, `u32`, `u64` and more.\n\nRust usually **infers** the type from the value and from how you use it. To choose a type yourself, write it after a colon:"
             },
             {
               "type": "code",
-              "code": "fn main() {\n    let level: u8 = 200;\n    let depth = 7;\n    println!(\"{level} {depth}\");\n    println!(\"{} {}\", 7 / 2, 7.0 / 2.0);\n    println!(\"{} {}\", 7 % 2, 5 > 3);\n    println!(\"{} {}\", i32::MIN, i32::MAX);\n}\n",
+              "code": "fn main() {\n    let level: u8 = 200;\n    let depth = 7;\n    println!(\"{level} {depth}\");\n}\n",
               "actions": [
                 "run"
               ],
               "outcome": {
                 "builds": true,
-                "stdout": "200 7\n3 3.5\n1 true\n-2147483648 2147483647\n"
+                "stdout": "200 7\n"
               }
             },
             {
               "type": "prose",
-              "text": "Look at the second line of the output. Dividing two whole numbers gives a whole number, and the rest is dropped. In the third line, `%` gives you that rest, and `5 > 3` compares two numbers, which gives a `bool`. When an `f64` has nothing after the point, `println!` leaves out the `.0`, so 5.0 is printed as `5`.\n\nThe last line shows how far an `i32` reaches. Add a line that prints `u8::MAX`, and run the program again.\n\n### Nothing is converted for you\n\nNumbers of different types do not mix, not even in simple sums:"
+              "text": "### Integer division\n\nDividing two integers gives an integer, and the remainder is dropped. The operator `%` gives you the remainder:"
+            },
+            {
+              "type": "code",
+              "code": "fn main() {\n    println!(\"{}\", 7.0 / 2.0);\n    println!(\"{}\", 7 / 2);\n    println!(\"{}\", 7 % 2);\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "3.5\n3\n1\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "If nothing is left after the decimal point, `println!` leaves out the `.0`, so 6.0 is printed as `6`.\n\n### Limits and overflow\n\n`i32::MAX` is the largest `i32`, and `i32::MIN` is the smallest. The `::` means that `MAX` belongs to the type `i32`."
+            },
+            {
+              "type": "code",
+              "code": "fn main() {\n    println!(\"{} {}\", i32::MIN, i32::MAX);\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "-2147483648 2147483647\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "Change it so that it prints the limits of `u8`. In long numbers you can use underscores to make them easier to read: `1_000_000` is a million.\n\nIf a result doesn't fit into its type, that is called **overflow**. In a debug build, the program then stops with an error message instead of continuing with a wrong number. Rust calls this a **panic**. A release build leaves out the check to be faster, and the number wraps around: one more than 255 is 0."
+            },
+            {
+              "type": "prose",
+              "text": "### Constants\n\nUse `const` for a fixed value that has a meaning of its own. A constant can stand outside of every function, its name is written in capitals, and you have to write its type:"
+            },
+            {
+              "type": "code",
+              "code": "const LANES: i32 = 8;\n\nfn main() {\n    println!(\"{}\", 12 * LANES);\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "96\n"
+              }
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "which-type",
+                "ask": "You count the visitors of a website. This year there may be several billion. Which integer type has room for that?",
+                "options": [
+                  {
+                    "text": "`u64`",
+                    "correct": true,
+                    "why": "It is never negative, and with 64 bits it goes far beyond what you will ever need."
+                  },
+                  {
+                    "text": "`i32`",
+                    "why": "Its limit is about 2.1 billion."
+                  },
+                  {
+                    "text": "`u8`",
+                    "why": "Its limit is 255."
+                  },
+                  {
+                    "text": "`f64`",
+                    "why": "It would be large enough, but it isn't an integer type. Use an integer to count things: it is always exact."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "converting-numbers",
+          "type": "lesson",
+          "title": "Converting numbers",
+          "concepts": [
+            "convert",
+            "num-types"
+          ],
+          "blocks": [
+            {
+              "type": "prose",
+              "text": "Rust never converts a number to another type for you, not even in simple arithmetic:"
             },
             {
               "type": "code",
@@ -1082,7 +1142,7 @@
             },
             {
               "type": "prose",
-              "text": "Read the first line of the message and the marked spot. The long list below them says which other types could be multiplied. You can skip lists like that.\n\nTo convert a number, write `as` and the type you want. In the line that prints, write `adults as f64 * price` instead, and run it again.\n\n`as` does not warn you when part of a number gets lost, so you have to know what it does:"
+              "text": "The first line of the message says that you can't multiply an integer by a floating-point number. The compiler calls them `{integer}` and `{float}`. The long list below shows which types would work, and you can skip lists like that.\n\nTo convert a number, write `as` and the type you want. In the line that prints, write `adults as f64 * price` instead, and run it again.\n\n### What `as` can lose\n\n`as` never fails and never warns you, so you have to know what it does with a value that doesn't fit:"
             },
             {
               "type": "code",
@@ -1098,11 +1158,11 @@
             {
               "type": "callout",
               "tone": "warning",
-              "text": "From `f64` to a whole number, `as` cuts off everything after the point. It does not round. If the `f64` is too large, you get the largest number of the new type. If a whole number is too large for the new type, only the part that fits is kept. 300 does not fit into a `u8`, and what is left of it is 44."
+              "text": "From `f64` to an integer, `as` cuts off everything after the decimal point. It doesn't round. If the number is beyond the limits of the integer type, you get the nearest limit.\n\nFrom one integer type to a smaller one, `as` keeps only the bits that fit. 300 doesn't fit into a `u8`, and the bits that are left make 44."
             },
             {
               "type": "prose",
-              "text": "The compiler sometimes suggests `.into()` instead of `as`. That works too, but only where nothing can get lost, for example from `u8` to `i32`. A later module, Traits and generics, explains it."
+              "text": "The compiler sometimes suggests `.into()` instead of `as`. It works too, but only for conversions that can't lose anything, such as `u8` to `i32`."
             },
             {
               "type": "check",
@@ -1113,45 +1173,19 @@
                   {
                     "text": "`n as f64 / 2.0`",
                     "correct": true,
-                    "why": "`n` is converted first, and then two numbers of type `f64` are divided."
+                    "why": "`n` is converted first, and then one `f64` is divided by another."
                   },
                   {
                     "text": "`n / 2`",
-                    "why": "Both are whole numbers, so the result is one too: 2."
+                    "why": "Both are integers, so the result is an integer too: 2."
                   },
                   {
                     "text": "`(n / 2) as f64`",
-                    "why": "The division comes first and gives 2. Converting 2 does not bring back what was dropped."
+                    "why": "The division comes first and gives 2. Converting 2 doesn't bring back what was dropped."
                   },
                   {
                     "text": "`n / 2.0`",
-                    "why": "An `i32` and an `f64` do not mix, so this does not compile."
-                  }
-                ]
-              }
-            },
-            {
-              "type": "check",
-              "question": {
-                "id": "which-type",
-                "ask": "You count the visitors of a website. This year there may be several billion. Which whole-number type has room for that?",
-                "options": [
-                  {
-                    "text": "`u64`",
-                    "correct": true,
-                    "why": "It cannot be negative, and with 64 bits it reaches far beyond what you will ever need."
-                  },
-                  {
-                    "text": "`i32`",
-                    "why": "It ends at about 2.1 billion."
-                  },
-                  {
-                    "text": "`u8`",
-                    "why": "It ends at 255."
-                  },
-                  {
-                    "text": "`f64`",
-                    "why": "It would be large enough, but it is not a whole-number type. A whole number says what you mean, and it is always exact."
+                    "why": "You can't divide an `i32` by an `f64`, so this doesn't compile."
                   }
                 ]
               }
@@ -1162,12 +1196,12 @@
           "id": "fix-the-numbers",
           "type": "exercise",
           "mode": "fix",
-          "title": "Make the numbers fit",
+          "title": "Repair the ticket prices",
           "concepts": [
             "num-types",
             "convert"
           ],
-          "prompt": "A family buys tickets for the ferry. The program should print:\n\n```\n5 people pay 43.75\nThat is 8.75 each\n```\n\nThe numbers at the top are right, but the types do not fit together. Repair the program, so that it prints exactly these two lines.\n\nYou may change types, add conversions and add variables. How you do it is up to you, but let the program calculate the amounts. The app only looks at what is printed, so it cannot tell if you type them in.",
+          "prompt": "A family buys tickets for the ferry. The program should print:\n\n```\n5 people pay 43.75\nThat is 8.75 each\n```\n\nIt doesn't compile, because the types don't match. Repair it. You may change types and add conversions, but leave the values of the first four variables as they are.",
           "files": [
             {
               "path": "src/main.rs",
@@ -1180,14 +1214,14 @@
             "stdout": "5 people pay 43.75\nThat is 8.75 each\n"
           },
           "hints": [
-            "Look at the marked spot in each message. One is at the sum, the others are at the multiplications. Which types meet there?",
-            "`adults as f64` gives you the number of adults as an `f64`, and `adults` itself stays a whole number.",
-            "Prices have a decimal point, so convert the numbers of people and not the prices. The division at the end needs a conversion as well."
+            "Look at the marked place in each message. One is an addition, the others are multiplications. Which two types meet there?",
+            "`adults as f64` gives you the number of adults as an `f64`. `adults` itself stays an integer.",
+            "The prices need their decimal places, so convert the numbers of people and not the prices. The division at the end needs a conversion too."
           ],
           "mustReject": [
             {
-              "title": "Converting the prices to whole numbers",
-              "why": "Now everything is a whole number and it compiles, but `as i32` cuts 12.5 down to 12 and 6.25 down to 6. The family pays too little.",
+              "title": "Converting the prices to integers",
+              "why": "Now everything is an integer and it compiles, but `as i32` cuts 12.5 down to 12 and 6.25 down to 6. The family pays too little.",
               "files": [
                 {
                   "path": "src/main.rs",
@@ -1197,7 +1231,7 @@
             },
             {
               "title": "Converting only at the end",
-              "why": "The total is right, but the division happens between whole numbers. The part after the point is gone before `as f64` can save it.",
+              "why": "The total is right, but one integer is divided by another. The part after the decimal point is gone before `as f64` can save it.",
               "files": [
                 {
                   "path": "src/main.rs",
@@ -1207,7 +1241,7 @@
             },
             {
               "title": "Removing only the u8",
-              "why": "Now the sum is an `i32`, as `people` asks. Whole numbers and prices still do not mix.",
+              "why": "Now the sum is an `i32`, as `people` asks. But an integer still can't be multiplied by a price.",
               "caughtBy": "E0277",
               "files": [
                 {
@@ -1218,7 +1252,7 @@
             },
             {
               "title": "Forgetting that children is a u8",
-              "why": "The multiplications are repaired. But the sum of two `u8` numbers is a `u8` too, and `people` asks for an `i32`.",
+              "why": "The multiplications are repaired. But the sum of two `u8` values is a `u8` too, and `people` asks for an `i32`.",
               "caughtBy": "E0308",
               "files": [
                 {
@@ -1231,7 +1265,7 @@
           "solutions": [
             {
               "title": "Convert where a count meets a price",
-              "tradeoff": "The counts stay whole numbers, and each conversion stands exactly where it is needed.",
+              "tradeoff": "This is the usual way. The counts stay integers, and you see at each place that a conversion happens.",
               "files": [
                 {
                   "path": "src/main.rs",
@@ -1240,18 +1274,8 @@
               ]
             },
             {
-              "title": "Keep the u8 and convert it",
-              "tradeoff": "Sometimes you cannot choose the type, because the number comes from somewhere else. Then you convert it for the sum as well.",
-              "files": [
-                {
-                  "path": "src/main.rs",
-                  "from": "code/fix-the-numbers/solution-keep-u8.rs"
-                }
-              ]
-            },
-            {
               "title": "Make every number an f64",
-              "tradeoff": "No conversions at all. The price is that the types no longer say that people come in whole numbers. `println!` leaves out the `.0`, so the output is the same.",
+              "tradeoff": "No conversions at all, but now the types no longer say that people come in whole numbers.",
               "files": [
                 {
                   "path": "src/main.rs",
@@ -1267,177 +1291,39 @@
         {
           "id": "functions",
           "type": "lesson",
-          "title": "Functions and if",
+          "title": "Functions and return values",
           "concepts": [
             "functions",
-            "if-else"
-          ],
-          "blocks": [
-            {
-              "type": "prose",
-              "text": "Here is a function that takes a whole number and gives one back."
-            },
-            {
-              "type": "code",
-              "code": "fn ticket_price(age: i32) -> i32 {\n    if age < 12 {\n        return 5;\n    }\n    if age >= 65 {\n        return 8;\n    }\n    12\n}\n\nfn main() {\n    println!(\"{}\", ticket_price(7));\n    println!(\"{}\", ticket_price(30));\n    println!(\"{}\", ticket_price(65));\n}\n",
-              "actions": [
-                "run"
-              ],
-              "outcome": {
-                "builds": true,
-                "stdout": "5\n12\n8\n"
-              }
-            },
-            {
-              "type": "prose",
-              "text": "- Every parameter has a type, written after a colon. Here you cannot leave it out.\n- The type after `->` is what the function gives back. If there is no `->`, it gives back nothing.\n- `return` ends the function early. In the last line you do not need it. Write the value **without a semicolon**, and that is the result. The unit *Almost everything has a value* explains why.\n- It does not matter in which order the functions stand in the file."
-            },
-            {
-              "type": "callout",
-              "tone": "note",
-              "text": "Inside a function, Rust works out most types by itself. In the first line of a function it never guesses. So you can read what a function needs and returns without reading its body, and the compiler can check every call the same way."
-            },
-            {
-              "type": "prose",
-              "text": "### Conditions\n\nA condition needs no round brackets, but the curly brackets are required, even around a single line. It has to be a `bool`. Many languages also accept a number and treat 0 as false. Rust does not:"
-            },
-            {
-              "type": "code",
-              "code": "fn main() {\n    let boats = 3;\n    if boats {\n        println!(\"There are boats\");\n    }\n}\n",
-              "actions": [
-                "run"
-              ],
-              "outcome": {
-                "builds": false,
-                "errorCode": "E0308"
-              }
-            },
-            {
-              "type": "prose",
-              "text": "Write what you mean: `boats > 0`.\n\nYou compare with `==`, `!=`, `<`, `<=`, `>` and `>=`. You combine conditions with `&&` for *and*, `||` for *or*, and `!` for *not*. Several cases in a row look like this:\n\n```rust\nif depth < 2 {\n    println!(\"Too shallow\");\n} else if depth < 10 {\n    println!(\"Anchor here\");\n} else {\n    println!(\"Too deep\");\n}\n```"
-            },
-            {
-              "type": "check",
-              "question": {
-                "id": "what-returns",
-                "ask": "What does `fee(10)` give back?\n\n```rust\nfn fee(days: i32) -> i32 {\n    if days > 10 {\n        return 0;\n    }\n    if days > 5 {\n        return 20;\n    }\n    50\n}\n```",
-                "options": [
-                  {
-                    "text": "`20`",
-                    "correct": true,
-                    "why": "10 is not greater than 10, so the first `if` is skipped. It is greater than 5, so the second one returns 20."
-                  },
-                  {
-                    "text": "`0`",
-                    "why": "`>` means greater than. For 10 and above you would write `>=`."
-                  },
-                  {
-                    "text": "`50`",
-                    "why": "This line is only reached if no `return` came before it."
-                  },
-                  {
-                    "text": "`20`, and then `50`",
-                    "why": "`return` ends the function, so it gives back one value."
-                  }
-                ]
-              }
-            },
-            {
-              "type": "check",
-              "question": {
-                "id": "needs-types",
-                "ask": "A function takes a depth in metres and gives back whether it is safe. Which first line is correct?",
-                "options": [
-                  {
-                    "text": "`fn is_safe(depth: f64) -> bool`",
-                    "correct": true,
-                    "why": "The parameter has a type, and the result is `true` or `false`."
-                  },
-                  {
-                    "text": "`fn is_safe(depth) -> bool`",
-                    "why": "A parameter always needs a type."
-                  },
-                  {
-                    "text": "`fn is_safe(depth: f64)`",
-                    "why": "Without `->`, the function gives back nothing."
-                  },
-                  {
-                    "text": "`fn is_safe(f64 depth) -> bool`",
-                    "why": "In Rust, the name comes first, then a colon, then the type."
-                  }
-                ]
-              }
-            }
-          ]
-        },
-        {
-          "id": "one-more",
-          "type": "predict",
-          "title": "One more than the largest",
-          "concepts": [
-            "overflow",
-            "num-types",
-            "compile-first"
-          ],
-          "intro": "A `u8` holds numbers from 0 to 255. This function adds one.",
-          "code": "fn one_more(n: u8) -> u8 {\n    n + 1\n}\n\nfn main() {\n    println!(\"{}\", one_more(254));\n    println!(\"{}\", one_more(255));\n}\n",
-          "question": {
-            "id": "what-happens",
-            "ask": "What happens when you run this with a debug build, as this app does?",
-            "options": [
-              {
-                "text": "It prints `255`, then it crashes",
-                "correct": true,
-                "why": "The second call needs 256, which a `u8` cannot hold. A debug build checks every sum and stops the program rather than going on with a wrong number."
-              },
-              {
-                "text": "It prints `255`, then `256`",
-                "why": "256 does not fit into one byte. The type of a value never changes to make room."
-              },
-              {
-                "text": "It prints `255`, then `0`",
-                "why": "That is what a release build does. A debug build checks for this."
-              },
-              {
-                "text": "It does not compile",
-                "why": "Inside `one_more`, the compiler only knows that `n` is some `u8`. Most of them are fine."
-              }
-            ]
-          },
-          "outcome": {
-            "builds": true,
-            "crashes": true,
-            "stdout": "255\n",
-            "stderrIncludes": "attempt to add with overflow"
-          },
-          "explain": "When a result does not fit into its type, that is called **overflow**. The crash is called a **panic**: the program notices that something is wrong and stops with a message, instead of going on with a wrong value.\n\nThis is one of the extra checks in a debug build. A release build leaves it out to be faster, and there the result would start again at 0.\n\nIf you *want* one of these results, say so, and it is the same in every build: `n.wrapping_add(1)` starts again at 0, and `n.saturating_add(1)` stays at 255. These functions belong to the number, so you write the number first, and then a dot. A function that is called like this is a **method**."
-        },
-        {
-          "id": "everything-has-a-value",
-          "type": "lesson",
-          "title": "Almost everything has a value",
-          "concepts": [
             "expressions"
           ],
           "blocks": [
             {
               "type": "prose",
-              "text": "In many languages, `if` is only an instruction: do this or do that. In Rust it also **has a value**, so you can store it. A block has a value too, which is the value of its last line."
+              "text": "The first line of a function is its **signature**. It gives the function's name, its parameters and the type it returns:"
             },
             {
               "type": "code",
-              "code": "fn main() {\n    let hour = 15;\n    let greeting = if hour < 12 { \"Good morning\" } else { \"Good afternoon\" };\n    let area = {\n        let width = 4;\n        let height = 3;\n        width * height\n    };\n    println!(\"{greeting}, {area} square metres\");\n}\n",
+              "code": "fn area(width: i32, height: i32) -> i32 {\n    width * height\n}\n\nfn main() {\n    println!(\"{}\", area(4, 3));\n}\n",
               "actions": [
                 "run"
               ],
               "outcome": {
                 "builds": true,
-                "stdout": "Good afternoon, 12 square metres\n"
+                "stdout": "12\n"
               }
             },
             {
               "type": "prose",
-              "text": "This is also why the last line of a function is its result. The body of a function is a block, and the function gives back the value of that block.\n\n### What the semicolon does\n\nThe last line only counts as the value if it has **no semicolon**. A semicolon means: do this, and throw the value away. Then the block has the value `()`, an empty pair of round brackets, which stands for *nothing*. This is one of the most common mistakes in Rust, so see what it looks like:"
+              "text": "- Every parameter needs a type, written after a colon.\n- The type after `->` is the return type. Without `->`, the function returns nothing.\n- The last line of the body has **no semicolon**. Its value is what the function returns, so you don't need `return` there.\n\nThe order of the functions in the file doesn't matter."
+            },
+            {
+              "type": "callout",
+              "tone": "note",
+              "text": "Inside a function, Rust infers most types. In a signature it never does. So you can see what a function takes and returns without reading its body."
+            },
+            {
+              "type": "prose",
+              "text": "### What the semicolon does\n\n`width * height` is an **expression**: code that has a value. With a semicolon it becomes a **statement**: it runs, but its value is thrown away. The function then returns `()`, which is called **unit** and means \"no value\". This is one of the most common mistakes in Rust, so see what the compiler says:"
             },
             {
               "type": "code",
@@ -1452,12 +1338,174 @@
             },
             {
               "type": "prose",
-              "text": "*Expected `i32`, found `()`* means that a number was promised and nothing came. When you see `()` in a message, look for a semicolon too many. Remove it and run the program again.\n\nIf you use the value of an `if`, there has to be an `else`, and both sides need the same type. Otherwise the variable would have no value in one of the cases, or no fixed type."
+              "text": "*Expected `i32`, found `()`* means that the signature promises an `i32`, but the body returns nothing. When you see `()` in a message like this, look for a semicolon that shouldn't be there. Remove it and run the program again.\n\n### Methods\n\nSome functions belong to a type. You call them on a value, with a dot, and they are called **methods**. Integers have many of them:"
+            },
+            {
+              "type": "code",
+              "code": "fn main() {\n    let depth: i32 = 4;\n    println!(\"{}\", depth.max(9));\n    println!(\"{}\", depth.min(9));\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "9\n4\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "`a.max(b)` returns the larger of two numbers, and `a.min(b)` the smaller."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "needs-types",
+                "ask": "A function takes a depth in metres and returns whether it is safe. Which signature is correct?",
+                "options": [
+                  {
+                    "text": "`fn is_safe(depth: f64) -> bool`",
+                    "correct": true,
+                    "why": "The parameter has a type, and the function returns `true` or `false`."
+                  },
+                  {
+                    "text": "`fn is_safe(depth) -> bool`",
+                    "why": "A parameter always needs a type."
+                  },
+                  {
+                    "text": "`fn is_safe(depth: f64)`",
+                    "why": "Without `->`, the function returns nothing."
+                  },
+                  {
+                    "text": "`fn is_safe(f64 depth) -> bool`",
+                    "why": "In Rust, the name comes first, then a colon, then the type."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "one-more",
+          "type": "predict",
+          "title": "One more than the maximum",
+          "concepts": [
+            "overflow",
+            "num-types",
+            "compile-first"
+          ],
+          "intro": "A `u8` holds integers from 0 to 255. This function adds one.",
+          "code": "fn one_more(n: u8) -> u8 {\n    n + 1\n}\n\nfn main() {\n    println!(\"{}\", one_more(254));\n    println!(\"{}\", one_more(255));\n}\n",
+          "question": {
+            "id": "what-happens",
+            "ask": "What happens when you run this in a debug build, which is what this app uses?",
+            "options": [
+              {
+                "text": "It prints `255`, then it panics",
+                "correct": true,
+                "why": "The second call needs 256, which doesn't fit into a `u8`. A debug build checks every addition and stops the program instead of continuing with a wrong number."
+              },
+              {
+                "text": "It prints `255`, then `256`",
+                "why": "256 doesn't fit into one byte. A value never changes its type to make room."
+              },
+              {
+                "text": "It prints `255`, then `0`",
+                "why": "That is what a release build does. A debug build checks for overflow."
+              },
+              {
+                "text": "It does not compile",
+                "why": "Inside `one_more`, the compiler only knows that `n` is some `u8`. For most values, adding one is fine."
+              }
+            ]
+          },
+          "outcome": {
+            "builds": true,
+            "crashes": true,
+            "stdout": "255\n",
+            "stderrIncludes": "attempt to add with overflow"
+          },
+          "explain": "`n + 1` overflows when `n` is 255. A debug build panics, and a release build would return 0.\n\nIf you *want* the number to wrap around, or to stop at the limit, use a method that says so. It does the same in every build: `n.wrapping_add(1)` wraps around to 0, and `n.saturating_add(1)` stays at 255."
+        },
+        {
+          "id": "everything-has-a-value",
+          "type": "lesson",
+          "title": "if as a condition and as a value",
+          "concepts": [
+            "if-else",
+            "expressions"
+          ],
+          "blocks": [
+            {
+              "type": "prose",
+              "text": "An `if` needs no parentheses around its condition, but the braces are required, even around a single line. For more cases, use `else if`:"
+            },
+            {
+              "type": "code",
+              "code": "fn main() {\n    let depth = 5;\n    if depth < 2 {\n        println!(\"Too shallow\");\n    } else if depth < 10 {\n        println!(\"Anchor here\");\n    } else {\n        println!(\"Too deep\");\n    }\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "Anchor here\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "You compare values with `==`, `!=`, `<`, `<=`, `>` and `>=`. You combine conditions with `&&` for *and*, `||` for *or*, and `!` for *not*.\n\nThe condition has to be a `bool`. Many languages also accept a number and treat 0 as false. Rust doesn't:"
+            },
+            {
+              "type": "code",
+              "code": "fn main() {\n    let boats = 3;\n    if boats {\n        println!(\"There are boats\");\n    }\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": false,
+                "errorCode": "E0308"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "Write what you mean, `if boats > 0`, and run it again.\n\n### `if` is an expression\n\nIn Rust, `if` has a value, so you can store it in a variable:"
+            },
+            {
+              "type": "code",
+              "code": "fn main() {\n    let hour = 15;\n    let greeting = if hour < 12 { \"Good morning\" } else { \"Good afternoon\" };\n    println!(\"{greeting}\");\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "Good afternoon\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "If you use the value of an `if`, it needs an `else`, and both branches must have the same type. Otherwise there would be cases in which `greeting` has no value, or a value of another type.\n\nThe branches are blocks, and every block works like the body of a function:"
             },
             {
               "type": "callout",
               "tone": "rule",
-              "text": "Without a semicolon, the last line is the value of the block. With a semicolon, the value of the block is `()`, which means nothing."
+              "text": "The value of a block is its last expression, if that has no semicolon after it. Otherwise the value is `()`."
+            },
+            {
+              "type": "prose",
+              "text": "### Returning early\n\nUse `return` to leave a function before its last line:"
+            },
+            {
+              "type": "code",
+              "code": "fn ticket_price(age: i32) -> i32 {\n    if age < 12 {\n        return 5;\n    }\n    if age >= 65 {\n        return 8;\n    }\n    12\n}\n\nfn main() {\n    println!(\"{}\", ticket_price(7));\n    println!(\"{}\", ticket_price(30));\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "5\n12\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "The last line is only reached if no `return` came before it. It is still an expression without a semicolon."
             },
             {
               "type": "check",
@@ -1472,11 +1520,11 @@
                   },
                   {
                     "text": "`5`",
-                    "why": "This is the value of `b`. The line after it is the last one."
+                    "why": "This is the value of `b`. There is one more line after it."
                   },
                   {
                     "text": "`()`",
-                    "why": "That would be right if there was a semicolon after `b * 2`. The one after the closing bracket belongs to `let n = ...`."
+                    "why": "That would be right with a semicolon after `b * 2`. The one after the closing brace belongs to `let n = ...`."
                   }
                 ]
               }
@@ -1490,7 +1538,7 @@
                   {
                     "text": "`let sign = if x < 0 { -1 } else { 1 };`",
                     "correct": true,
-                    "why": "Both sides are whole numbers, and every case is covered."
+                    "why": "Both branches are integers, and every case is covered."
                   },
                   {
                     "text": "`let sign = if x < 0 { -1 };`",
@@ -1498,7 +1546,33 @@
                   },
                   {
                     "text": "`let sign = if x < 0 { -1 } else { \"plus\" };`",
-                    "why": "A number on one side and a text on the other. `sign` can only have one type."
+                    "why": "One branch is an integer and the other a string. `sign` can only have one type."
+                  }
+                ]
+              }
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "what-returns",
+                "ask": "What does `fee(10)` return?\n\n```rust\nfn fee(days: i32) -> i32 {\n    if days > 10 {\n        return 0;\n    }\n    if days > 5 {\n        return 20;\n    }\n    50\n}\n```",
+                "options": [
+                  {
+                    "text": "`20`",
+                    "correct": true,
+                    "why": "10 is not greater than 10, so the first `if` is skipped. It is greater than 5, so the second one returns 20."
+                  },
+                  {
+                    "text": "`0`",
+                    "why": "`>` means greater than. To include 10, you would write `>=`."
+                  },
+                  {
+                    "text": "`50`",
+                    "why": "This line is only reached if no `return` came before it."
+                  },
+                  {
+                    "text": "`20`, and then `50`",
+                    "why": "`return` ends the function, so nothing after it runs."
                   }
                 ]
               }
@@ -1516,11 +1590,11 @@
           "blocks": [
             {
               "type": "prose",
-              "text": "From here on you write functions, and small programs called **tests** check them. A test calls your function and compares the result with the right one. How you got there does not matter.\n\nYou can always read the tests. They are in a second tab, next to your code. This is one:\n\n```rust\nuse exercise::double;\n\n#[test]\nfn doubles_a_negative_number() {\n    assert_eq!(double(-3), -6, \"double(-3)\");\n}\n```\n\n- `use exercise::double;` fetches your function. The tests are in a file of their own.\n- `#[test]` marks the function below it as a test.\n- `assert_eq!` compares two values. If they are equal, nothing happens. If not, it panics, and the test has failed. The text at the end says what was called.\n- `assert!` is similar. It panics if a condition is false.\n\nSome tests use parts of Rust that come later in the course. You never need those to solve the task."
+              "text": "From here on you write functions, and **tests** check them. A test is a small function that calls yours and compares the result with the expected one. You can read the tests in the second tab, next to your code. This is one:\n\n```rust\nuse exercise::double;\n\n#[test]\nfn doubles_a_negative_number() {\n    assert_eq!(double(-3), -6, \"double(-3)\");\n}\n```\n\n- `use exercise::double;` imports your function, because the tests are in a file of their own.\n- `#[test]` marks the function below it as a test.\n- `assert_eq!` compares two values and panics if they are different. Then the test has failed. The string at the end says which call it was.\n- `assert!` is similar. It panics if a condition is false.\n\nSome tests use parts of Rust that come later in the course. You never need those to solve the task."
             },
             {
               "type": "prose",
-              "text": "### When a test fails\n\nThis program contains such a comparison, and it fails. Run it and find the two values in the message:"
+              "text": "### When a test fails\n\nThis program contains the same kind of check, and it fails. Run it and find the two values in the message:"
             },
             {
               "type": "code",
@@ -1537,7 +1611,7 @@
             },
             {
               "type": "prose",
-              "text": "`left` is what your function gave back, and `right` is what the test expected. So `double(-3)` gave -1 and should have given -6. Repair `double` and run it again.\n\n### What you will see in the exercises\n\n- **`todo!()`** marks a place where your code is still missing. It compiles, but it panics when the program gets there. Replace it.\n- **`pub`** in front of `fn` makes a function visible to other files. The tests need it, so leave it there. A later module, Crates and tests, explains it.\n- Keep the name, the parameters and the types in the first line of a function. The tests rely on them. You may add functions of your own.\n- If your code never finishes, the app stops it after a few seconds and tells you so.\n\nThe task always says everything that is tested. If you are sure that a correct answer was refused, press **I think my answer is right**."
+              "text": "`left` is what your function returned, and `right` is what the test expected. So `double(-3)` returned -1, but it should have returned -6. Repair `double` and run it again.\n\n### What holds for every exercise\n\n- Any solution with the right results is accepted, unless the task says otherwise.\n- **`todo!()`** marks a place where your code is missing. It compiles, but it panics when the program gets there. Replace it.\n- Keep the signatures that are already there, because the tests rely on them. You may put `mut` in front of a parameter, and you may add functions of your own.\n- **`pub`** in front of `fn` makes a function visible to other files, so the tests need it. Write it when you add a function that the task asks for.\n- Your code and the tests are compiled together. If a function is missing, you get the error `unresolved import`, and no test runs. To test your other functions first, write its signature and put `todo!()` in the body.\n- Sometimes the app checks only what your program prints. Then let the program calculate the numbers, although the app can't tell if you type them in.\n\nIf your code never finishes, the app stops it after a few seconds. If you are sure that a correct answer was refused, press **I think my answer is right**."
             },
             {
               "type": "check",
@@ -1546,17 +1620,17 @@
                 "ask": "A test fails with this message. What happened?\n\n```\nassertion `left == right` failed: larger(4, 9)\n  left: 4\n right: 9\n```",
                 "options": [
                   {
-                    "text": "`larger(4, 9)` gave back 4, but 9 was expected",
+                    "text": "`larger(4, 9)` returned 4, but 9 was expected",
                     "correct": true,
-                    "why": "`left` is the result of your function, and `right` is what the test wanted."
+                    "why": "`left` is what your function returned, and `right` is what the test expected."
                   },
                   {
-                    "text": "`larger(4, 9)` gave back 9, but 4 was expected",
+                    "text": "`larger(4, 9)` returned 9, but 4 was expected",
                     "why": "It is the other way round. The tests in this course always put your result on the left."
                   },
                   {
-                    "text": "The function was called with the wrong numbers",
-                    "why": "The test chooses the numbers. It called `larger` with 4 and 9 on purpose."
+                    "text": "The function was called with the wrong arguments",
+                    "why": "The test chooses the arguments. It called `larger` with 4 and 9 on purpose."
                   }
                 ]
               }
@@ -1574,7 +1648,7 @@
             "expressions",
             "course-tests"
           ],
-          "prompt": "Write four short functions. Any way of solving them is fine.\n\n## Already begun\n\nKeep the first lines of these three, because the tests call them.\n\n**`larger`** gives back the larger of two numbers. If they are equal, it gives back that number. It has to work for every `i32`.\n\n**`shipping`** gives back what it costs to send a parcel. The weight is in whole kilos, from 1 to 1000.\n\n- Up to and including 2 kilos: 5\n- Up to and including 10 kilos: 9\n- Above that: 9, plus 1 for every kilo above 10. So 14 kilos cost 13.\n\n**`is_leap_year`** says whether a year has 366 days. The years are from 1 to 9999.\n\n- Years that can be divided by 4 are leap years, such as 2024.\n- Whole centuries are not, such as 1900.\n- But centuries that can be divided by 400 are, such as 2000.\n\n`a % b` is what is left over when you divide `a` by `b`. If it is 0, then `a` can be divided by `b`.\n\n## Write from scratch\n\n**`largest`** gives back the largest of three numbers. `largest(4, 9, 7)` is 9. It takes three numbers of the type `i32` and gives back an `i32`. It has to work for every `i32`, and two or all three of the numbers can be equal.\n\nThis function is not there yet, so write it from its first line. Begin with `pub fn`, like the other three. Without `pub`, the tests cannot reach the function. You already have a function that finds the larger of two numbers, so let it do the work.\n\n## Good to know\n\nThe tests call all four functions, and nothing runs before everything compiles. So as long as `largest` is missing, you get the message `unresolved import`, and no test runs. If you want to try the other three first, write the first line of `largest` and put `todo!()` inside.",
+          "prompt": "**`larger`** returns the larger of two numbers. If they are equal, it returns that number.\n\n**`largest`** returns the largest of three `i32` values: `largest(4, 9, 7)` is `9`. Write the whole function yourself, signature included, and make it `pub`.\n\nBoth have to work for every `i32`.",
           "files": [
             {
               "path": "src/lib.rs",
@@ -1589,59 +1663,14 @@
             }
           ],
           "hints": [
-            "For `larger`, an `if` with an `else` can be the last line of the function, without a semicolon.",
-            "For `shipping`, begin with the lightest parcels and use `else if`. Look closely at the limits: 2 kilos still cost 5, and 10 kilos still cost 9.",
-            "For `is_leap_year`, begin with the rarest case. If the year can be divided by 400, the answer is already clear. Then look at 100, and then at 4.",
-            "For `largest`, the first line looks like the one of `larger`, with one more parameter. Inside, first find the larger of `a` and `b`. Then compare the result with `c`, in the same way."
+            "For `larger`, an `if` with an `else` can be the last expression of the function, without a semicolon.",
+            "The signature of `largest` looks like the one of `larger`, with one more parameter.",
+            "One function can call another. First find the larger of `a` and `b`, then compare the result with `c`."
           ],
           "mustReject": [
             {
-              "title": "Only dividing by 4",
-              "why": "This is right for most years. 1900 can be divided by 4 too, but it was not a leap year.",
-              "caughtBy": "whole_centuries_are_an_exception",
-              "files": [
-                {
-                  "path": "src/lib.rs",
-                  "from": "code/first-functions/wrong-only-four.rs"
-                }
-              ]
-            },
-            {
-              "title": "Leaving out the rule for 400",
-              "why": "2000 is a whole century, but it can be divided by 400, so it was a leap year.",
-              "caughtBy": "whole_centuries_are_an_exception",
-              "files": [
-                {
-                  "path": "src/lib.rs",
-                  "from": "code/first-functions/wrong-no-400.rs"
-                }
-              ]
-            },
-            {
-              "title": "Using < where <= is needed",
-              "why": "A parcel of exactly 2 kilos still belongs to the cheapest group, and one of exactly 10 kilos to the second.",
-              "caughtBy": "shipping_has_a_fixed_price_up_to_10_kilos",
-              "files": [
-                {
-                  "path": "src/lib.rs",
-                  "from": "code/first-functions/wrong-limits.rs"
-                }
-              ]
-            },
-            {
-              "title": "Adding the whole weight",
-              "why": "Only the kilos above 10 cost extra. 11 kilos cost 10, not 20.",
-              "caughtBy": "shipping_adds_1_for_every_kilo_above_10",
-              "files": [
-                {
-                  "path": "src/lib.rs",
-                  "from": "code/first-functions/wrong-whole-weight.rs"
-                }
-              ]
-            },
-            {
               "title": "A semicolon after the result",
-              "why": "With the semicolon, the function has no result, although it promises an `i32`.",
+              "why": "With the semicolon, the function returns `()`, although its signature promises an `i32`.",
               "caughtBy": "E0308",
               "files": [
                 {
@@ -1652,7 +1681,7 @@
             },
             {
               "title": "Turning the comparison round",
-              "why": "This gives back the smaller number.",
+              "why": "This returns the smaller number.",
               "caughtBy": "larger_finds_the_larger_number",
               "files": [
                 {
@@ -1674,7 +1703,7 @@
             },
             {
               "title": "Forgetting that numbers can be equal",
-              "why": "For `largest(9, 9, 4)`, neither of the first two is larger than the other, so the last case gives back the 4.",
+              "why": "For `largest(9, 9, 4)`, neither of the first two is larger than the other, so the last case returns the 4.",
               "caughtBy": "largest_works_for_equal_numbers",
               "files": [
                 {
@@ -1697,8 +1726,8 @@
           ],
           "solutions": [
             {
-              "title": "Values all the way",
-              "tradeoff": "Every function is a single value: an `if` with an `else`, a condition, or a call. Nothing is stored or returned early.",
+              "title": "One function uses the other",
+              "tradeoff": "This is the usual way. `largest` needs no conditions of its own, because `larger` already does the work.",
               "files": [
                 {
                   "path": "src/lib.rs",
@@ -1707,12 +1736,12 @@
               ]
             },
             {
-              "title": "Early return",
-              "tradeoff": "Each case is dealt with and done. With many cases, this can be easier to read than one long condition.",
+              "title": "The method max",
+              "tradeoff": "Integers already have this method, so in a real program you would not write `larger` at all. A method returns a value, so you can call the next one on it right away.",
               "files": [
                 {
                   "path": "src/lib.rs",
-                  "from": "code/first-functions/solution-return.rs"
+                  "from": "code/first-functions/solution-max.rs"
                 }
               ]
             }
@@ -1722,9 +1751,109 @@
           }
         },
         {
+          "id": "several-cases",
+          "type": "exercise",
+          "mode": "write",
+          "title": "Prices and leap years",
+          "concepts": [
+            "if-else",
+            "expressions",
+            "num-types"
+          ],
+          "prompt": "**`shipping`** returns what it costs to send a parcel. The weight is in whole kilos, from 1 to 1000.\n\n- Up to and including 2 kilos: 5\n- Up to and including 10 kilos: 9\n- Above that: 9, plus 1 for every kilo above 10. So 14 kilos cost 13.\n\n**`is_leap_year`** returns whether a year has 366 days. The years are from 1 to 9999.\n\n- Years that are divisible by 4 are leap years, such as 2024.\n- Years that are divisible by 100 are not, such as 1900.\n- But years that are divisible by 400 are, such as 2000.\n\n`a` is divisible by `b` if the remainder `a % b` is 0.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/several-cases/start.rs",
+              "editable": true
+            }
+          ],
+          "tests": [
+            {
+              "path": "tests/cases.rs",
+              "from": "code/several-cases/tests.rs"
+            }
+          ],
+          "hints": [
+            "For `shipping`, begin with the lightest parcels and use `else if`. Check the limits: 2 kilos still cost 5, and 10 kilos still cost 9.",
+            "For `is_leap_year`, begin with the rarest case. If the year is divisible by 400, the answer is already clear. Then check 100, and then 4."
+          ],
+          "mustReject": [
+            {
+              "title": "Only checking for 4",
+              "why": "This is right for most years. 1900 is divisible by 4 too, but it was not a leap year.",
+              "caughtBy": "whole_centuries_are_an_exception",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/several-cases/wrong-only-four.rs"
+                }
+              ]
+            },
+            {
+              "title": "Leaving out the rule for 400",
+              "why": "2000 is divisible by 100, but also by 400, so it was a leap year.",
+              "caughtBy": "whole_centuries_are_an_exception",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/several-cases/wrong-no-400.rs"
+                }
+              ]
+            },
+            {
+              "title": "Using < where <= is needed",
+              "why": "A parcel of exactly 2 kilos still belongs to the cheapest group, and one of exactly 10 kilos to the second.",
+              "caughtBy": "shipping_has_a_fixed_price_up_to_10_kilos",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/several-cases/wrong-limits.rs"
+                }
+              ]
+            },
+            {
+              "title": "Adding the whole weight",
+              "why": "Only the kilos above 10 cost extra. 11 kilos cost 10, not 20.",
+              "caughtBy": "shipping_adds_1_for_every_kilo_above_10",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/several-cases/wrong-whole-weight.rs"
+                }
+              ]
+            }
+          ],
+          "solutions": [
+            {
+              "title": "One expression for each function",
+              "tradeoff": "`if` and `else if` form a single expression. The rule for leap years is one condition: divisible by 4, and either not by 100 or also by 400.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/several-cases/solution-values.rs"
+                }
+              ]
+            },
+            {
+              "title": "Return early",
+              "tradeoff": "Each case is finished as soon as it is clear. When there are many cases, this can be easier to read than one long condition.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/several-cases/solution-return.rs"
+                }
+              ]
+            }
+          ],
+          "trials": {
+            "from": "code/several-cases/trials.rs"
+          }
+        },
+        {
           "id": "loops",
           "type": "lesson",
-          "title": "Loops",
+          "title": "for and while loops",
           "concepts": [
             "loops",
             "ranges"
@@ -1732,52 +1861,63 @@
           "blocks": [
             {
               "type": "prose",
-              "text": "Rust has three loops. `while` repeats as long as a condition is true. `for` goes through a range, a list or something else that has items."
+              "text": "A `for` loop runs its body once for each value in a **range**. This one runs for 1, 2 and 3:"
             },
             {
               "type": "code",
-              "code": "fn main() {\n    let mut fuel = 3;\n    while fuel > 0 {\n        println!(\"fuel {fuel}\");\n        fuel -= 1;\n    }\n\n    for day in 1..4 {\n        println!(\"day {day}\");\n    }\n\n    let mut total = 0;\n    for day in 1..=4 {\n        total += day;\n    }\n    println!(\"total {total}\");\n}\n",
+              "code": "fn main() {\n    for day in 1..4 {\n        println!(\"day {day}\");\n    }\n}\n",
               "actions": [
                 "run"
               ],
               "outcome": {
                 "builds": true,
-                "stdout": "fuel 3\nfuel 2\nfuel 1\nday 1\nday 2\nday 3\ntotal 10\n"
+                "stdout": "day 1\nday 2\nday 3\n"
               }
             },
             {
               "type": "prose",
-              "text": "- `1..4` is a **range**: 1, 2, 3. The end is left out.\n- `1..=4` includes the end: 1, 2, 3, 4.\n- `total += day` is short for `total = total + day`. There is also `-=`, `*=`, `/=` and `%=`, but no `++`.\n- `for` creates its variable anew in each round, so `day` needs no `mut`.\n- `(1..4).rev()` runs backwards: 3, 2, 1.\n\n`break` leaves a loop, and `continue` goes straight to the next round.\n\n### A loop with a result\n\nThe third kind is `loop`. It repeats until something inside it says `break`. It can also hand out a value: write the value after `break`, and it becomes the value of the whole loop."
+              "text": "The end of `1..4` is not included. To include it, write `1..=4`. Try it.\n\nTo count down, write `(1..4).rev()`, which gives 3, 2, 1. `rev` is a method of the range, and the parentheses show that it is called on the whole range.\n\n### Changing a variable in a loop\n\nTo add something up, create a mutable variable before the loop:"
             },
             {
               "type": "code",
-              "code": "fn main() {\n    let mut boats = 3;\n    let mut years = 0;\n    let needed = loop {\n        if boats > 100 {\n            break years;\n        }\n        boats *= 2;\n        years += 1;\n    };\n    println!(\"More than 100 boats after {needed} years\");\n}\n",
+              "code": "fn main() {\n    let mut total = 0;\n    for day in 1..=4 {\n        total += day;\n    }\n    println!(\"total {total}\");\n}\n",
               "actions": [
                 "run"
               ],
               "outcome": {
                 "builds": true,
-                "stdout": "More than 100 boats after 6 years\n"
+                "stdout": "total 10\n"
               }
             },
             {
               "type": "prose",
-              "text": "### Leaving two loops at once\n\n`break` only leaves the loop it stands in. If you want to leave an outer one, give it a **label**. A label begins with a single quote and ends with a colon."
+              "text": "`total += day` is short for `total = total + day`. There are also `-=`, `*=`, `/=` and `%=`, but there is no `++`.\n\n`total` needs `mut`, because it changes. `day` doesn't, because every iteration creates a new `day`.\n\n### while\n\nA `while` loop runs as long as its condition is true:"
             },
             {
               "type": "code",
-              "code": "fn main() {\n    'rows: for row in 1..=3 {\n        for seat in 1..=3 {\n            println!(\"row {row}, seat {seat}\");\n            if row * seat == 4 {\n                break 'rows;\n            }\n        }\n    }\n}\n",
+              "code": "fn main() {\n    let mut fuel = 3;\n    while fuel > 0 {\n        println!(\"fuel {fuel}\");\n        fuel -= 1;\n    }\n}\n",
               "actions": [
                 "run"
               ],
               "outcome": {
                 "builds": true,
-                "stdout": "row 1, seat 1\nrow 1, seat 2\nrow 1, seat 3\nrow 2, seat 1\nrow 2, seat 2\n"
+                "stdout": "fuel 3\nfuel 2\nfuel 1\n"
               }
             },
             {
               "type": "prose",
-              "text": "Change `break 'rows` to a plain `break` and compare the output."
+              "text": "### break and continue\n\n`break` ends the loop. `continue` skips the rest of this iteration and goes on with the next one:"
+            },
+            {
+              "type": "code",
+              "code": "fn main() {\n    for day in 1..=10 {\n        if day == 2 {\n            continue;\n        }\n        if day == 5 {\n            break;\n        }\n        println!(\"day {day}\");\n    }\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "day 1\nday 3\nday 4\n"
+              }
             },
             {
               "type": "check",
@@ -1788,7 +1928,7 @@
                   {
                     "text": "`6`",
                     "correct": true,
-                    "why": "The range gives 0, 1, 2 and 3. The 4 is left out."
+                    "why": "The range gives 0, 1, 2 and 3. The 4 is not included."
                   },
                   {
                     "text": "`10`",
@@ -1800,29 +1940,7 @@
                   },
                   {
                     "text": "It does not compile, because `n` has no `mut`",
-                    "why": "`n` is created anew in each round, so it never changes. Only `sum` changes, and that one is marked `mut`."
-                  }
-                ]
-              }
-            },
-            {
-              "type": "check",
-              "question": {
-                "id": "which-loop",
-                "ask": "You want to try again and again until something works, and then keep the result. Which loop is made for that?",
-                "options": [
-                  {
-                    "text": "`loop`, with a value after `break`",
-                    "correct": true,
-                    "why": "The loop has no condition at the top, and `break` hands out the result."
-                  },
-                  {
-                    "text": "`for`",
-                    "why": "`for` goes through something that has items. Here you do not know how many rounds you need."
-                  },
-                  {
-                    "text": "`while`",
-                    "why": "It can be done with a variable outside of the loop. Of the three loops, only `loop` can hand out a value with `break`."
+                    "why": "Every iteration creates a new `n`, so it is never reassigned. Only `sum` changes, and it is marked `mut`."
                   }
                 ]
               }
@@ -1833,13 +1951,13 @@
           "id": "count-and-add",
           "type": "exercise",
           "mode": "write",
-          "title": "Count and add",
+          "title": "Counting with loops",
           "concepts": [
             "loops",
             "mut",
             "functions"
           ],
-          "prompt": "Write four functions. The usual way is with a loop, but any way that gives the right results is fine.\n\n## Already begun\n\n**`digit_sum`** adds up the digits of a number. `digit_sum(472)` is 4 + 7 + 2, so 13. It has to work for every `u32`, also for 0.\n\n**`steps_to_one`** plays a small game with a number:\n\n- If the number is even, halve it.\n- If it is odd, multiply it by 3 and add 1.\n- Stop as soon as the number is 1.\n\nThe function gives back how many steps that takes. From 6 it goes 3, 10, 5, 16, 8, 4, 2, 1, so `steps_to_one(6)` is 8. For 1 it is 0. The numbers you are given are from 1 to 10 000, but on the way they can climb into the millions.\n\n## Write from scratch\n\nThese two are not there yet, so write them from their first line. Remember `pub`. All numbers in them have the type `u32`.\n\n**`largest_divisor`** takes a number `n` and finds the largest number below `n` that `n` can be divided by. For 12 it is 6, for 15 it is 5, and for 7 it is 1. `n` is from 2 to 1000.\n\n**`meet_again`** is about two ferries that leave at the same moment. One leaves every `a` minutes, the other every `b` minutes. The function takes `a` and `b`, and gives back after how many minutes they leave at the same moment again. `meet_again(4, 6)` is 12. Both numbers are from 1 to 100.\n\n## Good to know\n\n- A parameter cannot be changed, just like a variable without `mut`. Either copy it into a variable with `let mut`, or write `mut` in front of its name. Leave the rest of the first lines that are there as they are, because the tests call these functions.\n- No test runs before all four functions are there. If you want to try some of them first, write the first line of the others and put `todo!()` inside.",
+          "prompt": "**`digit_sum`** returns the sum of a number's digits. `digit_sum(472)` is 4 + 7 + 2, so 13. It has to work for every `u32`, including 0.\n\n**`steps_to_one`** plays a small game with a number:\n\n- If the number is even, halve it.\n- If it is odd, multiply it by 3 and add 1.\n- Stop as soon as the number is 1.\n\nThe function returns how many steps that takes. From 6 it goes 3, 10, 5, 16, 8, 4, 2, 1, so `steps_to_one(6)` is 8. For 1 it is 0. The function is called with numbers from 1 to 10 000, but on the way they can climb into the millions.\n\nParameters are immutable, like variables without `mut`. Either copy the parameter into a variable with `let mut`, or write `mut` in front of its name in the signature.",
           "files": [
             {
               "path": "src/lib.rs",
@@ -1855,15 +1973,13 @@
           ],
           "hints": [
             "`n % 10` is the last digit of `n`, and `n / 10` is `n` without its last digit.",
-            "For `digit_sum`, repeat two things while something is left of the number: add the last digit, then cut it off.",
-            "For `steps_to_one`, repeat while the number is not 1. Each round changes the number once and counts one step.",
-            "For `largest_divisor`, let a range do the counting. If it goes down, the first number that fits is the answer. The lesson *Loops* shows how to turn a range round, and `return` ends the function at once.",
-            "For `meet_again`, you do not know how many rounds it takes, so a `loop` fits well. Go from one departure of the first ferry to the next, until the other ferry leaves at that moment too. `break` can hand out the time."
+            "For `digit_sum`, repeat two things while the number is not 0: add the last digit, then remove it.",
+            "For `steps_to_one`, repeat while the number is not 1. Each iteration changes the number once and counts one step."
           ],
           "mustReject": [
             {
               "title": "Changing the parameter without mut",
-              "why": "Parameters stay put, like any other variable.",
+              "why": "Parameters are immutable, like any other variable without `mut`.",
               "caughtBy": "E0384",
               "files": [
                 {
@@ -1907,7 +2023,7 @@
             },
             {
               "title": "Using if twice",
-              "why": "If the first `if` halves the number, the second one looks at the new number and may change it again in the same round. The two cases need an `else`.",
+              "why": "If the first `if` halves the number, the second one checks the new number and may change it again in the same iteration. The two cases need an `else`.",
               "caughtBy": "steps_to_one_follows_the_example",
               "files": [
                 {
@@ -1915,15 +2031,165 @@
                   "from": "code/count-and-add/wrong-two-ifs.rs"
                 }
               ]
+            }
+          ],
+          "solutions": [
+            {
+              "title": "Copy the number into a mutable variable",
+              "tradeoff": "The parameter keeps its value, which helps if you need it again later.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/count-and-add/solution-while.rs"
+                }
+              ]
             },
             {
+              "title": "Make the parameter mutable",
+              "tradeoff": "One line shorter. `mut` only matters inside the function. The caller's number doesn't change.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/count-and-add/solution-mut-parameter.rs"
+                }
+              ]
+            }
+          ],
+          "trials": {
+            "from": "code/count-and-add/trials.rs"
+          }
+        },
+        {
+          "id": "loop-and-break",
+          "type": "lesson",
+          "title": "loop, break and labels",
+          "concepts": [
+            "loops",
+            "expressions"
+          ],
+          "blocks": [
+            {
+              "type": "prose",
+              "text": "`loop` repeats until something inside it says `break`. It has no condition at the top, so it fits when you only find out in the middle of the body whether you are done.\n\n`loop` is also an expression. The value after `break` becomes the value of the whole loop:"
+            },
+            {
+              "type": "code",
+              "code": "fn main() {\n    let mut boats = 3;\n    let mut years = 0;\n    let needed = loop {\n        if boats > 100 {\n            break years;\n        }\n        boats *= 2;\n        years += 1;\n    };\n    println!(\"More than 100 boats after {needed} years\");\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "More than 100 boats after 6 years\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "Only `loop` can do that. A `for` or `while` loop can also end without a `break`, and then there would be no value.\n\n### Labels\n\n`break` only ends the innermost loop. To end an outer loop, give it a **label**. A label begins with a single quote and ends with a colon:"
+            },
+            {
+              "type": "code",
+              "code": "fn main() {\n    'rows: for row in 1..=3 {\n        for seat in 1..=3 {\n            println!(\"row {row}, seat {seat}\");\n            if row * seat == 4 {\n                break 'rows;\n            }\n        }\n    }\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "row 1, seat 1\nrow 1, seat 2\nrow 1, seat 3\nrow 2, seat 1\nrow 2, seat 2\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "Change `break 'rows` to a plain `break`, run it again and compare the output."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "which-loop",
+                "ask": "You want to try something again and again until it works, and then keep the result. Which loop is made for that?",
+                "options": [
+                  {
+                    "text": "`loop`, with a value after `break`",
+                    "correct": true,
+                    "why": "You don't know how many attempts you need, and `break` returns the result."
+                  },
+                  {
+                    "text": "`for`",
+                    "why": "A `for` loop goes through a range or a collection. Here you don't know how many iterations you need."
+                  },
+                  {
+                    "text": "`while`",
+                    "why": "It can be done, with a mutable variable outside of the loop. Only `loop` can return a value with `break`."
+                  }
+                ]
+              }
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "value-of-loop",
+                "ask": "What is the value of `x`?\n\n```rust\nlet mut n = 1;\nlet x = loop {\n    n *= 2;\n    if n > 10 {\n        break n - 1;\n    }\n};\n```",
+                "options": [
+                  {
+                    "text": "`15`",
+                    "correct": true,
+                    "why": "`n` becomes 2, 4, 8 and 16. 16 is greater than 10, so the loop ends with the value 16 - 1."
+                  },
+                  {
+                    "text": "`16`",
+                    "why": "This is the value of `n`. The value of the loop is what stands after `break`."
+                  },
+                  {
+                    "text": "`10`",
+                    "why": "The loop ends when `n` is greater than 10, but `n` never is exactly 10."
+                  },
+                  {
+                    "text": "`()`",
+                    "why": "That would be the value with a plain `break`. Here there is an expression after it."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "search-with-loops",
+          "type": "exercise",
+          "mode": "write",
+          "title": "Searching with loops",
+          "concepts": [
+            "loops",
+            "ranges",
+            "functions"
+          ],
+          "prompt": "Write both functions yourself, signatures included, and make them `pub`. All parameters and return types are `u32`.\n\n**`largest_divisor`** takes a number `n` and returns the largest number below `n` that `n` is divisible by. For 12 it is 6, for 15 it is 5, and for 7 it is 1. `n` is from 2 to 1000.\n\n**`meet_again`** is about two ferries that leave at the same moment. One leaves every `a` minutes, the other every `b` minutes. The function takes `a` and `b`, and returns after how many minutes they leave at the same moment again. `meet_again(4, 6)` is 12. Both numbers are from 1 to 100.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/search-with-loops/start.rs",
+              "editable": true
+            }
+          ],
+          "tests": [
+            {
+              "path": "tests/search.rs",
+              "from": "code/search-with-loops/tests.rs"
+            }
+          ],
+          "hints": [
+            "For `largest_divisor`, go through a range from the top down. Then the first number that fits is the answer, and `return` ends the function at once.",
+            "After such a `for` loop, the function still needs a value at its end, because the compiler can't know that the loop always finds something.",
+            "For `meet_again`, you don't know how many iterations you need, so use `loop`. Go from one departure of the first ferry to the next, until the other ferry leaves at that moment too. `break` can return the time."
+          ],
+          "mustReject": [
+            {
               "title": "Going one number too far",
-              "why": "`1..=n` ends with `n` itself. Every number can be divided by itself, so the function always gives back `n`.",
+              "why": "`1..=n` ends with `n` itself. Every number is divisible by itself, so the function always returns `n`.",
               "caughtBy": "largest_divisor_is_smaller_than_the_number",
               "files": [
                 {
                   "path": "src/lib.rs",
-                  "from": "code/count-and-add/wrong-itself.rs"
+                  "from": "code/search-with-loops/wrong-itself.rs"
                 }
               ]
             },
@@ -1934,7 +2200,7 @@
               "files": [
                 {
                   "path": "src/lib.rs",
-                  "from": "code/count-and-add/wrong-from-below.rs"
+                  "from": "code/search-with-loops/wrong-from-below.rs"
                 }
               ]
             },
@@ -1945,74 +2211,139 @@
               "files": [
                 {
                   "path": "src/lib.rs",
-                  "from": "code/count-and-add/wrong-product.rs"
+                  "from": "code/search-with-loops/wrong-product.rs"
                 }
               ]
             },
             {
               "title": "Beginning at 0",
-              "why": "0 can be divided by everything, so the search is over before it begins. The task asks for the next time.",
+              "why": "0 is divisible by everything, so the search is over before it begins. The task asks for the next time.",
               "caughtBy": "meet_again_finds_the_first_time",
               "files": [
                 {
                   "path": "src/lib.rs",
-                  "from": "code/count-and-add/wrong-at-the-start.rs"
+                  "from": "code/search-with-loops/wrong-at-the-start.rs"
                 }
               ]
             }
           ],
           "solutions": [
             {
-              "title": "while, with a copy of the number",
-              "tradeoff": "The parameter stays as it was, which helps if you need it again later.",
+              "title": "Stop at the first match",
+              "tradeoff": "`return` ends the first search, and `break` ends the second one with a value. Neither needs a variable for the result.",
               "files": [
                 {
                   "path": "src/lib.rs",
-                  "from": "code/count-and-add/solution-while.rs"
+                  "from": "code/search-with-loops/solution-first-match.rs"
                 }
               ]
             },
             {
-              "title": "mut in front of the parameter",
-              "tradeoff": "Saves a line. Only the inside of the function is affected. The caller's number does not change.",
+              "title": "Keep the last match",
+              "tradeoff": "`largest_divisor` counts up, and the last match is the largest. That is easy to follow, but it always goes through the whole range. `meet_again` uses `while` with the opposite condition.",
               "files": [
                 {
                   "path": "src/lib.rs",
-                  "from": "code/count-and-add/solution-mut-parameter.rs"
-                }
-              ]
-            },
-            {
-              "title": "loop, with the result after break",
-              "tradeoff": "The way out is in the middle of the loop, and `break` hands out the count.",
-              "files": [
-                {
-                  "path": "src/lib.rs",
-                  "from": "code/count-and-add/solution-loop.rs"
-                }
-              ]
-            },
-            {
-              "title": "Functions that call themselves",
-              "tradeoff": "No loop and no `mut`. Each call does one step and leaves the rest to the next call. A later module, Stack and heap, shows what that costs in memory.",
-              "files": [
-                {
-                  "path": "src/lib.rs",
-                  "from": "code/count-and-add/solution-recursion.rs"
+                  "from": "code/search-with-loops/solution-last-match.rs"
                 }
               ]
             }
           ],
           "trials": {
-            "from": "code/count-and-add/trials.rs"
+            "from": "code/search-with-loops/trials.rs"
           }
+        },
+        {
+          "id": "tuples",
+          "type": "lesson",
+          "title": "Tuples",
+          "concepts": [
+            "tuples",
+            "debug-print"
+          ],
+          "blocks": [
+            {
+              "type": "prose",
+              "text": "A **tuple** groups a few values, and they can have different types. You access a part by its index, starting at 0:"
+            },
+            {
+              "type": "code",
+              "code": "fn main() {\n    let boat = (\"Alma\", 4, 7.5);\n    println!(\"{} is {} metres long\", boat.0, boat.2);\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "Alma is 7.5 metres long\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "A function returns only one value. If you need to return several, put them in a tuple:"
+            },
+            {
+              "type": "code",
+              "code": "fn in_order(a: i32, b: i32) -> (i32, i32) {\n    if a < b { (a, b) } else { (b, a) }\n}\n\nfn main() {\n    let (low, high) = in_order(9, 2);\n    println!(\"from {low} to {high}\");\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "from 2 to 9\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "`(i32, i32)` is the type of the tuple. `let (low, high) = ...` **destructures** it: each part goes into a variable of its own.\n\n### Printing a whole tuple\n\n`{}` prints values the way a user should see them, and a tuple has no such form. `{:?}` prints a value the way a programmer would write it, which is useful for debugging:"
+            },
+            {
+              "type": "code",
+              "code": "fn main() {\n    let boat = (\"Alma\", 4, 7.5);\n    println!(\"{:?}\", boat);\n    println!(\"{boat:?}\");\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "(\"Alma\", 4, 7.5)\n(\"Alma\", 4, 7.5)\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "Both lines do the same. With the name inside the braces, `:?` comes after it."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "part-of-a-tuple",
+                "ask": "`trip` is `(\"Texel\", 12, 2.5)`. How do you get the 12?",
+                "options": [
+                  {
+                    "text": "`trip.1`",
+                    "correct": true,
+                    "why": "Indexes start at 0, so the second part has the index 1."
+                  },
+                  {
+                    "text": "`trip.2`",
+                    "why": "This is the third part, 2.5."
+                  },
+                  {
+                    "text": "`trip[1]`",
+                    "why": "Square brackets are for arrays. A tuple uses a dot."
+                  },
+                  {
+                    "text": "`trip(1)`",
+                    "why": "This would call `trip` as a function."
+                  }
+                ]
+              }
+            }
+          ]
         },
         {
           "id": "tuples-and-arrays",
           "type": "lesson",
-          "title": "Tuples and arrays",
+          "title": "Arrays",
           "concepts": [
-            "tuples",
             "arrays",
             "debug-print",
             "out-of-bounds"
@@ -2020,41 +2351,56 @@
           "blocks": [
             {
               "type": "prose",
-              "text": "A **tuple** puts a few values together. They may have different types. Tuples are useful when a function has more than one result:"
+              "text": "An **array** holds a fixed number of values, all of the same type. You access an element by its index:"
             },
             {
               "type": "code",
-              "code": "fn in_order(a: i32, b: i32) -> (i32, i32) {\n    if a < b { (a, b) } else { (b, a) }\n}\n\nfn main() {\n    let boat = (\"Alma\", 4, 7.5);\n    println!(\"{} is {} metres long\", boat.0, boat.2);\n\n    let (low, high) = in_order(9, 2);\n    println!(\"from {low} to {high}\");\n}\n",
+              "code": "fn main() {\n    let mut depths = [4, 7, 9];\n    depths[1] = 8;\n    println!(\"{} is the first of {}\", depths[0], depths.len());\n    println!(\"{depths:?}\");\n}\n",
               "actions": [
                 "run"
               ],
               "outcome": {
                 "builds": true,
-                "stdout": "Alma is 7.5 metres long\nfrom 2 to 9\n"
+                "stdout": "4 is the first of 3\n[4, 8, 9]\n"
               }
             },
             {
               "type": "prose",
-              "text": "You reach a part by its position, starting at 0: `boat.0`. Or you take the tuple apart, as in `let (low, high) = ...`, and give every part a name.\n\nAn **array** holds a fixed number of values of the same type. Its length is part of its type: `[i32; 3]` means three numbers of type `i32`. An array can never grow or shrink. A list that can comes in a later module, Stack and heap."
+              "text": "The method `len()` returns the length as a `usize`, and an index has to be a `usize` too.\n\nThe length is part of the type: `[i32; 3]` is an array of three `i32` values. So an array can never grow or shrink. *Stack and heap* introduces a list that can.\n\nTo fill an array with the same value, write the value and the length: `[0; 5]` is an array of five zeros.\n\n### Looping over an array\n\n`for` can also go through an array. Each iteration gets the next element:"
             },
             {
               "type": "code",
-              "code": "fn main() {\n    let mut depths = [4, 7, 9];\n    depths[1] = 8;\n    println!(\"the first of {} is {}\", depths.len(), depths[0]);\n\n    for depth in depths {\n        println!(\"{depth} metres\");\n    }\n\n    let empty = [0; 5];\n    println!(\"{depths:?} {empty:?}\");\n}\n",
+              "code": "fn main() {\n    let depths = [4, 8, 9];\n    for depth in depths {\n        println!(\"{depth} metres\");\n    }\n}\n",
               "actions": [
                 "run"
               ],
               "outcome": {
                 "builds": true,
-                "stdout": "the first of 3 is 4\n4 metres\n8 metres\n9 metres\n[4, 8, 9] [0, 0, 0, 0, 0]\n"
+                "stdout": "4 metres\n8 metres\n9 metres\n"
               }
             },
             {
               "type": "prose",
-              "text": "- `depths[0]` is the first value. A position has to be a `usize`, and the method `len()` gives you a `usize` as well.\n- `for depth in depths` goes straight through the array. In each round, `depth` is the next value. You need no positions, so you cannot miss a value or go too far.\n- If you do need the position, let a range count: `for i in 0..depths.len()`. Then `depths[i]` is the value.\n- `[0; 5]` is short for five zeros.\n\n`println!` cannot print a whole array or tuple with plain brackets, because it does not know how it should look. `{depths:?}` prints it the way a programmer would write it. If the array comes after the text, write `{:?}`.\n\nArrays are not the only ones with methods. Whole numbers have some as well: `a.min(b)` gives the smaller of two numbers, and `a.max(b)` the larger.\n\n### Past the end\n\nWhat if you ask for a position that is not there? This program can only find out while it runs:"
+              "text": "This is the usual way, because you can't skip an element or go too far. If you also need the index, loop over a range:"
             },
             {
               "type": "code",
-              "code": "fn pick(depths: [i32; 3], position: usize) -> i32 {\n    depths[position]\n}\n\nfn main() {\n    let depths = [4, 7, 9];\n    println!(\"{}\", pick(depths, 2));\n    println!(\"{}\", pick(depths, 3));\n}\n",
+              "code": "fn main() {\n    let depths = [4, 8, 9];\n    for i in 0..depths.len() {\n        println!(\"{i}: {} metres\", depths[i]);\n    }\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "0: 4 metres\n1: 8 metres\n2: 9 metres\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "### Index out of bounds\n\nWhat happens if an index is too large? This program can only find out while it runs:"
+            },
+            {
+              "type": "code",
+              "code": "fn pick(depths: [i32; 3], index: usize) -> i32 {\n    depths[index]\n}\n\nfn main() {\n    let depths = [4, 7, 9];\n    println!(\"{}\", pick(depths, 2));\n    println!(\"{}\", pick(depths, 3));\n}\n",
               "actions": [
                 "run"
               ],
@@ -2068,26 +2414,26 @@
             {
               "type": "callout",
               "tone": "contrast",
-              "text": "Some languages that work close to memory read whatever happens to be behind the array and carry on. Many bugs and break-ins began that way. Rust compares every position with the length, in release builds too, and stops the program instead."
+              "text": "Some languages that work close to memory don't check this. They read whatever is stored behind the array and carry on, which has caused many bugs and security holes. Rust compares every index with the length, in release builds too, and panics instead."
             },
             {
               "type": "check",
               "question": {
                 "id": "last-position",
-                "ask": "`depths` is an array with 10 values. What is the position of the last one?",
+                "ask": "`depths` is an array with 10 elements. What is the index of the last one?",
                 "options": [
                   {
                     "text": "`depths.len() - 1`, which is 9",
                     "correct": true,
-                    "why": "Positions start at 0, so the last one is one less than the length."
+                    "why": "Indexes start at 0, so the last one is one less than the length."
                   },
                   {
                     "text": "`depths.len()`, which is 10",
-                    "why": "This position is just past the end. Reading it panics."
+                    "why": "This index is just past the end. Reading it panics."
                   },
                   {
                     "text": "`depths[10]`",
-                    "why": "This is not a position. It tries to read the value at position 10, which does not exist."
+                    "why": "This is not an index. It tries to read the element at index 10, which doesn't exist."
                   }
                 ]
               }
@@ -2101,19 +2447,19 @@
                   {
                     "text": "`[f64; 2]`",
                     "correct": true,
-                    "why": "Two values of type `f64`. The length belongs to the type."
+                    "why": "Two elements of type `f64`. The length is part of the type."
                   },
                   {
                     "text": "`(f64, f64)`",
-                    "why": "This is a tuple, written with round brackets."
+                    "why": "This is a tuple, written with parentheses."
                   },
                   {
                     "text": "`[f64]`",
-                    "why": "The length is missing. An array always knows its length."
+                    "why": "The length is missing."
                   },
                   {
                     "text": "`[2; f64]`",
-                    "why": "The type of the values comes first, and then their number."
+                    "why": "The type of the elements comes first, then the length."
                   }
                 ]
               }
@@ -2131,7 +2477,7 @@
             "convert",
             "loops"
           ],
-          "prompt": "`stats` looks at five temperatures and gives back three things in a tuple: the smallest, the largest, and the average. For `[4, 9, -2, 7, 4]` that is `(-2, 9, 4.4)`.\n\nIt compiles, but the results are wrong, because there are mistakes in four of its lines. The compiler cannot see mistakes like these. The tests can.\n\nThe temperatures are whole numbers from -1000 to 1000. All five may be above zero, and all five may be below. The average must not be rounded. (An `f64` can be off by a tiny amount in its last digits. The tests allow for that.)\n\nKeep the first line of the function as it is.",
+          "prompt": "`stats` takes five temperatures and returns a tuple with the smallest, the largest and the average. For `[4, 9, -2, 7, 4]` that is `(-2, 9, 4.4)`.\n\nIt compiles, but the results are wrong, because four of its lines contain a mistake. The compiler can't find mistakes like these. The tests can.\n\nThe temperatures are integers from -1000 to 1000. They can all be above zero, or all below. The average must not be rounded.",
           "files": [
             {
               "path": "src/lib.rs",
@@ -2146,9 +2492,9 @@
             }
           ],
           "hints": [
-            "Check the answer first and read which tests fail, and for which numbers. Does one position never get looked at?",
+            "Check the answer first. Read which tests fail, and for which numbers. Is there an index that the loop never reaches?",
             "What is `smallest` if all five numbers are above zero? A safe start is a value that really is in the array.",
-            "Look at the average. When is the part after the point lost: before or after the conversion?"
+            "Look at the average. Is the part after the decimal point lost before the conversion or after it?"
           ],
           "mustReject": [
             {
@@ -2164,7 +2510,7 @@
             },
             {
               "title": "Leaving the division as it is",
-              "why": "`sum / 5` divides two whole numbers. The part after the point is gone before `as f64` can save it.",
+              "why": "`sum / 5` divides one integer by another. The part after the decimal point is gone before `as f64` can save it.",
               "caughtBy": "does_not_round_the_average",
               "files": [
                 {
@@ -2174,8 +2520,8 @@
               ]
             },
             {
-              "title": "Going one position too far",
-              "why": "`0..=5` also asks for position 5. The last position is 4, so the program panics.",
+              "title": "Going one index too far",
+              "why": "`0..=5` also reads index 5. The last index is 4, so the program panics.",
               "caughtBy": "works_for_the_example",
               "files": [
                 {
@@ -2209,8 +2555,8 @@
           ],
           "solutions": [
             {
-              "title": "Go through the numbers, not the positions",
-              "tradeoff": "This is the loop from *Tuples and arrays* that goes straight through an array. It cannot miss a number or go too far. If you do not need the position, it is the better one.",
+              "title": "Loop over the values",
+              "tradeoff": "This is the usual way. The function never needs an index, so `for number in numbers` is shorter and can't miss a number.",
               "files": [
                 {
                   "path": "src/lib.rs",
@@ -2219,28 +2565,8 @@
               ]
             },
             {
-              "title": "Keep the positions and repair the range",
-              "tradeoff": "`0..numbers.len()` always fits the array, even if somebody changes its length.",
-              "files": [
-                {
-                  "path": "src/lib.rs",
-                  "from": "code/repair-the-statistics/solution-range.rs"
-                }
-              ]
-            },
-            {
-              "title": "Start with the extreme values of the type",
-              "tradeoff": "These are the limits from *Numbers have sizes*. No number is larger than `i32::MAX`, so the first number replaces it, whatever that number is. `i32::MIN` does the same for `largest`.",
-              "files": [
-                {
-                  "path": "src/lib.rs",
-                  "from": "code/repair-the-statistics/solution-extremes.rs"
-                }
-              ]
-            },
-            {
               "title": "Use min and max",
-              "tradeoff": "The methods from *Tuples and arrays* pick the smaller and the larger number, so the two `if`s disappear.",
+              "tradeoff": "The methods replace both `if`s, and each line says what it is for.",
               "files": [
                 {
                   "path": "src/lib.rs",
@@ -2257,7 +2583,7 @@
           "id": "five-trips",
           "type": "exercise",
           "mode": "write",
-          "title": "Five trips",
+          "title": "Write a program with arrays and tuples",
           "concepts": [
             "arrays",
             "tuples",
@@ -2267,7 +2593,7 @@
             "loops",
             "convert"
           ],
-          "prompt": "Write a small program from an empty editor. A ferry with 50 seats has made five trips, with 31, 18, 44, 27 and 12 passengers. Print this:\n\n```\nPassengers: [31, 18, 44, 27, 12]\nEmpty seats: [19, 32, 6, 23, 38]\n2 busy trips, 3 quiet trips\nAverage: 26.4\n```\n\nBuild it from these parts. What you call them is up to you.\n\n- **A constant** for the number of seats, outside of every function.\n- **An array** with the passengers, and a second one for the empty seats. Let the second one begin with five zeros, and fill it in a loop, position by position. `{:?}` prints a whole array.\n- **A function** that takes the passengers and gives back two numbers in **a tuple**: how many trips were busy, with 30 passengers or more, and how many were quiet. It needs the values and not the positions, so let `for` go straight through the array. Take the tuple apart where you call the function.\n- **The average.** First add up the passengers in a variable. Then use the same name again, with a second `let`, for the average, and write its type after the name.\n\nThe app only looks at what is printed, so it cannot tell which parts you used. Any other way to print the same lines is accepted too, but these are the parts you will need later.",
+          "prompt": "Write a program from an empty editor. A ferry with 50 seats has made five trips, with 31, 18, 44, 27 and 12 passengers. Print this:\n\n```\nPassengers: [31, 18, 44, 27, 12]\nEmpty seats: [19, 32, 6, 23, 38]\n2 busy trips, 3 quiet trips\nAverage: 26.4\n```\n\nUse these parts, so that you practise them all:\n\n- **A constant** for the number of seats.\n- **Two arrays**, one for the passengers and one for the empty seats. Start the second one with five zeros and fill it in a loop.\n- **A function** that takes the passengers and returns a tuple: how many trips were busy, with 30 passengers or more, and how many were quiet. Destructure the tuple where you call the function.\n- **The average.** Add up the passengers in a variable. Then shadow that variable with the average, and write its type.",
           "files": [
             {
               "path": "src/main.rs",
@@ -2280,10 +2606,10 @@
             "stdout": "Passengers: [31, 18, 44, 27, 12]\nEmpty seats: [19, 32, 6, 23, 38]\n2 busy trips, 3 quiet trips\nAverage: 26.4\n"
           },
           "hints": [
-            "Begin with `main`, the array with the passengers, and the first line of the output. Press **Check my answer** to see what it prints so far, and add one part after the other.",
-            "The type of the array is `[i32; 5]`. You need it in the first line of the function. After `->` comes the type of a tuple with two numbers. A constant needs its type too.",
-            "For the empty seats, go through the positions with a range. In each round, one position of the second array gets a new value, so that array has to be `mut`.",
-            "The sum is a whole number. Convert it before you divide, or the part after the point is lost."
+            "Begin with `main`, the array with the passengers, and the first line of the output. Press **Check my answer** to see what it prints so far, then add one part after the other.",
+            "The type of the array is `[i32; 5]`. You need it in the signature of the function. The return type is a tuple of two numbers. A constant needs its type too.",
+            "For the empty seats, loop over a range of indexes. Each iteration sets one element of the second array, so that array has to be `mut`.",
+            "The sum is an integer. Convert it before you divide, or the part after the decimal point is lost."
           ],
           "mustReject": [
             {
@@ -2361,18 +2687,8 @@
               ]
             },
             {
-              "title": "Do everything in one loop",
-              "tradeoff": "Only one loop goes through the trips, and it does all the work. That is shorter, but the parts can no longer be read or tested on their own.",
-              "files": [
-                {
-                  "path": "src/main.rs",
-                  "from": "code/five-trips/solution-one-loop.rs"
-                }
-              ]
-            },
-            {
               "title": "A function for each question",
-              "tradeoff": "`main` only says what is printed. If the ferry makes more trips, the length has to change in every first line. A later module, Slices and strings, shows how to avoid that.",
+              "tradeoff": "`main` only says what is printed, and each calculation has a name. In a larger program, this is easier to read and to change.",
               "files": [
                 {
                   "path": "src/main.rs",
@@ -2388,7 +2704,7 @@
         {
           "id": "syntax-quiz",
           "type": "quiz",
-          "title": "Syntax check",
+          "title": "Quiz: Rust syntax",
           "concepts": [
             "expressions",
             "overflow",
@@ -2407,11 +2723,11 @@
                 {
                   "text": "Only `position`",
                   "correct": true,
-                  "why": "It is the only one that gets a new value after its `let`."
+                  "why": "It is the only one that is assigned a new value after its `let`."
                 },
                 {
                   "text": "`position` and `step`",
-                  "why": "`step` is read in every round, but it never changes."
+                  "why": "`step` is read in every iteration, but it never changes."
                 },
                 {
                   "text": "All three",
@@ -2419,7 +2735,7 @@
                 },
                 {
                   "text": "None",
-                  "why": "`position += step` gives `position` a new value."
+                  "why": "`position += step` assigns a new value to `position`."
                 }
               ]
             },
@@ -2428,17 +2744,17 @@
               "ask": "The compiler says: expected `bool`, found `()`. What do you look for?",
               "options": [
                 {
-                  "text": "A semicolon after the last line of a function",
+                  "text": "A semicolon after the last expression of a function",
                   "correct": true,
-                  "why": "With the semicolon, the function has no result. `()` stands for nothing."
+                  "why": "With the semicolon, the function returns `()`, which means that there is no value."
                 },
                 {
-                  "text": "A missing pair of round brackets",
+                  "text": "A missing pair of parentheses",
                   "why": "`()` in this message is a type. It means that there is no value."
                 },
                 {
                   "text": "A condition that is always false",
-                  "why": "The compiler does not judge what a condition gives, only what type it has."
+                  "why": "The compiler checks the type of a condition, not its value."
                 }
               ]
             },
@@ -2453,15 +2769,15 @@
                 },
                 {
                   "text": "`((a + b) / 2) as f64`",
-                  "why": "The division of two whole numbers gives 3, and `as f64` cannot bring back the rest."
+                  "why": "Integer division gives 3, and `as f64` can't bring back the remainder."
                 },
                 {
                   "text": "`(a + b) / 2`",
-                  "why": "Whole numbers in, whole number out: 3."
+                  "why": "Dividing two integers gives an integer: 3."
                 },
                 {
                   "text": "`(a + b) / 2.0`",
-                  "why": "An `i32` cannot be divided by an `f64`. This does not compile."
+                  "why": "You can't divide an `i32` by an `f64`. This doesn't compile."
                 }
               ]
             },
@@ -2471,14 +2787,14 @@
               "ask": "Connect each piece of code to what happens.",
               "left": [
                 "A `u8` parameter holds 255, and you add 1, in a debug build",
-                "You read a variable outside of its block",
+                "You use a variable outside of its block",
                 "You create a variable and never use it",
                 "`7 / 2`"
               ],
               "right": [
                 "It runs, with a warning",
                 "It does not compile",
-                "It runs, and the rest is dropped",
+                "It runs, and the remainder is dropped",
                 "It panics while running"
               ],
               "pairs": [
@@ -2487,7 +2803,7 @@
                   "It panics while running"
                 ],
                 [
-                  "You read a variable outside of its block",
+                  "You use a variable outside of its block",
                   "It does not compile"
                 ],
                 [
@@ -2496,14 +2812,14 @@
                 ],
                 [
                   "`7 / 2`",
-                  "It runs, and the rest is dropped"
+                  "It runs, and the remainder is dropped"
                 ]
               ],
-              "why": "The compiler refuses what it can be sure about. What depends on values that are only known later is checked while the program runs."
+              "why": "The compiler rejects what it can be sure about. What depends on values that are only known later is checked while the program runs."
             },
             {
               "id": "range-rounds",
-              "ask": "How often does the body of `for i in 2..6` run?",
+              "ask": "How many times does the body of `for i in 2..6` run?",
               "options": [
                 {
                   "text": "4 times",
@@ -2516,7 +2832,7 @@
                 },
                 {
                   "text": "6 times",
-                  "why": "The 6 is where the range ends, not the number of rounds."
+                  "why": "The 6 is where the range ends, not the number of iterations."
                 },
                 {
                   "text": "3 times",
@@ -2531,15 +2847,15 @@
                 {
                   "text": "Yes, there are two variables with the same name",
                   "correct": true,
-                  "why": "The second `let` creates a new variable. It may have a different type."
+                  "why": "The second `let` creates a new variable that shadows the first. It may have a different type."
                 },
                 {
                   "text": "No, the type changed",
-                  "why": "The type of a variable cannot change, but these are two variables."
+                  "why": "The type of a variable can't change, but these are two variables."
                 },
                 {
                   "text": "No, `mut` is missing",
-                  "why": "`mut` is for giving the same variable a new value. Nothing is changed here."
+                  "why": "`mut` is for assigning a new value to the same variable. Nothing is reassigned here."
                 }
               ]
             },
@@ -2550,7 +2866,7 @@
                 {
                   "text": "`cargo check`",
                   "correct": true,
-                  "why": "It checks nearly everything, but does not produce a program."
+                  "why": "It checks the code, but doesn't produce a program."
                 },
                 {
                   "text": "`cargo run`",
@@ -2567,7 +2883,7 @@
               "ask": "From “Toolchain and Cargo”: what do you know from this part of a message?\n\n```\n --> src/main.rs:14:9\n```",
               "options": [
                 {
-                  "text": "The compiler noticed the problem in line 14, at character 9",
+                  "text": "The compiler noticed the problem in line 14, column 9",
                   "correct": true,
                   "why": "First the line, then the column. The mistake is there or a little earlier."
                 },

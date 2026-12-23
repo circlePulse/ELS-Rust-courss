@@ -183,6 +183,16 @@ fn main() { let n = 8.0; let w = 25.0; println!("The Meeuw carries {n} crates.")
 // === accept: by a tester: unused variable
 fn main() { let boat = "Meeuw"; let n = 8; let w = 25; let spare = 1; println!("The {boat} carries {n} crates."); println!("Each crate weighs {w} kilos."); println!("Together that is {} kilos.", n * w); }
 
+// === accept: an earlier solution, solution-empty-brackets.rs
+fn main() {
+    let boat = "Meeuw";
+    let crates = 8;
+    let weight = 25;
+    println!("The {} carries {} crates.", boat, crates);
+    println!("Each crate weighs {} kilos.", weight);
+    println!("Together that is {} kilos.", crates * weight);
+}
+
 // === reject: a point is missing
 fn main() {
     let boat = "Meeuw";
