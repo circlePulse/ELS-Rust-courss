@@ -1,8 +1,8 @@
-pub fn shorten(text: &str, most: usize) -> &str {
-    if most >= text.len() {
+pub fn shorten(text: &str, max: usize) -> &str {
+    if max >= text.len() {
         return text;
     }
-    &text[..most]
+    &text[..max]
 }
 
 pub fn underlined(title: &str) -> String {

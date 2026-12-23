@@ -1,5 +1,5 @@
-pub fn shorten(text: &str, most: usize) -> &str {
-    &text[..most]
+pub fn shorten(text: &str, max: usize) -> &str {
+    &text[..max]
 }
 
 pub fn underlined(title: &str) -> String {

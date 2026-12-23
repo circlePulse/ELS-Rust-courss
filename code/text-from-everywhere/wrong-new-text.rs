@@ -1,8 +1,8 @@
-pub fn shorten(text: &str, most: usize) -> String {
+pub fn shorten(text: &str, max: usize) -> String {
     let mut short = String::new();
     let mut count = 0;
     for letter in text.chars() {
-        if count < most {
+        if count < max {
             short.push(letter);
         }
         count += 1;

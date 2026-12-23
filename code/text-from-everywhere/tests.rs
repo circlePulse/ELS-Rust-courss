@@ -34,14 +34,14 @@ fn shorten_leaves_short_strings_alone() {
 #[test]
 fn shorten_works_for_every_text() {
     for text in TEXTS {
-        for most in 0..=20 {
-            assert_eq!(shorten(text, most), &text[..place(text, most)], "shorten({text:?}, {most})");
+        for max in 0..=20 {
+            assert_eq!(shorten(text, max), &text[..place(text, max)], "shorten({text:?}, {max})");
         }
     }
     for length in (0..=130).chain([255, 256, 257, 500, 1000]) {
         let text = "aë海🌊".chars().cycle().take(length).collect::<String>();
-        for most in [0, 1, length / 2, length.saturating_sub(1), length, length + 1, 1000] {
-            assert_eq!(shorten(&text, most), &text[..place(&text, most)], "shorten of a string with {length} characters, to {most}");
+        for max in [0, 1, length / 2, length.saturating_sub(1), length, length + 1, 1000] {
+            assert_eq!(shorten(&text, max), &text[..place(&text, max)], "shorten of a string with {length} characters, to {max}");
         }
     }
 }

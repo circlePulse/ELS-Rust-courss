@@ -1,1 +1,1 @@
-// Write cut and raise here.
+// Write cut and add_to_all here.

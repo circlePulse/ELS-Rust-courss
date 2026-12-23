@@ -1,1 +1,1 @@
-// Write initials and is_plain here.
+// Write initials and is_ascii_only here.

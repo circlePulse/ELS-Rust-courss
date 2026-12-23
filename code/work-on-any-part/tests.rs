@@ -1,4 +1,4 @@
-use exercise::{best_days, rises};
+use exercise::{highest_total, rises};
 
 // numbers from -1000 to 1000, in a mixed order
 fn mixed(size: usize) -> Vec<i32> {
@@ -43,41 +43,41 @@ fn rises_works_for_every_size() {
 }
 
 #[test]
-fn best_days_finds_the_largest_total() {
-    assert_eq!(best_days(&[4, 7, 9, 2], 2), 16, "best_days(&[4, 7, 9, 2], 2)");
-    assert_eq!(best_days(&[4, 7, 9, 2], 1), 9, "best_days(&[4, 7, 9, 2], 1)");
-    assert_eq!(best_days(&[9, 1, 1, 9, 9], 3), 19, "best_days(&[9, 1, 1, 9, 9], 3)");
+fn highest_total_finds_the_largest_total() {
+    assert_eq!(highest_total(&[4, 7, 9, 2], 2), 16, "highest_total(&[4, 7, 9, 2], 2)");
+    assert_eq!(highest_total(&[4, 7, 9, 2], 1), 9, "highest_total(&[4, 7, 9, 2], 1)");
+    assert_eq!(highest_total(&[9, 1, 1, 9, 9], 3), 19, "highest_total(&[9, 1, 1, 9, 9], 3)");
 }
 
 #[test]
-fn best_days_looks_at_both_ends() {
-    assert_eq!(best_days(&[9, 8, 1, 1], 2), 17, "best_days(&[9, 8, 1, 1], 2)");
-    assert_eq!(best_days(&[1, 1, 8, 9], 2), 17, "best_days(&[1, 1, 8, 9], 2)");
-    assert_eq!(best_days(&[4, 7, 9, 2], 4), 22, "best_days(&[4, 7, 9, 2], 4)");
-    assert_eq!(best_days(&[5], 1), 5, "best_days(&[5], 1)");
+fn highest_total_looks_at_both_ends() {
+    assert_eq!(highest_total(&[9, 8, 1, 1], 2), 17, "highest_total(&[9, 8, 1, 1], 2)");
+    assert_eq!(highest_total(&[1, 1, 8, 9], 2), 17, "highest_total(&[1, 1, 8, 9], 2)");
+    assert_eq!(highest_total(&[4, 7, 9, 2], 4), 22, "highest_total(&[4, 7, 9, 2], 4)");
+    assert_eq!(highest_total(&[5], 1), 5, "highest_total(&[5], 1)");
 }
 
 #[test]
-fn best_days_can_be_below_zero() {
-    assert_eq!(best_days(&[-4, -2, -3], 2), -5, "best_days(&[-4, -2, -3], 2)");
-    assert_eq!(best_days(&[-9], 1), -9, "best_days(&[-9], 1)");
-    assert_eq!(best_days(&[-1000; 1000], 1000), -1_000_000, "best_days of 1000 times -1000, all days");
+fn highest_total_can_be_below_zero() {
+    assert_eq!(highest_total(&[-4, -2, -3], 2), -5, "highest_total(&[-4, -2, -3], 2)");
+    assert_eq!(highest_total(&[-9], 1), -9, "highest_total(&[-9], 1)");
+    assert_eq!(highest_total(&[-1000; 1000], 1000), -1_000_000, "highest_total of 1000 times -1000, all days");
 }
 
 #[test]
-fn best_days_works_for_every_size() {
+fn highest_total_works_for_every_size() {
     for size in (1..=40).chain([100, 255, 256, 257, 500, 1000]) {
         let list = mixed(size);
         for days in (1..=size).step_by(if size > 40 { size / 5 } else { 1 }).chain([size]) {
             let expected = list.windows(days).map(|part| part.iter().sum::<i32>()).max().unwrap();
-            assert_eq!(best_days(&list, days), expected, "best_days for {size} numbers and {days} days");
+            assert_eq!(highest_total(&list, days), expected, "highest_total for {size} numbers and {days} days");
         }
         // the best day is the first, or the last
         let mut one = vec![-7; size];
         one[0] = 3;
-        assert_eq!(best_days(&one, 1), 3, "best_days for a 3 and then only -7, {size} numbers, 1 day");
+        assert_eq!(highest_total(&one, 1), 3, "highest_total for a 3 and then only -7, {size} numbers, 1 day");
         one[0] = -7;
         one[size - 1] = 3;
-        assert_eq!(best_days(&one, 1), 3, "best_days for only -7 and then a 3, {size} numbers, 1 day");
+        assert_eq!(highest_total(&one, 1), 3, "highest_total for only -7 and then a 3, {size} numbers, 1 day");
     }
 }

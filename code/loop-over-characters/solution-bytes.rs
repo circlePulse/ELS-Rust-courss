@@ -1,15 +1,16 @@
 pub fn initials(name: &str) -> String {
     let mut letters = String::new();
-    for word in name.split_whitespace() {
-        for letter in word.chars() {
+    let mut after_space = true;
+    for letter in name.chars() {
+        if after_space && letter != ' ' {
             letters.push(letter);
-            break;
         }
+        after_space = letter == ' ';
     }
     letters
 }
 
-pub fn is_plain(text: &str) -> bool {
+pub fn is_ascii_only(text: &str) -> bool {
     for byte in text.bytes() {
         if byte > 127 {
             return false;

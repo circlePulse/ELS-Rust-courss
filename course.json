@@ -9651,7 +9651,7 @@
       "id": "slices-and-strings",
       "part": "memory",
       "title": "Slices and strings",
-      "goal": "Borrow parts of lists and strings as slices, and handle strings in any language.",
+      "goal": "Borrow parts of lists and strings as slices, and work with text that isn't only English.",
       "units": [
         {
           "id": "part-of-a-list",
@@ -9686,7 +9686,7 @@
                 "kind": "memory",
                 "program": {
                   "path": "src/main.rs",
-                  "from": "code/part-of-a-list/program.rs"
+                  "from": "code/part-of-a-list/program-one.rs"
                 },
                 "steps": [
                   {
@@ -9790,10 +9790,114 @@
                         }
                       ]
                     }
+                  }
+                ]
+              }
+            },
+            {
+              "type": "prose",
+              "text": "### Indexes start at 0 again\n\nA slice has its own length and its own indexes. Index 0 is the first element of the slice, wherever that is in the vector:"
+            },
+            {
+              "type": "code",
+              "code": "fn main() {\n    let depths = vec![4, 7, 9, 12];\n    let middle = &depths[1..3];\n    println!(\"{} {}\", middle[0], depths[1]);\n    println!(\"{} of {}\", middle.len(), depths.len());\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "7 7\n2 of 4\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "### Leave out the start or the end\n\nA range without a start begins at index 0. A range without an end runs to the last element:"
+            },
+            {
+              "type": "code",
+              "code": "fn main() {\n    let depths = vec![4, 7, 9, 12];\n    println!(\"{:?}\", &depths[..2]);\n    println!(\"{:?}\", &depths[2..]);\n    println!(\"{:?}\", &depths[..]);\n    println!(\"{:?}\", &depths[4..]);\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "[4, 7]\n[9, 12]\n[4, 7, 9, 12]\n[]\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "The last slice is empty. A range may start at the length of the vector, so `4..` is allowed here, but `5..` is not.\n\nSeveral slices of one vector can cover the same elements. They are shared references, and there can be any number of those:"
+            },
+            {
+              "type": "diagram",
+              "diagram": {
+                "kind": "memory",
+                "program": {
+                  "path": "src/main.rs",
+                  "from": "code/part-of-a-list/program.rs"
+                },
+                "steps": [
+                  {
+                    "title": "`&depths[1..3]`",
+                    "note": "This slice covers the 7 and the 9.",
+                    "scene": {
+                      "stack": [
+                        {
+                          "frame": "main",
+                          "slots": [
+                            {
+                              "id": "depths",
+                              "name": "depths",
+                              "type": "Vec<i32>",
+                              "value": "len 4, cap 4",
+                              "pointsTo": "h"
+                            },
+                            {
+                              "id": "middle",
+                              "name": "middle",
+                              "type": "&[i32]",
+                              "value": "len 2",
+                              "pointsTo": {
+                                "to": "h",
+                                "kind": "shared",
+                                "range": [
+                                  1,
+                                  3
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      ],
+                      "heap": [
+                        {
+                          "id": "h",
+                          "label": "16 bytes",
+                          "cells": [
+                            {
+                              "id": "h0",
+                              "value": "4"
+                            },
+                            {
+                              "id": "h1",
+                              "value": "7"
+                            },
+                            {
+                              "id": "h2",
+                              "value": "9"
+                            },
+                            {
+                              "id": "h3",
+                              "value": "12"
+                            }
+                          ]
+                        }
+                      ]
+                    }
                   },
                   {
                     "title": "`&depths[2..]`",
-                    "note": "`rest` starts at the 9. Both slices include that element, which is fine, because they are shared references.",
+                    "note": "`rest` starts at the 9 and runs to the end. Both slices point into the same vector.",
                     "scene": {
                       "stack": [
                         {
@@ -9868,37 +9972,7 @@
             },
             {
               "type": "prose",
-              "text": "### Indexes start at 0 again\n\nA slice has its own length and its own indexes. Index 0 is the first element of the slice, wherever that is in the vector:"
-            },
-            {
-              "type": "code",
-              "code": "fn main() {\n    let depths = vec![4, 7, 9, 12];\n    let middle = &depths[1..3];\n    println!(\"{} {}\", middle[0], depths[1]);\n    println!(\"{} of {}\", middle.len(), depths.len());\n}\n",
-              "actions": [
-                "run"
-              ],
-              "outcome": {
-                "builds": true,
-                "stdout": "7 7\n2 of 4\n"
-              }
-            },
-            {
-              "type": "prose",
-              "text": "### Leave out the start or the end\n\nA range without a start begins at index 0. A range without an end runs to the last element:"
-            },
-            {
-              "type": "code",
-              "code": "fn main() {\n    let depths = vec![4, 7, 9, 12];\n    println!(\"{:?}\", &depths[..2]);\n    println!(\"{:?}\", &depths[2..]);\n    println!(\"{:?}\", &depths[..]);\n    println!(\"{:?}\", &depths[4..]);\n}\n",
-              "actions": [
-                "run"
-              ],
-              "outcome": {
-                "builds": true,
-                "stdout": "[4, 7]\n[9, 12]\n[4, 7, 9, 12]\n[]\n"
-              }
-            },
-            {
-              "type": "prose",
-              "text": "The last slice is empty. A range may start at the length of the vector, so `4..` is allowed here, but `5..` is not.\n\n### A range that doesn't fit\n\nRust checks a range while the program runs, as it does with a single index. If the range ends past the last element, the program panics:"
+              "text": "### A range that doesn't fit\n\nRust checks a range while the program runs, as it does with a single index. If the range ends past the last element, the program panics:"
             },
             {
               "type": "code",
@@ -9976,7 +10050,7 @@
         {
           "id": "slices-as-parameters",
           "type": "lesson",
-          "title": "Slice parameters and mutable slices",
+          "title": "Slice parameters",
           "concepts": [
             "slice",
             "coercion"
@@ -10020,40 +10094,6 @@
               "type": "callout",
               "tone": "rule",
               "text": "If a function only reads a list, use `&[i32]` for the parameter instead of `&Vec<i32>`. The body stays the same, and the function also works with arrays and with parts of a list."
-            },
-            {
-              "type": "prose",
-              "text": "### Return a slice\n\nA function can return part of a slice that it received. The elements belong to the caller, so they still exist after the call:"
-            },
-            {
-              "type": "code",
-              "code": "fn first_days(depths: &[i32], days: usize) -> &[i32] {\n    &depths[..days]\n}\n\nfn main() {\n    let depths = vec![4, 7, 9, 12];\n    println!(\"{:?}\", first_days(&depths, 2));\n}\n",
-              "actions": [
-                "run"
-              ],
-              "outcome": {
-                "builds": true,
-                "stdout": "[4, 7]\n"
-              }
-            },
-            {
-              "type": "prose",
-              "text": "### Mutable slices\n\n`&mut depths[1..3]` is a **mutable slice**, and its type is `&mut [i32]`. Through it, a function can change the elements of the vector:"
-            },
-            {
-              "type": "code",
-              "code": "fn clear(part: &mut [i32]) {\n    for depth in part {\n        *depth = 0;\n    }\n}\n\nfn main() {\n    let mut depths = vec![4, 7, 9, 12];\n    clear(&mut depths[1..3]);\n    println!(\"{depths:?}\");\n}\n",
-              "actions": [
-                "run"
-              ],
-              "outcome": {
-                "builds": true,
-                "stdout": "[4, 0, 0, 12]\n"
-              }
-            },
-            {
-              "type": "prose",
-              "text": "As with a `&mut Vec<i32>`, the loop gives you a mutable reference to each element, so you write `*depth` to change it.\n\nThe length of a slice is fixed, so there is no `push` for slices. Only the vector itself can grow.\n\nA slice borrows the whole vector, even if it covers only a part. The borrowing rules apply as usual: while a slice of `depths` is still in use, you can't call `depths.push(5)`."
             },
             {
               "type": "check",
@@ -10578,7 +10618,7 @@
             "ranges",
             "functions"
           ],
-          "prompt": "A harbour records its water level once a day. Write two functions that read these levels. Both take a slice, so they work on the whole list or on any part of it.\n\n## `rises`\n\n`rises(depths)` returns the number of days on which the level was higher than on the day before. `rises(&[4, 7, 7, 5, 9])` is `2`, because of the first 7 and the 9. The first day has no day before it, so it never counts. For a slice with one element or none, the result is `0`.\n\n## `best_days`\n\n`best_days(depths, days)` returns the largest total of `days` consecutive days, as an `i32`. `best_days(&[4, 7, 9, 2], 2)` is `16`, because of the 7 and the 9. Write the whole function yourself, signature included, and make it `pub`.\n\n- `days` is a `usize`. It is at least 1 and at most the length of the slice.\n- Levels can be negative, and so can the result.\n- `total` is already written. You can call it with any part of `depths`.",
+          "prompt": "A harbour records its water level once a day. Write two functions that read these levels. Both take a slice, so they work on the whole list or on any part of it.\n\n## `rises`\n\n`rises(levels)` returns the number of days on which the level was higher than on the day before. `rises(&[4, 7, 7, 5, 9])` is `2`, because of the first 7 and the 9. The first day has no day before it, so it never counts. For a slice with one element or none, the result is `0`.\n\n## `highest_total`\n\n`highest_total(levels, days)` returns the largest total of `days` consecutive days, as an `i32`. `highest_total(&[4, 7, 9, 2], 2)` is `16`, because of the 7 and the 9. Write the whole function yourself, signature included, and make it `pub`.\n\n- `days` is a `usize`. It is at least 1 and at most the length of the slice.\n- Levels can be negative, and so can the result.\n- `total` is already written. You can call it with any part of `levels`.",
           "files": [
             {
               "path": "src/lib.rs",
@@ -10593,9 +10633,9 @@
             }
           ],
           "hints": [
-            "In `rises`, loop over the indexes and compare `depths[day]` with `depths[day - 1]`. Which index is the first one that has a day before it?",
-            "In `best_days`, the part that starts at index `start` is `&depths[start..start + days]`. What is the last index where a part can start without going past the end?",
-            "In `best_days`, use the total of the first part as the best one so far. If you start with 0, the result is wrong when every total is negative."
+            "In `rises`, loop over the indexes and compare `levels[day]` with `levels[day - 1]`. Which index is the first one that has a day before it?",
+            "In `highest_total`, the part that starts at index `start` is `&levels[start..start + days]`. What is the last index where a part can start without going past the end?",
+            "In `highest_total`, use the total of the first part as the best one so far. If you start with 0, the result is wrong when every total is negative."
           ],
           "mustReject": [
             {
@@ -10622,8 +10662,8 @@
             },
             {
               "title": "Stopping one part too early",
-              "why": "`0..depths.len() - days` doesn't include its end, and that is the last index where a part can start.",
-              "caughtBy": "best_days_looks_at_both_ends",
+              "why": "`0..levels.len() - days` doesn't include its end, and that is the last index where a part can start.",
+              "caughtBy": "highest_total_looks_at_both_ends",
               "files": [
                 {
                   "path": "src/lib.rs",
@@ -10634,7 +10674,7 @@
             {
               "title": "Going past the end",
               "why": "A part that starts on one of the last days ends past the last element, so the range panics.",
-              "caughtBy": "best_days_finds_the_largest_total",
+              "caughtBy": "highest_total_finds_the_largest_total",
               "files": [
                 {
                   "path": "src/lib.rs",
@@ -10645,7 +10685,7 @@
             {
               "title": "Starting with 0",
               "why": "If every total is negative, none of them is greater than the initial 0.",
-              "caughtBy": "best_days_can_be_below_zero",
+              "caughtBy": "highest_total_can_be_below_zero",
               "files": [
                 {
                   "path": "src/lib.rs",
@@ -10657,7 +10697,7 @@
           "solutions": [
             {
               "title": "Add up every part",
-              "tradeoff": "`best_days` passes one slice after the other to `total`. It is short and clear, and fast enough for a list of this size.",
+              "tradeoff": "`highest_total` passes one slice after the other to `total`. It is short and clear, and fast enough for a list of this size.",
               "files": [
                 {
                   "path": "src/lib.rs",
@@ -10667,7 +10707,7 @@
             },
             {
               "title": "Update the sum",
-              "tradeoff": "From one part to the next, one level leaves the sum and one is added. This `best_days` does only that, so it reads each level twice at most. It is much faster for long parts, but easier to get wrong.",
+              "tradeoff": "From one part to the next, one level leaves the sum and one is added. This `highest_total` does only that, so it reads each level twice at most. It is much faster for long parts, but easier to get wrong.",
               "files": [
                 {
                   "path": "src/lib.rs",
@@ -10681,15 +10721,102 @@
           }
         },
         {
+          "id": "change-through-a-slice",
+          "type": "lesson",
+          "title": "Return slices and change elements",
+          "concepts": [
+            "slice",
+            "one-writer"
+          ],
+          "blocks": [
+            {
+              "type": "prose",
+              "text": "### Return a slice\n\nA function can return part of a slice that it received. The elements belong to the caller, so they still exist after the call:"
+            },
+            {
+              "type": "code",
+              "code": "fn first_days(depths: &[i32], days: usize) -> &[i32] {\n    &depths[..days]\n}\n\nfn main() {\n    let depths = vec![4, 7, 9, 12];\n    println!(\"{:?}\", first_days(&depths, 2));\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "[4, 7]\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "### Mutable slices\n\n`&mut depths[1..3]` is a **mutable slice**, and its type is `&mut [i32]`. Through it, a function can change the elements of the vector:"
+            },
+            {
+              "type": "code",
+              "code": "fn clear(part: &mut [i32]) {\n    for depth in part {\n        *depth = 0;\n    }\n}\n\nfn main() {\n    let mut depths = vec![4, 7, 9, 12];\n    clear(&mut depths[1..3]);\n    println!(\"{depths:?}\");\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "[4, 0, 0, 12]\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "As with a `&mut Vec<i32>`, the loop gives you a mutable reference to each element, so you write `*depth` to change it. To change all elements, call `clear(&mut depths)`.\n\nThe length of a slice is fixed, so there is no `push` for slices. Only the vector itself can grow.\n\n### A slice borrows the whole vector\n\nThis program changes the vector while a slice of it is still in use:"
+            },
+            {
+              "type": "code",
+              "code": "fn main() {\n    let mut depths = vec![4, 7, 9, 12];\n    let part = &depths[..2];\n    depths.push(5);\n    println!(\"{part:?}\");\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": false,
+                "errorCode": "E0502"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "Even though `part` covers only two elements, it borrows the whole vector. `push` may move all elements to a larger heap buffer, and then `part` would point to freed memory. Swap the last two lines of `main` and run it again. Now the borrow ends before the `push`."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "mutable-calls",
+                "ask": "`depths` is a mutable `Vec<i32>` with four elements. Which calls of this function compile?\n\n```rust\nfn clear(part: &mut [i32])\n```",
+                "options": [
+                  {
+                    "text": "`clear(&mut depths[2..])`",
+                    "correct": true,
+                    "why": "This is a mutable slice of the last two elements."
+                  },
+                  {
+                    "text": "`clear(&mut depths)`",
+                    "correct": true,
+                    "why": "Rust converts the reference to the whole vector to a slice of all its elements."
+                  },
+                  {
+                    "text": "`clear(&depths[2..])`",
+                    "why": "This is a shared slice. You can't change elements through it."
+                  },
+                  {
+                    "text": "`clear(depths[2..])`",
+                    "why": "Without `&mut`, this stands for the elements themselves, and their size isn't known at compile time."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
           "id": "split-and-change",
           "type": "exercise",
           "mode": "write",
-          "title": "Return slices and change elements",
+          "title": "Split a slice and change its elements",
           "concepts": [
             "slice",
             "functions"
           ],
-          "prompt": "Write both functions yourself, signatures included, and make them `pub`.\n\n## `cut`\n\n`cut(depths, at)` splits a slice of `i32` values in two, without copying it. It returns a tuple of two slices: the elements before index `at`, and the elements from index `at` to the end. `cut(&[4, 7, 9, 12], 1)` returns `[4]` and `[7, 9, 12]`.\n\n`at` is a `usize` from 0 to the length of the slice, so either part can be empty.\n\n## `raise`\n\n`raise(part, by)` adds `by`, an `i32`, to every element of a mutable slice. It returns nothing. If `depths` is `[4, 7, 9, 12]`, then `raise(&mut depths[1..3], 5)` changes it to `[4, 12, 14, 12]`.",
+          "prompt": "Write both functions yourself, signatures included, and make them `pub`.\n\n## `cut`\n\n`cut(levels, at)` splits a slice of `i32` values in two, without copying any elements. It returns a tuple of two slices: the elements before index `at`, and the elements from index `at` to the end. `cut(&[4, 7, 9, 12], 1)` returns `[4]` and `[7, 9, 12]`.\n\n`at` is a `usize` from 0 to the length of the slice, so either part can be empty.\n\n## `add_to_all`\n\n`add_to_all(part, by)` adds `by`, an `i32`, to every element of a mutable slice. It returns nothing. If `levels` is `[4, 7, 9, 12]`, then `add_to_all(&mut levels[1..3], 5)` changes it to `[4, 12, 14, 12]`.",
           "files": [
             {
               "path": "src/lib.rs",
@@ -10711,7 +10838,7 @@
           "mustReject": [
             {
               "title": "Losing the element at the cut",
-              "why": "`depths[at + 1..]` starts one element too late, so the element at index `at` is in neither part.",
+              "why": "`levels[at + 1..]` starts one element too late, so the element at index `at` is in neither part.",
               "caughtBy": "cut_returns_both_parts",
               "files": [
                 {
@@ -10833,7 +10960,7 @@
             },
             {
               "type": "prose",
-              "text": "The error is in the second call: *expected `&String`, found `&str`*. Change the parameter type to `&str` and run it again. Now both calls work, because Rust converts a `&String` to a `&str`, just as it converts a `&Vec<i32>` to a `&[i32]`.\n\n### `&str` is a string slice\n\nA `&str` is to a `String` what a `&[i32]` is to a `Vec<i32>`: a pointer and a length. It is called a **string slice**. With a range, you get a slice of part of a string:"
+              "text": "The error is in the second call: *expected `&String`, found `&str`*. Change the parameter type to `&str` and run it again. Now both calls work, because Rust converts a `&String` to a `&str`, just as it converts a `&Vec<i32>` to a `&[i32]`.\n\n### `&str` is a string slice\n\nA `&str` is a **string slice**. Like a `&[i32]`, it stores a pointer and a length, and it owns nothing. With a range, you get a slice of part of a string:"
             },
             {
               "type": "code",
@@ -10996,7 +11123,7 @@
             },
             {
               "type": "prose",
-              "text": "String literals are in **static memory**, which the diagram calls *Program data*. It is loaded when the program starts, it can't be changed, and it stays valid until the program ends. That is why the error message calls the literal a `&'static str`.\n\n### From `&str` to `String`\n\nA `String` needs its own heap buffer, so this conversion never happens automatically. Call `to_string()` or `String::from`. Both do the same:"
+              "text": "String literals are in **static memory**, which the diagram calls *Program data*. It is loaded when the program starts, it can't be changed, and it stays valid until the program ends. That is why the first error message in this lesson called the literal a `&'static str`.\n\n### From `&str` to `String`\n\nA `String` needs its own heap buffer, so this conversion never happens automatically. Call `to_string()` or `String::from`. Both do the same:"
             },
             {
               "type": "code",
@@ -11011,7 +11138,7 @@
             },
             {
               "type": "prose",
-              "text": "Remove `.to_string()` from the `push` line and run it again. You will often see this error: *expected `String`, found `&str`*. It means that the code needs a string it can own, and you passed a slice.\n\n### Which type should a function use?\n\n- **Parameter that is only read:** `&str`. It accepts literals, slices and a reference to a `String`.\n- **Parameter that the function stores or extends:** `String`. The caller can pass its own string or a copy.\n- **Return value that is part of a parameter:** `&str`.\n- **Return value that is a new string:** `String`. A `&str` to it can't be returned, because the string would be dropped at the end of the function."
+              "text": "Remove `.to_string()` from the `push` line and run it again. You will often see this error: *expected `String`, found `&str`*. It means that the code needs a string it can own, and you passed a slice.\n\n### Which type should a function use?\n\n- **Parameter that is only read:** `&str`. It accepts literals, slices and a reference to a `String`.\n- **Parameter that the function keeps:** `String`. The caller can pass its own string or a copy.\n- **Parameter that the function changes for the caller:** `&mut String`.\n- **Return value that is part of a parameter:** `&str`.\n- **Return value that is a new string:** `String`. A `&str` to it can't be returned, because the string would be dropped at the end of the function."
             },
             {
               "type": "callout",
@@ -11077,7 +11204,7 @@
                     "why": "This moves the string into the function, although it only needs to read it."
                   },
                   {
-                    "text": "`text: &mut str`",
+                    "text": "`text: &mut String`",
                     "why": "This is a mutable reference, and counting doesn't change the string."
                   }
                 ]
@@ -11328,11 +11455,11 @@
             },
             {
               "type": "prose",
-              "text": "### Get only the first piece\n\nTo get only the first piece, return from inside the loop. If there are no pieces, the loop body never runs, so the function needs another value to return. Here it is an empty string:"
+              "text": "### Stop at the first match\n\nTo get the first piece that meets a condition, return it from inside the loop. If none does, the loop ends, so the function needs another value to return. Here it is an empty string. This function returns the first line that isn't empty:"
             },
             {
               "type": "code",
-              "code": "fn first_line(text: &str) -> &str {\n    for line in text.lines() {\n        return line;\n    }\n    \"\"\n}\n\nfn main() {\n    println!(\"[{}]\", first_line(\"high tide\\nat noon\"));\n    println!(\"[{}]\", first_line(\"\"));\n}\n",
+              "code": "fn first_line(text: &str) -> &str {\n    for line in text.lines() {\n        if line != \"\" {\n            return line;\n        }\n    }\n    \"\"\n}\n\nfn main() {\n    println!(\"[{}]\", first_line(\"\\nhigh tide\\nat noon\"));\n    println!(\"[{}]\", first_line(\"\\n\\n\"));\n}\n",
               "actions": [
                 "run"
               ],
@@ -11411,7 +11538,7 @@
             "text-methods",
             "functions"
           ],
-          "prompt": "Both functions find a word in a string and return it as a slice, without copying it. A word is everything between two spaces, including commas and other punctuation. There can be several spaces in a row, and spaces at the start and the end. If there is no word, both return an empty string.\n\n## `first_word`\n\n`first_word(text)` returns the first word. `first_word(\"high tide at noon\")` is `\"high\"`.\n\n## `longest_word`\n\n`longest_word(text)` returns the longest word, measured with `len()`. `longest_word(\"the harbour is calm\")` is `\"harbour\"`. If several words have the same length, it returns the first of them. Write the whole function yourself, signature included, and make it `pub`.",
+          "prompt": "Both functions find a word in a string and return it as a slice, without copying it. A word is everything between two spaces, including commas and other punctuation. There can be several spaces in a row, and spaces at the start and the end. Lengths are measured with `len()`.\n\n## `first_long_word`\n\n`first_long_word(text, least)` returns the first word with a length of at least `least`. `first_long_word(\"the tide is high\", 4)` is `\"tide\"`. If there is no such word, it returns an empty string.\n\n## `longest_word`\n\n`longest_word(text)` returns the longest word. `longest_word(\"the harbour is calm\")` is `\"harbour\"`. If several words have the same length, it returns the first of them. If there is no word, it returns an empty string. Write the whole function yourself, signature included, and make it `pub`.",
           "files": [
             {
               "path": "src/lib.rs",
@@ -11426,29 +11553,29 @@
             }
           ],
           "hints": [
-            "`first_word` works like `first_line` in *String methods: trim, split and lines*. Which method returns words instead of lines?",
-            "In `longest_word`, keep the longest word so far in a mutable variable. Its first value can be `\"\"`."
+            "`first_long_word` works like `first_line` in *String methods: trim, split and lines*. Which method returns words instead of lines?",
+            "In `longest_word`, you have to look at every word before you know the result. Keep the longest word so far in a mutable variable. Its first value can be `\"\"`."
           ],
           "mustReject": [
             {
-              "title": "Splitting at every single space",
-              "why": "If the string starts with a space, the first piece of `split(' ')` is an empty string.",
-              "caughtBy": "first_word_ignores_spaces_around_it",
+              "title": "Returning the last long word",
+              "why": "The loop doesn't stop at the first match, so a later word overwrites `found`.",
+              "caughtBy": "first_long_word_finds_the_first_match",
               "files": [
                 {
                   "path": "src/lib.rs",
-                  "from": "code/return-a-view/wrong-single-spaces.rs"
+                  "from": "code/return-a-view/wrong-last-match.rs"
                 }
               ]
             },
             {
-              "title": "Returning the last word",
-              "why": "The loop doesn't stop after the first word, so each iteration overwrites `found`.",
-              "caughtBy": "first_word_finds_the_first_word",
+              "title": "Asking for a longer word",
+              "why": "`>` leaves out a word with exactly `least` bytes. The task says *at least*.",
+              "caughtBy": "first_long_word_finds_the_first_match",
               "files": [
                 {
                   "path": "src/lib.rs",
-                  "from": "code/return-a-view/wrong-last-word.rs"
+                  "from": "code/return-a-view/wrong-too-long.rs"
                 }
               ]
             },
@@ -11492,9 +11619,76 @@
           }
         },
         {
+          "id": "line-into-fields",
+          "type": "exercise",
+          "mode": "write",
+          "title": "Split a line into fields",
+          "concepts": [
+            "text-methods",
+            "str"
+          ],
+          "prompt": "The harbour stores each boat in one line of a file, with commas between the fields: `Alma, 7.5, dark blue`.\n\n`fields(line)` takes such a line as a `&str`. It returns the parts between the commas as a `Vec<String>`, without the spaces around them. `fields(\"Alma, 7.5, dark blue\")` returns `Alma`, `7.5` and `dark blue`.\n\nA part can be empty, and there is always one part more than there are commas. So `fields(\"a,,b\")` returns three parts, and `fields(\"\")` returns one empty part.\n\nWrite the whole function yourself, signature included, and make it `pub`.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/line-into-fields/start.rs",
+              "editable": true
+            }
+          ],
+          "tests": [
+            {
+              "path": "tests/boats.rs",
+              "from": "code/line-into-fields/tests.rs"
+            }
+          ],
+          "hints": [
+            "Create an empty vector, loop over the parts of the line, and push each one.",
+            "`split(',')` returns slices, and the vector needs `String`s. *String literals, &str and String* shows how to convert them."
+          ],
+          "mustReject": [
+            {
+              "title": "Not trimming the parts",
+              "why": "`split(',')` leaves the space after each comma.",
+              "caughtBy": "fields_returns_a_list_of_strings",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/line-into-fields/wrong-not-trimmed.rs"
+                }
+              ]
+            },
+            {
+              "title": "Pushing slices",
+              "why": "`trim` returns a `&str`, and the vector stores `String`s.",
+              "caughtBy": "E0308",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/line-into-fields/wrong-views.rs"
+                }
+              ]
+            }
+          ],
+          "solutions": [
+            {
+              "title": "Trim and convert each part",
+              "tradeoff": "`field` and the result of `trim` are slices of `line`. Only `to_string` copies characters.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/line-into-fields/solution-loop.rs"
+                }
+              ]
+            }
+          ],
+          "trials": {
+            "from": "code/line-into-fields/trials.rs"
+          }
+        },
+        {
           "id": "search-and-replace",
           "type": "lesson",
-          "title": "String methods: search, replace and join",
+          "title": "String methods: search and replace",
           "concepts": [
             "text-methods"
           ],
@@ -11546,7 +11740,7 @@
             },
             {
               "type": "prose",
-              "text": "The first argument can be a string or a character. The second one must be a string, so write `\"_\"` with double quotes.\n\n### Join strings with `+`\n\n`+` adds a `&str` to the end of a `String`:"
+              "text": "The first argument can be a string or a character. The second one must be a string, so write `\"_\"` with double quotes.\n\n### Append with `+`\n\n`+` appends a `&str` to a `String`:"
             },
             {
               "type": "code",
@@ -11608,13 +11802,13 @@
           "id": "logs-and-names",
           "type": "exercise",
           "mode": "write",
-          "title": "Search and build strings",
+          "title": "Search a log and build file names",
           "concepts": [
             "str",
             "text-methods",
             "functions"
           ],
-          "prompt": "Write all three functions yourself, signatures included, and make them `pub`. Every string parameter is a `&str`.\n\n## `count_about`\n\n`count_about(log, word)` returns, as a `usize`, how many lines of `log` contain `word`. Lines that start with `#` are comments and don't count. For this log and the word `tide`, the result is `2`:\n\n```\nhigh tide at noon\n# tide table\nAlma is late\nlow tide, tide turns\n```\n\n- A line counts once, even if it contains the word several times.\n- The word can be part of a longer one, so `tides` contains `tide`. The search is case-sensitive.\n- `word` is never empty and contains no spaces.\n\n## `fields`\n\n`fields(line)` returns the parts between the commas as a `Vec<String>`, without the spaces around them. `fields(\"Alma, 7.5, dark blue\")` returns `Alma`, `7.5` and `dark blue`. A part can be empty, and there is always one part more than there are commas. So `fields(\"a,,b\")` returns three parts, and `fields(\"\")` returns one empty part.\n\n## `file_name`\n\n`file_name(title)` turns a title into a file name and returns it as a `String`:\n\n1. Remove the spaces at both ends.\n2. Change all letters to lower case.\n3. Replace every remaining space with a `-`.\n4. If the result doesn't end with `.txt`, add `.txt`.\n\n`file_name(\" Harbour Map \")` is `\"harbour-map.txt\"`, and `file_name(\"Tides.TXT\")` is `\"tides.txt\"`.",
+          "prompt": "Write both functions yourself, signatures included, and make them `pub`. Every string parameter is a `&str`.\n\n## `count_about`\n\n`count_about(log, word)` returns, as a `usize`, how many lines of `log` contain `word`. Lines that start with `#` are comments and don't count. For this log and the word `tide`, the result is `2`:\n\n```\nhigh tide at noon\n# tide table\nAlma is late\nlow tide, tide turns\n```\n\n- A line counts once, even if it contains the word several times.\n- The word can be part of a longer one, so `tides` contains `tide`. The search is case-sensitive.\n- `word` is never empty and contains no spaces.\n\n## `file_name`\n\n`file_name(title)` turns a title into a file name and returns it as a `String`:\n\n1. Remove the spaces at both ends.\n2. Change all letters to lower case.\n3. Replace every remaining space with a `-`.\n4. If the result doesn't end with `.txt`, add `.txt`.\n\n`file_name(\" Harbour Map \")` is `\"harbour-map.txt\"`, and `file_name(\"Tides.TXT\")` is `\"tides.txt\"`.",
           "files": [
             {
               "path": "src/lib.rs",
@@ -11630,7 +11824,6 @@
           ],
           "hints": [
             "In `count_about`, a line counts if two conditions are true. Combine them with `&&`, and use `!` for *doesn't start with*.",
-            "In `fields`, `split(',')` returns slices, and the vector needs `String`s. *String literals, &str and String* shows how to convert them.",
             "In `file_name`, `.TXT` becomes `.txt` in step 2, so check the ending after that.",
             "You can call the methods for the first three steps one after the other in a single line. Store the result in a mutable variable, and you can still add the ending."
           ],
@@ -11654,28 +11847,6 @@
                 {
                   "path": "src/lib.rs",
                   "from": "code/logs-and-names/wrong-any-hash.rs"
-                }
-              ]
-            },
-            {
-              "title": "Not trimming the parts",
-              "why": "`split(',')` leaves the space after each comma.",
-              "caughtBy": "fields_returns_a_list_of_strings",
-              "files": [
-                {
-                  "path": "src/lib.rs",
-                  "from": "code/logs-and-names/wrong-not-trimmed.rs"
-                }
-              ]
-            },
-            {
-              "title": "Pushing slices",
-              "why": "`trim` returns a `&str`, and the vector stores `String`s.",
-              "caughtBy": "E0308",
-              "files": [
-                {
-                  "path": "src/lib.rs",
-                  "from": "code/logs-and-names/wrong-views.rs"
                 }
               ]
             },
@@ -11717,12 +11888,12 @@
           "followUp": [
             {
               "id": "why-no-view",
-              "ask": "`first_word` in the exercise before could return a `&str`. Why does `file_name` have to return a `String`?",
+              "ask": "In the previous exercises, you returned a `&str`. Why does `file_name` have to return a `String`?",
               "options": [
                 {
                   "text": "The file name is a new string that the function owns",
                   "correct": true,
-                  "why": "The function would drop it at the end, so a `&str` to it would be a dangling reference. The first word is part of the caller's string, which still exists."
+                  "why": "The function would drop it at the end, so a `&str` to it would be a dangling reference. `longest_word` returns part of the caller's string, which still exists."
                 },
                 {
                   "text": "The file name can be longer than the title",
@@ -11845,8 +12016,8 @@
                 "left": [
                   "Get the number of bytes",
                   "Get the number of characters",
-                  "Look at one character after the other",
-                  "Look at one byte after the other"
+                  "Go through the characters one by one",
+                  "Go through the bytes one by one"
                 ],
                 "right": [
                   "`for b in text.bytes()`",
@@ -11864,11 +12035,11 @@
                     "`text.chars().count()`"
                   ],
                   [
-                    "Look at one character after the other",
+                    "Go through the characters one by one",
                     "`for c in text.chars()`"
                   ],
                   [
-                    "Look at one byte after the other",
+                    "Go through the bytes one by one",
                     "`for b in text.bytes()`"
                   ]
                 ],
@@ -11887,7 +12058,7 @@
             "chars",
             "functions"
           ],
-          "prompt": "People from many countries sign a guest book, so names can contain any characters. Write both functions yourself, signatures included, and make them `pub`. Both take a `&str`.\n\n## `initials`\n\n`initials(name)` returns the first character of each word as a new `String`. `initials(\"Zoë de Boer\")` is `\"ZdB\"`. Words are separated by one or more spaces, and there can be spaces at both ends. If there is no word, the result is an empty string.\n\n## `is_plain`\n\n`is_plain(text)` returns `true` if every character of the string takes only one byte, and `false` if not. `is_plain(\"tide\")` is `true`, and `is_plain(\"Zoë\")` is `false`. For an empty string, the result is `true`.",
+          "prompt": "People from many countries sign a guest book, so names can contain any characters. Write both functions yourself, signatures included, and make them `pub`. Both take a `&str`.\n\n## `initials`\n\n`initials(name)` returns the first character of each word as a new `String`. `initials(\"Zoë de Boer\")` is `\"ZdB\"`. Words are separated by one or more spaces, and there can be spaces at both ends. If there is no word, the result is an empty string.\n\n## `is_ascii_only`\n\n`is_ascii_only(text)` returns `true` if the string contains only ASCII characters, which take one byte each, and `false` if not. `is_ascii_only(\"tide\")` is `true`, and `is_ascii_only(\"Zoë\")` is `false`. For an empty string, the result is `true`.",
           "files": [
             {
               "path": "src/lib.rs",
@@ -11902,8 +12073,9 @@
             }
           ],
           "hints": [
-            "`initials` needs a loop over the words, and inside it a loop over the characters of the word. `break` ends only the inner loop.",
-            "For `is_plain`, *UTF-8: bytes and characters* gives you two ways. You can check each byte, or you can compare two lengths."
+            "In `initials`, one loop over the characters is enough. A character belongs to the result if it isn't a space and the character before it was one.",
+            "In `initials`, a mutable `bool` can store whether the last character was a space. Which value does it need before the first character?",
+            "For `is_ascii_only`, *UTF-8: bytes and characters* gives you two ways. You can check each byte, or you can compare two lengths."
           ],
           "mustReject": [
             {
@@ -11918,31 +12090,31 @@
               ]
             },
             {
-              "title": "Leaving out `break`",
-              "why": "Without `break`, the inner loop adds every character of the word.",
+              "title": "Never resetting the `bool`",
+              "why": "`after_space` stays `true`, so every character of the name is added.",
               "caughtBy": "initials_takes_one_character_per_word",
               "files": [
                 {
                   "path": "src/lib.rs",
-                  "from": "code/loop-over-characters/wrong-no-break.rs"
+                  "from": "code/loop-over-characters/wrong-no-reset.rs"
                 }
               ]
             },
             {
-              "title": "Splitting at every single space",
-              "why": "Two spaces in a row have an empty string between them, and that has no first character.",
+              "title": "Adding the spaces too",
+              "why": "With two spaces in a row, the second one is also a character after a space.",
               "caughtBy": "initials_ignores_extra_spaces",
               "files": [
                 {
                   "path": "src/lib.rs",
-                  "from": "code/loop-over-characters/wrong-single-spaces.rs"
+                  "from": "code/loop-over-characters/wrong-spaces.rs"
                 }
               ]
             },
             {
               "title": "Returning in the first iteration",
               "why": "The result is `true` only if every byte is below 128, so the loop has to check them all.",
-              "caughtBy": "is_plain_looks_at_every_character",
+              "caughtBy": "is_ascii_only_looks_at_every_character",
               "files": [
                 {
                   "path": "src/lib.rs",
@@ -11954,7 +12126,7 @@
           "solutions": [
             {
               "title": "Check each byte",
-              "tradeoff": "`is_plain` returns as soon as it finds a byte that isn't ASCII, so it often doesn't read the whole string.",
+              "tradeoff": "`is_ascii_only` returns as soon as it finds a byte that isn't ASCII, so it often doesn't read the whole string. Rust has this check built in, as `text.is_ascii()`.",
               "files": [
                 {
                   "path": "src/lib.rs",
@@ -11964,7 +12136,7 @@
             },
             {
               "title": "Compare two lengths",
-              "tradeoff": "If every character takes one byte, there are as many bytes as characters. This `is_plain` is shorter, but it always reads the whole string.",
+              "tradeoff": "If every character takes one byte, there are as many bytes as characters. This `is_ascii_only` is shorter, but it always reads the whole string.",
               "files": [
                 {
                   "path": "src/lib.rs",
@@ -12252,7 +12424,7 @@
             "str",
             "slice"
           ],
-          "prompt": "These functions were written for English names. They fail for strings with other characters, and `shorten` also panics if the string is too short. Repair both.\n\n## `shorten`\n\n`shorten(text, most)` returns the first `most` characters of a string as a slice. `shorten(\"Zoë Smit\", 3)` is `\"Zoë\"`. If the string has fewer characters than that, it returns the whole string.\n\n## `underlined`\n\n`underlined(title)` returns the title, a newline, and one `=` for each character of the title. There is no newline at the end. `underlined(\"Zoë\")` is:\n\n```\nZoë\n===\n```\n\nA character is what `chars()` returns. Both strings can contain any characters, and both can be empty.",
+          "prompt": "These functions were written for English names. They fail for strings with other characters, and `shorten` also panics if the string is too short. Repair both.\n\n## `shorten`\n\n`shorten(text, max)` returns the first `max` characters of a string as a slice. `shorten(\"Zoë Smit\", 3)` is `\"Zoë\"`. If the string has fewer characters than that, it returns the whole string.\n\n## `underlined`\n\n`underlined(title)` returns the title, a newline, and one `=` for each character of the title. There is no newline at the end. `underlined(\"Zoë\")` is:\n\n```\nZoë\n===\n```\n\nA character is what `chars()` returns. Both strings can contain any characters, and both can be empty.",
           "files": [
             {
               "path": "src/lib.rs",
@@ -12267,8 +12439,8 @@
             }
           ],
           "hints": [
-            "In `shorten`, `most` counts characters, but the range counts bytes. Which method returns each character together with its byte index?",
-            "In `shorten`, loop over `char_indices()` and count the characters. When you have counted `most` of them, the current index is the end of the slice. If the loop ends before that, the string is short enough.",
+            "In `shorten`, `max` counts characters, but the range counts bytes. Which method returns each character together with its byte index?",
+            "In `shorten`, loop over `char_indices()` and count the characters. When you have counted `max` of them, the current index is the end of the slice. If the loop ends before that, the string is short enough.",
             "In `underlined`, only the number of `=` is wrong."
           ],
           "mustReject": [
@@ -12285,7 +12457,7 @@
             },
             {
               "title": "Returning nothing for short strings",
-              "why": "If the loop ends early, the string has at most `most` characters, and the function should return all of it.",
+              "why": "If the loop ends early, the string has at most `max` characters, and the function should return all of it.",
               "caughtBy": "shorten_leaves_short_strings_alone",
               "files": [
                 {

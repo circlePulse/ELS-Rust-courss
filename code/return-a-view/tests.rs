@@ -1,37 +1,4 @@
-use exercise::{first_word, longest_word};
-
-#[test]
-fn first_word_finds_the_first_word() {
-    let word: &str = first_word("high tide at noon");
-    assert_eq!(word, "high", "first_word(\"high tide at noon\")");
-    assert_eq!(first_word("tide"), "tide", "first_word(\"tide\")");
-    assert_eq!(first_word("a b"), "a", "first_word(\"a b\")");
-    assert_eq!(first_word("Zoë's boat"), "Zoë's", "first_word(\"Zoë's boat\")");
-    assert_eq!(first_word("7,5 metres"), "7,5", "first_word(\"7,5 metres\")");
-}
-
-#[test]
-fn first_word_ignores_spaces_around_it() {
-    assert_eq!(first_word("   high   tide"), "high", "first_word(\"   high   tide\")");
-    assert_eq!(first_word("tide "), "tide", "first_word(\"tide \")");
-    assert_eq!(first_word(" tide"), "tide", "first_word(\" tide\")");
-}
-
-#[test]
-fn first_word_can_be_empty() {
-    assert_eq!(first_word(""), "", "first_word(\"\")");
-    assert_eq!(first_word("   "), "", "first_word of three spaces");
-}
-
-#[test]
-fn first_word_works_for_every_length() {
-    for length in (1..=320).chain([500, 1000]) {
-        let word = "tide!".repeat(length)[..length].to_string();
-        let text = format!("{}{word} and so on", " ".repeat(length % 7));
-        assert_eq!(first_word(&text), word, "first_word of a string whose first word has {length} letters");
-        assert_eq!(first_word(&word), word, "first_word of a single word with {length} letters");
-    }
-}
+use exercise::{first_long_word, longest_word};
 
 #[test]
 fn longest_word_finds_the_longest() {
@@ -75,5 +42,49 @@ fn longest_word_works_everywhere() {
         }
         let long = "ab".repeat(size);
         assert_eq!(longest_word(&format!("at {long} is x{long}")), format!("x{long}"), "longest_word with a word of {} letters", 2 * size + 1);
+    }
+}
+
+#[test]
+fn first_long_word_finds_the_first_match() {
+    let word: &str = first_long_word("the tide is high", 4);
+    assert_eq!(word, "tide", "first_long_word(\"the tide is high\", 4)");
+    assert_eq!(first_long_word("the tide is high", 3), "the", "first_long_word(\"the tide is high\", 3)");
+    assert_eq!(first_long_word("the tide is highest", 5), "highest", "first_long_word(\"the tide is highest\", 5)");
+    assert_eq!(first_long_word("tide", 4), "tide", "first_long_word(\"tide\", 4)");
+    assert_eq!(first_long_word("at 7,5 metres", 3), "7,5", "first_long_word(\"at 7,5 metres\", 3)");
+}
+
+#[test]
+fn first_long_word_can_find_nothing() {
+    assert_eq!(first_long_word("the tide is high", 5), "", "first_long_word(\"the tide is high\", 5)");
+    assert_eq!(first_long_word("", 1), "", "first_long_word(\"\", 1)");
+    assert_eq!(first_long_word("   ", 0), "", "first_long_word of three spaces, 0");
+    assert_eq!(first_long_word("", 0), "", "first_long_word(\"\", 0)");
+}
+
+#[test]
+fn first_long_word_ignores_extra_spaces() {
+    assert_eq!(first_long_word("  high   tide ", 0), "high", "first_long_word(\"  high   tide \", 0)");
+    assert_eq!(first_long_word("  at   high  tide ", 3), "high", "first_long_word(\"  at   high  tide \", 3)");
+}
+
+#[test]
+fn first_long_word_counts_bytes() {
+    assert_eq!(first_long_word("Bob Zoë", 4), "Zoë", "first_long_word(\"Bob Zoë\", 4)");
+    assert_eq!(first_long_word("море high tides", 5), "море", "first_long_word(\"море high tides\", 5)");
+}
+
+#[test]
+fn first_long_word_works_for_every_length() {
+    for least in (0..=320).chain([500, 999, 1000]) {
+        let long = "x".repeat(least.max(1));
+        let short = "y".repeat(least.saturating_sub(1));
+        // the match comes last, and then first
+        assert_eq!(first_long_word(&format!("{short} {short} {long}"), least), long, "first_long_word with the match at the end, {least}");
+        assert_eq!(first_long_word(&format!("{long} {long}z {short}"), least), long, "first_long_word with the match at the start, {least}");
+        if least > 0 {
+            assert_eq!(first_long_word(&short, least), "", "first_long_word without a match, {least}");
+        }
     }
 }

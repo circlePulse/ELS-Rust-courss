@@ -6,7 +6,7 @@ pub fn initials(name: &str) -> String {
     letters
 }
 
-pub fn is_plain(text: &str) -> bool {
+pub fn is_ascii_only(text: &str) -> bool {
     for byte in text.bytes() {
         if byte > 127 {
             return false;

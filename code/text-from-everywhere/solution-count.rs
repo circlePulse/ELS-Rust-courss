@@ -1,7 +1,7 @@
-pub fn shorten(text: &str, most: usize) -> &str {
+pub fn shorten(text: &str, max: usize) -> &str {
     let mut count = 0;
     for (index, _) in text.char_indices() {
-        if count == most {
+        if count == max {
             return &text[..index];
         }
         count += 1;

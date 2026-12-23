@@ -8,14 +8,6 @@ pub fn count_about(log: &str, word: &str) -> usize {
     count
 }
 
-pub fn fields(line: &str) -> Vec<String> {
-    let mut fields = Vec::new();
-    for field in line.split(',') {
-        fields.push(field.trim().to_string());
-    }
-    fields
-}
-
 pub fn file_name(title: &str) -> String {
     title.trim();
     let mut name = title.to_lowercase().replace(' ', "-");

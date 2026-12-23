@@ -1,4 +1,4 @@
-use exercise::{initials, is_plain};
+use exercise::{initials, is_ascii_only};
 
 #[test]
 fn initials_takes_one_character_per_word() {
@@ -36,26 +36,26 @@ fn initials_works_for_every_size() {
 }
 
 #[test]
-fn is_plain_looks_at_every_character() {
-    assert!(is_plain("tide"), "is_plain(\"tide\") should be true");
-    assert!(is_plain("High tide, 7.5 m!"), "is_plain(\"High tide, 7.5 m!\") should be true");
-    assert!(is_plain(""), "is_plain(\"\") should be true");
-    assert!(!is_plain("Zoë"), "is_plain(\"Zoë\") should be false");
-    assert!(!is_plain("ëa"), "is_plain(\"ëa\") should be false");
-    assert!(!is_plain("🌊"), "is_plain(\"🌊\") should be false");
+fn is_ascii_only_looks_at_every_character() {
+    assert!(is_ascii_only("tide"), "is_ascii_only(\"tide\") should be true");
+    assert!(is_ascii_only("High tide, 7.5 m!"), "is_ascii_only(\"High tide, 7.5 m!\") should be true");
+    assert!(is_ascii_only(""), "is_ascii_only(\"\") should be true");
+    assert!(!is_ascii_only("Zoë"), "is_ascii_only(\"Zoë\") should be false");
+    assert!(!is_ascii_only("ëa"), "is_ascii_only(\"ëa\") should be false");
+    assert!(!is_ascii_only("🌊"), "is_ascii_only(\"🌊\") should be false");
 }
 
 #[test]
-fn is_plain_works_for_every_character() {
+fn is_ascii_only_works_for_every_character() {
     for number in (0..0x3000).chain([0xFFFD, 0x1F30A, 0x10FFFF]) {
         let letter = char::from_u32(number).unwrap();
-        assert_eq!(is_plain(&letter.to_string()), number < 128, "is_plain of the single character {letter:?}");
+        assert_eq!(is_ascii_only(&letter.to_string()), number < 128, "is_ascii_only of the single character {letter:?}");
     }
     for length in (1..=300).chain([500, 1000]) {
         for place in [0, length / 2, length - 1] {
             let text: String = (0..length).map(|i| if i == place { 'é' } else { 'e' }).collect();
-            assert!(!is_plain(&text), "is_plain should be false for {length} characters with an é at place {place}");
+            assert!(!is_ascii_only(&text), "is_ascii_only should be false for {length} characters with an é at place {place}");
         }
-        assert!(is_plain(&"e".repeat(length)), "is_plain should be true for {length} times e");
+        assert!(is_ascii_only(&"e".repeat(length)), "is_ascii_only should be true for {length} times e");
     }
 }

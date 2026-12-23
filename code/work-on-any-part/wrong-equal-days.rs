@@ -1,26 +1,26 @@
-// This one is finished. Use it in best_days.
-pub fn total(depths: &[i32]) -> i32 {
+// This one is finished. Use it in highest_total.
+pub fn total(levels: &[i32]) -> i32 {
     let mut sum = 0;
-    for depth in depths {
-        sum += depth;
+    for level in levels {
+        sum += level;
     }
     sum
 }
 
-pub fn rises(depths: &[i32]) -> usize {
+pub fn rises(levels: &[i32]) -> usize {
     let mut count = 0;
-    for day in 1..depths.len() {
-        if depths[day] >= depths[day - 1] {
+    for day in 1..levels.len() {
+        if levels[day] >= levels[day - 1] {
             count += 1;
         }
     }
     count
 }
 
-pub fn best_days(depths: &[i32], days: usize) -> i32 {
-    let mut best = total(&depths[..days]);
-    for start in 0..=depths.len() - days {
-        let sum = total(&depths[start..start + days]);
+pub fn highest_total(levels: &[i32], days: usize) -> i32 {
+    let mut best = total(&levels[..days]);
+    for start in 0..=levels.len() - days {
+        let sum = total(&levels[start..start + days]);
         if sum > best {
             best = sum;
         }
