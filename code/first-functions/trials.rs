@@ -19,6 +19,10 @@ pub fn is_leap_year(year: i32) -> bool {
     year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
 }
 
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
+}
+
 // === accept: the function max from the library
 pub fn larger(a: i32, b: i32) -> i32 {
     std::cmp::max(a, b)
@@ -36,6 +40,11 @@ pub fn shipping(weight: i32) -> i32 {
 
 pub fn is_leap_year(year: i32) -> bool {
     year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    let first = larger(a, b);
+    larger(first, c)
 }
 
 // === accept: return with semicolons everywhere
@@ -60,6 +69,10 @@ pub fn is_leap_year(year: i32) -> bool {
     return (year % 4 == 0 && year % 100 != 0) || year % 400 == 0;
 }
 
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(a, larger(b, c))
+}
+
 // === accept: an array and its maximum
 pub fn larger(a: i32, b: i32) -> i32 {
     [a, b].into_iter().max().unwrap()
@@ -79,6 +92,14 @@ pub fn is_leap_year(year: i32) -> bool {
     year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
 }
 
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    if a >= b && a >= c {
+        a
+    } else {
+        larger(b, c)
+    }
+}
+
 // === accept: match with ranges
 pub fn larger(a: i32, b: i32) -> i32 {
     if a > b { a } else { b }
@@ -94,6 +115,10 @@ pub fn shipping(weight: i32) -> i32 {
 
 pub fn is_leap_year(year: i32) -> bool {
     year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    a.max(b).max(c)
 }
 
 // === accept: match on what is left over
@@ -120,6 +145,17 @@ pub fn is_leap_year(year: i32) -> bool {
     }
 }
 
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    let mut result = a;
+    if b > result {
+        result = b;
+    }
+    if c > result {
+        result = c;
+    }
+    result
+}
+
 // === accept: a base price plus the extra kilos
 pub fn larger(a: i32, b: i32) -> i32 {
     if a > b { a } else { b }
@@ -132,6 +168,10 @@ pub fn shipping(weight: i32) -> i32 {
 
 pub fn is_leap_year(year: i32) -> bool {
     year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+pub fn largest(x: i32, y: i32, z: i32) -> i32 {
+    return larger(z, larger(x, y));
 }
 
 // === accept: a loop that adds the extra kilos
@@ -152,6 +192,10 @@ pub fn shipping(weight: i32) -> i32 {
 
 pub fn is_leap_year(year: i32) -> bool {
     year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
 }
 
 // === accept: a result variable with mut
@@ -182,6 +226,11 @@ pub fn is_leap_year(year: i32) -> bool {
     leap
 }
 
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    let first = larger(a, b);
+    larger(first, c)
+}
+
 // === accept: nested conditions
 pub fn larger(a: i32, b: i32) -> i32 {
     if a > b { a } else { b }
@@ -209,6 +258,10 @@ pub fn is_leap_year(year: i32) -> bool {
     }
 }
 
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(a, larger(b, c))
+}
+
 // === accept: one question about centuries
 pub fn larger(a: i32, b: i32) -> i32 {
     if a > b { a } else { b }
@@ -226,6 +279,14 @@ pub fn shipping(weight: i32) -> i32 {
 
 pub fn is_leap_year(year: i32) -> bool {
     if year % 100 == 0 { year % 400 == 0 } else { year % 4 == 0 }
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    if a >= b && a >= c {
+        a
+    } else {
+        larger(b, c)
+    }
 }
 
 // === accept: a helper function
@@ -251,6 +312,10 @@ pub fn is_leap_year(year: i32) -> bool {
     divides(year, 400) || (divides(year, 4) && !divides(year, 100))
 }
 
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    a.max(b).max(c)
+}
+
 // === accept: divisible by 16 or not by 25
 pub fn larger(a: i32, b: i32) -> i32 {
     if a > b { a } else { b }
@@ -268,6 +333,17 @@ pub fn shipping(weight: i32) -> i32 {
 
 pub fn is_leap_year(year: i32) -> bool {
     year % 4 == 0 && (year % 25 != 0 || year % 16 == 0)
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    let mut result = a;
+    if b > result {
+        result = b;
+    }
+    if c > result {
+        result = c;
+    }
+    result
 }
 
 // === accept: heaviest parcels first
@@ -289,6 +365,10 @@ pub fn is_leap_year(year: i32) -> bool {
     year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
 }
 
+pub fn largest(x: i32, y: i32, z: i32) -> i32 {
+    return larger(z, larger(x, y));
+}
+
 // === accept: other names for the parameters
 pub fn larger(first: i32, second: i32) -> i32 {
     if first > second { first } else { second }
@@ -308,6 +388,10 @@ pub fn is_leap_year(y: i32) -> bool {
     y % 400 == 0 || y % 4 == 0 && y % 100 != 0
 }
 
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
+}
+
 // === accept: `max` as a method, range patterns, an `if` as the right operand of `%`
 pub fn larger(a: i32, b: i32) -> i32 {
     a.max(b)
@@ -323,6 +407,11 @@ pub fn shipping(weight: i32) -> i32 {
 
 pub fn is_leap_year(year: i32) -> bool {
     year % if year % 100 == 0 { 400 } else { 4 } == 0
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    let first = larger(a, b);
+    larger(first, c)
 }
 
 // === accept: everything is `const fn`, leap year with bit masks and 25/16 instead of 100/400
@@ -351,6 +440,10 @@ pub const fn is_leap_year(year: i32) -> bool {
 
 const _: () = assert!(shipping(14) == 13 && is_leap_year(2000) && !is_leap_year(1900));
 
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(a, larger(b, c))
+}
+
 // === accept: the magic multiplication for leap years, `Reverse` for the larger number
 use std::cmp::Reverse;
 
@@ -370,6 +463,14 @@ pub fn is_leap_year(year: i32) -> bool {
     // One multiplication, one mask, one comparison; correct for 0..=102_499.
     let y = year.cast_unsigned();
     y.wrapping_mul(1_073_750_999) & 3_221_352_463 <= 126_976
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    if a >= b && a >= c {
+        a
+    } else {
+        larger(b, c)
+    }
 }
 
 // === accept: tables that the compiler fills in
@@ -413,6 +514,10 @@ pub fn is_leap_year(year: i32) -> bool {
     LEAP[year as usize]
 }
 
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    a.max(b).max(c)
+}
+
 // === accept: `let` chains, an `if let` guard and a tuple match with the 400 case first
 use std::cmp::Ordering::{Equal, Greater, Less};
 
@@ -440,6 +545,17 @@ pub fn is_leap_year(year: i32) -> bool {
     }
 }
 
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    let mut result = a;
+    if b > result {
+        result = b;
+    }
+    if c > result {
+        result = c;
+    }
+    result
+}
+
 // === accept: one kilo at a time by recursion, a leap year is where the number of leap days goes up
 pub fn larger(a: i32, b: i32) -> i32 {
     if a < b { larger(b, a) } else { a }
@@ -458,6 +574,10 @@ pub fn shipping(weight: i32) -> i32 {
 pub fn is_leap_year(year: i32) -> bool {
     let leap_days_until = |y: i32| y / 4 - y / 100 + y / 400;
     leap_days_until(year) != leap_days_until(year - 1)
+}
+
+pub fn largest(x: i32, y: i32, z: i32) -> i32 {
+    return larger(z, larger(x, y));
 }
 
 // === accept: a tariff with iterators, `then_some` and `find_map`
@@ -489,6 +609,10 @@ pub fn is_leap_year(year: i32) -> bool {
         .is_some_and(|rule| rule != 1)
 }
 
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
+}
+
 // === accept: arithmetic in `i64`, prices as `f64`, the leap rule as an exclusive or
 pub fn larger(a: i32, b: i32) -> i32 {
     let (a, b) = (i64::from(a), i64::from(b));
@@ -504,6 +628,11 @@ pub fn shipping(weight: i32) -> i32 {
 
 pub fn is_leap_year(year: i32) -> bool {
     (year % 4 == 0) ^ (year % 100 == 0) ^ (year % 400 == 0)
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    let first = larger(a, b);
+    larger(first, c)
 }
 
 // === accept: an extension trait, an enum made with `From`, and the last one of a `BTreeSet`
@@ -564,6 +693,10 @@ pub fn is_leap_year(year: i32) -> bool {
     year.by(4) && !year.by(100) || year.by(400)
 }
 
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(a, larger(b, c))
+}
+
 // === accept: `std::cmp::max` with borrowed values, a loop with labels, the days of the year counted
 pub fn larger(a: i32, b: i32) -> i32 {
     *std::cmp::max(&a, &b)
@@ -603,6 +736,14 @@ pub fn is_leap_year(year: i32) -> bool {
     days == 366
 }
 
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    if a >= b && a >= c {
+        a
+    } else {
+        larger(b, c)
+    }
+}
+
 // === accept: strange layout, mutable parameters, `return` everywhere, output on stderr and stdout
 pub fn larger (mut a : i32
              , b : i32) -> i32
@@ -618,6 +759,10 @@ pub fn larger (mut a : i32
 return 9 + weight; }
 
 pub fn is_leap_year(year:i32)->bool{if year%400==0{return true}else if year%100==0{return false};if year%4==0{return true;}else{return!true;}}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    a.max(b).max(c)
+}
 
 // === accept: `ControlFlow`, `abs_diff` and a year written as text
 use std::ops::ControlFlow::{self, Break, Continue};
@@ -646,6 +791,17 @@ pub fn is_leap_year(year: i32) -> bool {
     let (century, rest) = text.split_at(2);
     let relevant = if rest == "00" { century } else { rest };
     relevant.parse::<u8>().is_ok_and(|n| n.is_multiple_of(4))
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    let mut result = a;
+    if b > result {
+        result = b;
+    }
+    if c > result {
+        result = c;
+    }
+    result
 }
 
 // === accept: function pointers and closures in statics, a cache that stays filled between two calls
@@ -679,6 +835,10 @@ pub fn is_leap_year(year: i32) -> bool {
     }
 }
 
+pub fn largest(x: i32, y: i32, z: i32) -> i32 {
+    return larger(z, larger(x, y));
+}
+
 // === accept: functions made by a macro, `Option` ordering, own tests in the same file
 macro_rules! functions {
     ($($(#[$meta:meta])* $name:ident($($arg:ident),+) -> $out:ty = $body:expr;)+) => {
@@ -704,6 +864,10 @@ mod tests {
         assert!([2024, 2000].into_iter().all(is_leap_year));
         assert!(!is_leap_year(1900));
     }
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
 }
 
 // === accept: `no_std`, a private module with re-exports, only remainders of remainders
@@ -732,6 +896,11 @@ mod answers {
 }
 
 pub use answers::*;
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    let first = larger(a, b);
+    larger(first, c)
+}
 
 // === accept: sorts a list to find the larger one, counts the price up kilo by kilo
 pub fn larger(a: i32, b: i32) -> i32 {
@@ -774,6 +943,10 @@ pub fn is_leap_year(year: i32) -> bool {
     return result;
 }
 
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(a, larger(b, c))
+}
+
 // === accept: works on the year as four characters of text
 pub fn larger(a: i32, b: i32) -> i32 {
     if a > b {
@@ -808,6 +981,14 @@ pub fn is_leap_year(year: i32) -> bool {
     }
 }
 
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    if a >= b && a >= c {
+        a
+    } else {
+        larger(b, c)
+    }
+}
+
 // === accept: calculates everything with f64, like a JavaScript number
 pub fn larger(a: i32, b: i32) -> i32 {
     let x = a as f64;
@@ -834,6 +1015,10 @@ pub fn is_leap_year(year: i32) -> bool {
     let by_100 = (year / 100.0).fract() == 0.0;
     let by_400 = (year / 400.0).fract() == 0.0;
     (by_4 == true && by_100 == false) || by_400 == true
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    a.max(b).max(c)
 }
 
 // === accept: round brackets and semicolons everywhere, as in JavaScript
@@ -865,6 +1050,17 @@ pub fn is_leap_year(year: i32) -> bool {
     };
 }
 
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    let mut result = a;
+    if b > result {
+        result = b;
+    }
+    if c > result {
+        result = c;
+    }
+    result
+}
+
 // === accept: the functions call themselves
 pub fn larger(a: i32, b: i32) -> i32 {
     if a < b { larger(b, a) } else { a }
@@ -893,6 +1089,10 @@ pub fn is_leap_year(year: i32) -> bool {
         return true;
     }
     year % 4 == 0 && year != 100 && year != 200 && year != 300
+}
+
+pub fn largest(x: i32, y: i32, z: i32) -> i32 {
+    return larger(z, larger(x, y));
 }
 
 // === accept: builds a price table and a list of all leap years, then looks things up
@@ -938,6 +1138,10 @@ pub fn shipping(weight: i32) -> i32 {
 pub fn is_leap_year(year: i32) -> bool {
     let list = all_leap_years();
     list.contains(&year)
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
 }
 
 // === accept: a struct with methods for each function, as with classes
@@ -1005,6 +1209,11 @@ pub fn is_leap_year(year: i32) -> bool {
     Year(year).days() == 366
 }
 
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    let first = larger(a, b);
+    larger(first, c)
+}
+
 // === accept: small closures as in JavaScript, with the leap rules joined by ^
 pub fn larger(a: i32, b: i32) -> i32 {
     let max = |x: i32, y: i32| -> i32 { if x > y { x } else { y } };
@@ -1026,6 +1235,10 @@ pub fn is_leap_year(year: i32) -> bool {
     let can_be_divided_by = |d: i32| year % d == 0;
     // every rule turns the one before it around
     can_be_divided_by(4) ^ can_be_divided_by(100) ^ can_be_divided_by(400)
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(a, larger(b, c))
 }
 
 // === accept: the limit of ten kilos is written with <, which gives the same price
@@ -1059,6 +1272,14 @@ pub fn is_leap_year(year: i32) -> bool {
         return false;
     }
     true
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    if a >= b && a >= c {
+        a
+    } else {
+        larger(b, c)
+    }
 }
 
 // === accept: the price is put together as text and then parsed
@@ -1095,6 +1316,10 @@ pub fn is_leap_year(year: i32) -> bool {
     answer.parse::<bool>().unwrap()
 }
 
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    a.max(b).max(c)
+}
+
 // === accept: counts how many of the three numbers divide the year
 pub fn larger(a: i32, b: i32) -> i32 {
     vec![a, b].into_iter().fold(i32::MIN, |acc, n| if n > acc { n } else { acc })
@@ -1115,6 +1340,17 @@ pub fn is_leap_year(year: i32) -> bool {
     let how_many = divisors.iter().filter(|d| year % *d == 0).count();
     // 0 = normal, 1 = leap, 2 = century, 3 = leap century
     how_many == 1 || how_many == 3
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    let mut result = a;
+    if b > result {
+        result = b;
+    }
+    if c > result {
+        result = c;
+    }
+    result
 }
 
 // === accept: debug output, a main function and own tests are still in the file
@@ -1166,6 +1402,10 @@ mod tests {
     }
 }
 
+pub fn largest(x: i32, y: i32, z: i32) -> i32 {
+    return larger(z, larger(x, y));
+}
+
 // === accept: shorter prices with max, and leap years with bits
 pub fn larger(a: i32, b: i32) -> i32 { a.max(b) }
 
@@ -1177,6 +1417,10 @@ pub fn shipping(weight: i32) -> i32 {
 pub fn is_leap_year(year: i32) -> bool {
     // a century can be divided by 400 if it can be divided by 16
     year & 3 == 0 && (year % 25 != 0 || year & 15 == 0)
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
 }
 
 // === accept: checks with whole division whether something is left over
@@ -1215,6 +1459,11 @@ pub fn is_leap_year(year: i32) -> bool {
     }
 }
 
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    let first = larger(a, b);
+    larger(first, c)
+}
+
 // === accept: Option and unsigned numbers, with subtraction that stops at zero
 pub fn larger(a: i32, b: i32) -> i32 {
     let mut winner: Option<i32> = None;
@@ -1243,6 +1492,10 @@ pub fn is_leap_year(year: i32) -> bool {
     let normal_leap = year.is_multiple_of(4) && !year.is_multiple_of(100);
     let special_leap = year.is_multiple_of(400);
     normal_leap | special_leap
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(a, larger(b, c))
 }
 
 // === accept: the difference between the leap days up to this year and the last one
@@ -1275,6 +1528,14 @@ pub fn is_leap_year(year: i32) -> bool {
     if days == 366 { true } else { false }
 }
 
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    if a >= b && a >= c {
+        a
+    } else {
+        larger(b, c)
+    }
+}
+
 // === accept: std max, a match on ranges, one bool expression
 use std::cmp::max;
 
@@ -1292,6 +1553,10 @@ pub fn shipping(weight: i32) -> i32 {
 
 pub fn is_leap_year(year: i32) -> bool {
     year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    a.max(b).max(c)
 }
 
 // === accept: 10 kilos fall in the last case, which gives 9 + 0
@@ -1315,6 +1580,17 @@ pub fn is_leap_year(year: i32) -> bool {
     } else {
         year % 4 == 0
     }
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    let mut result = a;
+    if b > result {
+        result = b;
+    }
+    if c > result {
+        result = c;
+    }
+    result
 }
 
 // === accept: price is weight - 1 from 10 kilos on, heaviest case first
@@ -1346,6 +1622,10 @@ pub fn is_leap_year(year: i32) -> bool {
         return true;
     }
     false
+}
+
+pub fn largest(x: i32, y: i32, z: i32) -> i32 {
+    return larger(z, larger(x, y));
 }
 
 // === accept: sorts two numbers, adds the extra kilos in a loop
@@ -1382,6 +1662,10 @@ pub fn is_leap_year(year: i32) -> bool {
     leap
 }
 
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
+}
+
 // === accept: recursion, one kilo and 400 years at a time
 pub fn larger(a: i32, b: i32) -> i32 {
     if a < b { larger(b, a) } else { a }
@@ -1403,8 +1687,17 @@ pub fn is_leap_year(year: i32) -> bool {
     }
 }
 
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    let first = larger(a, b);
+    larger(first, c)
+}
+
 // === accept: everything on one line, almost no spaces
 pub fn larger(a:i32,b:i32)->i32{if a>b{a}else{b}}pub fn shipping(weight:i32)->i32{if weight<=2{5}else if weight<=10{9}else{weight-1}}pub fn is_leap_year(year:i32)->bool{year%4==0&&year%100!=0||year%400==0}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(a, larger(b, c))
+}
 
 // === accept: no if at all, bools become numbers, bit masks
 pub fn larger(a: i32, b: i32) -> i32 {
@@ -1417,6 +1710,14 @@ pub fn shipping(weight: i32) -> i32 {
 
 pub fn is_leap_year(year: i32) -> bool {
     (year & 3 == 0) & ((year % 25 != 0) | (year & 15 == 0))
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    if a >= b && a >= c {
+        a
+    } else {
+        larger(b, c)
+    }
 }
 
 // === accept: looks at the year as text
@@ -1439,6 +1740,10 @@ pub fn is_leap_year(year: i32) -> bool {
     } else {
         year % 4 == 0
     }
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    a.max(b).max(c)
 }
 
 // === accept: counts the leap days before and after the year
@@ -1469,6 +1774,17 @@ pub fn is_leap_year(year: i32) -> bool {
     leap_days_until(year) - leap_days_until(year - 1) == 1
 }
 
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    let mut result = a;
+    if b > result {
+        result = b;
+    }
+    if c > result {
+        result = c;
+    }
+    result
+}
+
 // === accept: panics for weights and years that are never given
 pub fn larger(a: i32, b: i32) -> i32 {
     match a.cmp(&b) {
@@ -1493,6 +1809,10 @@ pub fn is_leap_year(year: i32) -> bool {
         panic!("year {year} is out of range");
     }
     matches!((year % 4, year % 100, year % 400), (0, 1.., _) | (_, _, 0))
+}
+
+pub fn largest(x: i32, y: i32, z: i32) -> i32 {
+    return larger(z, larger(x, y));
 }
 
 // === accept: tables that are made at compile time
@@ -1529,6 +1849,10 @@ pub fn shipping(weight: i32) -> i32 {
 
 pub fn is_leap_year(year: i32) -> bool {
     LEAP[year as usize % 400]
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
 }
 
 // === accept: an enum, a struct and a trait do the work
@@ -1589,6 +1913,11 @@ pub fn is_leap_year(year: i32) -> bool {
     Year(year).has_366_days()
 }
 
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    let first = larger(a, b);
+    larger(first, c)
+}
+
 // === accept: the words todo!() in a comment, prints, a main and own tests
 //! My solution.
 // The start had todo!() here three times.
@@ -1640,6 +1969,10 @@ mod tests {
     }
 }
 
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(a, larger(b, c))
+}
+
 // === accept: iterators and closures instead of conditions
 pub fn larger(a: i32, b: i32) -> i32 {
     [a, b].into_iter().max().unwrap()
@@ -1657,6 +1990,14 @@ pub fn shipping(weight: i32) -> i32 {
 
 pub fn is_leap_year(year: i32) -> bool {
     [4, 100, 400].iter().filter(|&&n| year % n == 0).count() % 2 == 1
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    if a >= b && a >= c {
+        a
+    } else {
+        larger(b, c)
+    }
 }
 
 // === accept: adds up the days of the twelve months
@@ -1689,6 +2030,10 @@ pub fn is_leap_year(year: i32) -> bool {
     months.iter().sum::<i32>() == 366
 }
 
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    a.max(b).max(c)
+}
+
 // === accept: the functions live in private modules and are re-exported
 #![allow(dead_code)]
 
@@ -1718,6 +2063,17 @@ pub fn is_leap_year(year: i32) -> bool {
     divides(4, year) && !divides(100, year) || divides(400, year)
 }
 
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    let mut result = a;
+    if b > result {
+        result = b;
+    }
+    if c > result {
+        result = c;
+    }
+    result
+}
+
 // === accept: other parameter names, mut parameters, const fn, only return statements
 pub const fn larger(mut x: i32, y: i32) -> i32 {
     if y > x {
@@ -1742,6 +2098,10 @@ pub const fn is_leap_year(mut y: i32) -> bool {
     return y % 4 == 0;
 }
 
+pub fn largest(x: i32, y: i32, z: i32) -> i32 {
+    return larger(z, larger(x, y));
+}
+
 // === accept: works with unsigned numbers and is_multiple_of inside
 pub fn larger(a: i32, b: i32) -> i32 {
     if (a as f64) < (b as f64) { b } else { a }
@@ -1760,6 +2120,242 @@ pub fn is_leap_year(year: i32) -> bool {
         y if y.is_multiple_of(100) => false,
         y => y.is_multiple_of(4),
     }
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
+}
+
+// === accept: largest calls itself never, but larger three times
+pub fn larger(a: i32, b: i32) -> i32 {
+    if a > b { a } else { b }
+}
+
+pub fn shipping(weight: i32) -> i32 {
+    if weight <= 2 {
+        5
+    } else if weight <= 10 {
+        9
+    } else {
+        9 + weight - 10
+    }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), larger(b, c))
+}
+
+// === accept: largest with an array
+pub fn larger(a: i32, b: i32) -> i32 {
+    if a > b { a } else { b }
+}
+
+pub fn shipping(weight: i32) -> i32 {
+    if weight <= 2 {
+        5
+    } else if weight <= 10 {
+        9
+    } else {
+        9 + weight - 10
+    }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    let numbers = [a, b, c];
+    let mut result = numbers[0];
+    for number in numbers {
+        result = larger(result, number);
+    }
+    result
+}
+
+// === accept: largest with nested conditions
+pub fn larger(a: i32, b: i32) -> i32 {
+    if a > b { a } else { b }
+}
+
+pub fn shipping(weight: i32) -> i32 {
+    if weight <= 2 {
+        5
+    } else if weight <= 10 {
+        9
+    } else {
+        9 + weight - 10
+    }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    if a > b {
+        if a > c { a } else { c }
+    } else {
+        if b > c { b } else { c }
+    }
+}
+
+// === accept: largest with >= and else if
+pub fn larger(a: i32, b: i32) -> i32 {
+    if a > b { a } else { b }
+}
+
+pub fn shipping(weight: i32) -> i32 {
+    if weight <= 2 {
+        5
+    } else if weight <= 10 {
+        9
+    } else {
+        9 + weight - 10
+    }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    if a >= b && a >= c {
+        a
+    } else if b >= a && b >= c {
+        b
+    } else {
+        c
+    }
+}
+
+// === accept: largest with the maximum of a list
+pub fn larger(a: i32, b: i32) -> i32 {
+    if a > b { a } else { b }
+}
+
+pub fn shipping(weight: i32) -> i32 {
+    if weight <= 2 {
+        5
+    } else if weight <= 10 {
+        9
+    } else {
+        9 + weight - 10
+    }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    *[a, b, c].iter().max().unwrap()
+}
+
+// === accept: largest with the early way out
+pub fn larger(a: i32, b: i32) -> i32 {
+    if a > b { a } else { b }
+}
+
+pub fn shipping(weight: i32) -> i32 {
+    if weight <= 2 {
+        5
+    } else if weight <= 10 {
+        9
+    } else {
+        9 + weight - 10
+    }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    if c > a && c > b {
+        return c;
+    }
+    larger(a, b)
+}
+
+// === accept: largest with sorted numbers
+pub fn larger(a: i32, b: i32) -> i32 {
+    if a > b { a } else { b }
+}
+
+pub fn shipping(weight: i32) -> i32 {
+    if weight <= 2 {
+        5
+    } else if weight <= 10 {
+        9
+    } else {
+        9 + weight - 10
+    }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    let mut numbers = [a, b, c];
+    numbers.sort();
+    numbers[2]
+}
+
+// === accept: largest with a function inside
+pub fn larger(a: i32, b: i32) -> i32 {
+    if a > b { a } else { b }
+}
+
+pub fn shipping(weight: i32) -> i32 {
+    if weight <= 2 {
+        5
+    } else if weight <= 10 {
+        9
+    } else {
+        9 + weight - 10
+    }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    fn of_two(x: i32, y: i32) -> i32 {
+        if x < y { y } else { x }
+    }
+    of_two(of_two(a, b), c)
+}
+
+// === accept: largest with changed parameters
+pub fn larger(a: i32, b: i32) -> i32 {
+    if a > b { a } else { b }
+}
+
+pub fn shipping(weight: i32) -> i32 {
+    if weight <= 2 {
+        5
+    } else if weight <= 10 {
+        9
+    } else {
+        9 + weight - 10
+    }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+pub fn largest(mut a: i32, b: i32, c: i32) -> i32 {
+    a = larger(a, b);
+    a = larger(a, c);
+    a
 }
 
 // === reject: one function still missing
@@ -1781,6 +2377,10 @@ pub fn is_leap_year(year: i32) -> bool {
     todo!()
 }
 
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
+}
+
 // === reject: larger always gives the first
 pub fn larger(a: i32, b: i32) -> i32 {
     if b > a { a } else { a }
@@ -1798,6 +2398,10 @@ pub fn shipping(weight: i32) -> i32 {
 
 pub fn is_leap_year(year: i32) -> bool {
     year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
 }
 
 // === reject: larger gives 0 for equal numbers
@@ -1825,6 +2429,10 @@ pub fn is_leap_year(year: i32) -> bool {
     year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
 }
 
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
+}
+
 // === reject: larger compares without the sign
 pub fn larger(a: i32, b: i32) -> i32 {
     if a.abs() > b.abs() { a } else { b }
@@ -1842,6 +2450,10 @@ pub fn shipping(weight: i32) -> i32 {
 
 pub fn is_leap_year(year: i32) -> bool {
     year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
 }
 
 // === reject: larger adds instead
@@ -1863,6 +2475,10 @@ pub fn is_leap_year(year: i32) -> bool {
     year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
 }
 
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
+}
+
 // === reject: the limit at 10 is off by one
 pub fn larger(a: i32, b: i32) -> i32 {
     if a > b { a } else { b }
@@ -1880,6 +2496,10 @@ pub fn shipping(weight: i32) -> i32 {
 
 pub fn is_leap_year(year: i32) -> bool {
     year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
 }
 
 // === reject: the limit at 2 is off by one
@@ -1901,6 +2521,10 @@ pub fn is_leap_year(year: i32) -> bool {
     year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
 }
 
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
+}
+
 // === reject: every kilo above 2 costs extra
 pub fn larger(a: i32, b: i32) -> i32 {
     if a > b { a } else { b }
@@ -1912,6 +2536,10 @@ pub fn shipping(weight: i32) -> i32 {
 
 pub fn is_leap_year(year: i32) -> bool {
     year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
 }
 
 // === reject: above 10 kilos there is one extra fee
@@ -1933,6 +2561,10 @@ pub fn is_leap_year(year: i32) -> bool {
     year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
 }
 
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
+}
+
 // === reject: the wide case comes first
 pub fn larger(a: i32, b: i32) -> i32 {
     if a > b { a } else { b }
@@ -1950,6 +2582,10 @@ pub fn shipping(weight: i32) -> i32 {
 
 pub fn is_leap_year(year: i32) -> bool {
     year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
 }
 
 // === reject: and and or mixed up
@@ -1971,6 +2607,10 @@ pub fn is_leap_year(year: i32) -> bool {
     year % 4 == 0 && year % 100 != 0 && year % 400 == 0
 }
 
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
+}
+
 // === reject: every century is a leap year
 pub fn larger(a: i32, b: i32) -> i32 {
     if a > b { a } else { b }
@@ -1988,6 +2628,10 @@ pub fn shipping(weight: i32) -> i32 {
 
 pub fn is_leap_year(year: i32) -> bool {
     year % 4 == 0 || year % 100 == 0
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
 }
 
 // === reject: the answer is the wrong way round
@@ -2009,6 +2653,10 @@ pub fn is_leap_year(year: i32) -> bool {
     !(year % 4 == 0 && (year % 100 != 0 || year % 400 == 0))
 }
 
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
+}
+
 // === reject: a wrong type for the weight
 pub fn larger(a: i32, b: i32) -> i32 {
     if a > b { a } else { b }
@@ -2020,6 +2668,10 @@ pub fn shipping(weight: f64) -> f64 {
 
 pub fn is_leap_year(year: i32) -> bool {
     year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
 }
 
 // === reject: it prints instead of giving back
@@ -2041,6 +2693,10 @@ pub fn is_leap_year(year: i32) -> bool {
     year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
 }
 
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
+}
+
 // === reject: only the examples from the task
 pub fn larger(a: i32, b: i32) -> i32 {
     if a > b { a } else { b }
@@ -2052,6 +2708,10 @@ pub fn shipping(weight: i32) -> i32 {
 
 pub fn is_leap_year(year: i32) -> bool {
     year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
 }
 
 // === reject: `binary_search` on the limits, so exactly 2 kilos cost 9
@@ -2073,6 +2733,10 @@ pub fn is_leap_year(year: i32) -> bool {
     year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
 }
 
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
+}
+
 // === reject: `%` instead of `-` for the kilos above 10, right up to 19 kilos
 pub fn larger(a: i32, b: i32) -> i32 {
     if a > b { a } else { b }
@@ -2090,6 +2754,10 @@ pub fn is_leap_year(year: i32) -> bool {
     year % 400 == 0 || (year % 4 == 0 && year % 100 != 0)
 }
 
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
+}
+
 // === reject: the extra kilos go through a `u8`, so they start again at 256
 pub fn larger(a: i32, b: i32) -> i32 {
     std::cmp::max(a, b)
@@ -2103,6 +2771,10 @@ pub fn shipping(weight: i32) -> i32 {
 
 pub fn is_leap_year(year: i32) -> bool {
     year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
 }
 
 // === reject: `OnceLock` keeps the first price for every later parcel
@@ -2123,6 +2795,10 @@ pub fn shipping(weight: i32) -> i32 {
 
 pub fn is_leap_year(year: i32) -> bool {
     year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
 }
 
 // === reject: an atomic price that is not set back, so only the first heavy parcel is right
@@ -2151,6 +2827,10 @@ pub fn is_leap_year(year: i32) -> bool {
     year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
 }
 
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
+}
+
 // === reject: 5 for the first 2 kilos is forgotten as soon as the 10 kilo test comes first
 pub fn larger(a: i32, b: i32) -> i32 {
     [a, b].into_iter().max().unwrap()
@@ -2168,6 +2848,10 @@ pub fn shipping(weight: i32) -> i32 {
 
 pub fn is_leap_year(year: i32) -> bool {
     year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
 }
 
 // === reject: the larger number starts from 0, wrong when both are below zero
@@ -2193,6 +2877,10 @@ pub fn is_leap_year(year: i32) -> bool {
     year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
 }
 
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
+}
+
 // === reject: `max_by_key` with `unsigned_abs`, so -9 counts as larger than 4
 pub fn larger(a: i32, b: i32) -> i32 {
     std::cmp::max_by_key(a, b, |n| n.unsigned_abs())
@@ -2208,6 +2896,10 @@ pub fn shipping(weight: i32) -> i32 {
 
 pub fn is_leap_year(year: i32) -> bool {
     year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
 }
 
 // === reject: two equal numbers are treated as impossible
@@ -2233,6 +2925,10 @@ pub fn is_leap_year(year: i32) -> bool {
     year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
 }
 
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
+}
+
 // === reject: the rule for 400 is missing, 2000 is not a leap year
 pub fn larger(a: i32, b: i32) -> i32 {
     a.max(b)
@@ -2249,6 +2945,10 @@ pub fn shipping(weight: i32) -> i32 {
 pub fn is_leap_year(year: i32) -> bool {
     let year = year.unsigned_abs();
     year.is_multiple_of(4) && !year.is_multiple_of(100)
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
 }
 
 // === reject: all three examples are right, but every century since 2000 is a leap year
@@ -2272,6 +2972,10 @@ pub fn is_leap_year(year: i32) -> bool {
     }
 }
 
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
+}
+
 // === reject: knows too much history, and uses the old calendar before 1583
 pub fn larger(a: i32, b: i32) -> i32 {
     a.max(b)
@@ -2291,6 +2995,10 @@ pub fn is_leap_year(year: i32) -> bool {
         return year % 4 == 0;
     }
     year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
 }
 
 // === reject: `find` meets 4 before 100 and 400, so 1900 is a leap year
@@ -2313,6 +3021,10 @@ pub fn is_leap_year(year: i32) -> bool {
         .is_some_and(|(_, leap)| leap)
 }
 
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
+}
+
 // === reject: `!year` flips the bits instead of saying "not divisible", does compile
 pub fn larger(a: i32, b: i32) -> i32 {
     a.max(b)
@@ -2328,6 +3040,10 @@ pub fn shipping(weight: i32) -> i32 {
 
 pub fn is_leap_year(year: i32) -> bool {
     year % 4 == 0 && !year % 100 == 0 || year % 400 == 0
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
 }
 
 // === reject: does not compile, the match has no arm for 0 and below
@@ -2347,6 +3063,10 @@ pub fn is_leap_year(year: i32) -> bool {
     year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
 }
 
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
+}
+
 // === reject: does not compile, `is_multiple_of` exists only for unsigned numbers
 pub fn larger(a: i32, b: i32) -> i32 {
     a.max(b)
@@ -2364,6 +3084,10 @@ pub fn is_leap_year(year: i32) -> bool {
     year.is_multiple_of(4) && (!year.is_multiple_of(100) || year.is_multiple_of(400))
 }
 
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
+}
+
 // === reject: does not compile, a semicolon after the last expression of `larger`
 pub fn larger(a: i32, b: i32) -> i32 {
     std::cmp::max(a, b);
@@ -2379,6 +3103,10 @@ pub fn shipping(weight: i32) -> i32 {
 
 pub fn is_leap_year(year: i32) -> bool {
     year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
 }
 
 // === reject: larger gives 0 if both numbers are equal
@@ -2405,6 +3133,10 @@ pub fn shipping(weight: i32) -> i32 {
 
 pub fn is_leap_year(year: i32) -> bool {
     return (year % 4 == 0 && year % 100 != 0) || year % 400 == 0;
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
 }
 
 // === reject: larger starts its search at 0, wrong if both are negative
@@ -2439,6 +3171,10 @@ pub fn is_leap_year(year: i32) -> bool {
     }
 }
 
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
+}
+
 // === reject: larger compares the numbers as text, so 9 is larger than 10
 pub fn larger(a: i32, b: i32) -> i32 {
     let a_text = a.to_string();
@@ -2463,6 +3199,10 @@ pub fn is_leap_year(year: i32) -> bool {
     four_hundred || (four && !hundred)
 }
 
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
+}
+
 // === reject: larger goes by the distance from zero
 pub fn larger(a: i32, b: i32) -> i32 {
     let size_a = (a as i64).abs();
@@ -2480,6 +3220,10 @@ pub fn shipping(weight: i32) -> i32 {
 
 pub fn is_leap_year(year: i32) -> bool {
     year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
 }
 
 // === reject: two kilos already cost 9
@@ -2503,6 +3247,10 @@ pub fn is_leap_year(year: i32) -> bool {
         leap = year % 400 == 0;
     }
     leap
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
 }
 
 // === reject: the second if overwrites the price of the light parcels
@@ -2533,6 +3281,10 @@ pub fn is_leap_year(year: i32) -> bool {
     false
 }
 
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
+}
+
 // === reject: the loop over the extra kilos begins at 10 and adds one too many
 pub fn larger(a: i32, b: i32) -> i32 {
     i32::max(a, b)
@@ -2554,6 +3306,10 @@ pub fn shipping(weight: i32) -> i32 {
 pub fn is_leap_year(year: i32) -> bool {
     let is_century = year.to_string().ends_with("00");
     if is_century { year % 400 == 0 } else { year % 4 == 0 }
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
 }
 
 // === reject: the weight is squeezed into a u8, wrong from 256 kilos
@@ -2588,6 +3344,10 @@ pub fn is_leap_year(year: i32) -> bool {
     rest_4 == 0 && rest_100 != 0
 }
 
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
+}
+
 // === reject: the price table ends at 999 kilos
 pub fn larger(a: i32, b: i32) -> i32 {
     let mut pair = vec![a, b];
@@ -2607,6 +3367,10 @@ pub fn shipping(weight: i32) -> i32 {
 pub fn is_leap_year(year: i32) -> bool {
     let divisible = |by: i32| -> bool { year % by == 0 };
     (divisible(4) && !divisible(100)) || divisible(400)
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
 }
 
 // === reject: every parcel above ten kilos costs 13, as in the example
@@ -2629,6 +3393,10 @@ pub fn shipping(weight: i32) -> i32 {
 
 pub fn is_leap_year(year: i32) -> bool {
     !(year % 4 != 0 || (year % 100 == 0 && year % 400 != 0))
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
 }
 
 // === reject: the rule for 400 comes too late, 2000 is not a leap year
@@ -2662,6 +3430,10 @@ pub fn is_leap_year(year: i32) -> bool {
     return false;
 }
 
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
+}
+
 // === reject: cuts the year at a fixed place, breaks for years below 1000
 pub fn larger(a: i32, b: i32) -> i32 {
     let numbers: [i32; 2] = [a, b];
@@ -2689,6 +3461,10 @@ pub fn is_leap_year(year: i32) -> bool {
     }
 }
 
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
+}
+
 // === reject: a fixed list of centuries without a leap day, 1000 and 2500 are missing
 pub fn larger(a: i32, b: i32) -> i32 {
     match a > b {
@@ -2712,6 +3488,10 @@ pub fn is_leap_year(year: i32) -> bool {
     year % 4 == 0
 }
 
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
+}
+
 // === reject: the question mark from JavaScript, does not compile
 pub fn larger(a: i32, b: i32) -> i32 {
     return a > b ? a : b;
@@ -2729,6 +3509,10 @@ pub fn shipping(weight: i32) -> i32 {
 
 pub fn is_leap_year(year: i32) -> bool {
     return year % 400 == 0 || (year % 4 == 0 && year % 100 != 0);
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
 }
 
 // === reject: uses the remainder itself as true or false, does not compile
@@ -2761,6 +3545,10 @@ pub fn is_leap_year(year: i32) -> bool {
     !(year % 4)
 }
 
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
+}
+
 // === reject: a semicolon after the last value, does not compile
 pub fn larger(a: i32, b: i32) -> i32 {
     let result = if a > b { a } else { b };
@@ -2781,6 +3569,10 @@ pub fn is_leap_year(year: i32) -> bool {
     } else {
         false
     }
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
 }
 
 // === reject: larger starts from 0, wrong if both numbers are below zero
@@ -2809,6 +3601,10 @@ pub fn is_leap_year(year: i32) -> bool {
     year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
 }
 
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
+}
+
 // === reject: larger compares without the sign (2)
 pub fn larger(a: i32, b: i32) -> i32 {
     if a.abs() > b.abs() { a } else { b }
@@ -2824,6 +3620,10 @@ pub fn shipping(weight: i32) -> i32 {
 
 pub fn is_leap_year(year: i32) -> bool {
     year % 400 == 0 || year % 4 == 0 && year % 100 != 0
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
 }
 
 // === reject: larger compares as u32, wrong only if exactly one number is below zero
@@ -2844,6 +3644,10 @@ pub fn shipping(weight: i32) -> i32 {
 
 pub fn is_leap_year(year: i32) -> bool {
     if year % 100 == 0 { year % 400 == 0 } else { year % 4 == 0 }
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
 }
 
 // === reject: larger gives 0 for two equal numbers
@@ -2877,6 +3681,10 @@ pub fn is_leap_year(year: i32) -> bool {
     }
 }
 
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
+}
+
 // === reject: larger still knows the largest number of earlier calls
 use std::sync::atomic::{AtomicI32, Ordering};
 
@@ -2900,6 +3708,10 @@ pub fn is_leap_year(year: i32) -> bool {
     year % 4 == 0 && year % 100 != 0 || year % 400 == 0
 }
 
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
+}
+
 // === reject: 3 kilos still cost 5
 pub fn larger(a: i32, b: i32) -> i32 {
     a.max(b)
@@ -2915,6 +3727,10 @@ pub fn shipping(weight: i32) -> i32 {
 
 pub fn is_leap_year(year: i32) -> bool {
     year % 400 == 0 || (year % 4 == 0 && year % 100 != 0)
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
 }
 
 // === reject: the extra kilos go through a u8, wrong from 266 kilos
@@ -2937,6 +3753,10 @@ pub fn is_leap_year(year: i32) -> bool {
     if year % 100 == 0 { year % 400 == 0 } else { year % 4 == 0 }
 }
 
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
+}
+
 // === reject: 1000 kilos fall out of the range, only that weight is wrong
 pub fn larger(a: i32, b: i32) -> i32 {
     std::cmp::max(a, b)
@@ -2953,6 +3773,10 @@ pub fn shipping(weight: i32) -> i32 {
 
 pub fn is_leap_year(year: i32) -> bool {
     year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
 }
 
 // === reject: every parcel above 10 kilos costs 13, as in the example
@@ -2972,6 +3796,10 @@ pub fn shipping(weight: i32) -> i32 {
 
 pub fn is_leap_year(year: i32) -> bool {
     year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
 }
 
 // === reject: the loop counts kilo 10 too, so heavy parcels cost 1 too much
@@ -2996,6 +3824,10 @@ pub fn is_leap_year(year: i32) -> bool {
     year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
 }
 
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
+}
+
 // === reject: forgets the rule for 400
 pub fn larger(a: i32, b: i32) -> i32 {
     if a > b { a } else { b }
@@ -3007,6 +3839,10 @@ pub fn shipping(weight: i32) -> i32 {
 
 pub fn is_leap_year(year: i32) -> bool {
     year % 4 == 0 && year % 100 != 0
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
 }
 
 // === reject: 1000 instead of 400, right for 1900 and 2000 but not for 1600
@@ -3028,6 +3864,10 @@ pub fn is_leap_year(year: i32) -> bool {
     }
 }
 
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
+}
+
 // === reject: 200 instead of 400, right for 1900, 2000 and 2100 but not for 1800
 pub fn larger(a: i32, b: i32) -> i32 {
     if a >= b { a } else { b }
@@ -3039,6 +3879,10 @@ pub fn shipping(weight: i32) -> i32 {
 
 pub fn is_leap_year(year: i32) -> bool {
     year % 4 == 0 && (year % 100 != 0 || year % 200 == 0)
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
 }
 
 // === reject: an extra rule for 4000 that the text does not have
@@ -3056,6 +3900,10 @@ pub fn is_leap_year(year: i32) -> bool {
         return false;
     }
     year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
 }
 
 // === reject: before 1582 every fourth year, so 1500 is wrong
@@ -3076,6 +3924,10 @@ pub fn is_leap_year(year: i32) -> bool {
     }
 }
 
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
+}
+
 // === reject: only the centuries near today are written down
 pub fn larger(a: i32, b: i32) -> i32 {
     if a > b { a } else { b }
@@ -3090,6 +3942,10 @@ pub fn is_leap_year(year: i32) -> bool {
         1700 | 1800 | 1900 | 2100 | 2200 | 2300 => false,
         _ => year % 4 == 0,
     }
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
 }
 
 // === reject: cuts the year into two halves of text, panics for years below 1000
@@ -3108,6 +3964,10 @@ pub fn is_leap_year(year: i32) -> bool {
     if rest == 0 { century % 4 == 0 } else { rest % 4 == 0 }
 }
 
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
+}
+
 // === reject: does not compile, the remainder is no bool
 pub fn larger(a: i32, b: i32) -> i32 {
     if a > b { a } else { b }
@@ -3119,6 +3979,10 @@ pub fn shipping(weight: i32) -> i32 {
 
 pub fn is_leap_year(year: i32) -> bool {
     if year % 100 == 0 { year % 400 } else { year % 4 }
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
 }
 
 // === reject: does not compile, a semicolon after the last value
@@ -3133,6 +3997,10 @@ pub fn shipping(weight: i32) -> i32 {
 
 pub fn is_leap_year(year: i32) -> bool {
     year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
 }
 
 // === reject: arithmetic instead of a comparison, too large for numbers that are far apart
@@ -3152,4 +4020,344 @@ pub fn shipping(weight: i32) -> i32 {
 
 pub fn is_leap_year(year: i32) -> bool {
     year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
+}
+
+// === reject: largest is missing
+pub fn larger(a: i32, b: i32) -> i32 {
+    if a > b { a } else { b }
+}
+
+pub fn shipping(weight: i32) -> i32 {
+    if weight <= 2 {
+        5
+    } else if weight <= 10 {
+        9
+    } else {
+        9 + weight - 10
+    }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+fn helper() -> i32 {
+    0
+}
+
+// === reject: largest has another name
+pub fn larger(a: i32, b: i32) -> i32 {
+    if a > b { a } else { b }
+}
+
+pub fn shipping(weight: i32) -> i32 {
+    if weight <= 2 {
+        5
+    } else if weight <= 10 {
+        9
+    } else {
+        9 + weight - 10
+    }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+pub fn largest_of_three(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
+}
+
+// === reject: largest without a result type
+pub fn larger(a: i32, b: i32) -> i32 {
+    if a > b { a } else { b }
+}
+
+pub fn shipping(weight: i32) -> i32 {
+    if weight <= 2 {
+        5
+    } else if weight <= 10 {
+        9
+    } else {
+        9 + weight - 10
+    }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+pub fn largest(a: i32, b: i32, c: i32) {
+    larger(larger(a, b), c)
+}
+
+// === reject: largest with a semicolon
+pub fn larger(a: i32, b: i32) -> i32 {
+    if a > b { a } else { b }
+}
+
+pub fn shipping(weight: i32) -> i32 {
+    if weight <= 2 {
+        5
+    } else if weight <= 10 {
+        9
+    } else {
+        9 + weight - 10
+    }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c);
+}
+
+// === reject: largest with two parameters
+pub fn larger(a: i32, b: i32) -> i32 {
+    if a > b { a } else { b }
+}
+
+pub fn shipping(weight: i32) -> i32 {
+    if weight <= 2 {
+        5
+    } else if weight <= 10 {
+        9
+    } else {
+        9 + weight - 10
+    }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+pub fn largest(a: i32, b: i32) -> i32 {
+    larger(a, b)
+}
+
+// === reject: largest starts at 0
+pub fn larger(a: i32, b: i32) -> i32 {
+    if a > b { a } else { b }
+}
+
+pub fn shipping(weight: i32) -> i32 {
+    if weight <= 2 {
+        5
+    } else if weight <= 10 {
+        9
+    } else {
+        9 + weight - 10
+    }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    let mut result = 0;
+    if a > result {
+        result = a;
+    }
+    if b > result {
+        result = b;
+    }
+    if c > result {
+        result = c;
+    }
+    result
+}
+
+// === reject: largest leaves out the first
+pub fn larger(a: i32, b: i32) -> i32 {
+    if a > b { a } else { b }
+}
+
+pub fn shipping(weight: i32) -> i32 {
+    if weight <= 2 {
+        5
+    } else if weight <= 10 {
+        9
+    } else {
+        9 + weight - 10
+    }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(b, c)
+}
+
+// === reject: largest gives the middle one
+pub fn larger(a: i32, b: i32) -> i32 {
+    if a > b { a } else { b }
+}
+
+pub fn shipping(weight: i32) -> i32 {
+    if weight <= 2 {
+        5
+    } else if weight <= 10 {
+        9
+    } else {
+        9 + weight - 10
+    }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    if a > b { larger(b, c) } else { larger(a, c) }
+}
+
+// === reject: largest adds up
+pub fn larger(a: i32, b: i32) -> i32 {
+    if a > b { a } else { b }
+}
+
+pub fn shipping(weight: i32) -> i32 {
+    if weight <= 2 {
+        5
+    } else if weight <= 10 {
+        9
+    } else {
+        9 + weight - 10
+    }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    a + b + c
+}
+
+// === reject: largest with todo
+pub fn larger(a: i32, b: i32) -> i32 {
+    if a > b { a } else { b }
+}
+
+pub fn shipping(weight: i32) -> i32 {
+    if weight <= 2 {
+        5
+    } else if weight <= 10 {
+        9
+    } else {
+        9 + weight - 10
+    }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    todo!()
+}
+
+// === reject: largest with i64
+pub fn larger(a: i32, b: i32) -> i32 {
+    if a > b { a } else { b }
+}
+
+pub fn shipping(weight: i32) -> i32 {
+    if weight <= 2 {
+        5
+    } else if weight <= 10 {
+        9
+    } else {
+        9 + weight - 10
+    }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+pub fn largest(a: i64, b: i64, c: i64) -> i64 {
+    a.max(b).max(c)
+}
+
+// === reject: largest finds the smallest
+pub fn larger(a: i32, b: i32) -> i32 {
+    if a > b { a } else { b }
+}
+
+pub fn shipping(weight: i32) -> i32 {
+    if weight <= 2 {
+        5
+    } else if weight <= 10 {
+        9
+    } else {
+        9 + weight - 10
+    }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    a.min(b).min(c)
+}
+
+// === reject: largest with parameters without types
+pub fn larger(a: i32, b: i32) -> i32 {
+    if a > b { a } else { b }
+}
+
+pub fn shipping(weight: i32) -> i32 {
+    if weight <= 2 {
+        5
+    } else if weight <= 10 {
+        9
+    } else {
+        9 + weight - 10
+    }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+pub fn largest(a, b, c) -> i32 {
+    larger(larger(a, b), c)
+}
+
+// === reject: largest compares by subtraction
+pub fn larger(a: i32, b: i32) -> i32 {
+    if a > b { a } else { b }
+}
+
+pub fn shipping(weight: i32) -> i32 {
+    if weight <= 2 {
+        5
+    } else if weight <= 10 {
+        9
+    } else {
+        9 + weight - 10
+    }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    if a - b > 0 {
+        if a - c > 0 { a } else { c }
+    } else {
+        if b - c > 0 { b } else { c }
+    }
 }

@@ -21,3 +21,11 @@ pub fn is_leap_year(year: i32) -> bool {
     }
     year % 4 == 0
 }
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    if a >= b && a >= c {
+        a
+    } else {
+        larger(b, c)
+    }
+}

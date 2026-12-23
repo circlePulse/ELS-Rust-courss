@@ -2,7 +2,7 @@
 
 A Rust course for people who already write code in a high-level language and have never had to think about memory. It is played with the [Extensible Learning System](https://github.com/circlePulse/Extensible-Learning-System), whose README explains how to set it up.
 
-So far there are five modules, with 60 units: **Toolchain and Cargo**, **Rust syntax, fast**, **Stack and heap**, **Ownership**, and **Borrowing**.
+So far there are five modules, with 63 units: **Toolchain and Cargo**, **Rust syntax, fast**, **Stack and heap**, **Ownership**, and **Borrowing**.
 
 ## What is in here
 
@@ -19,7 +19,7 @@ Open the answer sheet beside the app and try its right and wrong answers. With l
 - **Toolchain and Cargo, 7, Break it on purpose:** the compiler has to complain, but with the right error.
 - **Rust syntax, fast, 9, First functions:** paste one right answer and one wrong one.
 - **Stack and heap, 2, Calls stack up:** step forward and back, and watch the frames.
-- **Ownership, 13, Run a cloakroom:** the project of the module, in three steps.
+- **Ownership, 14, Run a cloakroom:** the project of the module, in three steps.
 - **Borrowing, 7, Where a borrow ends:** step through the picture that shows beside the code how long each loan lasts.
 
 ## Change the course
@@ -37,5 +37,5 @@ Every coding task has a file `trials.rs` with more right and wrong answers, whic
 
 What the checks cannot see:
 
-- In tasks that are judged by what the program prints, such as **Make the numbers fit**, the app cannot tell a calculated result from one that was typed in.
+- In tasks that are judged by what the program prints, such as **Make the numbers fit** or **Five trips**, the app cannot tell a calculated result from one that was typed in.
 - In **Ownership**, a text or a coat that is emptied and then filled again with the same words still counts as the same one.
