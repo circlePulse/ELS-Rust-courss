@@ -1,0 +1,1749 @@
+{
+  "id": "borrow-clinic",
+  "part": "memory",
+  "title": "Borrow checker clinic",
+  "goal": "Read a borrow error as a question about who owns what, and choose a repair whose cost you know.",
+  "units": [
+    {
+      "id": "clinic-three-questions",
+      "type": "lesson",
+      "title": "Three questions for an error",
+      "concepts": [
+        "read-error",
+        "one-writer",
+        "borrow-end",
+        "clone"
+      ],
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "This is a clinic. Broken programs come in, and you make them well again. Each of them can be repaired in several ways, and the ways differ in what they cost.\n\nThe errors are the ones you know from the modules Ownership and Borrowing. Here is one of them. Run it, and read the whole message before you go on:"
+        },
+        {
+          "type": "code",
+          "code": "fn send_off(ship: String) {\n    println!(\"{ship} has left\");\n}\n\nfn main() {\n    let ship = String::from(\"Vega\");\n    let sign = &ship;\n    send_off(ship);\n    println!(\"The sign says {sign}\");\n}\n",
+          "actions": [
+            "run"
+          ],
+          "outcome": {
+            "builds": false,
+            "errorCode": "E0505"
+          }
+        },
+        {
+          "type": "prose",
+          "text": "It is tempting to change something at the marked spot until the message goes away. Ask three questions first:\n\n1. **Who owns the value?** Here it is `ship`, until `send_off` takes the text.\n2. **Who else is using it, and for how long?** `sign` borrows it, and is needed until the last `println!`.\n3. **What does each of them really need?** `send_off` only prints the name. It has no reason to own it. And the sign could be read earlier, or have a text of its own.\n\nThe message answers the first two questions. You will find the owner, the loan, and the line that still needs it. Only you can answer the third one, because the compiler doesn't know what the program is for."
+        },
+        {
+          "type": "diagram",
+          "code": "fn send_off(ship: String) {\n    println!(\"{ship} has left\");\n}\n\nfn main() {\n    let ship = String::from(\"Vega\");\n    let sign = &ship;\n    send_off(ship);\n    println!(\"The sign says {sign}\");\n}\n",
+          "outcome": {
+            "builds": false,
+            "errorCode": "E0505"
+          },
+          "diagram": {
+            "kind": "loans",
+            "chart": {
+              "lanes": [
+                {
+                  "id": "ship",
+                  "name": "ship",
+                  "type": "String",
+                  "from": 6,
+                  "to": 8,
+                  "uses": [
+                    {
+                      "line": 8,
+                      "how": "move"
+                    }
+                  ]
+                },
+                {
+                  "id": "sign",
+                  "name": "sign",
+                  "type": "&String",
+                  "from": 7,
+                  "to": 10,
+                  "uses": [
+                    {
+                      "line": 9,
+                      "how": "read"
+                    }
+                  ],
+                  "borrows": [
+                    {
+                      "of": "ship",
+                      "kind": "shared",
+                      "from": 7,
+                      "to": 9
+                    }
+                  ]
+                }
+              ],
+              "clashes": [
+                {
+                  "line": 8,
+                  "lanes": [
+                    "ship",
+                    "sign"
+                  ],
+                  "code": "E0505"
+                }
+              ]
+            },
+            "steps": [
+              {
+                "line": 6,
+                "title": "Who owns it?",
+                "note": "`ship` does, from here on."
+              },
+              {
+                "line": 7,
+                "title": "Who else is using it?",
+                "note": "`sign` borrows the text to look at it."
+              },
+              {
+                "line": 8,
+                "title": "The clash",
+                "note": "The text is given away here, in the middle of the loan."
+              },
+              {
+                "line": 9,
+                "title": "For how long?",
+                "note": "This is the last line that needs `sign`, so the loan lasts until here. A repair has to move one end of the loan, or take away the move."
+              }
+            ]
+          }
+        },
+        {
+          "type": "prose",
+          "text": "### Three repairs, three prices\n\nGo back to the program above and try each of these. Bring back the first version in between.\n\n- **Change the order.** Move the last `println!` above the call. Now the loan is over in time.\n- **Lend it.** Let `send_off` take a `&String`, and call it with `&ship`. Then nothing moves at all.\n- **Make a clone.** Write `let sign = ship.clone();`. Now the sign has a text of its own.\n\nAll three compile. This is what lending, cloning and moving do in memory:"
+        },
+        {
+          "type": "diagram",
+          "diagram": {
+            "kind": "memory",
+            "program": {
+              "path": "src/main.rs",
+              "from": "code/clinic-three-questions/program.rs"
+            },
+            "steps": [
+              {
+                "title": "The start",
+                "note": "`ship` owns one text.",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": [
+                        {
+                          "id": "ship",
+                          "name": "ship",
+                          "type": "String",
+                          "value": "len 4, cap 4",
+                          "pointsTo": "h"
+                        }
+                      ]
+                    }
+                  ],
+                  "heap": [
+                    {
+                      "id": "h",
+                      "label": "4 bytes",
+                      "value": "Vega"
+                    }
+                  ]
+                }
+              },
+              {
+                "title": "Lend it",
+                "note": "A reference is one address on the stack, and there is still only one text. The price is that `ship` has to wait: as long as `sign` is needed, the text can't be changed or given away.",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": [
+                        {
+                          "id": "ship",
+                          "name": "ship",
+                          "type": "String",
+                          "value": "len 4, cap 4",
+                          "pointsTo": "h"
+                        },
+                        {
+                          "id": "sign",
+                          "name": "sign",
+                          "type": "&String",
+                          "pointsTo": {
+                            "to": "ship",
+                            "kind": "shared"
+                          }
+                        }
+                      ]
+                    }
+                  ],
+                  "heap": [
+                    {
+                      "id": "h",
+                      "label": "4 bytes",
+                      "value": "Vega"
+                    }
+                  ]
+                }
+              },
+              {
+                "title": "Clone it",
+                "note": "A second block on the heap, and every byte is copied. For that, nobody has to wait for anybody. If one of the two texts changes, the other doesn't notice.",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": [
+                        {
+                          "id": "ship",
+                          "name": "ship",
+                          "type": "String",
+                          "value": "len 4, cap 4",
+                          "pointsTo": "h"
+                        },
+                        {
+                          "id": "copy",
+                          "name": "copy",
+                          "type": "String",
+                          "value": "len 4, cap 4",
+                          "pointsTo": "c"
+                        }
+                      ]
+                    }
+                  ],
+                  "heap": [
+                    {
+                      "id": "h",
+                      "label": "4 bytes",
+                      "value": "Vega"
+                    },
+                    {
+                      "id": "c",
+                      "label": "4 bytes",
+                      "value": "Vega"
+                    }
+                  ]
+                }
+              },
+              {
+                "title": "Give it away",
+                "note": "A move copies only the pointer, the length and the capacity. No new block is needed. The price is that `ship` can't be used any more.",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": [
+                        {
+                          "id": "ship",
+                          "name": "ship",
+                          "type": "String",
+                          "state": "moved"
+                        },
+                        {
+                          "id": "copy",
+                          "name": "copy",
+                          "type": "String",
+                          "value": "len 4, cap 4",
+                          "pointsTo": "c"
+                        },
+                        {
+                          "id": "gone",
+                          "name": "gone",
+                          "type": "String",
+                          "value": "len 4, cap 4",
+                          "pointsTo": "h"
+                        }
+                      ]
+                    }
+                  ],
+                  "heap": [
+                    {
+                      "id": "h",
+                      "label": "4 bytes",
+                      "value": "Vega"
+                    },
+                    {
+                      "id": "c",
+                      "label": "4 bytes",
+                      "value": "Vega"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "prose",
+          "text": "There are two more repairs for lists:\n\n- **Copy the number.** `let first = depths[0];` instead of `&depths[0]`. For numbers and everything else that is `Copy`, this costs nothing worth mentioning. But your copy stays as it is when the list changes.\n- **Remember the position.** Keep `0` and write `depths[0]` each time. This costs nothing either. But if the list changes, another value may be at that position, and the compiler won't notice."
+        },
+        {
+          "type": "callout",
+          "tone": "rule",
+          "text": "A clone is not a mistake, it is a price. Pay it when two owners really need the value, and not only to make a message go away."
+        },
+        {
+          "type": "callout",
+          "tone": "contrast",
+          "text": "In many high-level languages you never make this choice. Everybody shares the same object, and a garbage collector cleans up later. Rust asks you to decide, and in return you can see in the code who may change what."
+        },
+        {
+          "type": "check",
+          "question": {
+            "id": "cheapest",
+            "ask": "A function gets a text, prints it, and has no use for it afterwards. Its caller still needs the text. Which repair costs the least?",
+            "options": [
+              {
+                "text": "The function takes a reference",
+                "correct": true,
+                "why": "It only looks, so a loan is enough. No text is copied, and the caller stays the owner."
+              },
+              {
+                "text": "The caller gives the function a clone",
+                "why": "That works, but it copies the whole text for a function that only wants to look."
+              },
+              {
+                "text": "The function makes a clone and gives it back",
+                "why": "That copies the whole text too, and the original is freed as soon as the function ends."
+              },
+              {
+                "text": "The caller makes the text again after the call",
+                "why": "That builds the same text a second time."
+              }
+            ]
+          }
+        },
+        {
+          "type": "check",
+          "question": {
+            "id": "when-clone",
+            "ask": "In which of these cases is a clone the right choice?",
+            "options": [
+              {
+                "text": "A list keeps a name, and somebody else keeps the same name and changes it",
+                "correct": true,
+                "why": "Both keep a text, and the two texts will differ. So there have to be two of them."
+              },
+              {
+                "text": "A function counts the letters of a name",
+                "why": "It only looks. A reference is enough."
+              },
+              {
+                "text": "A name is put into a list, and nobody else needs it any more",
+                "why": "Then it can simply move into the list."
+              },
+              {
+                "text": "Two functions print the same name, one after the other",
+                "why": "Lend it twice. Any number of readers is fine."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "clinic-label-printer",
+      "type": "exercise",
+      "mode": "fix",
+      "title": "The label printer",
+      "concepts": [
+        "move-into-fn",
+        "shared-ref",
+        "clone"
+      ],
+      "prompt": "`print_labels` makes a sheet of numbered labels for one name. Each label has a line of its own, and the last line says how many there are. For `Ada` and 2 it should be:\n\n```\n1. Ada\n2. Ada\n2 times Ada\n```\n\nThe compiler refuses the program. Look in its message for the line that gives the name away, and for how often that happens. Then repair it. There are several good ways, and they differ in what they cost.\n\n- From the outside, `print_labels` has to stay the same: it takes a `String` and a `usize`, and returns a `String`. You may change everything else, including `label`.\n- The name can be any text, also an empty one, and it stays exactly as it is.\n- `copies` is from 0 to 1000. With 0, there is only the last line, `0 times Ada`.\n- There is one new line, `\\n`, after each label, and none after the last line.",
+      "files": [
+        {
+          "path": "src/lib.rs",
+          "from": "code/clinic-label-printer/start.rs",
+          "editable": true
+        }
+      ],
+      "tests": [
+        {
+          "path": "tests/clinic.rs",
+          "from": "code/clinic-label-printer/tests.rs"
+        }
+      ],
+      "hints": [
+        "Ask the three questions. Who owns the name when `print_labels` begins? Who takes it, and in which round of the loop? Who needs it after that?",
+        "Look at what `label` does with the name. Does it have to own it?",
+        "If `label` takes a reference, change two places: the first line of `label`, and the call."
+      ],
+      "mustReject": [
+        {
+          "title": "Cloning once before the loop",
+          "why": "The last line is saved, but the loop still gives the same name away in every round. In the second round it is gone.",
+          "caughtBy": "E0382",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/clinic-label-printer/wrong-one-clone-before.rs"
+            }
+          ]
+        },
+        {
+          "title": "Changing only the call",
+          "why": "The call lends the name now, but `label` still asks for a `String` of its own. Both places have to agree.",
+          "caughtBy": "E0308",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/clinic-label-printer/wrong-only-the-call.rs"
+            }
+          ]
+        },
+        {
+          "title": "Cloning inside of label",
+          "why": "By then it is too late. The name has moved into `label` already, and is lost for the caller.",
+          "caughtBy": "E0382",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/clinic-label-printer/wrong-clone-inside.rs"
+            }
+          ]
+        },
+        {
+          "title": "Leaving the name out of the last line",
+          "why": "It compiles, because nobody needs the name after the loop any more. But the sheet is no longer what the task asks for.",
+          "caughtBy": "makes_only_the_last_line_for_no_copies",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/clinic-label-printer/wrong-no-last-name.rs"
+            }
+          ]
+        },
+        {
+          "title": "Counting from 0",
+          "why": "The first label has the number 1. `0..copies` begins with 0.",
+          "caughtBy": "makes_the_sheet_from_the_example",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/clinic-label-printer/wrong-numbers-from-zero.rs"
+            }
+          ]
+        }
+      ],
+      "solutions": [
+        {
+          "title": "Lend the name to label",
+          "tradeoff": "`label` only looks at the name, so a loan is all it needs. Nothing is copied, however many labels there are. This is what most Rust programmers would write.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/clinic-label-printer/solution-lend.rs"
+            }
+          ]
+        },
+        {
+          "title": "Give label a clone each time",
+          "tradeoff": "The smallest change. `label` stays as it is, but every round copies the name into a new block, and frees it again right after. It is the right choice if you can't change `label`, for example because somebody else wrote it.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/clinic-label-printer/solution-clone.rs"
+            }
+          ]
+        },
+        {
+          "title": "Have label give the name back",
+          "tradeoff": "The name moves in and out in every round. Nothing is copied, but both functions get harder to read. A loan does the same job with a single `&`.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/clinic-label-printer/solution-give-back.rs"
+            }
+          ]
+        }
+      ],
+      "followUp": [
+        {
+          "id": "clinic-label-cost",
+          "ask": "Suppose that `label` keeps its first line, and you call it with `name.clone()`. You print a sheet with 100 labels. How many more copies of the name are made than with a reference?",
+          "options": [
+            {
+              "text": "100",
+              "correct": true,
+              "why": "Each round makes a clone, and `label` frees it when it is done. With a reference there would be none."
+            },
+            {
+              "text": "1",
+              "why": "The clone is made anew in every round, because `label` uses it up each time."
+            },
+            {
+              "text": "None, because `clone` only copies the address",
+              "why": "That is what a reference does. `clone` copies the text itself."
+            },
+            {
+              "text": "99, because the last round can use the original",
+              "why": "It could, if you wrote it that way. But then the name would be missing in the last line of the sheet. This call makes a clone in every round."
+            }
+          ]
+        }
+      ],
+      "trials": {
+        "from": "code/clinic-label-printer/trials.rs"
+      }
+    },
+    {
+      "id": "clinic-scoreboard",
+      "type": "exercise",
+      "mode": "fix",
+      "title": "The scoreboard",
+      "concepts": [
+        "one-writer",
+        "borrow-end",
+        "copy",
+        "loop-ref"
+      ],
+      "prompt": "`add_score` puts new points at the end of a list and says what that means for the record. The record is the highest number that was in the list **before**.\n\n- If the new points are higher: `50 beats the record of 41`\n- If not: `30, the record stays 41`\n\nIf the points are equal to the record, the record stays. In both cases, the new points are in the list afterwards, and the other numbers stay as they are.\n\nThe function `best` finds the record, and it does that correctly. But together, the two functions don't compile. Repair them. There are several good ways.\n\n- Keep the first line of `add_score`, because the tests call it. You may change everything else, including `best`.\n- The list has from 1 to 1000 numbers. They and the new points are from 0 to 1000.",
+      "files": [
+        {
+          "path": "src/lib.rs",
+          "from": "code/clinic-scoreboard/start.rs",
+          "editable": true
+        }
+      ],
+      "tests": [
+        {
+          "path": "tests/clinic.rs",
+          "from": "code/clinic-scoreboard/tests.rs"
+        }
+      ],
+      "hints": [
+        "`best` gives back a reference. What does it lead to, and until which line is it needed?",
+        "As long as `record` is needed, the whole list is lent. So either the `push` has to wait, or `record` must not be a reference.",
+        "A star in front of a reference to a number copies the number out: `let old = *level;`. If you use that, take away the star further down too."
+      ],
+      "mustReject": [
+        {
+          "title": "Looking for the record after the push",
+          "why": "It compiles, but the new points are in the list by then. `best` compares them with themselves, so no record is ever beaten.",
+          "caughtBy": "says_when_the_record_is_beaten",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/clinic-scoreboard/wrong-push-first.rs"
+            }
+          ]
+        },
+        {
+          "title": "Giving the reference another name",
+          "why": "`record` and `kept` are the same loan. Copying a reference doesn't copy the number.",
+          "caughtBy": "E0502",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/clinic-scoreboard/wrong-name-it-again.rs"
+            }
+          ]
+        },
+        {
+          "title": "Pushing to a clone",
+          "why": "The clone gets the new points and is thrown away. The caller's list stays as it was.",
+          "caughtBy": "the_new_points_go_to_the_end",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/clinic-scoreboard/wrong-push-to-a-clone.rs"
+            }
+          ]
+        },
+        {
+          "title": "Pushing in one branch only",
+          "why": "When the record stays, the new points still belong in the list.",
+          "caughtBy": "the_new_points_go_to_the_end",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/clinic-scoreboard/wrong-too-early.rs"
+            }
+          ]
+        },
+        {
+          "title": "Taking the first number as the record",
+          "why": "The list is not sorted. The record can be anywhere.",
+          "caughtBy": "says_when_the_record_stays",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/clinic-scoreboard/wrong-first-is-best.rs"
+            }
+          ]
+        }
+      ],
+      "solutions": [
+        {
+          "title": "Copy the number out",
+          "tradeoff": "One star, and `record` is a number of its own. The loan is over in the same line. For everything that is `Copy`, this is the simplest way.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/clinic-scoreboard/solution-copy.rs"
+            }
+          ]
+        },
+        {
+          "title": "Let best give back a number",
+          "tradeoff": "The same idea, one function earlier. An address is no smaller than a number like this one, so a reference to it saves nothing. Now nobody who calls `best` has to think about a loan.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/clinic-scoreboard/solution-return-a-number.rs"
+            }
+          ]
+        },
+        {
+          "title": "Write the text first",
+          "tradeoff": "Everything that needs `record` comes before the `push`. The loan stays, but it ends in time. This also works when the values are too large to copy.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/clinic-scoreboard/solution-order.rs"
+            }
+          ]
+        }
+      ],
+      "followUp": [
+        {
+          "id": "clinic-scoreboard-texts",
+          "ask": "Now suppose that the list holds long texts, and `best` gives back a `&String`. The message shows the old record, so it has to be written anyway. Which repair works without making another copy of a text from the list?",
+          "options": [
+            {
+              "text": "Write the message first, and `push` afterwards",
+              "correct": true,
+              "why": "The loan is over before the list changes. Nothing has to be copied out of the list."
+            },
+            {
+              "text": "Write `let record = *best(texts);`",
+              "why": "This copies a number, because a number is `Copy`. A `String` is not, and it can't be moved out of a list that was only lent."
+            },
+            {
+              "text": "Write `let record = best(texts).clone();`",
+              "why": "This compiles, but it copies the whole text."
+            },
+            {
+              "text": "Make sure that the list has enough room before the `push`",
+              "why": "The compiler doesn't look at the room. It goes by the rule: no change while somebody is reading."
+            }
+          ]
+        }
+      ],
+      "trials": {
+        "from": "code/clinic-scoreboard/trials.rs"
+      }
+    },
+    {
+      "id": "clinic-seat-swap",
+      "type": "exercise",
+      "mode": "fix",
+      "title": "The seat swap",
+      "concepts": [
+        "one-writer",
+        "borrow-end",
+        "mut-ref",
+        "vec-basic"
+      ],
+      "prompt": "Two people in a train want to change seats. `names[2]` is the name of the person on seat 2, and `bags[2]` is the number of bags there.\n\n**`swap_seats`** exchanges the names on two seats. `[\"Ada\", \"Bo\", \"Cy\"]` with 0 and 2 becomes `[\"Cy\", \"Bo\", \"Ada\"]`.\n\n**`move_bags`** puts all bags from one seat on top of the bags at another. `[3, 1, 2]` from 0 to 2 becomes `[0, 1, 5]`.\n\nBoth functions need two places in one list, and the compiler refuses both. Repair them. Any way of solving it is fine.\n\n- Keep the first lines, because the tests call the functions. You may change everything else.\n- Both numbers are always seats that exist. **They can also be the same seat.** Then nothing changes, in both functions.\n- A list has from 1 to 1000 seats. A name can be any text, and a seat has from 0 to 1000 bags.\n- The compiler's `help` speaks of `split_at_mut`. That is a tool for harder cases, and you don't need it here.",
+      "files": [
+        {
+          "path": "src/lib.rs",
+          "from": "code/clinic-seat-swap/start.rs",
+          "editable": true
+        }
+      ],
+      "tests": [
+        {
+          "path": "tests/clinic.rs",
+          "from": "code/clinic-seat-swap/tests.rs"
+        }
+      ],
+      "hints": [
+        "Each of the two references lasts until its last use. Do you really need both at the same time?",
+        "You don't need references at all. `names[a]` borrows the list only for a moment, and so does `bags[from]`.",
+        "For `move_bags`: how many bags are there to move? Keep that number in a variable of its own first. Then think through what happens if both seats are the same.",
+        "A list can exchange two of its values by itself: `names.swap(a, b);`."
+      ],
+      "mustReject": [
+        {
+          "title": "Only reading the second place",
+          "why": "One of the two borrows for reading now. But a reader and a writer at the same time clash too.",
+          "caughtBy": "E0502",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/clinic-seat-swap/wrong-one-less-mut.rs"
+            }
+          ]
+        },
+        {
+          "title": "Forgetting to keep one name",
+          "why": "After the first line, the name from seat `a` is gone. The second line copies the same name back.",
+          "caughtBy": "swap_seats_exchanges_two_names",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/clinic-seat-swap/wrong-nothing-kept.rs"
+            }
+          ]
+        },
+        {
+          "title": "Losing the bags when both seats are the same",
+          "why": "First the bags are doubled, and then they are set to 0. This is the danger that the compiler saw: it can't rule out that two places in a list are one and the same.",
+          "caughtBy": "move_bags_to_the_same_seat_changes_nothing",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/clinic-seat-swap/wrong-same-seat.rs"
+            }
+          ]
+        },
+        {
+          "title": "Copying the bags",
+          "why": "The bags arrive at the new seat, but they are still at the old one too.",
+          "caughtBy": "move_bags_puts_them_on_top",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/clinic-seat-swap/wrong-bags-stay.rs"
+            }
+          ]
+        },
+        {
+          "title": "Replacing the bags that were there",
+          "why": "The bags go on top of the others. `=` throws the others away.",
+          "caughtBy": "move_bags_puts_them_on_top",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/clinic-seat-swap/wrong-replaced.rs"
+            }
+          ]
+        }
+      ],
+      "solutions": [
+        {
+          "title": "Let the list swap",
+          "tradeoff": "`swap` exchanges the two places without copying a text. It also works if both are the same. In `move_bags`, the order makes it safe: the seat is emptied before the bags arrive.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/clinic-seat-swap/solution-swap.rs"
+            }
+          ]
+        },
+        {
+          "title": "Use positions, one after the other",
+          "tradeoff": "Every line borrows the list for a moment only. The names are cloned twice, which costs two new blocks. In `move_bags`, an `if` takes care of the same seat.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/clinic-seat-swap/solution-positions.rs"
+            }
+          ]
+        },
+        {
+          "title": "Finish one loan before the next",
+          "tradeoff": "The references are still there, but each one has done its work before the next one begins. This helps when you do more than one thing with the same place.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/clinic-seat-swap/solution-one-loan-at-a-time.rs"
+            }
+          ]
+        }
+      ],
+      "followUp": [
+        {
+          "id": "clinic-swap-why",
+          "ask": "`&mut names[a]` and `&mut names[b]` lead to two different names, if `a` and `b` are different. Why does the compiler refuse them all the same?",
+          "options": [
+            {
+              "text": "It doesn't work out which positions `a` and `b` are, and they could be the same",
+              "correct": true,
+              "why": "For the compiler, both lines lend the whole list for changing. If both positions were the same, two writers would have the same name."
+            },
+            {
+              "text": "A list can only be changed with `push`",
+              "why": "You can also change a single place: `names[a] = ...`."
+            },
+            {
+              "text": "A `String` can't be changed through a reference",
+              "why": "It can. `*first = ...` would be fine if it were the only writer."
+            },
+            {
+              "text": "The list could grow and move its names",
+              "why": "That is the danger with `push`. Here, the list keeps its length."
+            }
+          ]
+        },
+        {
+          "id": "clinic-swap-cost",
+          "ask": "What does `names.swap(a, b)` do in memory?",
+          "options": [
+            {
+              "text": "It exchanges what the list holds at the two places: a pointer, a length and a capacity each",
+              "correct": true,
+              "why": "The letters on the heap stay where they are. So it costs the same for short and for long names."
+            },
+            {
+              "text": "It copies both texts into new blocks",
+              "why": "That is what the way with two clones does. `swap` needs no new block."
+            },
+            {
+              "text": "It moves all names between the two places by one",
+              "why": "Only two places change."
+            },
+            {
+              "text": "It makes a new list with the names in the new order",
+              "why": "It changes the list in place."
+            }
+          ]
+        }
+      ],
+      "trials": {
+        "from": "code/clinic-seat-swap/trials.rs"
+      }
+    },
+    {
+      "id": "clinic-headline",
+      "type": "exercise",
+      "mode": "fix",
+      "title": "The missing headline",
+      "concepts": [
+        "dangling",
+        "str",
+        "string"
+      ],
+      "prompt": "The first line of an article is its headline. The authors type `_` where they mean a space, so each article is tidied up before it is printed.\n\n`longest_headline` gives back the longest headline of all articles, tidied up. For these two articles it is `Storm at sea`:\n\n```\nTide_table\nHigh at_noon\n```\n\n```\nStorm_at_sea\nAll ships_are safe\n```\n\n`tidy` and `first_line` do what they should. But the headline that `longest_headline` keeps is a view into a text that is gone too early. Repair it. There are several good ways.\n\n- Keep the first line of `longest_headline`, because the tests call it. You may change everything else.\n- Length is what `len()` gives, in bytes. `_` and a space are one byte each. If several headlines are equally long, the first of them wins.\n- There are from 0 to 1000 articles. An article can be any text. An empty one has the headline `\"\"`, and if there are no articles, the result is `\"\"` too.",
+      "files": [
+        {
+          "path": "src/lib.rs",
+          "from": "code/clinic-headline/start.rs",
+          "editable": true
+        }
+      ],
+      "tests": [
+        {
+          "path": "tests/clinic.rs",
+          "from": "code/clinic-headline/tests.rs"
+        }
+      ],
+      "hints": [
+        "Who owns the letters that `line` leads to? When is that owner gone?",
+        "`clean` is a new text in every round, and it is freed at the end of the round. `longest` has to survive that.",
+        "One way: `longest` could own its text instead of viewing somebody else's. What type would it be, and how does it begin?",
+        "Another way: the articles themselves are still there after the loop. So a view into one of them lasts long enough."
+      ],
+      "mustReject": [
+        {
+          "title": "Creating clean before the loop",
+          "why": "Now the variable lives long enough, but its text doesn't. Every round gives `clean` a new text, and `longest` may still be looking at the old one.",
+          "caughtBy": "E0506",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/clinic-headline/wrong-declared-outside.rs"
+            }
+          ]
+        },
+        {
+          "title": "Viewing the view",
+          "why": "`&line[..]` is a view of the same letters. They still belong to `clean`.",
+          "caughtBy": "E0597",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/clinic-headline/wrong-another-view.rs"
+            }
+          ]
+        },
+        {
+          "title": "Forgetting to tidy up",
+          "why": "Views into the articles last long enough. But the result still has the `_` in it.",
+          "caughtBy": "finds_the_longest_headline",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/clinic-headline/wrong-not-tidied.rs"
+            }
+          ]
+        },
+        {
+          "title": "Taking the last of the longest",
+          "why": "With `>=`, a headline of the same length replaces the one that was found before.",
+          "caughtBy": "takes_the_first_of_several",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/clinic-headline/wrong-the-last.rs"
+            }
+          ]
+        },
+        {
+          "title": "Comparing whole articles",
+          "why": "A long article can have a short headline. Only the first lines count.",
+          "caughtBy": "only_the_first_line_counts",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/clinic-headline/wrong-whole-article.rs"
+            }
+          ]
+        }
+      ],
+      "solutions": [
+        {
+          "title": "Let longest own its text",
+          "tradeoff": "`longest` is a `String` now, and `to_string` copies the headline before `clean` is freed. It makes a copy each time a longer one is found.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/clinic-headline/solution-own-it.rs"
+            }
+          ]
+        },
+        {
+          "title": "View the articles themselves",
+          "tradeoff": "The articles belong to the caller, so views into them outlive the loop. Only the winner is tidied up, once, at the end. This works because `tidy` changes neither the length nor the lines.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/clinic-headline/solution-view-the-articles.rs"
+            }
+          ]
+        },
+        {
+          "title": "Keep all the tidy articles",
+          "tradeoff": "A list outside of the loop owns the tidy texts, so views into them last long enough. It needs the most memory, because all of them are there at once. It pays off if you need them again later.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/clinic-headline/solution-keep-them-all.rs"
+            }
+          ]
+        }
+      ],
+      "followUp": [
+        {
+          "id": "clinic-headline-cost",
+          "ask": "There are 1000 long articles. Which way tidies up the least text?",
+          "options": [
+            {
+              "text": "Compare views into the original articles, and tidy up only the winner",
+              "correct": true,
+              "why": "One short text is made. Everything before that only looks at what is there already."
+            },
+            {
+              "text": "Make `longest` a `String`, and copy each headline that is longer",
+              "why": "That copies few headlines, but every one of the 1000 articles is still tidied up as a whole."
+            },
+            {
+              "text": "Keep all tidy articles in a list until the end",
+              "why": "All 1000 are tidied up, and all of them are kept at the same time."
+            },
+            {
+              "text": "They all do the same work, because the result is the same",
+              "why": "The result is the same. How many texts are made on the way is not."
+            }
+          ]
+        }
+      ],
+      "trials": {
+        "from": "code/clinic-headline/trials.rs"
+      }
+    },
+    {
+      "id": "clinic-out-of-a-list",
+      "type": "lesson",
+      "title": "Out of a list",
+      "concepts": [
+        "move-out",
+        "vec-basic",
+        "ownership",
+        "read-error"
+      ],
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "The next patient has an error that you have only met in passing. Here it is on its own. The program wants one title from a list:"
+        },
+        {
+          "type": "code",
+          "code": "fn main() {\n    let shelf = vec![String::from(\"Emma\"), String::from(\"Dune\")];\n    let book = shelf[1];\n    println!(\"{book}\");\n}\n",
+          "actions": [
+            "run"
+          ],
+          "outcome": {
+            "builds": false,
+            "errorCode": "E0507"
+          }
+        },
+        {
+          "type": "prose",
+          "text": "*Cannot move out of index of `Vec<String>`*. Ask the three questions. The list owns the text. `let book = shelf[1];` makes `book` the owner. If that were allowed, there would be a hole in the list where the text was. The list would not know about it, and would free the text a second time at the end.\n\nWith a list of numbers, the same line works, because a number is copied and nothing is missing afterwards.\n\nSo what do you really need? Try all three in the program above:\n\n- **Only look at it:** `let book = &shelf[1];`. The text stays in the list, and the list is lent.\n- **Have a text of your own, and leave the list as it is:** `let book = shelf[1].clone();`. This makes a new text.\n- **Take it out of the list:** `let book = shelf.remove(1);`. This changes the list, so `shelf` needs `mut`.\n\n### Taking it out\n\n`remove` gives you the value at a position and closes the gap:"
+        },
+        {
+          "type": "diagram",
+          "diagram": {
+            "kind": "memory",
+            "program": {
+              "path": "src/main.rs",
+              "from": "code/clinic-out-of-a-list/program.rs"
+            },
+            "steps": [
+              {
+                "title": "Three books",
+                "note": "`shelf` owns the block with the three places, and each place owns a text.",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": [
+                        {
+                          "id": "shelf",
+                          "name": "shelf",
+                          "type": "Vec<String>",
+                          "value": "len 3, cap 3",
+                          "pointsTo": "s"
+                        }
+                      ]
+                    }
+                  ],
+                  "heap": [
+                    {
+                      "id": "s",
+                      "label": "3 texts",
+                      "cells": [
+                        {
+                          "id": "s-0",
+                          "pointsTo": "e"
+                        },
+                        {
+                          "id": "s-1",
+                          "pointsTo": "d"
+                        },
+                        {
+                          "id": "s-2",
+                          "pointsTo": "n"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "e",
+                      "label": "4 bytes",
+                      "value": "Emma"
+                    },
+                    {
+                      "id": "d",
+                      "label": "4 bytes",
+                      "value": "Dune"
+                    },
+                    {
+                      "id": "n",
+                      "label": "4 bytes",
+                      "value": "Nana"
+                    }
+                  ]
+                }
+              },
+              {
+                "title": "After `let book = shelf.remove(0);`",
+                "note": "The first text belongs to `book` now. No letter was copied. The others moved up by one place, so there is no hole, and the list knows that it is shorter.",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": [
+                        {
+                          "id": "shelf",
+                          "name": "shelf",
+                          "type": "Vec<String>",
+                          "value": "len 2, cap 3",
+                          "pointsTo": "s"
+                        },
+                        {
+                          "id": "book",
+                          "name": "book",
+                          "type": "String",
+                          "value": "len 4, cap 4",
+                          "pointsTo": "e"
+                        }
+                      ]
+                    }
+                  ],
+                  "heap": [
+                    {
+                      "id": "s",
+                      "label": "2 texts",
+                      "cells": [
+                        {
+                          "id": "s-0",
+                          "pointsTo": "d"
+                        },
+                        {
+                          "id": "s-1",
+                          "pointsTo": "n"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "e",
+                      "label": "4 bytes",
+                      "value": "Emma"
+                    },
+                    {
+                      "id": "d",
+                      "label": "4 bytes",
+                      "value": "Dune"
+                    },
+                    {
+                      "id": "n",
+                      "label": "4 bytes",
+                      "value": "Nana"
+                    }
+                  ]
+                }
+              },
+              {
+                "title": "After `drop(book);`",
+                "note": "`book` frees its text. The list has nothing to do with that any more.",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": [
+                        {
+                          "id": "shelf",
+                          "name": "shelf",
+                          "type": "Vec<String>",
+                          "value": "len 2, cap 3",
+                          "pointsTo": "s"
+                        },
+                        {
+                          "id": "book",
+                          "name": "book",
+                          "type": "String",
+                          "state": "moved"
+                        }
+                      ]
+                    }
+                  ],
+                  "heap": [
+                    {
+                      "id": "s",
+                      "label": "2 texts",
+                      "cells": [
+                        {
+                          "id": "s-0",
+                          "pointsTo": "d"
+                        },
+                        {
+                          "id": "s-1",
+                          "pointsTo": "n"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "e",
+                      "label": "4 bytes",
+                      "value": "Emma",
+                      "state": "freed"
+                    },
+                    {
+                      "id": "d",
+                      "label": "4 bytes",
+                      "value": "Dune"
+                    },
+                    {
+                      "id": "n",
+                      "label": "4 bytes",
+                      "value": "Nana"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "prose",
+          "text": "Two things to keep in mind:\n\n- After `remove`, every value behind the gap has a new position. In a long list, moving them all up also takes time.\n- `remove` panics if there is nothing at that position, just like `shelf[7]` does.\n\nIf two values only have to change places, nothing needs to come out. The list can do that by itself with `swap`:"
+        },
+        {
+          "type": "code",
+          "code": "fn main() {\n    let mut shelf = vec![String::from(\"Emma\"), String::from(\"Dune\"), String::from(\"Nana\")];\n    let book = shelf.remove(0);\n    println!(\"{book} is out, {shelf:?} are left\");\n    shelf.swap(0, 1);\n    println!(\"{shelf:?}\");\n}\n",
+          "actions": [
+            "run"
+          ],
+          "outcome": {
+            "builds": true,
+            "stdout": "Emma is out, [\"Dune\", \"Nana\"] are left\n[\"Nana\", \"Dune\"]\n"
+          }
+        },
+        {
+          "type": "prose",
+          "text": "### The same error with a star\n\nYou will also see E0507 when a value is behind a reference:"
+        },
+        {
+          "type": "code",
+          "code": "fn main() {\n    let name = String::from(\"Ada\");\n    let guest = &name;\n    let mine = *guest;\n    println!(\"{mine}\");\n}\n",
+          "actions": [
+            "run"
+          ],
+          "outcome": {
+            "builds": false,
+            "errorCode": "E0507"
+          }
+        },
+        {
+          "type": "prose",
+          "text": "The star follows the reference to the text, and `let mine =` wants to own it. But the text was only lent, and what is lent can't be given away. The questions are the same as before: is looking enough, or do you need a text of your own? Repair it both ways."
+        },
+        {
+          "type": "callout",
+          "tone": "rule",
+          "text": "You can't move a value out of something that still owns it. Look at it, clone it, or have the owner hand it over in a way that leaves no hole."
+        },
+        {
+          "type": "check",
+          "question": {
+            "id": "clinic-after-remove",
+            "ask": "`shelf` holds `[\"Emma\", \"Dune\", \"Nana\"]`. What does `shelf[1]` say after `shelf.remove(0);`?",
+            "options": [
+              {
+                "text": "`Nana`",
+                "correct": true,
+                "why": "The two books behind the gap have moved up. `Dune` is at position 0 now, and `Nana` at 1."
+              },
+              {
+                "text": "`Dune`",
+                "why": "`Dune` was at position 1 before. It moved up to position 0."
+              },
+              {
+                "text": "Nothing, there is a hole",
+                "why": "`remove` closes the gap, so every position up to the end holds a value."
+              },
+              {
+                "text": "The program panics",
+                "why": "Two books are left, so position 1 exists. Position 2 would panic."
+              }
+            ]
+          }
+        },
+        {
+          "type": "check",
+          "question": {
+            "id": "clinic-numbers-too",
+            "ask": "Which of these lines cause error E0507? `names` is a `Vec<String>`, and `depths` is a `Vec<i32>`.",
+            "options": [
+              {
+                "text": "`let name = names[0];`",
+                "correct": true,
+                "why": "The list would lose its text and have a hole."
+              },
+              {
+                "text": "`let depth = depths[0];`",
+                "why": "An `i32` is `Copy`. The list keeps its number."
+              },
+              {
+                "text": "`let name = &names[0];`",
+                "why": "Nothing is moved. This is a loan."
+              },
+              {
+                "text": "`let length = names[0].len();`",
+                "why": "`len` only looks at the text, and gives back a number."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "clinic-borrowed-book",
+      "type": "exercise",
+      "mode": "fix",
+      "title": "The borrowed book",
+      "concepts": [
+        "move-out",
+        "ownership",
+        "clone",
+        "shared-ref",
+        "vec-basic"
+      ],
+      "prompt": "A small library has a shelf of books. Both of its functions want one title from the shelf, and both have the same error. But they don't need the same thing.\n\n**`announce`** says which book is read today. For the shelf `Emma`, `Dune` and position 1 it gives `Today we read Dune.` The book stays on the shelf.\n\n**`hand_out`** gives a book to a reader. It takes the title at this position off the shelf and gives it back. Afterwards the shelf has one book less, and the others are still in the same order. If you hand out position 0 of `Emma`, `Dune`, `Nana`, the result is `Emma`, and `Dune`, `Nana` are left.\n\nRepair both. Any way of solving it is fine.\n\n- Keep the first lines, because the tests call the functions. You may change everything else.\n- The shelf has from 1 to 1000 books, and there is always a book at the position. A title can be any text, also an empty one, and several books can have the same title.",
+      "files": [
+        {
+          "path": "src/lib.rs",
+          "from": "code/clinic-borrowed-book/start.rs",
+          "editable": true
+        }
+      ],
+      "tests": [
+        {
+          "path": "tests/clinic.rs",
+          "from": "code/clinic-borrowed-book/tests.rs"
+        }
+      ],
+      "hints": [
+        "Ask for each function: does it only look at the title, or does somebody keep it?",
+        "`announce` only needs the title to write a sentence. A reference is enough for that.",
+        "In `hand_out`, the reader gets the book, and the shelf must not have it any more. In *Out of a list* you have seen how a list hands over one of its values."
+      ],
+      "mustReject": [
+        {
+          "title": "Handing out a clone",
+          "why": "The reader gets a text, but the book is still on the shelf.",
+          "caughtBy": "hand_out_takes_the_book_off_the_shelf",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/clinic-borrowed-book/wrong-still-there.rs"
+            }
+          ]
+        },
+        {
+          "title": "Lending the title in both",
+          "why": "This is right for `announce`. But `hand_out` promises a `String`, and a reference is not one.",
+          "caughtBy": "E0308",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/clinic-borrowed-book/wrong-lent-out.rs"
+            }
+          ]
+        },
+        {
+          "title": "Taking the book out in both",
+          "why": "`announce` was lent the shelf only for reading, so it can't take anything out. It doesn't have to.",
+          "caughtBy": "E0596",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/clinic-borrowed-book/wrong-removed-twice.rs"
+            }
+          ]
+        },
+        {
+          "title": "Reading after the book is gone",
+          "why": "After `remove`, the next book is at this position. So the reader gets the wrong title.",
+          "caughtBy": "hand_out_gives_the_book",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/clinic-borrowed-book/wrong-remove-first.rs"
+            }
+          ]
+        },
+        {
+          "title": "Leaving an empty title behind",
+          "why": "The title is out, but the shelf still has a book without a name in its place.",
+          "caughtBy": "hand_out_takes_the_book_off_the_shelf",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/clinic-borrowed-book/wrong-hole.rs"
+            }
+          ]
+        }
+      ],
+      "solutions": [
+        {
+          "title": "Look at one, take the other",
+          "tradeoff": "Each function takes just what it needs. `announce` borrows, and `hand_out` has the list hand over the original. No title is copied. This is what most Rust programmers would write.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/clinic-borrowed-book/solution-lend-and-remove.rs"
+            }
+          ]
+        },
+        {
+          "title": "Clone both titles",
+          "tradeoff": "`.clone()` stops the error in both functions. In `announce`, the copy is thrown away after one sentence. In `hand_out`, the original is thrown away instead. It works, and costs a new block each time.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/clinic-borrowed-book/solution-clone-and-remove.rs"
+            }
+          ]
+        },
+        {
+          "title": "Move it to the end, then take it",
+          "tradeoff": "The book changes places with its neighbour until it is the last one. Then nothing behind it has to move up. The result is the same as with `remove`, which does all of this in one call.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/clinic-borrowed-book/solution-swap-to-the-end.rs"
+            }
+          ]
+        }
+      ],
+      "followUp": [
+        {
+          "id": "clinic-book-cost",
+          "ask": "One way to write `hand_out` is `let title = shelf[place].clone(); shelf.remove(place); title`. Another is just `shelf.remove(place)`. What does the first one do in addition?",
+          "options": [
+            {
+              "text": "It makes a second copy of the title, and then frees the original",
+              "correct": true,
+              "why": "`remove` hands over the original. If nobody takes it, it is freed right away. So the clone was only needed because the original was thrown away."
+            },
+            {
+              "text": "It keeps the title on the shelf",
+              "why": "Both ways take the book off the shelf."
+            },
+            {
+              "text": "It moves the books behind it up twice",
+              "why": "There is one `remove` in both, so they move up once."
+            },
+            {
+              "text": "Nothing, both do the same work",
+              "why": "The result is the same. But one of them asks for a new block and copies the text."
+            }
+          ]
+        }
+      ],
+      "trials": {
+        "from": "code/clinic-borrowed-book/trials.rs"
+      }
+    },
+    {
+      "id": "clinic-parcels",
+      "type": "exercise",
+      "mode": "fix",
+      "title": "The list that feeds itself",
+      "concepts": [
+        "one-writer",
+        "loop-ref",
+        "mut-ref",
+        "vec-basic"
+      ],
+      "prompt": "`split_heavy` goes through a list of parcels and splits the ones that are too heavy. Each number is the weight of one parcel.\n\n- A parcel of more than 20 is split in two. Half of it, rounded down, becomes a new parcel at the end of the list. The rest stays where it was.\n- The new parcels are in the same order as the ones they came from.\n- **Each parcel is split only once, and the new ones are never split**, even if they still weigh more than 20.\n\nSo `[41, 5, 100]` becomes `[21, 5, 50, 20, 50]`.\n\nThe loop changes the list and adds to it at the same time, and the compiler refuses that. Repair it. There are several good ways.\n\n- Keep the first line, because the tests call the function. You may change everything else.\n- The list has from 0 to 1000 parcels, and each of them weighs from 0 to 1000.",
+      "files": [
+        {
+          "path": "src/lib.rs",
+          "from": "code/clinic-parcels/start.rs",
+          "editable": true
+        }
+      ],
+      "tests": [
+        {
+          "path": "tests/clinic.rs",
+          "from": "code/clinic-parcels/tests.rs"
+        }
+      ],
+      "hints": [
+        "Who borrows `parcels` while the loop runs, and until when? What does `push` need?",
+        "The new parcels don't have to go into this list right away. Where else could they wait until the loop is over?",
+        "Or go through the positions with `for i in 0..parcels.len()`. The number of rounds is fixed before the first one begins, so the new parcels are not visited."
+      ],
+      "mustReject": [
+        {
+          "title": "Going on until the end of the growing list",
+          "why": "The length is looked up again before every round. So the loop reaches the new parcels too, and splits them again.",
+          "caughtBy": "never_splits_a_parcel_twice",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/clinic-parcels/wrong-while-it-grows.rs"
+            }
+          ]
+        },
+        {
+          "title": "Lending the list only for reading",
+          "why": "Now the loop is a reader, and `push` still a writer. Besides, `parcel` can't be changed any more.",
+          "caughtBy": "E0502",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/clinic-parcels/wrong-read-only-loop.rs"
+            }
+          ]
+        },
+        {
+          "title": "Changing the clone",
+          "why": "The loop goes through a clone, so `push` is free. But `*parcel -= half` changes the clone too, and the parcels in the list keep their full weight.",
+          "caughtBy": "splits_the_example",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/clinic-parcels/wrong-loop-over-a-clone.rs"
+            }
+          ]
+        },
+        {
+          "title": "Forgetting the new parcels",
+          "why": "They were put aside in a second list, but nobody brought them back.",
+          "caughtBy": "splits_the_example",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/clinic-parcels/wrong-extras-lost.rs"
+            }
+          ]
+        },
+        {
+          "title": "Splitting a parcel of exactly 20",
+          "why": "Only parcels of more than 20 are split.",
+          "caughtBy": "leaves_light_parcels_alone",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/clinic-parcels/wrong-from-twenty.rs"
+            }
+          ]
+        }
+      ],
+      "solutions": [
+        {
+          "title": "Let the new parcels wait",
+          "tradeoff": "The first loop changes the parcels, and the new ones wait in a list of their own. When the loop is over, nobody borrows `parcels` any more. The price is a second list, which has to grow like any other.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/clinic-parcels/solution-wait-in-a-list.rs"
+            }
+          ]
+        },
+        {
+          "title": "Go through the positions",
+          "tradeoff": "Nothing is borrowed between two uses, and no second list is needed. For that, you have to make sure yourself that the positions still fit. Here they do, because the list only grows, and only at the end.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/clinic-parcels/solution-positions.rs"
+            }
+          ]
+        },
+        {
+          "title": "Build a new list",
+          "tradeoff": "The old list is only read, and the results go into two new ones. It needs the most memory. But nothing is changed while somebody looks at it, so there is nothing to clash.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/clinic-parcels/solution-new-list.rs"
+            }
+          ]
+        }
+      ],
+      "followUp": [
+        {
+          "id": "clinic-parcels-price",
+          "ask": "You can let the new parcels wait in a second list, or go through the positions. What speaks for the positions, and what against them?",
+          "options": [
+            {
+              "text": "They need no second list, but the compiler no longer checks that each position still belongs to the parcel you mean",
+              "correct": true,
+              "why": "With a reference, the compiler guards you against changes to the list. A position is only a number, and nobody guards it."
+            },
+            {
+              "text": "They need no second list, but every parcel is copied to a new block",
+              "why": "Reading `parcels[i]` copies one number, and no new block is needed for that."
+            },
+            {
+              "text": "They are always safe, but they need more memory",
+              "why": "It is the other way round: they need less memory and more care."
+            },
+            {
+              "text": "There is no difference, because both compile",
+              "why": "Both give the right result here. But they need different amounts of memory, and different care when somebody changes the code later."
+            }
+          ]
+        },
+        {
+          "id": "clinic-parcels-endless",
+          "ask": "Suppose Rust allowed `for number in &numbers { numbers.push(*number); }`, and the loop simply went on until the end of the list. What would happen?",
+          "options": [
+            {
+              "text": "The loop would never reach the end, because each round adds one more number",
+              "correct": true,
+              "why": "The end moves away as fast as the loop goes, until there is no memory left. And whenever the block gets too small, the loop would read from memory that has been freed."
+            },
+            {
+              "text": "The list would be twice as long, and the loop would stop",
+              "why": "That is what happens if the number of rounds is fixed at the start, as with `0..numbers.len()`."
+            },
+            {
+              "text": "Nothing, because `push` waits until the loop is over",
+              "why": "`push` changes the list right away."
+            },
+            {
+              "text": "The list would stay the same, because the loop has a copy",
+              "why": "`&numbers` lends the list itself. There is no copy."
+            }
+          ]
+        }
+      ],
+      "trials": {
+        "from": "code/clinic-parcels/trials.rs"
+      }
+    },
+    {
+      "id": "clinic-full-examination",
+      "type": "exercise",
+      "mode": "fix",
+      "title": "The full examination",
+      "concepts": [
+        "move",
+        "one-writer",
+        "dangling",
+        "str",
+        "move-out"
+      ],
+      "prompt": "The last patient is a waiting room. The list `room` holds the names of the people who are waiting, and the one who came first is at position 0.\n\n## Repair these three\n\nEach of them has a different problem.\n\n**`arrive`** puts a new person at the end of the list and says which number they are. If two people are waiting and `Cy` arrives, it gives `Cy, you are number 3.`\n\n**`call_next`** takes the person at position 0 out of the room and says how many are left. For `Ada`, `Bo` and `Cy` it gives `Ada, come in. 2 waiting.`, and `Bo` and `Cy` are left.\n\n**`door_sign`** writes the sign for a door. For `Dr. Wu` it gives `Dr. Wu is free` or `Dr. Wu is busy`.\n\n## Write from scratch\n\n**`let_ahead`** lets somebody go ahead who can't wait. It gets the list, which it may change, and the position of a person, a `usize`. That person changes places with the one directly in front of them. `let_ahead` with position 2 turns `Ada`, `Bo`, `Cy` into `Ada`, `Cy`, `Bo`. For position 0 nothing changes, because nobody is in front. The function gives nothing back.\n\nIt is not there yet, so write it from its first line, and remember `pub`.\n\n## Good to know\n\n- Keep the first lines of `arrive` and `call_next`. In `door_sign`, keep the name and the parameters. What it gives back is up to you, as long as it is a text. You may change everything else, and any way of solving it is fine.\n- A name can be any text, also an empty one, and several people can have the same name.\n- There are from 0 to 1000 people in the room. For `call_next` and `let_ahead` there is at least one, and the position is always one that exists.\n- No test runs before all four functions are there. If you want to try the first three on their own, write the first line of `let_ahead` and put `todo!()` inside.",
+      "files": [
+        {
+          "path": "src/lib.rs",
+          "from": "code/clinic-full-examination/start.rs",
+          "editable": true
+        }
+      ],
+      "tests": [
+        {
+          "path": "tests/clinic.rs",
+          "from": "code/clinic-full-examination/tests.rs"
+        }
+      ],
+      "hints": [
+        "Take the messages one at a time. For each one, ask: who owns the text, who else needs it, and until when?",
+        "In `arrive`, the name belongs to the list after `push`. So write the sentence before that, or read the name where it is now.",
+        "In `call_next`, `next` is only a look into the list. `remove` hands you something better.",
+        "In `door_sign`, the text is new, and the function owns it. So the function can only hand it over, not lend it.",
+        "`let_ahead` changes the list that it is lent, so its first line looks like the one of `call_next`, with one more parameter and without a result. *Out of a list* shows how two values change places. Think about position 0 first: `place - 1` would panic there."
+      ],
+      "mustReject": [
+        {
+          "title": "Counting before the person is there",
+          "why": "Before `push`, the list is one shorter. The new person has the next number.",
+          "caughtBy": "arrive_says_the_number",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/clinic-full-examination/wrong-number-too-low.rs"
+            }
+          ]
+        },
+        {
+          "title": "Calling somebody who stays in the room",
+          "why": "Without the `remove`, there is no clash. But the same person is called again and again.",
+          "caughtBy": "call_next_takes_the_person_out",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/clinic-full-examination/wrong-nobody-leaves.rs"
+            }
+          ]
+        },
+        {
+          "title": "Lending the sign in another way",
+          "why": "`&sign[..]` is a view into the same text, and the text is freed at the end of the function.",
+          "caughtBy": "E0515",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/clinic-full-examination/wrong-sign-of-sign.rs"
+            }
+          ]
+        },
+        {
+          "title": "Forgetting position 0",
+          "why": "`0 - 1` is not a position. A `usize` can't be negative, so the program panics.",
+          "caughtBy": "let_ahead_changes_nothing_for_the_first",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/clinic-full-examination/wrong-nobody-in-front.rs"
+            }
+          ]
+        },
+        {
+          "title": "Letting somebody go to the very front",
+          "why": "The person changes places with the one directly in front, not with the first in the room.",
+          "caughtBy": "let_ahead_changes_places_with_the_one_in_front",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/clinic-full-examination/wrong-to-the-front.rs"
+            }
+          ]
+        }
+      ],
+      "solutions": [
+        {
+          "title": "No text is copied",
+          "tradeoff": "The sentence in `arrive` is written before the name moves into the list. In `call_next`, `remove` hands over the original. `door_sign` gives its new text to the caller. No name is ever cloned.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/clinic-full-examination/solution-no-copies.rs"
+            }
+          ]
+        },
+        {
+          "title": "Read the name where it is",
+          "tradeoff": "`arrive` lets the name move and then reads it in its new place, at the end of the list. `call_next` writes its sentence first and takes the person out afterwards. Nothing is copied here either.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/clinic-full-examination/solution-look-where-it-is.rs"
+            }
+          ]
+        },
+        {
+          "title": "Clone the names",
+          "tradeoff": "The smallest changes to `arrive` and `call_next`: one `.clone()` each, and the order stays. It costs a new block for each name, only to write one sentence. For a waiting room that is fine. In a program that does it a million times, it is not.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/clinic-full-examination/solution-clones.rs"
+            }
+          ]
+        }
+      ],
+      "followUp": [
+        {
+          "kind": "connect",
+          "id": "clinic-exam-prices",
+          "ask": "Connect each repair to what it costs. Use every answer once.",
+          "left": [
+            "`room.push(name.clone());`",
+            "`let next = room.remove(0);`",
+            "`let next = &room[0];`, with the sentence written before the `remove`"
+          ],
+          "right": [
+            "A new block on the heap, and a copy of the name",
+            "No new block, but the caller's list gets shorter in the same step",
+            "One address, and the list can't change until the sentence is written"
+          ],
+          "pairs": [
+            [
+              "`room.push(name.clone());`",
+              "A new block on the heap, and a copy of the name"
+            ],
+            [
+              "`let next = room.remove(0);`",
+              "No new block, but the caller's list gets shorter in the same step"
+            ],
+            [
+              "`let next = &room[0];`, with the sentence written before the `remove`",
+              "One address, and the list can't change until the sentence is written"
+            ]
+          ],
+          "why": "A clone costs memory, a move takes the value away from its owner, and a loan makes the owner wait. That is the choice behind nearly every borrow error."
+        }
+      ],
+      "trials": {
+        "from": "code/clinic-full-examination/trials.rs"
+      }
+    }
+  ]
+}
