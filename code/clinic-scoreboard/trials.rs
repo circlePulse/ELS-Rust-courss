@@ -694,3 +694,24 @@ pub fn add_score(scores: &mut Vec<i32>, new: i32) -> String {let record = *best(
 // === reject: add_score: overwrites the last
 fn best(scores: &Vec<i32>) -> &i32 { let mut highest = &scores[0]; for score in scores { if score > highest { highest = score; } } highest }
 pub fn add_score(scores: &mut Vec<i32>, new: i32) -> String {let record = *best(scores); let n = scores.len(); scores[n - 1] = new; if new > record { format!("{new} beats the record of {record}") } else { format!("{new}, the record stays {record}") } }
+
+// === accept: return a number, whole answer
+fn best(scores: &Vec<i32>) -> i32 {
+    let mut highest = scores[0];
+    for score in scores {
+        if *score > highest {
+            highest = *score;
+        }
+    }
+    highest
+}
+
+pub fn add_score(scores: &mut Vec<i32>, new: i32) -> String {
+    let record = best(scores);
+    scores.push(new);
+    if new > record {
+        format!("{new} beats the record of {record}")
+    } else {
+        format!("{new}, the record stays {record}")
+    }
+}

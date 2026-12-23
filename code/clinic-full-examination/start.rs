@@ -19,5 +19,3 @@ pub fn door_sign(doctor: &str, free: bool) -> &str {
     let sign = format!("{doctor} is {state}");
     &sign
 }
-
-// Write let_ahead here.

@@ -518,3 +518,21 @@ pub fn print_labels(name: String, copies: usize) -> String {let mut sheet = Stri
 // === reject: print_labels: starts with the total
 fn label(name: &str, number: usize) -> String { format!("{number}. {name}\n") }
 pub fn print_labels(name: String, copies: usize) -> String {let mut sheet = format!("{copies} times {name}\n"); for number in 1..=copies { sheet.push_str(&label(&name, number)); } sheet }
+
+// === accept: give back, whole answer
+fn label(name: String, number: usize) -> (String, String) {
+    let line = format!("{number}. {name}\n");
+    (name, line)
+}
+
+pub fn print_labels(name: String, copies: usize) -> String {
+    let mut name = name;
+    let mut sheet = String::new();
+    for number in 1..=copies {
+        let (back, line) = label(name, number);
+        name = back;
+        sheet.push_str(&line);
+    }
+    sheet.push_str(&format!("{copies} times {name}"));
+    sheet
+}

@@ -1,8 +1,8 @@
-pub fn announce(shelf: &Vec<String>, place: usize) -> String {
-    let title = &shelf[place];
+pub fn announce(shelf: &Vec<String>, index: usize) -> String {
+    let title = &shelf[index];
     format!("Today we read {title}.")
 }
 
-pub fn hand_out(shelf: &mut Vec<String>, place: usize) -> String {
-    shelf[place].clone()
+pub fn hand_out(shelf: &mut Vec<String>, index: usize) -> String {
+    shelf[index].clone()
 }

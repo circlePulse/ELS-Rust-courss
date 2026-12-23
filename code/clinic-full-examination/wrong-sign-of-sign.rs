@@ -14,9 +14,3 @@ pub fn door_sign(doctor: &str, free: bool) -> &str {
     let sign = format!("{doctor} is {state}");
     &sign[..]
 }
-
-pub fn let_ahead(room: &mut Vec<String>, place: usize) {
-    if place > 0 {
-        room.swap(place, place - 1);
-    }
-}

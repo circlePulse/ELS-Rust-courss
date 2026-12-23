@@ -504,3 +504,28 @@ pub fn hand_out(shelf: &mut Vec<String>, place: usize) -> String { let e = shelf
 // === reject: hand_out: also takes out empty titles
 pub fn announce(shelf: &Vec<String>, place: usize) -> String { let title = &shelf[place]; format!("Today we read {title}.") }
 pub fn hand_out(shelf: &mut Vec<String>, place: usize) -> String { let t = shelf.remove(place); shelf.retain(|x| !x.is_empty()); t }
+
+// === accept: clone and remove, whole answer
+pub fn announce(shelf: &Vec<String>, index: usize) -> String {
+    let title = shelf[index].clone();
+    format!("Today we read {title}.")
+}
+
+pub fn hand_out(shelf: &mut Vec<String>, index: usize) -> String {
+    let title = shelf[index].clone();
+    shelf.remove(index);
+    title
+}
+
+// === accept: swap to the end, whole answer
+pub fn announce(shelf: &Vec<String>, index: usize) -> String {
+    format!("Today we read {}.", shelf[index])
+}
+
+pub fn hand_out(shelf: &mut Vec<String>, index: usize) -> String {
+    let last = shelf.len() - 1;
+    for i in index..last {
+        shelf.swap(i, i + 1);
+    }
+    shelf.remove(last)
+}

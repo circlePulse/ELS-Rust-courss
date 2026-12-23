@@ -422,3 +422,21 @@ pub fn split_heavy(mut parcels: Vec<i32>) -> Vec<i32> { for i in 0..parcels.len(
 
 // === reject: split_heavy: positions shift after an insert
 pub fn split_heavy(mut parcels: Vec<i32>) -> Vec<i32> { let n = parcels.len(); for i in 0..n { if parcels[i] > 20 { let h = parcels[i] / 2; parcels[i] -= h; parcels.insert(n, h); } } parcels }
+
+// === accept: new list, whole answer
+pub fn split_heavy(parcels: Vec<i32>) -> Vec<i32> {
+    let mut result: Vec<i32> = Vec::new();
+    let mut extra: Vec<i32> = Vec::new();
+    for parcel in parcels {
+        if parcel > 20 {
+            result.push(parcel - parcel / 2);
+            extra.push(parcel / 2);
+        } else {
+            result.push(parcel);
+        }
+    }
+    for parcel in extra {
+        result.push(parcel);
+    }
+    result
+}
