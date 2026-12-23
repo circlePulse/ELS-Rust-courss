@@ -117,7 +117,7 @@
         },
         {
           "type": "prose",
-          "text": "### Three fixes and their cost\n\nTry each fix in the program above. Go back to the original version in between.\n\n- **Reorder.** Move the last `println!` above the call. This costs nothing, but it changes the order of the output, so check that this is fine.\n- **Borrow instead of moving.** Change the parameter of `send_off` to `&String`, and call it with `&ship`. Only an address is passed. This works when the function only reads the value.\n- **Clone.** Write `let sign = ship.clone();`. This allocates a second heap buffer and copies the characters."
+          "text": "### Three fixes and their cost\n\nTry each fix in the program above. Go back to the original version in between.\n\n- **Reorder.** Move the last `println!` above the call. This costs nothing, but it changes the order of the output, so check that this is fine.\n- **Borrow instead of moving.** Change the parameter of `send_off` to `&str`, and call it with `&ship`. Only an address is passed. This works when the function only reads the value.\n- **Clone.** Write `let sign = ship.clone();`. This allocates a second heap buffer and copies the characters."
         },
         {
           "type": "callout",
@@ -545,7 +545,7 @@
       "followUp": [
         {
           "id": "clinic-longest-numbers",
-          "ask": "Suppose `names` were a `Vec<i32>` and `longest` returned a `&i32`. Which fix would be new?",
+          "ask": "Suppose `names` were a `Vec<i32>` and `longest` returned a `&i32`. Which fix works then, but not with strings?",
           "options": [
             {
               "text": "Copying the element with `*`",
@@ -554,11 +554,11 @@
             },
             {
               "text": "Building the message before the `push`",
-              "why": "This works for integers too, but it also works for strings."
+              "why": "This works for integers and for strings."
             },
             {
-              "text": "No fix would be needed",
-              "why": "`longest` would still return a reference into the `Vec`, and `push` could still move the elements."
+              "text": "Leaving the code as it is",
+              "why": "This doesn't work. `longest` would still return a reference into the `Vec`, and `push` could still move the elements."
             },
             {
               "text": "Calling `clone` on the reference",
