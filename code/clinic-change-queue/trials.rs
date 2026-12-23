@@ -238,3 +238,244 @@ pub fn change_queue(from: &mut Vec<String>, to: &mut Vec<String>, index: usize) 
         to.push(from.remove(index - 1));
     }
 }
+
+// === accept: swaps the person to the end and pops
+pub fn change_queue(left: &mut Vec<String>, right: &mut Vec<String>, index: usize) {
+    if index < left.len() {
+        for i in index + 1..left.len() {
+            left.swap(i - 1, i);
+        }
+        right.push(left.pop().unwrap());
+    }
+}
+
+// === accept: split_off
+pub fn change_queue(left: &mut Vec<String>, right: &mut Vec<String>, index: usize) {
+    if index >= left.len() {
+        return;
+    }
+    let mut rest = left.split_off(index);
+    right.push(rest.remove(0));
+    left.append(&mut rest);
+}
+
+// === accept: two new lists
+pub fn change_queue(left: &mut Vec<String>, right: &mut Vec<String>, index: usize) {
+    let mut stay: Vec<String> = Vec::new();
+    for i in 0..left.len() {
+        if i == index {
+            right.push(left[i].clone());
+        } else {
+            stay.push(left[i].clone());
+        }
+    }
+    *left = stay;
+}
+
+// === accept: a reference first, then remove
+pub fn change_queue(left: &mut Vec<String>, right: &mut Vec<String>, index: usize) {
+    if index < left.len() {
+        let person = &left[index];
+        right.push(person.to_string());
+        left.remove(index);
+    }
+}
+
+// === accept: an empty branch
+pub fn change_queue(left: &mut Vec<String>, right: &mut Vec<String>, index: usize) {
+    if index >= left.len() {
+    } else {
+        let person = left.remove(index);
+        right.push(person);
+    }
+}
+
+// === accept: checks for empty, then the last index
+pub fn change_queue(left: &mut Vec<String>, right: &mut Vec<String>, index: usize) {
+    if left.is_empty() || index > left.len() - 1 {
+        return;
+    }
+    right.push(left.remove(index));
+}
+
+// === accept: retain with a counter
+pub fn change_queue(left: &mut Vec<String>, right: &mut Vec<String>, index: usize) {
+    let mut i = 0;
+    left.retain(|name| {
+        let stays = i != index;
+        if !stays {
+            right.push(name.clone());
+        }
+        i += 1;
+        stays
+    });
+}
+
+// === accept: splice and extend
+pub fn change_queue(left: &mut Vec<String>, right: &mut Vec<String>, index: usize) {
+    if let Some(end) = index.checked_add(1) {
+        if end <= left.len() {
+            right.extend(left.splice(index..end, []));
+        }
+    }
+}
+
+// === accept: match on the comparison
+pub fn change_queue(left: &mut Vec<String>, right: &mut Vec<String>, index: usize) {
+    match index < left.len() {
+        true => right.push(left.remove(index)),
+        false => {}
+    }
+}
+
+// === accept: the length in a variable, and a print
+pub fn change_queue(left: &mut Vec<String>, right: &mut Vec<String>, index: usize) {
+    let people = left.len();
+    if people > index {
+        let person = left.remove(index);
+        println!("{person} changes the queue");
+        right.push(person);
+        println!("{left:?} {right:?}");
+    }
+}
+
+// === accept: a mut parameter and a loop with break
+pub fn change_queue(left: &mut Vec<String>, right: &mut Vec<String>, index: usize) {
+    for i in 0..left.len() {
+        if i == index {
+            let person = left.remove(i);
+            right.push(person);
+            break;
+        }
+    }
+}
+
+// === reject: index 0 is left out
+pub fn change_queue(left: &mut Vec<String>, right: &mut Vec<String>, index: usize) {
+    if index > 0 && index < left.len() {
+        right.push(left.remove(index));
+    }
+}
+
+// === reject: the last person can't change
+pub fn change_queue(left: &mut Vec<String>, right: &mut Vec<String>, index: usize) {
+    if index + 1 < left.len() {
+        right.push(left.remove(index));
+    }
+}
+
+// === reject: looks the person up by name
+pub fn change_queue(left: &mut Vec<String>, right: &mut Vec<String>, index: usize) {
+    if index < left.len() {
+        let name = left[index].clone();
+        for i in 0..left.len() {
+            if left[i] == name {
+                left.remove(i);
+                break;
+            }
+        }
+        right.push(name);
+    }
+}
+
+// === reject: inserted at the same index
+pub fn change_queue(left: &mut Vec<String>, right: &mut Vec<String>, index: usize) {
+    if index < left.len() {
+        let person = left.remove(index);
+        if index <= right.len() {
+            right.insert(index, person);
+        } else {
+            right.push(person);
+        }
+    }
+}
+
+// === reject: no name twice in the other queue
+pub fn change_queue(left: &mut Vec<String>, right: &mut Vec<String>, index: usize) {
+    if index < left.len() {
+        let person = left.remove(index);
+        if !right.contains(&person) {
+            right.push(person);
+        }
+    }
+}
+
+// === reject: an empty name if there is nobody
+pub fn change_queue(left: &mut Vec<String>, right: &mut Vec<String>, index: usize) {
+    if index < left.len() {
+        right.push(left.remove(index));
+    } else {
+        right.push(String::new());
+    }
+}
+
+// === reject: the two trade places
+pub fn change_queue(left: &mut Vec<String>, right: &mut Vec<String>, index: usize) {
+    if index < left.len() {
+        let person = left.remove(index);
+        if right.len() > 0 {
+            let other = right.remove(0);
+            left.insert(index, other);
+        }
+        right.push(person);
+    }
+}
+
+// === reject: only if the other queue has people
+pub fn change_queue(left: &mut Vec<String>, right: &mut Vec<String>, index: usize) {
+    if index < left.len() && right.len() > 0 {
+        right.push(left.remove(index));
+    }
+}
+
+// === reject: the index goes round
+pub fn change_queue(left: &mut Vec<String>, right: &mut Vec<String>, index: usize) {
+    if left.len() > 0 {
+        let i = index % left.len();
+        right.push(left.remove(i));
+    }
+}
+
+// === reject: an empty place is left behind
+pub fn change_queue(left: &mut Vec<String>, right: &mut Vec<String>, index: usize) {
+    if index < left.len() {
+        right.push(left[index].clone());
+        left[index] = String::new();
+    }
+}
+
+// === reject: swap_remove
+pub fn change_queue(left: &mut Vec<String>, right: &mut Vec<String>, index: usize) {
+    if index < left.len() {
+        right.push(left.swap_remove(index));
+    }
+}
+
+// === reject: the longer of the two lengths is checked
+pub fn change_queue(left: &mut Vec<String>, right: &mut Vec<String>, index: usize) {
+    if index < left.len() || index < right.len() {
+        right.push(left.remove(index));
+    }
+}
+
+// === reject: the other length is checked
+pub fn change_queue(left: &mut Vec<String>, right: &mut Vec<String>, index: usize) {
+    if index < right.len() {
+        right.push(left.remove(index));
+    }
+}
+
+// === reject: returns the second queue
+pub fn change_queue(left: &mut Vec<String>, right: &mut Vec<String>, index: usize) -> Vec<String> {
+    if index < left.len() {
+        right.push(left.remove(index));
+    }
+    right.clone()
+}
+
+// === reject: i32 as the index
+pub fn change_queue(left: &mut Vec<String>, right: &mut Vec<String>, index: i32) {
+    if (index as usize) < left.len() {
+        right.push(left.remove(index as usize));
+    }
+}

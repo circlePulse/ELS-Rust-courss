@@ -635,3 +635,467 @@ pub fn add_name(names: &mut Vec<String>, new: &str) -> String {
         format!("{new} isn't longer than {new}.")
     }
 }
+
+// === accept: an empty String that is filled
+fn longest(names: &[String]) -> &String {
+    let mut found = &names[0];
+    for name in names {
+        if name.len() > found.len() {
+            found = name;
+        }
+    }
+    found
+}
+
+pub fn add_name(names: &mut Vec<String>, new: &str) -> String {
+    let mut old = String::new();
+    old.push_str(longest(names));
+    names.push(String::from(new));
+    if new.len() > old.len() {
+        format!("{new} is longer than {old}.")
+    } else {
+        format!("{new} isn't longer than {old}.")
+    }
+}
+
+// === accept: only the comparison before the push, and format! for the name
+fn longest(names: &[String]) -> &String {
+    let mut found = &names[0];
+    for name in names {
+        if name.len() > found.len() {
+            found = name;
+        }
+    }
+    found
+}
+
+pub fn add_name(names: &mut Vec<String>, new: &str) -> String {
+    let more = new.len() > longest(names).len();
+    let old = format!("{}", longest(names));
+    names.push(new.to_string());
+    if more { format!("{new} is longer than {old}.") } else { format!("{new} isn't longer than {old}.") }
+}
+
+// === accept: split_last after the push
+fn longest(names: &[String]) -> &String {
+    let mut found = &names[0];
+    for name in names {
+        if name.len() > found.len() {
+            found = name;
+        }
+    }
+    found
+}
+
+pub fn add_name(names: &mut Vec<String>, new: &str) -> String {
+    names.push(new.to_string());
+    let (last, before) = names.split_last().unwrap();
+    let old = longest(before);
+    if last.len() > old.len() { format!("{last} is longer than {old}.") } else { format!("{last} isn't longer than {old}.") }
+}
+
+// === accept: iterators
+pub fn add_name(names: &mut Vec<String>, new: &str) -> String {
+    let old = names.iter().rev().max_by_key(|name| name.len()).unwrap().to_owned();
+    names.push(new.into());
+    if new.len() > old.len() {
+        format!("{new} is longer than {old}.")
+    } else {
+        format!("{new} isn't longer than {old}.")
+    }
+}
+
+// === accept: takes the whole Vec out and puts it back
+fn longest(names: &[String]) -> &String {
+    let mut found = &names[0];
+    for name in names {
+        if name.len() > found.len() {
+            found = name;
+        }
+    }
+    found
+}
+
+pub fn add_name(names: &mut Vec<String>, new: &str) -> String {
+    let mut all = std::mem::take(names);
+    let old = longest(&all).clone();
+    all.push(new.to_string());
+    *names = all;
+    if new.len() > old.len() {
+        format!("{new} is longer than {old}.")
+    } else {
+        format!("{new} isn't longer than {old}.")
+    }
+}
+
+// === accept: builds a longer Vec
+fn longest(names: &[String]) -> &String {
+    let mut found = &names[0];
+    for name in names {
+        if name.len() > found.len() {
+            found = name;
+        }
+    }
+    found
+}
+
+pub fn add_name(names: &mut Vec<String>, new: &str) -> String {
+    let mut more: Vec<String> = Vec::new();
+    for name in names.iter() {
+        more.push(name.clone());
+    }
+    more.push(new.to_string());
+    let old = longest(names).clone();
+    *names = more;
+    if new.len() > old.len() {
+        format!("{new} is longer than {old}.")
+    } else {
+        format!("{new} isn't longer than {old}.")
+    }
+}
+
+// === accept: returns early
+fn longest(names: &[String]) -> &String {
+    let mut found = &names[0];
+    for name in names {
+        if name.len() > found.len() {
+            found = name;
+        }
+    }
+    found
+}
+
+pub fn add_name(names: &mut Vec<String>, new: &str) -> String {
+    let old = longest(names);
+    if new.len() > old.len() {
+        let message = format!("{new} is longer than {old}.");
+        names.push(new.to_string());
+        return message;
+    }
+    let message = format!("{new} isn't longer than {old}.");
+    names.push(new.to_string());
+    message
+}
+
+// === accept: the longest so far as an owned String, from empty
+pub fn add_name(names: &mut Vec<String>, new: &str) -> String {
+    let mut old = String::new();
+    for name in names.iter() {
+        if name.len() > old.len() {
+            old = name.clone();
+        }
+    }
+    names.push(new.to_string());
+    if new.len() > old.len() {
+        format!("{new} is longer than {old}.")
+    } else {
+        format!("{new} isn't longer than {old}.")
+    }
+}
+
+// === accept: sorts a clone by length
+pub fn add_name(names: &mut Vec<String>, new: &str) -> String {
+    let mut sorted = names.clone();
+    sorted.sort_by_key(|name| std::cmp::Reverse(name.len()));
+    names.push(new.to_string());
+    let old = &sorted[0];
+    if new.len() > old.len() {
+        format!("{new} is longer than {old}.")
+    } else {
+        format!("{new} isn't longer than {old}.")
+    }
+}
+
+// === accept: the message grows with push_str
+fn longest(names: &[String]) -> &String {
+    let mut found = &names[0];
+    for name in names {
+        if name.len() > found.len() {
+            found = name;
+        }
+    }
+    found
+}
+
+pub fn add_name(names: &mut Vec<String>, new: &str) -> String {
+    let mut message = new.to_string();
+    let old = longest(names);
+    if new.len() <= old.len() {
+        message.push_str(" isn't longer than ");
+    } else {
+        message.push_str(" is longer than ");
+    }
+    message.push_str(old);
+    message.push('.');
+    names.push(new.to_string());
+    message
+}
+
+// === accept: moves the longest out and puts it back at its index
+pub fn add_name(names: &mut Vec<String>, new: &str) -> String {
+    let mut at = 0;
+    for i in 1..names.len() {
+        if names[i].len() > names[at].len() {
+            at = i;
+        }
+    }
+    let old = names.remove(at);
+    names.insert(at, old.clone());
+    names.push(new.to_string());
+    if new.len() > old.len() {
+        format!("{new} is longer than {old}.")
+    } else {
+        format!("{new} isn't longer than {old}.")
+    }
+}
+
+// === reject: compares the alphabet
+fn longest(names: &[String]) -> &String {
+    let mut found = &names[0];
+    for name in names {
+        if name.len() > found.len() {
+            found = name;
+        }
+    }
+    found
+}
+
+pub fn add_name(names: &mut Vec<String>, new: &str) -> String {
+    let old = longest(names).clone();
+    names.push(new.to_string());
+    if new > old.as_str() { format!("{new} is longer than {old}.") } else { format!("{new} isn't longer than {old}.") }
+}
+
+// === reject: names the two the other way round
+fn longest(names: &[String]) -> &String {
+    let mut found = &names[0];
+    for name in names {
+        if name.len() > found.len() {
+            found = name;
+        }
+    }
+    found
+}
+
+pub fn add_name(names: &mut Vec<String>, new: &str) -> String {
+    let old = longest(names).clone();
+    names.push(new.to_string());
+    if new.len() > old.len() { format!("{new} is longer than {old}.") } else { format!("{old} is longer than {new}.") }
+}
+
+// === reject: is not instead of isn't
+fn longest(names: &[String]) -> &String {
+    let mut found = &names[0];
+    for name in names {
+        if name.len() > found.len() {
+            found = name;
+        }
+    }
+    found
+}
+
+pub fn add_name(names: &mut Vec<String>, new: &str) -> String {
+    let old = longest(names).clone();
+    names.push(new.to_string());
+    if new.len() > old.len() { format!("{new} is longer than {old}.") } else { format!("{new} is not longer than {old}.") }
+}
+
+// === reject: pushes only a longer name
+fn longest(names: &[String]) -> &String {
+    let mut found = &names[0];
+    for name in names {
+        if name.len() > found.len() {
+            found = name;
+        }
+    }
+    found
+}
+
+pub fn add_name(names: &mut Vec<String>, new: &str) -> String {
+    let old = longest(names).clone();
+    if new.len() > old.len() {
+        names.push(new.to_string());
+        format!("{new} is longer than {old}.")
+    } else {
+        format!("{new} isn't longer than {old}.")
+    }
+}
+
+// === reject: leaves out a name that is already there
+fn longest(names: &[String]) -> &String {
+    let mut found = &names[0];
+    for name in names {
+        if name.len() > found.len() {
+            found = name;
+        }
+    }
+    found
+}
+
+pub fn add_name(names: &mut Vec<String>, new: &str) -> String {
+    let old = longest(names).clone();
+    if !names.contains(&new.to_string()) {
+        names.push(new.to_string());
+    }
+    if new.len() > old.len() {
+        format!("{new} is longer than {old}.")
+    } else {
+        format!("{new} isn't longer than {old}.")
+    }
+}
+
+// === reject: pushes the longest name instead of the new one
+fn longest(names: &[String]) -> &String {
+    let mut found = &names[0];
+    for name in names {
+        if name.len() > found.len() {
+            found = name;
+        }
+    }
+    found
+}
+
+pub fn add_name(names: &mut Vec<String>, new: &str) -> String {
+    let old = longest(names).clone();
+    names.push(old.clone());
+    if new.len() > old.len() {
+        format!("{new} is longer than {old}.")
+    } else {
+        format!("{new} isn't longer than {old}.")
+    }
+}
+
+// === reject: the longest is taken out and not put back
+pub fn add_name(names: &mut Vec<String>, new: &str) -> String {
+    let mut at = 0;
+    for i in 1..names.len() {
+        if names[i].len() > names[at].len() {
+            at = i;
+        }
+    }
+    let old = names.remove(at);
+    names.push(new.to_string());
+    if new.len() > old.len() {
+        format!("{new} is longer than {old}.")
+    } else {
+        format!("{new} isn't longer than {old}.")
+    }
+}
+
+// === reject: the longest ends up behind the others
+pub fn add_name(names: &mut Vec<String>, new: &str) -> String {
+    let mut at = 0;
+    for i in 1..names.len() {
+        if names[i].len() > names[at].len() {
+            at = i;
+        }
+    }
+    let old = names.remove(at);
+    names.push(old.clone());
+    names.push(new.to_string());
+    if new.len() > old.len() {
+        format!("{new} is longer than {old}.")
+    } else {
+        format!("{new} isn't longer than {old}.")
+    }
+}
+
+// === reject: sorts the Vec itself
+pub fn add_name(names: &mut Vec<String>, new: &str) -> String {
+    names.sort_by_key(|name| std::cmp::Reverse(name.len()));
+    let old = names[0].clone();
+    names.push(new.to_string());
+    if new.len() > old.len() {
+        format!("{new} is longer than {old}.")
+    } else {
+        format!("{new} isn't longer than {old}.")
+    }
+}
+
+// === reject: never looks at index 0
+pub fn add_name(names: &mut Vec<String>, new: &str) -> String {
+    let mut old = String::new();
+    for i in 1..names.len() {
+        if names[i].len() > old.len() {
+            old = names[i].clone();
+        }
+    }
+    names.push(new.to_string());
+    if new.len() > old.len() {
+        format!("{new} is longer than {old}.")
+    } else {
+        format!("{new} isn't longer than {old}.")
+    }
+}
+
+// === reject: never looks at the last name
+pub fn add_name(names: &mut Vec<String>, new: &str) -> String {
+    let mut old = names[0].clone();
+    for i in 0..names.len() - 1 {
+        if names[i].len() > old.len() {
+            old = names[i].clone();
+        }
+    }
+    names.push(new.to_string());
+    if new.len() > old.len() {
+        format!("{new} is longer than {old}.")
+    } else {
+        format!("{new} isn't longer than {old}.")
+    }
+}
+
+// === reject: each name compared with the one before it
+pub fn add_name(names: &mut Vec<String>, new: &str) -> String {
+    let mut old = names[0].clone();
+    for i in 1..names.len() {
+        if names[i].len() > names[i - 1].len() {
+            old = names[i].clone();
+        }
+    }
+    names.push(new.to_string());
+    if new.len() > old.len() {
+        format!("{new} is longer than {old}.")
+    } else {
+        format!("{new} isn't longer than {old}.")
+    }
+}
+
+// === reject: an empty new name is not pushed
+fn longest(names: &[String]) -> &String {
+    let mut found = &names[0];
+    for name in names {
+        if name.len() > found.len() {
+            found = name;
+        }
+    }
+    found
+}
+
+pub fn add_name(names: &mut Vec<String>, new: &str) -> String {
+    let old = longest(names).clone();
+    if new != "" {
+        names.push(new.to_string());
+    }
+    if new.len() > old.len() {
+        format!("{new} is longer than {old}.")
+    } else {
+        format!("{new} isn't longer than {old}.")
+    }
+}
+
+// === reject: compares without the spaces around it
+fn longest(names: &[String]) -> &String {
+    let mut found = &names[0];
+    for name in names {
+        if name.len() > found.len() {
+            found = name;
+        }
+    }
+    found
+}
+
+pub fn add_name(names: &mut Vec<String>, new: &str) -> String {
+    let old = longest(names).clone();
+    names.push(new.to_string());
+    if new.trim().len() > old.trim().len() { format!("{new} is longer than {old}.") } else { format!("{new} isn't longer than {old}.") }
+}

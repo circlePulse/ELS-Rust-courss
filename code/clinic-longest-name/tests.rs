@@ -34,6 +34,7 @@ fn a_name_of_the_same_length() {
 fn the_first_of_several_long_names_counts() {
     check(&["Bo", "Martha", "Sophie", "Ada"], "Cy", "Cy isn't longer than Martha.");
     check(&["Bo", "Martha", "Sophie", "Ada"], "Josephine", "Josephine is longer than Martha.");
+    check(&["Martha", "Bo", "Cleo"], "Helen", "Helen isn't longer than Martha.");
 }
 
 #[test]
