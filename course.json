@@ -9646,6 +9646,2930 @@
           ]
         }
       ]
+    },
+    {
+      "id": "slices-and-strings",
+      "part": "memory",
+      "title": "Slices and strings",
+      "goal": "Hand out views into text and lists instead of copies, and handle text that is not plain English.",
+      "units": [
+        {
+          "id": "part-of-a-list",
+          "type": "lesson",
+          "title": "A view of part of a list",
+          "concepts": [
+            "slice"
+          ],
+          "blocks": [
+            {
+              "type": "prose",
+              "text": "In the module Borrowing, functions that read a list asked for a `&Vec<i32>`. That always means the whole list. But what if you only want the total of a few days in the middle?\n\nIn many languages, you would copy that part into a list of its own. In Rust, you can lend a part of the list where it is. Write a range in the square brackets, and an `&` in front:"
+            },
+            {
+              "type": "code",
+              "code": "fn main() {\n    let depths = vec![4, 7, 9, 12];\n    let middle = &depths[1..3];\n    println!(\"{middle:?}\");\n    println!(\"{} of {}\", middle.len(), depths.len());\n    println!(\"{}\", middle[0]);\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "[7, 9]\n2 of 4\n7\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "`middle` is a **slice**: a view of some neighbours in a list. Its range works as it does in a loop. `1..3` begins at position 1 and stops before position 3.\n\nA slice has positions of its own, and they start at 0 again. So `middle[0]` is the 7, which is `depths[1]` in the whole list.\n\nNothing was copied. The numbers are still in one place, and `middle` leads to two of them:"
+            },
+            {
+              "type": "diagram",
+              "diagram": {
+                "kind": "memory",
+                "program": {
+                  "path": "src/main.rs",
+                  "from": "code/part-of-a-list/program.rs"
+                },
+                "steps": [
+                  {
+                    "title": "The list",
+                    "note": "`depths` owns four numbers on the heap.",
+                    "scene": {
+                      "stack": [
+                        {
+                          "frame": "main",
+                          "slots": [
+                            {
+                              "id": "depths",
+                              "name": "depths",
+                              "type": "Vec<i32>",
+                              "value": "len 4, cap 4",
+                              "pointsTo": "h"
+                            }
+                          ]
+                        }
+                      ],
+                      "heap": [
+                        {
+                          "id": "h",
+                          "label": "16 bytes",
+                          "cells": [
+                            {
+                              "id": "h0",
+                              "value": "4"
+                            },
+                            {
+                              "id": "h1",
+                              "value": "7"
+                            },
+                            {
+                              "id": "h2",
+                              "value": "9"
+                            },
+                            {
+                              "id": "h3",
+                              "value": "12"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "title": "A view of two of them",
+                    "note": "`middle` leads to the 7 and knows that it reaches two numbers. It owns nothing.",
+                    "scene": {
+                      "stack": [
+                        {
+                          "frame": "main",
+                          "slots": [
+                            {
+                              "id": "depths",
+                              "name": "depths",
+                              "type": "Vec<i32>",
+                              "value": "len 4, cap 4",
+                              "pointsTo": "h"
+                            },
+                            {
+                              "id": "middle",
+                              "name": "middle",
+                              "type": "&[i32]",
+                              "value": "len 2",
+                              "pointsTo": {
+                                "to": "h",
+                                "kind": "shared",
+                                "range": [
+                                  1,
+                                  3
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      ],
+                      "heap": [
+                        {
+                          "id": "h",
+                          "label": "16 bytes",
+                          "cells": [
+                            {
+                              "id": "h0",
+                              "value": "4"
+                            },
+                            {
+                              "id": "h1",
+                              "value": "7"
+                            },
+                            {
+                              "id": "h2",
+                              "value": "9"
+                            },
+                            {
+                              "id": "h3",
+                              "value": "12"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "title": "A second view",
+                    "note": "`rest` begins at the 9. Both views reach that number, and that is fine, because they only read.",
+                    "scene": {
+                      "stack": [
+                        {
+                          "frame": "main",
+                          "slots": [
+                            {
+                              "id": "depths",
+                              "name": "depths",
+                              "type": "Vec<i32>",
+                              "value": "len 4, cap 4",
+                              "pointsTo": "h"
+                            },
+                            {
+                              "id": "middle",
+                              "name": "middle",
+                              "type": "&[i32]",
+                              "value": "len 2",
+                              "pointsTo": {
+                                "to": "h",
+                                "kind": "shared",
+                                "range": [
+                                  1,
+                                  3
+                                ]
+                              }
+                            },
+                            {
+                              "id": "rest",
+                              "name": "rest",
+                              "type": "&[i32]",
+                              "value": "len 2",
+                              "pointsTo": {
+                                "to": "h",
+                                "kind": "shared",
+                                "range": [
+                                  2,
+                                  4
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      ],
+                      "heap": [
+                        {
+                          "id": "h",
+                          "label": "16 bytes",
+                          "cells": [
+                            {
+                              "id": "h0",
+                              "value": "4"
+                            },
+                            {
+                              "id": "h1",
+                              "value": "7"
+                            },
+                            {
+                              "id": "h2",
+                              "value": "9"
+                            },
+                            {
+                              "id": "h3",
+                              "value": "12"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "type": "prose",
+              "text": "### Short ways to write a range\n\nYou can leave out either end:\n\n- `&depths[..2]` begins at the start: the first two numbers.\n- `&depths[2..]` goes on to the end: everything from position 2.\n- `&depths[..]` is everything.\n\nA range with both ends the same, such as `2..2`, gives an empty slice. That is allowed, and `&depths[4..]` is one as well: with four numbers, position 4 is just behind the last one.\n\n### A function that takes any part\n\nThe type of a slice of `i32` numbers is `&[i32]`. It looks like the type of an array, but without a length, because a slice can have any length. A function that asks for a `&[i32]` accepts a part of a list, a whole list, and an array too:"
+            },
+            {
+              "type": "code",
+              "code": "fn total(depths: &[i32]) -> i32 {\n    let mut sum = 0;\n    for depth in depths {\n        sum += depth;\n    }\n    sum\n}\n\nfn main() {\n    let depths = vec![4, 7, 9, 12];\n    println!(\"{}\", total(&depths[1..3]));\n    println!(\"{}\", total(&depths[..2]));\n    println!(\"{}\", total(&depths));\n\n    let array = [1, 2, 3];\n    println!(\"{}\", total(&array));\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "16\n11\n32\n6\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "The function looks just like one for a `&Vec<i32>`. You can use `len()`, positions and a loop in the same way.\n\nIn `total(&depths)`, `&depths` is a reference to a whole `Vec`. Where a slice is asked for, Rust turns that into a slice of everything by itself.\n\nChange `&[i32]` to `&Vec<i32>` and run the program again. Now only one of the four calls is accepted."
+            },
+            {
+              "type": "callout",
+              "tone": "rule",
+              "text": "If a function only reads a list, let it ask for a slice such as `&[i32]`, not for a `&Vec<i32>`. It can do the same with it, and more callers can use it."
+            },
+            {
+              "type": "prose",
+              "text": "### Three things that go wrong\n\n**The range is too long.** Like a single position, a range is compared with the length while the program runs. If it goes past the end, the program panics:"
+            },
+            {
+              "type": "code",
+              "code": "fn first_days(depths: &[i32], days: usize) -> &[i32] {\n    &depths[..days]\n}\n\nfn main() {\n    let depths = vec![4, 7, 9, 12];\n    println!(\"{:?}\", first_days(&depths, 2));\n    println!(\"{:?}\", first_days(&depths, 5));\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "crashes": true,
+                "stdout": "[4, 7]\n",
+                "stderrIncludes": "range end index 5 out of range for slice of length 4"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "`first_days` also shows that a function can give back a slice. The numbers belong to the caller, so they are still there after the call, and a view of them may go out again.\n\n**The range runs backwards.** `&depths[3..2]` does not turn the list round. It panics too, because it would start behind its own end.\n\n**The `&` is missing.** `let middle = depths[1..3];` does not compile. Part of a list can have any length, so Rust does not know how much room the variable would need. Try it in the first program of this unit. The error is E0277, and the message shows where the `&` belongs.\n\n### Change part of a list\n\nWith `&mut`, you get a view that you can change the numbers through. Its type is `&mut [i32]`:"
+            },
+            {
+              "type": "code",
+              "code": "fn clear(part: &mut [i32]) {\n    for depth in part {\n        *depth = 0;\n    }\n}\n\nfn main() {\n    let mut depths = vec![4, 7, 9, 12];\n    clear(&mut depths[1..3]);\n    println!(\"{depths:?}\");\n\n    let last = &mut depths[3..];\n    last[0] = 5;\n    println!(\"{depths:?}\");\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "[4, 0, 0, 12]\n[4, 0, 0, 5]\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "A slice always keeps its length. You can change the numbers in it, but you cannot `push` to it. Only the owner can make the list longer.\n\nAnd a slice is a loan like any other. As long as a view of any part is needed, the whole list is lent, and the rules of the module Borrowing hold."
+            },
+            {
+              "type": "check",
+              "question": {
+                "kind": "connect",
+                "id": "which-part",
+                "ask": "`depths` holds `[4, 7, 9, 12]`. Connect each slice to what it reaches. Use every answer once.",
+                "left": [
+                  "`&depths[1..3]`",
+                  "`&depths[..3]`",
+                  "`&depths[3..]`",
+                  "`&depths[1..=3]`"
+                ],
+                "right": [
+                  "`[12]`",
+                  "`[7, 9]`",
+                  "`[7, 9, 12]`",
+                  "`[4, 7, 9]`"
+                ],
+                "pairs": [
+                  [
+                    "`&depths[1..3]`",
+                    "`[7, 9]`"
+                  ],
+                  [
+                    "`&depths[..3]`",
+                    "`[4, 7, 9]`"
+                  ],
+                  [
+                    "`&depths[3..]`",
+                    "`[12]`"
+                  ],
+                  [
+                    "`&depths[1..=3]`",
+                    "`[7, 9, 12]`"
+                  ]
+                ],
+                "why": "The end of a range is left out, unless there is an `=` in front of it."
+              }
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "what-fits",
+                "ask": "A function begins with `fn highest(depths: &[i32]) -> i32`. `list` is a `Vec<i32>` with ten numbers. Which calls compile?",
+                "options": [
+                  {
+                    "text": "`highest(&list)`",
+                    "correct": true,
+                    "why": "The reference to the whole list becomes a slice of everything."
+                  },
+                  {
+                    "text": "`highest(&list[2..5])`",
+                    "correct": true,
+                    "why": "This is a slice already."
+                  },
+                  {
+                    "text": "`highest(&[3, 8, 5])`",
+                    "correct": true,
+                    "why": "A reference to an array becomes a slice too."
+                  },
+                  {
+                    "text": "`highest(list)`",
+                    "why": "The `&` is missing. The function wants to borrow, and this would give the list away."
+                  },
+                  {
+                    "text": "`highest(list[2..5])`",
+                    "why": "The `&` is missing. Part of a list has no fixed size, so it can only be lent."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "two-numbers-make-a-view",
+          "type": "trace",
+          "title": "Two numbers make a view",
+          "concepts": [
+            "slice",
+            "stack-frames"
+          ],
+          "intro": "What does a slice hold, if it does not hold the numbers themselves? Step through and watch the stack. The second half does the same with a text, because a range works there too.",
+          "code": "fn total(part: &[i32]) -> i32 {\n    let mut sum = 0;\n    for depth in part {\n        sum += depth;\n    }\n    sum\n}\n\nfn main() {\n    let depths = vec![4, 7, 9, 12];\n    let middle = &depths[1..3];\n    let sum = total(middle);\n    let city = String::from(\"New York\");\n    let first = &city[..3];\n    let last = &city[4..];\n    println!(\"{sum} {first} {last}\");\n}\n",
+          "diagram": {
+            "kind": "memory",
+            "proof": {
+              "path": "tests/proof.rs",
+              "from": "code/two-numbers-make-a-view/proof.rs"
+            },
+            "steps": [
+              {
+                "line": 10,
+                "title": "The list",
+                "note": "`depths` owns the four numbers. Everything that follows only looks at them.",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": [
+                        {
+                          "id": "depths",
+                          "name": "depths",
+                          "type": "Vec<i32>",
+                          "value": "len 4, cap 4",
+                          "pointsTo": "h"
+                        }
+                      ]
+                    }
+                  ],
+                  "heap": [
+                    {
+                      "id": "h",
+                      "label": "16 bytes",
+                      "cells": [
+                        {
+                          "id": "h0",
+                          "value": "4"
+                        },
+                        {
+                          "id": "h1",
+                          "value": "7"
+                        },
+                        {
+                          "id": "h2",
+                          "value": "9"
+                        },
+                        {
+                          "id": "h3",
+                          "value": "12"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "line": 11,
+                "title": "The slice",
+                "note": "`middle` holds two things: the address of the 7, and the length 2. That is 16 bytes, no matter how long the part is. No number was copied.",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": [
+                        {
+                          "id": "depths",
+                          "name": "depths",
+                          "type": "Vec<i32>",
+                          "value": "len 4, cap 4",
+                          "pointsTo": "h"
+                        },
+                        {
+                          "id": "middle",
+                          "name": "middle",
+                          "type": "&[i32]",
+                          "value": "len 2",
+                          "pointsTo": {
+                            "to": "h",
+                            "kind": "shared",
+                            "range": [
+                              1,
+                              3
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  ],
+                  "heap": [
+                    {
+                      "id": "h",
+                      "label": "16 bytes",
+                      "cells": [
+                        {
+                          "id": "h0",
+                          "value": "4"
+                        },
+                        {
+                          "id": "h1",
+                          "value": "7"
+                        },
+                        {
+                          "id": "h2",
+                          "value": "9"
+                        },
+                        {
+                          "id": "h3",
+                          "value": "12"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "line": 1,
+                "title": "Handing it on",
+                "note": "`part` is a copy of the address and the length. A slice for reading is `Copy`, like every shared reference. `total` can't tell whether there is more of the list around it.",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": [
+                        {
+                          "id": "depths",
+                          "name": "depths",
+                          "type": "Vec<i32>",
+                          "value": "len 4, cap 4",
+                          "pointsTo": "h"
+                        },
+                        {
+                          "id": "middle",
+                          "name": "middle",
+                          "type": "&[i32]",
+                          "value": "len 2",
+                          "pointsTo": {
+                            "to": "h",
+                            "kind": "shared",
+                            "range": [
+                              1,
+                              3
+                            ]
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "frame": "total",
+                      "slots": [
+                        {
+                          "id": "part",
+                          "name": "part",
+                          "type": "&[i32]",
+                          "value": "len 2",
+                          "pointsTo": {
+                            "to": "h",
+                            "kind": "shared",
+                            "range": [
+                              1,
+                              3
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  ],
+                  "heap": [
+                    {
+                      "id": "h",
+                      "label": "16 bytes",
+                      "cells": [
+                        {
+                          "id": "h0",
+                          "value": "4"
+                        },
+                        {
+                          "id": "h1",
+                          "value": "7"
+                        },
+                        {
+                          "id": "h2",
+                          "value": "9"
+                        },
+                        {
+                          "id": "h3",
+                          "value": "12"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "line": 6,
+                "title": "The loop knows where to stop",
+                "note": "The length says that there are two numbers, so the loop makes two rounds. The 4 and the 12 are never read.",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": [
+                        {
+                          "id": "depths",
+                          "name": "depths",
+                          "type": "Vec<i32>",
+                          "value": "len 4, cap 4",
+                          "pointsTo": "h"
+                        },
+                        {
+                          "id": "middle",
+                          "name": "middle",
+                          "type": "&[i32]",
+                          "value": "len 2",
+                          "pointsTo": {
+                            "to": "h",
+                            "kind": "shared",
+                            "range": [
+                              1,
+                              3
+                            ]
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "frame": "total",
+                      "slots": [
+                        {
+                          "id": "part",
+                          "name": "part",
+                          "type": "&[i32]",
+                          "value": "len 2",
+                          "pointsTo": {
+                            "to": "h",
+                            "kind": "shared",
+                            "range": [
+                              1,
+                              3
+                            ]
+                          }
+                        },
+                        {
+                          "id": "sum",
+                          "name": "sum",
+                          "type": "i32",
+                          "value": "value 16"
+                        }
+                      ]
+                    }
+                  ],
+                  "heap": [
+                    {
+                      "id": "h",
+                      "label": "16 bytes",
+                      "cells": [
+                        {
+                          "id": "h0",
+                          "value": "4"
+                        },
+                        {
+                          "id": "h1",
+                          "value": "7"
+                        },
+                        {
+                          "id": "h2",
+                          "value": "9"
+                        },
+                        {
+                          "id": "h3",
+                          "value": "12"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "line": 12,
+                "title": "Back in main",
+                "note": "The frame of `total` is gone, and `part` with it. The list was only lent.",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": [
+                        {
+                          "id": "depths",
+                          "name": "depths",
+                          "type": "Vec<i32>",
+                          "value": "len 4, cap 4",
+                          "pointsTo": "h"
+                        },
+                        {
+                          "id": "middle",
+                          "name": "middle",
+                          "type": "&[i32]",
+                          "value": "len 2",
+                          "pointsTo": {
+                            "to": "h",
+                            "kind": "shared",
+                            "range": [
+                              1,
+                              3
+                            ]
+                          }
+                        },
+                        {
+                          "id": "sum-main",
+                          "name": "sum",
+                          "type": "i32",
+                          "value": "value 16"
+                        }
+                      ]
+                    }
+                  ],
+                  "heap": [
+                    {
+                      "id": "h",
+                      "label": "16 bytes",
+                      "cells": [
+                        {
+                          "id": "h0",
+                          "value": "4"
+                        },
+                        {
+                          "id": "h1",
+                          "value": "7"
+                        },
+                        {
+                          "id": "h2",
+                          "value": "9"
+                        },
+                        {
+                          "id": "h3",
+                          "value": "12"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "line": 13,
+                "title": "Now a text",
+                "note": "`city` owns a text of 8 bytes. A `String` is built like a list, with bytes in it.",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": [
+                        {
+                          "id": "depths",
+                          "name": "depths",
+                          "type": "Vec<i32>",
+                          "value": "len 4, cap 4",
+                          "pointsTo": "h"
+                        },
+                        {
+                          "id": "middle",
+                          "name": "middle",
+                          "type": "&[i32]",
+                          "value": "len 2",
+                          "pointsTo": {
+                            "to": "h",
+                            "kind": "shared",
+                            "range": [
+                              1,
+                              3
+                            ]
+                          }
+                        },
+                        {
+                          "id": "sum-main",
+                          "name": "sum",
+                          "type": "i32",
+                          "value": "value 16"
+                        },
+                        {
+                          "id": "city",
+                          "name": "city",
+                          "type": "String",
+                          "value": "len 8, cap 8",
+                          "pointsTo": "t"
+                        }
+                      ]
+                    }
+                  ],
+                  "heap": [
+                    {
+                      "id": "h",
+                      "label": "16 bytes",
+                      "cells": [
+                        {
+                          "id": "h0",
+                          "value": "4"
+                        },
+                        {
+                          "id": "h1",
+                          "value": "7"
+                        },
+                        {
+                          "id": "h2",
+                          "value": "9"
+                        },
+                        {
+                          "id": "h3",
+                          "value": "12"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "t",
+                      "label": "8 bytes",
+                      "value": "New York"
+                    }
+                  ]
+                }
+              },
+              {
+                "line": 14,
+                "title": "Part of a text",
+                "note": "`first` is an address and a length again. The type of such a view is `&str`, and the next lesson is about it. Its length is counted in bytes.",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": [
+                        {
+                          "id": "depths",
+                          "name": "depths",
+                          "type": "Vec<i32>",
+                          "value": "len 4, cap 4",
+                          "pointsTo": "h"
+                        },
+                        {
+                          "id": "middle",
+                          "name": "middle",
+                          "type": "&[i32]",
+                          "value": "len 2",
+                          "pointsTo": {
+                            "to": "h",
+                            "kind": "shared",
+                            "range": [
+                              1,
+                              3
+                            ]
+                          }
+                        },
+                        {
+                          "id": "sum-main",
+                          "name": "sum",
+                          "type": "i32",
+                          "value": "value 16"
+                        },
+                        {
+                          "id": "city",
+                          "name": "city",
+                          "type": "String",
+                          "value": "len 8, cap 8",
+                          "pointsTo": "t"
+                        },
+                        {
+                          "id": "first",
+                          "name": "first",
+                          "type": "&str",
+                          "value": "len 3",
+                          "pointsTo": {
+                            "to": "t",
+                            "kind": "shared",
+                            "range": [
+                              0,
+                              3
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  ],
+                  "heap": [
+                    {
+                      "id": "h",
+                      "label": "16 bytes",
+                      "cells": [
+                        {
+                          "id": "h0",
+                          "value": "4"
+                        },
+                        {
+                          "id": "h1",
+                          "value": "7"
+                        },
+                        {
+                          "id": "h2",
+                          "value": "9"
+                        },
+                        {
+                          "id": "h3",
+                          "value": "12"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "t",
+                      "label": "8 bytes",
+                      "value": "New York"
+                    }
+                  ]
+                }
+              },
+              {
+                "line": 15,
+                "title": "The other part",
+                "note": "`last` begins at position 4, so the space at position 3 is in neither of the two views.",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": [
+                        {
+                          "id": "depths",
+                          "name": "depths",
+                          "type": "Vec<i32>",
+                          "value": "len 4, cap 4",
+                          "pointsTo": "h"
+                        },
+                        {
+                          "id": "middle",
+                          "name": "middle",
+                          "type": "&[i32]",
+                          "value": "len 2",
+                          "pointsTo": {
+                            "to": "h",
+                            "kind": "shared",
+                            "range": [
+                              1,
+                              3
+                            ]
+                          }
+                        },
+                        {
+                          "id": "sum-main",
+                          "name": "sum",
+                          "type": "i32",
+                          "value": "value 16"
+                        },
+                        {
+                          "id": "city",
+                          "name": "city",
+                          "type": "String",
+                          "value": "len 8, cap 8",
+                          "pointsTo": "t"
+                        },
+                        {
+                          "id": "first",
+                          "name": "first",
+                          "type": "&str",
+                          "value": "len 3",
+                          "pointsTo": {
+                            "to": "t",
+                            "kind": "shared",
+                            "range": [
+                              0,
+                              3
+                            ]
+                          }
+                        },
+                        {
+                          "id": "last",
+                          "name": "last",
+                          "type": "&str",
+                          "value": "len 4",
+                          "pointsTo": {
+                            "to": "t",
+                            "kind": "shared",
+                            "range": [
+                              4,
+                              8
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  ],
+                  "heap": [
+                    {
+                      "id": "h",
+                      "label": "16 bytes",
+                      "cells": [
+                        {
+                          "id": "h0",
+                          "value": "4"
+                        },
+                        {
+                          "id": "h1",
+                          "value": "7"
+                        },
+                        {
+                          "id": "h2",
+                          "value": "9"
+                        },
+                        {
+                          "id": "h3",
+                          "value": "12"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "t",
+                      "label": "8 bytes",
+                      "value": "New York"
+                    }
+                  ]
+                }
+              },
+              {
+                "line": 16,
+                "title": "Printed",
+                "note": "`println!` follows each view and stops where its length ends.",
+                "output": "16 New York\n",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": [
+                        {
+                          "id": "depths",
+                          "name": "depths",
+                          "type": "Vec<i32>",
+                          "value": "len 4, cap 4",
+                          "pointsTo": "h"
+                        },
+                        {
+                          "id": "middle",
+                          "name": "middle",
+                          "type": "&[i32]",
+                          "value": "len 2",
+                          "pointsTo": {
+                            "to": "h",
+                            "kind": "shared",
+                            "range": [
+                              1,
+                              3
+                            ]
+                          }
+                        },
+                        {
+                          "id": "sum-main",
+                          "name": "sum",
+                          "type": "i32",
+                          "value": "value 16"
+                        },
+                        {
+                          "id": "city",
+                          "name": "city",
+                          "type": "String",
+                          "value": "len 8, cap 8",
+                          "pointsTo": "t"
+                        },
+                        {
+                          "id": "first",
+                          "name": "first",
+                          "type": "&str",
+                          "value": "len 3",
+                          "pointsTo": {
+                            "to": "t",
+                            "kind": "shared",
+                            "range": [
+                              0,
+                              3
+                            ]
+                          }
+                        },
+                        {
+                          "id": "last",
+                          "name": "last",
+                          "type": "&str",
+                          "value": "len 4",
+                          "pointsTo": {
+                            "to": "t",
+                            "kind": "shared",
+                            "range": [
+                              4,
+                              8
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  ],
+                  "heap": [
+                    {
+                      "id": "h",
+                      "label": "16 bytes",
+                      "cells": [
+                        {
+                          "id": "h0",
+                          "value": "4"
+                        },
+                        {
+                          "id": "h1",
+                          "value": "7"
+                        },
+                        {
+                          "id": "h2",
+                          "value": "9"
+                        },
+                        {
+                          "id": "h3",
+                          "value": "12"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "t",
+                      "label": "8 bytes",
+                      "value": "New York"
+                    }
+                  ]
+                }
+              },
+              {
+                "line": 17,
+                "title": "main ends",
+                "note": "The list and the text are freed, once each, by their owners. The three views only go away.",
+                "output": "16 New York\n",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": [
+                        {
+                          "id": "depths",
+                          "name": "depths",
+                          "type": "Vec<i32>",
+                          "value": "len 4, cap 4",
+                          "state": "dropped"
+                        },
+                        {
+                          "id": "middle",
+                          "name": "middle",
+                          "type": "&[i32]",
+                          "value": "len 2",
+                          "state": "dropped"
+                        },
+                        {
+                          "id": "sum-main",
+                          "name": "sum",
+                          "type": "i32",
+                          "value": "value 16",
+                          "state": "dropped"
+                        },
+                        {
+                          "id": "city",
+                          "name": "city",
+                          "type": "String",
+                          "value": "len 8, cap 8",
+                          "state": "dropped"
+                        },
+                        {
+                          "id": "first",
+                          "name": "first",
+                          "type": "&str",
+                          "value": "len 3",
+                          "state": "dropped"
+                        },
+                        {
+                          "id": "last",
+                          "name": "last",
+                          "type": "&str",
+                          "value": "len 4",
+                          "state": "dropped"
+                        }
+                      ]
+                    }
+                  ],
+                  "heap": [
+                    {
+                      "id": "h",
+                      "label": "16 bytes",
+                      "cells": [
+                        {
+                          "id": "h0",
+                          "value": "4"
+                        },
+                        {
+                          "id": "h1",
+                          "value": "7"
+                        },
+                        {
+                          "id": "h2",
+                          "value": "9"
+                        },
+                        {
+                          "id": "h3",
+                          "value": "12"
+                        }
+                      ],
+                      "state": "freed"
+                    },
+                    {
+                      "id": "t",
+                      "label": "8 bytes",
+                      "value": "New York",
+                      "state": "freed"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "work-on-any-part",
+          "type": "exercise",
+          "mode": "write",
+          "title": "Work on any part",
+          "concepts": [
+            "slice",
+            "loop-ref",
+            "ranges",
+            "functions"
+          ],
+          "prompt": "A harbour writes down the water level once a day. Write four functions that work on the whole list or on any part of it. Any way of solving them is fine.\n\n## Already begun\n\n**`rises`** counts on how many days the level was higher than on the day before. For `[4, 7, 7, 5, 9]` it gives 2: the 7 after the 4, and the 9 after the 5. The first day has no day before it, so it never counts. A list with one number or none gives 0. Keep the first line, because the tests call this function.\n\n## Write from scratch\n\nThese three are not there yet, so write them from their first line, and remember `pub`.\n\n**`cut`** cuts a list in two without copying it. It takes a slice of `i32` numbers and a position, and gives back a tuple of two slices: everything before that position, and everything from it on. `[4, 7, 9, 12]` cut at 1 gives `[4]` and `[7, 9, 12]`. The position is from 0 to the length of the list, so one of the two parts can be empty.\n\n**`best_days`** takes a slice of `i32` numbers and a number of days. It finds the days in a row with the largest total, and gives back that total, as an `i32`. For `[4, 7, 9, 2]` and 2 days it is 16, because of the 7 and the 9. The slice has at least one number, and the number of days is from 1 to the length of the slice. The function `total` is finished. You can lend it one part after the other.\n\n**`raise`** gets part of somebody's list to change it, and a second number, an `i32`. It adds that number to everything in the part. It gives nothing back. If `list` is `[4, 7, 9, 12]`, then after `raise(&mut list[1..3], 5)` it is `[4, 12, 14, 12]`.\n\n## Good to know\n\n- A slice has at most 1000 numbers. All numbers are from -1000 to 1000, also the second one of `raise`. The results may lie outside of that range.\n- Positions, lengths and the number of days are of the type `usize`.\n- No test runs before all four functions are there. If you want to try some of them first, write the first line of the others and put `todo!()` inside.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/work-on-any-part/start.rs",
+              "editable": true
+            }
+          ],
+          "tests": [
+            {
+              "path": "tests/levels.rs",
+              "from": "code/work-on-any-part/tests.rs"
+            }
+          ],
+          "hints": [
+            "For `rises`, go through the positions, and compare `depths[day]` with `depths[day - 1]`. At which position do you have to begin?",
+            "The type of a slice of numbers is `&[i32]`. `cut` gives back two of them in round brackets: `-> (&[i32], &[i32])`.",
+            "For `cut`, you need the two ranges that leave out one end. The position is the end of the first and the start of the second.",
+            "For `best_days`, a part that begins at `start` is `&depths[start..start + days]`. What is the last position where a part can begin, so that it doesn't go past the end?",
+            "In `best_days`, begin with the total of the first part as the best one so far. If you begin with 0, the result is wrong when all totals are below 0.",
+            "The type of a part that you may change is `&mut [i32]`. Inside `raise`, the loop looks like the one in `raise_all` from *Change it in place*."
+          ],
+          "mustReject": [
+            {
+              "title": "Starting at the first day",
+              "why": "In the first round, `day - 1` would be below 0. A `usize` can't hold that, so the program panics.",
+              "caughtBy": "rises_counts_the_days_with_more_water",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/work-on-any-part/wrong-first-day.rs"
+                }
+              ]
+            },
+            {
+              "title": "Counting equal days",
+              "why": "With `>=`, a day with the same level counts too. The task asks for a higher one.",
+              "caughtBy": "rises_counts_the_days_with_more_water",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/work-on-any-part/wrong-equal-days.rs"
+                }
+              ]
+            },
+            {
+              "title": "Leaving out the cut position",
+              "why": "`depths[at + 1..]` begins one too late, so the number at the position itself is in neither part.",
+              "caughtBy": "cut_gives_both_parts",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/work-on-any-part/wrong-lost-number.rs"
+                }
+              ]
+            },
+            {
+              "title": "Handing out the parts without lending",
+              "why": "Part of a list has no fixed size, so it can't be put into a tuple. The `&` makes it a view.",
+              "caughtBy": "E0308",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/work-on-any-part/wrong-not-lent.rs"
+                }
+              ]
+            },
+            {
+              "title": "Giving back copies",
+              "why": "The task asks for two slices, and `to_vec` makes two new lists. A view of the caller's list is enough.",
+              "caughtBy": "E0308",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/work-on-any-part/wrong-copies.rs"
+                }
+              ]
+            },
+            {
+              "title": "Stopping one part too early",
+              "why": "`0..depths.len() - days` leaves out its end, and that is the last place where a part can begin.",
+              "caughtBy": "best_days_looks_at_both_ends",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/work-on-any-part/wrong-last-part.rs"
+                }
+              ]
+            },
+            {
+              "title": "Going past the end",
+              "why": "A part that begins on the last days would reach behind the list, so the range panics.",
+              "caughtBy": "best_days_finds_the_largest_total",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/work-on-any-part/wrong-past-the-end.rs"
+                }
+              ]
+            },
+            {
+              "title": "Beginning with 0",
+              "why": "If every total is below 0, none of them is larger than the 0 that you began with.",
+              "caughtBy": "best_days_can_be_below_zero",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/work-on-any-part/wrong-from-zero.rs"
+                }
+              ]
+            },
+            {
+              "title": "Asking only for a look",
+              "why": "`&[i32]` lends the numbers for reading. To change them, the function has to ask for `&mut [i32]`.",
+              "caughtBy": "E0594",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/work-on-any-part/wrong-only-a-look.rs"
+                }
+              ]
+            },
+            {
+              "title": "Asking for a whole list",
+              "why": "With `&mut Vec<i32>`, the function accepts a whole list only. The task is about a part of one.",
+              "caughtBy": "E0308",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/work-on-any-part/wrong-whole-list.rs"
+                }
+              ]
+            }
+          ],
+          "solutions": [
+            {
+              "title": "Lend one part after the other",
+              "tradeoff": "Every step is visible. For each start, the numbers of the part are added up again, which is fine for lists of this size.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/work-on-any-part/solution-parts.rs"
+                }
+              ]
+            },
+            {
+              "title": "Move the window",
+              "tradeoff": "From one part to the next, one number leaves and one comes in. So the sum needs only two small steps each time. That is much faster for long parts, but easier to get wrong.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/work-on-any-part/solution-window.rs"
+                }
+              ]
+            },
+            {
+              "title": "Use what is there already",
+              "tradeoff": "Slices come with methods for all of this. `windows` goes through the parts of a given length, and `split_at` cuts in two. A later module, Closures and iterators, explains this style.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/work-on-any-part/solution-library.rs"
+                }
+              ]
+            }
+          ],
+          "followUp": [
+            {
+              "id": "two-views-at-once",
+              "ask": "`let (front, back) = cut(&list, 2);` gives you two views of one list. What can you *not* do while you still need `front`?",
+              "options": [
+                {
+                  "text": "`list.push(3);`",
+                  "correct": true,
+                  "why": "`front` is a loan from `list`, and `push` wants to change it."
+                },
+                {
+                  "text": "Print `list`",
+                  "why": "Printing only reads, and any number of readers is fine."
+                },
+                {
+                  "text": "Use `back` as well",
+                  "why": "Both are shared references, so they can be there together."
+                },
+                {
+                  "text": "Call `cut` a second time",
+                  "why": "That only creates two more readers."
+                }
+              ]
+            }
+          ],
+          "trials": {
+            "from": "code/work-on-any-part/trials.rs"
+          }
+        },
+        {
+          "id": "two-kinds-of-text",
+          "type": "lesson",
+          "title": "Two kinds of text",
+          "concepts": [
+            "str",
+            "static-data",
+            "coercion"
+          ],
+          "blocks": [
+            {
+              "type": "prose",
+              "text": "You have met two kinds of text: the one that you write between quotes, and `String`. This function works with one of them and not with the other:"
+            },
+            {
+              "type": "code",
+              "code": "fn shout(text: &String) -> String {\n    format!(\"{}!\", text.to_uppercase())\n}\n\nfn main() {\n    let word = String::from(\"ahoy\");\n    println!(\"{}\", shout(&word));\n    println!(\"{}\", shout(\"land in sight\"));\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": false,
+                "errorCode": "E0308"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "*Expected `&String`, found `&str`*, says the compiler. The text between quotes is not a `String`. Change the parameter of `shout` to `text: &str` and run it again. Now both calls work.\n\n`&str` is a **string slice**. It is to a `String` what `&[i32]` is to a `Vec<i32>`: an address and a length, and it owns nothing. The two calls work for different reasons:\n\n- `\"land in sight\"` is a `&str` already. That is the type of every text between quotes.\n- `&word` is a reference to a whole `String`. Where a `&str` is asked for, Rust turns it into a view of the whole text by itself, just as with lists.\n\nA range gives you a view of a part: `&word[..4]`."
+            },
+            {
+              "type": "diagram",
+              "diagram": {
+                "kind": "memory",
+                "program": {
+                  "path": "src/main.rs",
+                  "from": "code/two-kinds-of-text/program.rs"
+                },
+                "steps": [
+                  {
+                    "title": "A text between quotes",
+                    "note": "The letters are part of the program itself. They are loaded into memory together with it, and they stay there until it ends. `fixed` is a view of them.",
+                    "scene": {
+                      "stack": [
+                        {
+                          "frame": "main",
+                          "slots": [
+                            {
+                              "id": "fixed",
+                              "name": "fixed",
+                              "type": "&str",
+                              "value": "len 4",
+                              "pointsTo": {
+                                "to": "s",
+                                "kind": "shared"
+                              }
+                            }
+                          ]
+                        }
+                      ],
+                      "static": [
+                        {
+                          "id": "s",
+                          "label": "4 bytes",
+                          "value": "ahoy"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "title": "A String",
+                    "note": "`word` got a block on the heap, and the letters were copied there. `word` owns that block and has to free it one day.",
+                    "scene": {
+                      "stack": [
+                        {
+                          "frame": "main",
+                          "slots": [
+                            {
+                              "id": "fixed",
+                              "name": "fixed",
+                              "type": "&str",
+                              "value": "len 4",
+                              "pointsTo": {
+                                "to": "s",
+                                "kind": "shared"
+                              }
+                            },
+                            {
+                              "id": "word",
+                              "name": "word",
+                              "type": "String",
+                              "value": "len 7, cap 7",
+                              "pointsTo": "h"
+                            }
+                          ]
+                        }
+                      ],
+                      "heap": [
+                        {
+                          "id": "h",
+                          "label": "7 bytes",
+                          "value": "harbour"
+                        }
+                      ],
+                      "static": [
+                        {
+                          "id": "s",
+                          "label": "4 bytes",
+                          "value": "ahoy"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "title": "A view of a String",
+                    "note": "`part` has the same type as `fixed`. A `&str` doesn't say where the letters are, only where they begin and how many bytes there are.",
+                    "scene": {
+                      "stack": [
+                        {
+                          "frame": "main",
+                          "slots": [
+                            {
+                              "id": "fixed",
+                              "name": "fixed",
+                              "type": "&str",
+                              "value": "len 4",
+                              "pointsTo": {
+                                "to": "s",
+                                "kind": "shared"
+                              }
+                            },
+                            {
+                              "id": "word",
+                              "name": "word",
+                              "type": "String",
+                              "value": "len 7, cap 7",
+                              "pointsTo": "h"
+                            },
+                            {
+                              "id": "part",
+                              "name": "part",
+                              "type": "&str",
+                              "value": "len 4",
+                              "pointsTo": {
+                                "to": "h",
+                                "kind": "shared",
+                                "range": [
+                                  0,
+                                  4
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      ],
+                      "heap": [
+                        {
+                          "id": "h",
+                          "label": "7 bytes",
+                          "value": "harbour"
+                        }
+                      ],
+                      "static": [
+                        {
+                          "id": "s",
+                          "label": "4 bytes",
+                          "value": "ahoy"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "type": "prose",
+              "text": "### Where does quoted text live?\n\nIt is neither on the stack nor on the heap. The compiler puts it into the finished program, in a part of memory that is called **static**. Nobody can change it, and nobody has to free it. So a view of it is good for as long as the program runs, and any function may hand one out.\n\nYou can see this in the message above. It calls the quoted text a `&'static str`, a view of a text that is always there. You don't have to write that yourself yet. A later module, Lifetimes, explains the sign.\n\n### From one to the other\n\nA `String` becomes a `&str` for nothing, with an `&` in front of it. The other direction needs a new block on the heap and a copy of the letters, so you have to ask for it. There are two ways to write that, and both do the same:"
+            },
+            {
+              "type": "code",
+              "code": "fn main() {\n    let view = \"ahoy\";\n    let mut own: String = view.to_string();\n    let other = String::from(&own[..2]);\n    own.push('!');\n    println!(\"{view} {own} {other}\");\n\n    let mut words: Vec<String> = Vec::new();\n    words.push(\"tide\".to_string());\n    println!(\"{words:?}\");\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "ahoy ahoy! ah\n[\"tide\"]\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "Take away a `.to_string()` and run the program again. *Expected `String`, found `&str`* is a message that you will see often. It means that somebody wants to own a text, and you have only a view.\n\n### Which one should a function use?\n\n- **To read a text**, ask for a `&str`. Every caller can give you one, whatever kind of text they have.\n- **To keep a text**, or to add to it, ask for a `String`. Then the caller decides whether to give theirs away or to make a copy.\n- **To give back a part** of a text that came in, give back a `&str`.\n- **To give back a new text**, give back a `String`. A view of it is not possible, because the new text belongs to the function. You know that from *No reference outlives its value*."
+            },
+            {
+              "type": "callout",
+              "tone": "rule",
+              "text": "`String` owns its text. `&str` looks at a text that somebody else owns, or that is part of the program."
+            },
+            {
+              "type": "callout",
+              "tone": "contrast",
+              "text": "In most high-level languages, there is one type for text, and it can never be changed. Cutting a piece out usually makes a new text. Rust splits the two jobs: one type to own and change a text, and one to look at any part of it without a copy."
+            },
+            {
+              "type": "prose",
+              "text": "In code that others have written, you may still see `&String` and `&Vec<i32>` as parameters. They work, but they only shut out callers. You also wrote some in the module Borrowing, because slices were still missing."
+            },
+            {
+              "type": "check",
+              "question": {
+                "kind": "connect",
+                "id": "what-is-it",
+                "ask": "Connect each piece of code to what it is. `word` is a `String`. Use every answer once.",
+                "left": [
+                  "`word`",
+                  "`\"harbour\"`",
+                  "`&word[..2]`",
+                  "`word.len()`"
+                ],
+                "right": [
+                  "A view of a text in the program itself",
+                  "A plain number",
+                  "Owns a text on the heap",
+                  "A view of a part of a text on the heap"
+                ],
+                "pairs": [
+                  [
+                    "`word`",
+                    "Owns a text on the heap"
+                  ],
+                  [
+                    "`\"harbour\"`",
+                    "A view of a text in the program itself"
+                  ],
+                  [
+                    "`&word[..2]`",
+                    "A view of a part of a text on the heap"
+                  ],
+                  [
+                    "`word.len()`",
+                    "A plain number"
+                  ]
+                ],
+                "why": "The second and the third have the same type, `&str`. A view does not say where the letters are."
+              }
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "which-parameter",
+                "ask": "A function counts the spaces in a text. Which parameter suits it best?",
+                "options": [
+                  {
+                    "text": "`text: &str`",
+                    "correct": true,
+                    "why": "It only reads, and this way it accepts quoted texts, whole `String`s and parts of them."
+                  },
+                  {
+                    "text": "`text: &String`",
+                    "why": "It would work, but only for callers who have a `String`. A quoted text or a part of one would be refused."
+                  },
+                  {
+                    "text": "`text: String`",
+                    "why": "This takes the text away from the caller, although the function only looks at it."
+                  },
+                  {
+                    "text": "`text: &mut str`",
+                    "why": "This borrows the text to change it. Counting changes nothing."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "is-the-view-good",
+          "type": "predict",
+          "title": "Is the view still good?",
+          "concepts": [
+            "str",
+            "one-writer",
+            "borrow-end"
+          ],
+          "intro": "`start` hands out a view of the first four bytes of a text. Then the note gets longer, but its first four letters stay the same.",
+          "code": "fn start(text: &str) -> &str {\n    &text[..4]\n}\n\nfn main() {\n    let mut note = String::from(\"high tide\");\n    let first = start(&note);\n    note.push_str(\" at noon\");\n    println!(\"{first}\");\n}\n",
+          "question": {
+            "id": "what-happens",
+            "ask": "What happens when you try to run this?",
+            "options": [
+              {
+                "text": "It does not compile, because `note` is still lent when it changes",
+                "correct": true,
+                "why": "`first` is a view into the text of `note`, and the last line still needs it. So `push_str` may not touch the text."
+              },
+              {
+                "text": "It prints `high`",
+                "why": "The first four letters stay the same, that is right. But the whole text may have to move to a larger block, and then `first` would lead to the old place."
+              },
+              {
+                "text": "It does not compile, because `start` may not give back a view",
+                "why": "It may. The text came in as a reference and belongs to `main`, so it is still there after the call."
+              },
+              {
+                "text": "It panics while it runs",
+                "why": "The compiler finds this before the program is made. And position 4 exists, so the range is fine."
+              }
+            ]
+          },
+          "outcome": {
+            "builds": false,
+            "errorCode": "E0502"
+          },
+          "explain": "The loan does not end with the call. The first line of `start` says that a reference comes in and a reference goes out. So the compiler treats the result as a loan from whatever came in, and `note` stays lent for as long as `first` is needed. It does not even look inside `start` for that.\n\nIf you need the first word and also want to change the note, there are two ways. Print `first` before the change, or make it a text of its own with `start(&note).to_string()`."
+        },
+        {
+          "id": "cut-without-copying",
+          "type": "lesson",
+          "title": "Cut text without copying",
+          "concepts": [
+            "text-methods"
+          ],
+          "blocks": [
+            {
+              "type": "prose",
+              "text": "A `&str` comes with many methods. You can call all of them on a `String` too, because the dot turns it into a view by itself. The most useful question about each of them is: does it give me a view, or a new text?\n\n`trim` takes away the spaces and new lines at both ends. `to_uppercase` gives you capital letters:"
+            },
+            {
+              "type": "code",
+              "code": "fn main() {\n    let line = String::from(\"  tide \");\n    let clean = line.trim();\n    let loud = clean.to_uppercase();\n    println!(\"[{line}] [{clean}] [{loud}]\");\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "[  tide ] [tide] [TIDE]\n"
+              }
+            },
+            {
+              "type": "diagram",
+              "diagram": {
+                "kind": "memory",
+                "program": {
+                  "path": "src/main.rs",
+                  "from": "code/cut-without-copying/program.rs"
+                },
+                "steps": [
+                  {
+                    "title": "The line",
+                    "note": "There are two spaces in front of the word and one behind it.",
+                    "scene": {
+                      "stack": [
+                        {
+                          "frame": "main",
+                          "slots": [
+                            {
+                              "id": "line",
+                              "name": "line",
+                              "type": "String",
+                              "value": "len 7, cap 7",
+                              "pointsTo": "l"
+                            }
+                          ]
+                        }
+                      ],
+                      "heap": [
+                        {
+                          "id": "l",
+                          "label": "7 bytes",
+                          "value": "  tide "
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "title": "After `trim`",
+                    "note": "Nothing was taken away. `clean` is a view that begins later and ends earlier.",
+                    "scene": {
+                      "stack": [
+                        {
+                          "frame": "main",
+                          "slots": [
+                            {
+                              "id": "line",
+                              "name": "line",
+                              "type": "String",
+                              "value": "len 7, cap 7",
+                              "pointsTo": "l"
+                            },
+                            {
+                              "id": "clean",
+                              "name": "clean",
+                              "type": "&str",
+                              "value": "len 4",
+                              "pointsTo": {
+                                "to": "l",
+                                "kind": "shared",
+                                "range": [
+                                  2,
+                                  6
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      ],
+                      "heap": [
+                        {
+                          "id": "l",
+                          "label": "7 bytes",
+                          "value": "  tide "
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "title": "After `to_uppercase`",
+                    "note": "There are no capital letters anywhere in the line, so there is nothing to look at. This needs a new text with a block of its own, and `loud` owns it.",
+                    "scene": {
+                      "stack": [
+                        {
+                          "frame": "main",
+                          "slots": [
+                            {
+                              "id": "line",
+                              "name": "line",
+                              "type": "String",
+                              "value": "len 7, cap 7",
+                              "pointsTo": "l"
+                            },
+                            {
+                              "id": "clean",
+                              "name": "clean",
+                              "type": "&str",
+                              "value": "len 4",
+                              "pointsTo": {
+                                "to": "l",
+                                "kind": "shared",
+                                "range": [
+                                  2,
+                                  6
+                                ]
+                              }
+                            },
+                            {
+                              "id": "loud",
+                              "name": "loud",
+                              "type": "String",
+                              "value": "len 4, cap 4",
+                              "pointsTo": "u"
+                            }
+                          ]
+                        }
+                      ],
+                      "heap": [
+                        {
+                          "id": "l",
+                          "label": "7 bytes",
+                          "value": "  tide "
+                        },
+                        {
+                          "id": "u",
+                          "label": "4 bytes",
+                          "value": "TIDE"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "type": "prose",
+              "text": "That is the whole idea. If the result is already there, somewhere in the text, a view is enough. If not, a new `String` has to be made.\n\nThe type of the result tells you which one it is: `&str` is a view, and `String` is new. And no method in this unit changes the text itself. `line.trim();` on a line of its own does nothing, and the compiler warns you about it.\n\n### Take it apart\n\n`split` cuts a text wherever a certain character stands. A `for` loop goes through the pieces, and each piece is a view:"
+            },
+            {
+              "type": "code",
+              "code": "fn main() {\n    let line = \"Alma, 7.5, blue\";\n    for part in line.split(',') {\n        println!(\"[{part}] [{}]\", part.trim());\n    }\n\n    let text = \"high  tide\\nat noon\\n\";\n    for word in text.split_whitespace() {\n        println!(\"{word}\");\n    }\n    for row in text.lines() {\n        println!(\"[{row}]\");\n    }\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "[Alma] [Alma]\n[ 7.5] [7.5]\n[ blue] [blue]\nhigh\ntide\nat\nnoon\n[high  tide]\n[at noon]\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "- `split(',')` cuts at every comma, and the commas are gone. The spaces stay, so `trim` often comes next. It also takes a text, as in `split(\", \")`.\n- `split_whitespace()` gives the words. Spaces and new lines count as gaps, and several in a row count as one.\n- `lines()` gives the lines, without the new line at the end of each.\n\n`split(' ')` is not the same as `split_whitespace()`. It cuts at every single space, so two spaces in a row have an empty text between them. Change it in the program and look.\n\nIf you only want the first piece, leave the function in the first round of the loop. If there is no piece at all, the loop makes no round, and you need another answer. An empty text is often the right one:"
+            },
+            {
+              "type": "code",
+              "code": "fn first_line(text: &str) -> &str {\n    for line in text.lines() {\n        return line;\n    }\n    \"\"\n}\n\nfn main() {\n    println!(\"[{}]\", first_line(\"high tide\\nat noon\"));\n    println!(\"[{}]\", first_line(\"\"));\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "[high tide]\n[]\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "### Look for something\n\nThree methods answer with `true` or `false`:"
+            },
+            {
+              "type": "code",
+              "code": "fn main() {\n    let line = \"warning: high tide\";\n    println!(\"{}\", line.contains(\"tide\"));\n    println!(\"{}\", line.starts_with(\"warning\"));\n    println!(\"{}\", line.ends_with('!'));\n\n    let calm = line.replace(\"high\", \"low\");\n    println!(\"{calm}\");\n    println!(\"{line}\");\n    println!(\"{}\", \"Ada Bo Cy\".replace(' ', \"-\"));\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "true\ntrue\nfalse\nwarning: low tide\nwarning: high tide\nAda-Bo-Cy\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "All of them take a character in single quotes or a text in double quotes. Capital letters matter: `contains(\"Tide\")` would be false. If they should not, compare with `to_lowercase()`.\n\n`replace` puts something else in every place where it finds the first text. It gives you a new `String`, and `line` stays as it was.\n\nThere is also `find`, which says at which position something begins. But it may find nothing, and Rust has a special type for an answer that may be missing. A later module, Structs and enums, is about that."
+            },
+            {
+              "type": "callout",
+              "tone": "rule",
+              "text": "`trim`, `split`, `split_whitespace` and `lines` give views. `replace`, `to_uppercase` and `to_lowercase` give a new `String`."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "which-are-views",
+                "ask": "`line` is a `String` with a million letters. Which of these copy none of them?",
+                "options": [
+                  {
+                    "text": "`line.trim()`",
+                    "correct": true,
+                    "why": "The result is a view that is a little shorter at both ends."
+                  },
+                  {
+                    "text": "`&line[..10]`",
+                    "correct": true,
+                    "why": "This is an address and a length."
+                  },
+                  {
+                    "text": "`for word in line.split_whitespace()`",
+                    "correct": true,
+                    "why": "Each `word` is a view of a few letters in `line`."
+                  },
+                  {
+                    "text": "`line.replace('a', \"b\")`",
+                    "why": "This builds a new text, letter by letter."
+                  },
+                  {
+                    "text": "`line.to_lowercase()`",
+                    "why": "The small letters need a new text."
+                  }
+                ]
+              }
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "how-many-pieces",
+                "ask": "How many rounds does `for part in \"a,,b\".split(',')` make?",
+                "options": [
+                  {
+                    "text": "3",
+                    "correct": true,
+                    "why": "The pieces are `a`, an empty text and `b`. `split` cuts at every comma, even if there is nothing between two of them."
+                  },
+                  {
+                    "text": "2",
+                    "why": "Between the two commas there is a piece as well, even if it is empty."
+                  },
+                  {
+                    "text": "4",
+                    "why": "There are two commas, so there are two cuts."
+                  },
+                  {
+                    "text": "1",
+                    "why": "The text is cut at each comma."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "return-a-view",
+          "type": "exercise",
+          "mode": "write",
+          "title": "Return a view, not a copy",
+          "concepts": [
+            "str",
+            "text-methods",
+            "static-data",
+            "coercion",
+            "functions"
+          ],
+          "prompt": "Five small tools for notes, logs and lists. Two of them only point out a part of a text, one counts, and two have to make something new. Any way of solving them is fine.\n\n## Already begun\n\n**`first_word`** gives the first word of a text. For `high tide at noon` it is `high`. Spaces in front of it don't count. If there is no word, it gives an empty text. Keep the first line, because the tests call this function.\n\n## Write from scratch\n\nThese four are not there yet, so write them from their first line, and remember `pub`. Let them take texts as `&str`.\n\n**`longest_word`** takes a text and gives back its longest word as a view, so as a `&str`. For `the harbour is calm` it is `harbour`. If several words are equally long, it is the first of them. If there is no word, it is an empty text.\n\n**`count_about`** takes two texts, a log and a word, and says in how many lines of the log the word appears, as a `usize`. A line that begins with `#` is a note and doesn't count. This is a log:\n\n```\nhigh tide at noon\n# tide table\nAlma is late\nlow tide, tide turns\n```\n\nFor `tide` the result is 2: the first and the last line. A line counts once, even if the word is in it twice. Capital letters matter. It is enough if the word is part of a longer one, so `tide` is also found in `tides`. Only a `#` that is the very first character of the line makes it a note.\n\n**`fields`** takes a line such as `Alma, 7.5, dark blue` and gives back a `Vec<String>` with the parts between the commas: `Alma`, `7.5` and `dark blue`. Spaces at the ends of each part are taken away. The caller wants to keep the parts when the line is long gone, so each of them has to be a `String`. There is always one part more than there are commas, and a part can be empty.\n\n**`file_name`** takes a title and makes a name for a file from it, as a new `String`:\n\n1. Spaces at both ends are taken away.\n2. All letters become small ones.\n3. Every space that is left becomes a `-`.\n4. If the name doesn't end with `.txt` by now, `.txt` is added.\n\nSo ` Harbour Map ` becomes `harbour-map.txt`, and `Tides.TXT` becomes `tides.txt`.\n\n## Good to know\n\n- The length of a word is what `len()` gives, so it is counted in bytes.\n- A word is everything between two spaces, with commas and other signs in it. There can be several spaces in a row.\n- The texts can have any letters, such as `ë`, but the only gaps are ordinary spaces. A new line, `\\n`, appears only in the log. A title has at least one character that is not a space, and the word for `count_about` is never empty.\n- A log has at most 1000 lines, a line at most 1000 parts, and a text at most 1000 words.\n- No test runs before all five functions are there. If you want to try some of them first, write the first line of the others and put `todo!()` inside.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/return-a-view/start.rs",
+              "editable": true
+            }
+          ],
+          "tests": [
+            {
+              "path": "tests/texts.rs",
+              "from": "code/return-a-view/tests.rs"
+            }
+          ],
+          "hints": [
+            "For `first_word`, look at `first_line` in *Cut text without copying*. Which method gives you words instead of lines?",
+            "In `longest_word`, keep a view of the longest word so far in a variable that is marked `mut`. It can begin as `\"\"`.",
+            "`count_about` needs a loop over `lines()`, with two conditions for each line. `!` turns `true` into `false`, and `&&` means that both have to be true.",
+            "In `fields`, `split(',')` gives you views. To put one into a `Vec<String>`, make a text of its own out of it, for example with `to_string()`.",
+            "In `file_name`, the order matters. `.TXT` only becomes `.txt` in the second step, so look at the ending after that.",
+            "You can put several calls in a row: `title.trim().to_lowercase()` takes away the spaces, and then makes a new text with small letters. Keep the result in a variable that is marked `mut`, and you can add to it."
+          ],
+          "mustReject": [
+            {
+              "title": "Cutting at every single space",
+              "why": "With a space at the front, the first piece of `split(' ')` is the empty text before it.",
+              "caughtBy": "first_word_ignores_spaces_around_it",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/return-a-view/wrong-single-spaces.rs"
+                }
+              ]
+            },
+            {
+              "title": "Giving back the last word",
+              "why": "The loop goes on after the first word, and each round replaces the one before.",
+              "caughtBy": "first_word_finds_the_first_word",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/return-a-view/wrong-last-word.rs"
+                }
+              ]
+            },
+            {
+              "title": "Taking the last of the longest",
+              "why": "With `>=`, a word of the same length replaces the one that was found before.",
+              "caughtBy": "longest_word_gives_the_first_of_several",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/return-a-view/wrong-last-longest.rs"
+                }
+              ]
+            },
+            {
+              "title": "Handing over a new text",
+              "why": "The task asks for a view. A `String` costs a new block on the heap, and here nobody needs it.",
+              "caughtBy": "E0308",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/return-a-view/wrong-new-text.rs"
+                }
+              ]
+            },
+            {
+              "title": "Counting the word instead of the lines",
+              "why": "The last line of the log says `tide` twice, but it is only one line.",
+              "caughtBy": "count_about_counts_lines",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/return-a-view/wrong-every-tide.rs"
+                }
+              ]
+            },
+            {
+              "title": "Skipping every line with a # in it",
+              "why": "Only a `#` at the very start makes a note. `tide #1` is an ordinary line.",
+              "caughtBy": "count_about_knows_a_note_by_its_first_character",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/return-a-view/wrong-any-hash.rs"
+                }
+              ]
+            },
+            {
+              "title": "Forgetting to trim the parts",
+              "why": "`split(',')` leaves the space after each comma where it is.",
+              "caughtBy": "fields_gives_a_list_of_texts",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/return-a-view/wrong-not-trimmed.rs"
+                }
+              ]
+            },
+            {
+              "title": "Collecting views",
+              "why": "`trim` gives a `&str`, and the list is for `String`s. Each part needs a text of its own.",
+              "caughtBy": "E0308",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/return-a-view/wrong-views.rs"
+                }
+              ]
+            },
+            {
+              "title": "Looking at the ending too early",
+              "why": "`Tides.TXT` doesn't end with `.txt` yet when it is checked, so it gets a second ending.",
+              "caughtBy": "file_name_adds_the_ending_only_once",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/return-a-view/wrong-too-early.rs"
+                }
+              ]
+            },
+            {
+              "title": "Not using what trim gives back",
+              "why": "`trim` doesn't change the title. It gives you a view, and here nobody looks at it.",
+              "caughtBy": "file_name_follows_the_rules",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/return-a-view/wrong-unused-trim.rs"
+                }
+              ]
+            }
+          ],
+          "solutions": [
+            {
+              "title": "Loops and views",
+              "tradeoff": "The two functions at the top copy nothing. They only say where in the caller's text the word is.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/return-a-view/solution-loops.rs"
+                }
+              ]
+            },
+            {
+              "title": "One step per line",
+              "tradeoff": "The same with a variable for each step. It is easier to read, and to print in between when something is wrong.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/return-a-view/solution-steps.rs"
+                }
+              ]
+            },
+            {
+              "title": "Let the methods do the work",
+              "tradeoff": "`next` asks for the first word, and `unwrap_or` says what to use if there is none. `collect` puts the parts into a list. A later module, Closures and iterators, explains this style.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/return-a-view/solution-chain.rs"
+                }
+              ]
+            }
+          ],
+          "followUp": [
+            {
+              "id": "why-no-view",
+              "ask": "Why can `first_word` give back a `&str`, but `file_name` can't give back a view of its result?",
+              "options": [
+                {
+                  "text": "The file name is a new text that belongs to the function",
+                  "correct": true,
+                  "why": "It is freed when the function ends, unless it is handed over as a `String`. The first word is part of a text that belongs to the caller."
+                },
+                {
+                  "text": "The file name is longer than the title",
+                  "why": "The length doesn't matter. It is about who owns the letters."
+                },
+                {
+                  "text": "A `&str` can only lead to one word",
+                  "why": "A `&str` can reach any part of a text, or all of it."
+                },
+                {
+                  "text": "A view can't have small letters",
+                  "why": "It can, if they are there already. A view never changes what it looks at."
+                }
+              ]
+            }
+          ],
+          "trials": {
+            "from": "code/return-a-view/trials.rs"
+          }
+        },
+        {
+          "id": "bytes-and-characters",
+          "type": "lesson",
+          "title": "Bytes, characters and what you see",
+          "concepts": [
+            "utf8",
+            "chars"
+          ],
+          "blocks": [
+            {
+              "type": "prose",
+              "text": "What is the first letter of a text? With a list you would write `[0]`. Try it with a text:"
+            },
+            {
+              "type": "code",
+              "code": "fn main() {\n    let word = String::from(\"tide\");\n    let letter = word[0];\n    println!(\"{letter}\");\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": false,
+                "errorCode": "E0277"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "*The type `str` cannot be indexed by `{integer}`.* E0277 means that a type does not support what you want to do with it. The rest of the message is long, but the first lines say it all.\n\nRust refuses because the question is not clear. A text is stored as bytes, in a form called **UTF-8**, and a character does not always take the same number of them. Compare some words:"
+            },
+            {
+              "type": "code",
+              "code": "fn main() {\n    let words = [\"tide\", \"Zoë\", \"море\", \"海\", \"🌊\"];\n    for word in words {\n        let characters = word.chars().count();\n        println!(\"{word}: {} bytes, {characters} characters\", word.len());\n    }\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "tide: 4 bytes, 4 characters\nZoë: 4 bytes, 3 characters\nморе: 8 bytes, 4 characters\n海: 3 bytes, 1 characters\n🌊: 4 bytes, 1 characters\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "- The letters `a` to `z`, digits, spaces and the usual signs take 1 byte each.\n- Letters such as `ë`, and Greek, Cyrillic, Hebrew or Arabic ones, take 2.\n- Most Chinese, Japanese and Korean characters take 3.\n- Emoji take 4 or more.\n\n`len()` counts bytes, and that is quick, because the length is stored beside the address. `chars()` goes through the text and gives you one `char` after the other. `count()` counts them, so it has to look at the whole text.\n\n### Go through a text\n\nA text has no positions for single characters, but a loop can go through it:"
+            },
+            {
+              "type": "code",
+              "code": "fn main() {\n    let word = \"Zoë!\";\n    let mut spaced = String::new();\n    for letter in word.chars() {\n        spaced.push(letter);\n        spaced.push(' ');\n    }\n    println!(\"[{spaced}]\");\n\n    for (position, letter) in word.char_indices() {\n        println!(\"{letter} begins at byte {position}\");\n    }\n    for byte in word.bytes() {\n        println!(\"{byte}\");\n    }\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "[Z o ë ! ]\nZ begins at byte 0\no begins at byte 1\në begins at byte 2\n! begins at byte 4\n90\n111\n195\n171\n33\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "- `chars()` gives the characters. Each one is a `char`, so you can `push` it to a `String` or compare it: `letter == 'o'`.\n- `char_indices()` also gives the byte at which each character begins. After `ë`, the position goes up by two. If you need only one of the two values, write a `_` in place of the other: `for (position, _) in word.char_indices()`. It means that there is a value, and that you don't want it.\n- `bytes()` gives the bytes themselves, as `u8` numbers. `Z` is 90, and `ë` is the pair 195 and 171. No byte of such a longer character is below 128, so it can't be mistaken for a plain letter.\n\n### Cut in the right place\n\nThe range of a `&str` counts bytes too. In `Zoë`, the last character fills the bytes 2 and 3:"
+            },
+            {
+              "type": "diagram",
+              "diagram": {
+                "kind": "memory",
+                "program": {
+                  "path": "src/main.rs",
+                  "from": "code/bytes-and-characters/program.rs"
+                },
+                "steps": [
+                  {
+                    "title": "Three characters, four bytes",
+                    "note": "The picture shows one box for each character. `ë` takes two bytes, so the length is 4.",
+                    "scene": {
+                      "stack": [
+                        {
+                          "frame": "main",
+                          "slots": [
+                            {
+                              "id": "word",
+                              "name": "word",
+                              "type": "String",
+                              "value": "len 4, cap 4",
+                              "pointsTo": "h"
+                            }
+                          ]
+                        }
+                      ],
+                      "heap": [
+                        {
+                          "id": "h",
+                          "label": "4 bytes",
+                          "value": "Zoë"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "title": "The first two bytes",
+                    "note": "`&word[..2]` ends just before the `ë`. That is a good place to cut.",
+                    "scene": {
+                      "stack": [
+                        {
+                          "frame": "main",
+                          "slots": [
+                            {
+                              "id": "word",
+                              "name": "word",
+                              "type": "String",
+                              "value": "len 4, cap 4",
+                              "pointsTo": "h"
+                            },
+                            {
+                              "id": "start",
+                              "name": "start",
+                              "type": "&str",
+                              "value": "len 2",
+                              "pointsTo": {
+                                "to": "h",
+                                "kind": "shared",
+                                "range": [
+                                  0,
+                                  2
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      ],
+                      "heap": [
+                        {
+                          "id": "h",
+                          "label": "4 bytes",
+                          "value": "Zoë"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "title": "The rest",
+                    "note": "`&word[2..]` has a length of 2 as well, but there is only one character in it.",
+                    "scene": {
+                      "stack": [
+                        {
+                          "frame": "main",
+                          "slots": [
+                            {
+                              "id": "word",
+                              "name": "word",
+                              "type": "String",
+                              "value": "len 4, cap 4",
+                              "pointsTo": "h"
+                            },
+                            {
+                              "id": "start",
+                              "name": "start",
+                              "type": "&str",
+                              "value": "len 2",
+                              "pointsTo": {
+                                "to": "h",
+                                "kind": "shared",
+                                "range": [
+                                  0,
+                                  2
+                                ]
+                              }
+                            },
+                            {
+                              "id": "last",
+                              "name": "last",
+                              "type": "&str",
+                              "value": "len 2",
+                              "pointsTo": {
+                                "to": "h",
+                                "kind": "shared",
+                                "range": [
+                                  2,
+                                  3
+                                ]
+                              }
+                            }
+                          ]
+                        }
+                      ],
+                      "heap": [
+                        {
+                          "id": "h",
+                          "label": "4 bytes",
+                          "value": "Zoë"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "type": "prose",
+              "text": "A cut at 3 would go right through the `ë`. Half a character is not a text, so the program panics:"
+            },
+            {
+              "type": "code",
+              "code": "fn cut(text: &str, bytes: usize) -> &str {\n    &text[..bytes]\n}\n\nfn main() {\n    println!(\"{}\", cut(\"Zoe\", 3));\n    println!(\"{}\", cut(\"Zoë\", 3));\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "crashes": true,
+                "stdout": "Zoe\n",
+                "stderrIncludes": "is not a char boundary"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "This is a mistake that hides well. With English words, everything works, and one day somebody called Zoë signs up. So don't cut at a number that you made up. Safe places are the start, the end, and every position that `char_indices` gives you.\n\n### What you see\n\nOne more surprise. The two words in this program look the same:"
+            },
+            {
+              "type": "code",
+              "code": "fn main() {\n    let one = \"caf\\u{e9}\";\n    let two = \"cafe\\u{301}\";\n    println!(\"{one} {two}\");\n    println!(\"{} {}\", one.chars().count(), two.chars().count());\n    println!(\"{}\", one == two);\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "café café\n4 5\nfalse\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "`\\u{...}` writes a character by its number. The first word has the character `é`. The second has a plain `e`, followed by a character that puts an accent on the letter before it. Both are allowed, and many emoji are put together from several characters too.\n\nSo there are three answers to the question of how long a text is: its bytes, its characters, and what a reader sees. The first two come with Rust. For the third, there are libraries."
+            },
+            {
+              "type": "callout",
+              "tone": "contrast",
+              "text": "Many high-level languages let you write `text[0]` and hide all of this. Some of them count in units of two bytes, so an emoji has length 2, and cutting a text can still break it in half. In Rust, you have to say what you mean: `len()`, `chars()` or `bytes()`."
+            },
+            {
+              "type": "check",
+              "question": {
+                "kind": "connect",
+                "id": "which-tool",
+                "ask": "Connect each wish to what you would use. Use every answer once.",
+                "left": [
+                  "Know how much memory a text takes",
+                  "Count the letters of a name",
+                  "Look at one character after the other",
+                  "Find a place where it is safe to cut"
+                ],
+                "right": [
+                  "`text.char_indices()`",
+                  "`text.len()`",
+                  "`for c in text.chars()`",
+                  "`text.chars().count()`"
+                ],
+                "pairs": [
+                  [
+                    "Know how much memory a text takes",
+                    "`text.len()`"
+                  ],
+                  [
+                    "Count the letters of a name",
+                    "`text.chars().count()`"
+                  ],
+                  [
+                    "Look at one character after the other",
+                    "`for c in text.chars()`"
+                  ],
+                  [
+                    "Find a place where it is safe to cut",
+                    "`text.char_indices()`"
+                  ]
+                ],
+                "why": "`len()` counts bytes, and `chars()` goes through the characters. `char_indices()` connects the two."
+              }
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "safe-cut",
+                "ask": "`text` is a `&str` that somebody has typed in, and you know nothing about it. Which of these can never panic?",
+                "options": [
+                  {
+                    "text": "`&text[..]`",
+                    "correct": true,
+                    "why": "This is the whole text, whatever is in it."
+                  },
+                  {
+                    "text": "`&text[text.len()..]`",
+                    "correct": true,
+                    "why": "This begins at the end, so it is always an empty text."
+                  },
+                  {
+                    "text": "`&text[..1]`",
+                    "why": "It panics if the text is empty, and also if its first character takes more than one byte."
+                  },
+                  {
+                    "text": "`&text[..text.len() / 2]`",
+                    "why": "The middle of the text can be in the middle of a character."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "how-long-is-it",
+          "type": "predict",
+          "title": "How long is it?",
+          "concepts": [
+            "utf8",
+            "string"
+          ],
+          "intro": "The program counts the same name in three ways. In UTF-8, `ö` takes two bytes.",
+          "code": "fn main() {\n    let name = String::from(\"Jörg\");\n    let end = &name[3..];\n    let bytes = name.len();\n    let characters = name.chars().count();\n    println!(\"{bytes} {characters} {end}\");\n}\n",
+          "question": {
+            "id": "what-is-printed",
+            "ask": "What does it print?",
+            "options": [
+              {
+                "text": "`5 4 rg`",
+                "correct": true,
+                "why": "Five bytes, four characters. The `J` fills byte 0 and the `ö` fills bytes 1 and 2, so byte 3 is the `r`."
+              },
+              {
+                "text": "`5 4 g`",
+                "why": "The two counts are right. But the range counts bytes and not characters. At which byte does each letter begin?"
+              },
+              {
+                "text": "`4 4 g`",
+                "why": "`len()` does not count characters. How many bytes does each letter take?"
+              },
+              {
+                "text": "Nothing, because it panics at `[3..]`",
+                "why": "It would panic if byte 3 were in the middle of a character. Which bytes does the `ö` fill?"
+              }
+            ]
+          },
+          "outcome": {
+            "builds": true,
+            "stdout": "5 4 rg\n"
+          },
+          "explain": "The bytes of the name:\n\n```\nJ     ö         r     g\n74    195 182   114   103\n0     1   2     3     4\n```\n\nThere are five bytes, so `len()` is 5, although you see four letters. `[3..]` begins at the byte with number 3, which is the `r`. With `[2..]`, the cut would go through the `ö`, and the program would panic."
+        },
+        {
+          "id": "text-from-everywhere",
+          "type": "exercise",
+          "mode": "fix",
+          "title": "Text from everywhere",
+          "concepts": [
+            "utf8",
+            "chars",
+            "str",
+            "slice"
+          ],
+          "prompt": "A program for a guest book worked well until people from other countries signed it. Repair two functions, and write two more. Any way of solving them is fine.\n\n## Already begun\n\nThese two do the right thing with English words, and only with those. Repair them, and keep their first lines, because the tests call them.\n\n**`shorten`** gives back the first characters of a text, as a view: at most `most` of them. `Zoë Smit` with 3 gives `Zoë`. If the text has fewer characters than that, it comes back whole. Now it panics in both cases.\n\n**`underlined`** puts a line of `=` under a title, with one `=` for each character. `Zoë` becomes:\n\n```\nZoë\n===\n```\n\nThere is no new line at the end. Now the line is too long for some titles.\n\n## Write from scratch\n\nThese two are not there yet, so write them from their first line, and remember `pub`.\n\n**`initials`** takes a name as a `&str` and gives back the first character of each word, as a new `String`. For `Zoë de Boer` it is `ZdB`. Each character stays as it is. Words are separated by one or more spaces, and there can be spaces at both ends. If there is no word, the result is empty.\n\n**`is_plain`** takes a `&str` and says, as a `bool`, whether every character in it takes only one byte. For `tide` it gives `true`, and for `Zoë` it gives `false`. For an empty text it gives `true`.\n\n## Good to know\n\n- A character is what `chars()` gives you.\n- The texts can hold any characters at all, and they can be empty. In names, the only gaps are ordinary spaces. A text has at most 1000 characters, a name at most 1000 words, and `most` is from 0 to 1000.\n- No test runs before all four functions are there. If you want to try some of them first, write the first line of the others and put `todo!()` inside.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/text-from-everywhere/start.rs",
+              "editable": true
+            }
+          ],
+          "tests": [
+            {
+              "path": "tests/guests.rs",
+              "from": "code/text-from-everywhere/tests.rs"
+            }
+          ],
+          "hints": [
+            "In `shorten`, `most` counts characters, but the range counts bytes. You need the byte at which the character with that number begins. Which method gives you both?",
+            "In `shorten`, go through `char_indices()` and count the characters. As soon as you have seen `most` of them, the position in that round is where you can cut. If the loop ends before that, the text is short enough.",
+            "In `underlined`, only the number of rounds is wrong. How do you count characters, or go through them?",
+            "`initials` needs a loop over the words, and for each word its first character. A loop over `chars()` that stops in the first round gives you that. `break` leaves only the inner loop.",
+            "For `is_plain`, either go through the bytes, because a plain character is always below 128, or compare two ways to count."
+          ],
+          "mustReject": [
+            {
+              "title": "Making sure the range isn't too long",
+              "why": "Nothing goes past the end any more. But the range still counts bytes, so it can end inside a character.",
+              "caughtBy": "shorten_counts_characters",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/text-from-everywhere/wrong-still-bytes.rs"
+                }
+              ]
+            },
+            {
+              "title": "Forgetting the short texts",
+              "why": "If the loop ends before `most` characters were seen, the whole text has to come back, not an empty one.",
+              "caughtBy": "shorten_leaves_short_texts_alone",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/text-from-everywhere/wrong-empty-instead.rs"
+                }
+              ]
+            },
+            {
+              "title": "Counting one too many",
+              "why": "The count goes up before it is compared, so the cut comes one character too early.",
+              "caughtBy": "shorten_works_in_english",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/text-from-everywhere/wrong-one-off.rs"
+                }
+              ]
+            },
+            {
+              "title": "Giving back a new text",
+              "why": "The characters are right, but the task asks for a view. The result is part of the caller's text.",
+              "caughtBy": "E0308",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/text-from-everywhere/wrong-new-text.rs"
+                }
+              ]
+            },
+            {
+              "title": "Ending with a new line",
+              "why": "The task says that nothing comes after the last `=`.",
+              "caughtBy": "underlined_works_in_english",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/text-from-everywhere/wrong-new-line.rs"
+                }
+              ]
+            },
+            {
+              "title": "Taking the first byte of each word",
+              "why": "`word[..1]` is one byte. With `Örjan`, it ends in the middle of the `Ö` and panics.",
+              "caughtBy": "initials_works_in_other_scripts",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/text-from-everywhere/wrong-first-byte.rs"
+                }
+              ]
+            },
+            {
+              "title": "Leaving out the break",
+              "why": "Without it, the inner loop adds every character of the word.",
+              "caughtBy": "initials_takes_one_character_per_word",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/text-from-everywhere/wrong-no-break.rs"
+                }
+              ]
+            },
+            {
+              "title": "Cutting the name at every single space",
+              "why": "Two spaces in a row have an empty word between them, and that has no first character.",
+              "caughtBy": "initials_ignores_extra_spaces",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/text-from-everywhere/wrong-single-spaces.rs"
+                }
+              ]
+            },
+            {
+              "title": "Deciding in the first round",
+              "why": "The answer `true` is only right once every byte was looked at.",
+              "caughtBy": "is_plain_looks_at_every_character",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/text-from-everywhere/wrong-first-round.rs"
+                }
+              ]
+            }
+          ],
+          "solutions": [
+            {
+              "title": "Count while you go through",
+              "tradeoff": "The loop in `shorten` stops at the right place, so a long text isn't read to its end.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/text-from-everywhere/solution-count.rs"
+                }
+              ]
+            },
+            {
+              "title": "Compare two lengths",
+              "tradeoff": "`is_plain` is true exactly if there are as many bytes as characters. In `shorten`, `len_utf8` says how many bytes a character takes, and the position is added up from that.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/text-from-everywhere/solution-lengths.rs"
+                }
+              ]
+            },
+            {
+              "title": "Let the methods do the work",
+              "tradeoff": "`nth` asks for the character with a certain number, and `is_ascii` is the usual name for what `is_plain` does. A later module, Closures and iterators, explains this style.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/text-from-everywhere/solution-chain.rs"
+                }
+              ]
+            }
+          ],
+          "trials": {
+            "from": "code/text-from-everywhere/trials.rs"
+          }
+        },
+        {
+          "id": "slices-quiz",
+          "type": "quiz",
+          "title": "Views and text",
+          "concepts": [
+            "slice",
+            "str",
+            "utf8",
+            "text-methods"
+          ],
+          "passAt": 0.8,
+          "questions": [
+            {
+              "kind": "connect",
+              "id": "types",
+              "ask": "Connect each type to what a variable of that type holds. Use every answer once.",
+              "left": [
+                "`String`",
+                "`&str`",
+                "`&String`",
+                "`&[i32]`",
+                "`char`"
+              ],
+              "right": [
+                "An address and a length, somewhere in a row of numbers",
+                "An address, a length and a capacity, and it owns the bytes",
+                "A single character, without any address",
+                "An address and a length, somewhere in a text",
+                "Only the address of a variable that owns a text"
+              ],
+              "pairs": [
+                [
+                  "`String`",
+                  "An address, a length and a capacity, and it owns the bytes"
+                ],
+                [
+                  "`&str`",
+                  "An address and a length, somewhere in a text"
+                ],
+                [
+                  "`&String`",
+                  "Only the address of a variable that owns a text"
+                ],
+                [
+                  "`&[i32]`",
+                  "An address and a length, somewhere in a row of numbers"
+                ],
+                [
+                  "`char`",
+                  "A single character, without any address"
+                ]
+              ],
+              "why": "A view into a text or a list needs the length as well, because it can end anywhere. Only `String` frees something."
+            },
+            {
+              "id": "which-numbers",
+              "ask": "What does this print?\n\n```rust\nlet marks = vec![3, 5, 8, 6];\nlet part = &marks[1..];\nprintln!(\"{} {}\", part[1], part.len());\n```",
+              "options": [
+                {
+                  "text": "`8 3`",
+                  "correct": true,
+                  "why": "`part` begins at the 5, so its position 1 is the 8. It reaches three numbers."
+                },
+                {
+                  "text": "`5 3`",
+                  "why": "A slice counts from 0 again. Its position 0 is the 5."
+                },
+                {
+                  "text": "`8 4`",
+                  "why": "The first number is not in the slice, so it is shorter than the list."
+                },
+                {
+                  "text": "`5 4`",
+                  "why": "A slice has positions and a length of its own, both counted from where it begins."
+                }
+              ]
+            },
+            {
+              "id": "best-first-line",
+              "ask": "A function looks for the largest number in a list and changes nothing. Which first line is accepted by the most callers?",
+              "options": [
+                {
+                  "text": "`fn largest(list: &[i32]) -> i32`",
+                  "correct": true,
+                  "why": "Whole lists, parts of lists and arrays all fit."
+                },
+                {
+                  "text": "`fn largest(list: &Vec<i32>) -> i32`",
+                  "why": "This refuses a part of a list, and arrays too."
+                },
+                {
+                  "text": "`fn largest(list: Vec<i32>) -> i32`",
+                  "why": "This takes the list away from the caller, and it has to be a whole one."
+                },
+                {
+                  "text": "`fn largest(list: &mut [i32]) -> i32`",
+                  "why": "This asks for the right to change the numbers. A caller who may only read can't give that."
+                }
+              ]
+            },
+            {
+              "id": "where-are-the-letters",
+              "ask": "Where are the letters that `a`, `b` and `c` lead to?\n\n```rust\nlet a = \"tide\";\nlet b = String::from(a);\nlet c = &b[1..];\n```",
+              "options": [
+                {
+                  "text": "`a`: in the program itself. `b` and `c`: in the same block on the heap",
+                  "correct": true,
+                  "why": "`String::from` copied the letters to the heap, and `c` is a view into that copy."
+                },
+                {
+                  "text": "`a`: in the program itself. `b` and `c`: in two blocks on the heap",
+                  "why": "A range with an `&` copies nothing. `c` has no block of its own."
+                },
+                {
+                  "text": "All three: in the program itself",
+                  "why": "`b` is a `String`, and that always owns its letters on the heap."
+                },
+                {
+                  "text": "`a`: on the stack. `b` and `c`: on the heap",
+                  "why": "On the stack, there is only the address and the length of `a`. The letters are part of the program."
+                }
+              ]
+            },
+            {
+              "id": "new-or-view",
+              "ask": "Which of these need a new block on the heap? `text` is a `&str` with a few words in it.",
+              "options": [
+                {
+                  "text": "`text.replace(\"high\", \"low\")`",
+                  "correct": true,
+                  "why": "The result has other letters, so it can't be a view."
+                },
+                {
+                  "text": "`text.to_string()`",
+                  "correct": true,
+                  "why": "This makes a `String` that owns a copy of the letters."
+                },
+                {
+                  "text": "`text.trim()`",
+                  "why": "The result is part of the text, so a view is enough."
+                },
+                {
+                  "text": "`text.lines()`",
+                  "why": "Each line is a view."
+                },
+                {
+                  "text": "`text.contains(\"high\")`",
+                  "why": "This only looks, and the answer is a `bool`."
+                }
+              ]
+            },
+            {
+              "id": "what-is-refused",
+              "ask": "`name` is a `String`, marked `mut`. Which of these does the compiler refuse?",
+              "options": [
+                {
+                  "text": "`let first = name[0];`",
+                  "correct": true,
+                  "why": "A text can't be asked for a single position, because a character may take several bytes."
+                },
+                {
+                  "text": "`let short = &name[..2]; name.push('!'); println!(\"{short}\");`",
+                  "correct": true,
+                  "why": "`short` is a loan from `name`, and it is still needed after the change."
+                },
+                {
+                  "text": "`let short = &name[..2]; println!(\"{short}\"); name.push('!');`",
+                  "why": "The loan is over when the text changes. This compiles."
+                },
+                {
+                  "text": "`let count = name.chars().count(); name.push('!'); println!(\"{count}\");`",
+                  "why": "`count` is a plain number and has no connection to the text."
+                }
+              ]
+            },
+            {
+              "id": "cut-greek",
+              "ask": "In UTF-8, each of the three letters of `γάλ` takes two bytes. What does `println!(\"{}\", &\"γάλ\"[..2]);` do?",
+              "options": [
+                {
+                  "text": "It prints `γ`",
+                  "correct": true,
+                  "why": "The range counts bytes, and the first two of them are exactly the first letter."
+                },
+                {
+                  "text": "It prints `γά`",
+                  "why": "That would be two characters, which are four bytes here."
+                },
+                {
+                  "text": "It panics",
+                  "why": "It would, with `[..1]` or `[..3]`. After two bytes, the first letter is complete."
+                },
+                {
+                  "text": "It doesn't compile",
+                  "why": "A range is allowed for a text. Only a single position is not."
+                }
+              ]
+            },
+            {
+              "id": "earlier-moved",
+              "ask": "From “Ownership”: what happens to `list` here?\n\n```rust\nlet list = vec![4, 7];\nfor depth in list {\n    println!(\"{depth}\");\n}\n```",
+              "options": [
+                {
+                  "text": "It moves into the loop and is freed when the loop is over",
+                  "correct": true,
+                  "why": "Without an `&`, the loop takes the list. Afterwards you can't use `list` any more."
+                },
+                {
+                  "text": "It is lent to the loop, and stays",
+                  "why": "For that, you would have to write `&list`."
+                },
+                {
+                  "text": "It is copied into the loop, and the original stays",
+                  "why": "A `Vec` is not `Copy`, because it owns a block on the heap."
+                },
+                {
+                  "text": "It is empty afterwards, and you can fill it again",
+                  "why": "The variable has no value any more. The compiler refuses to use it."
+                }
+              ]
+            },
+            {
+              "id": "earlier-why-refused",
+              "ask": "From “Borrowing”: `first` is a reference into a list and is still needed further down. Why does the compiler refuse a `push` to the list in between?",
+              "options": [
+                {
+                  "text": "The list may have to move to a larger block, and then `first` would lead to freed memory",
+                  "correct": true,
+                  "why": "To be sure that this never happens, a value can't be changed as long as somebody is reading it."
+                },
+                {
+                  "text": "`push` could overwrite the first number",
+                  "why": "It adds at the end and overwrites nothing."
+                },
+                {
+                  "text": "A list can only be borrowed once",
+                  "why": "Any number of readers may borrow it at the same time."
+                },
+                {
+                  "text": "`first` owns part of the list",
+                  "why": "A reference never owns anything."
+                }
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }
