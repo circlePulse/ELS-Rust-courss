@@ -1,4 +1,4 @@
-use exercise::{limit_all, raise_all, swap};
+use exercise::{corrected, limit_all, pour, raise_all, swap};
 
 // numbers from -1000 to 1000, in a mixed order
 fn mixed(size: i32) -> Vec<i32> {
@@ -92,5 +92,49 @@ fn limit_all_works_for_every_size() {
         limit_all(&mut depths, 5);
         let expected: Vec<i32> = before.iter().map(|&depth| if depth > 5 { 5 } else { depth }).collect();
         assert_eq!(depths, expected, "a list of {size} numbers after limit_all with 5");
+    }
+}
+
+#[test]
+fn pour_moves_everything() {
+    let (mut a, mut b) = (3, 8);
+    let () = pour(&mut a, &mut b); // it gives nothing back
+    assert_eq!((a, b), (0, 11), "a and b after a = 3, b = 8 and pour(&mut a, &mut b)");
+    pour(&mut b, &mut a);
+    assert_eq!((a, b), (11, 0), "a and b after pouring everything back with pour(&mut b, &mut a)");
+}
+
+#[test]
+fn pour_works_for_all_amounts() {
+    for first in (0..=130).chain([255, 256, 500, 999, 1000]) {
+        for second in [0, 1, 2, 7, 99, 100, 255, 256, 500, 999, 1000] {
+            let (mut a, mut b) = (first, second);
+            pour(&mut a, &mut b);
+            assert_eq!((a, b), (0, first + second), "a and b after a = {first}, b = {second} and pour(&mut a, &mut b)");
+        }
+    }
+}
+
+#[test]
+fn corrected_does_the_steps_in_order() {
+    assert_eq!(corrected(vec![4, 48, 60]), [11, 99, 100], "corrected(vec![4, 48, 60])");
+    assert_eq!(corrected(vec![0, -5, 49]), [3, -7, 100], "corrected(vec![0, -5, 49])");
+}
+
+#[test]
+fn corrected_works_for_every_number() {
+    for depth in -400..=400 {
+        let expected = if depth > 48 { 100 } else { depth + depth + 3 };
+        assert_eq!(corrected(vec![depth]), [expected], "corrected(vec![{depth}])");
+    }
+}
+
+#[test]
+fn corrected_works_for_every_size() {
+    for size in (0..=320).chain([999, 1000]) {
+        let before: Vec<i32> = mixed(size).iter().map(|depth| depth * 2 / 5).collect(); // from -400 to 400
+        let expected: Vec<i32> = before.iter().map(|&depth| if depth > 48 { 100 } else { depth + depth + 3 }).collect();
+        assert_eq!(corrected(before), expected, "corrected for a list of {size} numbers");
+        assert_eq!(corrected(vec![-7; size as usize]), vec![-11; size as usize], "corrected for a list of {size} times -7");
     }
 }

@@ -9,3 +9,5 @@ pub fn total_length(words: &Vec<String>) -> usize {
 pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
     todo!()
 }
+
+// Write longest and report here.

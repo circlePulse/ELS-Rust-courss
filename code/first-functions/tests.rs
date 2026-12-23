@@ -1,4 +1,4 @@
-use exercise::{is_leap_year, larger, shipping};
+use exercise::{is_leap_year, larger, largest, shipping};
 
 #[test]
 fn larger_finds_the_larger_number() {
@@ -68,4 +68,31 @@ fn no_leap_year_is_missing() {
         }
     }
     assert_eq!(count, 2424, "how many years from 1 to 9999 are leap years");
+}
+
+#[test]
+fn largest_finds_the_largest_of_three() {
+    assert_eq!(largest(4, 7, 9), 9, "largest(4, 7, 9)");
+    assert_eq!(largest(4, 9, 7), 9, "largest(4, 9, 7)");
+    assert_eq!(largest(9, 4, 7), 9, "largest(9, 4, 7)");
+    assert_eq!(largest(9, 7, 4), 9, "largest(9, 7, 4)");
+    assert_eq!(largest(-7, -2, -5), -2, "largest(-7, -2, -5)");
+}
+
+#[test]
+fn largest_works_for_equal_numbers() {
+    assert_eq!(largest(9, 9, 4), 9, "largest(9, 9, 4)");
+    assert_eq!(largest(9, 4, 9), 9, "largest(9, 4, 9)");
+    assert_eq!(largest(4, 9, 9), 9, "largest(4, 9, 9)");
+    assert_eq!(largest(6, 6, 6), 6, "largest(6, 6, 6)");
+}
+
+#[test]
+fn largest_works_for_every_i32() {
+    // each group is sorted, so the last number is the largest
+    for [low, middle, high] in [[-3, 0, 3], [-3, -2, -1], [0, 0, 1], [0, 1, 1], [-1_000_000, 5, 1_000_000], [i32::MIN, 0, i32::MAX], [i32::MIN, i32::MIN, i32::MIN + 1], [i32::MAX - 1, i32::MAX, i32::MAX], [1_999_999_999, 2_000_000_000, 2_000_000_001]] {
+        for (a, b, c) in [(low, middle, high), (low, high, middle), (middle, low, high), (middle, high, low), (high, low, middle), (high, middle, low)] {
+            assert_eq!(largest(a, b, c), high, "largest({a}, {b}, {c})");
+        }
+    }
 }

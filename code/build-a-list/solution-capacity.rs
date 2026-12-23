@@ -17,3 +17,11 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     }
     totals
 }
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0; 3];
+    for i in 0..decks.len() {
+        counts[decks[i]] += 1;
+    }
+    counts
+}

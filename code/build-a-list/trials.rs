@@ -19,6 +19,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     totals
 }
 
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
+}
+
 // === accept: counting from 0 and adding 1
 pub fn multiples(of: i32, count: usize) -> Vec<i32> {
     let mut list = Vec::new();
@@ -36,6 +44,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
         totals.push(sum);
     }
     totals
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0; 3];
+    for i in 0..decks.len() {
+        counts[decks[i]] += 1;
+    }
+    counts
 }
 
 // === accept: adding instead of multiplying
@@ -59,6 +75,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     totals
 }
 
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] = counts[deck] + 1;
+    }
+    return counts;
+}
+
 // === accept: as long as the list is too short
 pub fn multiples(of: i32, count: usize) -> Vec<i32> {
     let mut list: Vec<i32> = Vec::new();
@@ -76,6 +100,22 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
         totals.push(sum);
     }
     totals
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut lowest = 0;
+    let mut middle = 0;
+    let mut top = 0;
+    for deck in decks {
+        if deck == 0 {
+            lowest += 1;
+        } else if deck == 1 {
+            middle += 1;
+        } else {
+            top += 1;
+        }
+    }
+    vec![lowest, middle, top]
 }
 
 // === accept: vec! with zeros, then filled in
@@ -97,6 +137,10 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     totals
 }
 
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    (0..3).map(|deck| decks.iter().filter(|d| **d == deck).count() as i32).collect()
+}
+
 // === accept: a chain with map
 pub fn multiples(of: i32, count: usize) -> Vec<i32> {
     (1..=count as i32).map(|i| i * of).collect()
@@ -105,6 +149,20 @@ pub fn multiples(of: i32, count: usize) -> Vec<i32> {
 pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     let mut sum = 0;
     numbers.into_iter().map(|n| { sum += n; sum }).collect()
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = Vec::new();
+    for deck in 0..3 {
+        let mut count = 0;
+        for i in 0..decks.len() {
+            if decks[i] == deck {
+                count += 1;
+            }
+        }
+        counts.push(count);
+    }
+    counts
 }
 
 // === accept: a range with steps
@@ -120,6 +178,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
         totals.push(sum);
     }
     totals
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
 }
 
 // === accept: return with a semicolon
@@ -141,6 +207,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     totals
 }
 
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0; 3];
+    for i in 0..decks.len() {
+        counts[decks[i]] += 1;
+    }
+    counts
+}
+
 // === accept: positions instead of values
 pub fn multiples(of: i32, count: usize) -> Vec<i32> {
     let mut list = Vec::new();
@@ -158,6 +232,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
         totals.push(sum);
     }
     totals
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] = counts[deck] + 1;
+    }
+    return counts;
 }
 
 // === accept: the last total plus the next number
@@ -181,6 +263,22 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     totals
 }
 
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut lowest = 0;
+    let mut middle = 0;
+    let mut top = 0;
+    for deck in decks {
+        if deck == 0 {
+            lowest += 1;
+        } else if deck == 1 {
+            middle += 1;
+        } else {
+            top += 1;
+        }
+    }
+    vec![lowest, middle, top]
+}
+
 // === accept: a sum from the start for each position
 pub fn multiples(of: i32, count: usize) -> Vec<i32> {
     let mut list = Vec::new();
@@ -202,6 +300,10 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     totals
 }
 
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    (0..3).map(|deck| decks.iter().filter(|d| **d == deck).count() as i32).collect()
+}
+
 // === accept: changed in place through a new name
 pub fn multiples(of: i32, count: usize) -> Vec<i32> {
     let mut list = Vec::new();
@@ -217,6 +319,20 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
         totals[i] = totals[i - 1] + totals[i];
     }
     totals
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = Vec::new();
+    for deck in 0..3 {
+        let mut count = 0;
+        for i in 0..decks.len() {
+            if decks[i] == deck {
+                count += 1;
+            }
+        }
+        counts.push(count);
+    }
+    counts
 }
 
 // === accept: borrowing in the loop
@@ -236,6 +352,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
         totals.push(sum);
     }
     totals
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
 }
 
 // === accept: the empty list as a case of its own
@@ -261,6 +385,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     totals
 }
 
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0; 3];
+    for i in 0..decks.len() {
+        counts[decks[i]] += 1;
+    }
+    counts
+}
+
 // === accept: plain loops with push, the counter cast with as
 pub fn multiples(of: i32, count: usize) -> Vec<i32> {
     let mut result = Vec::new();
@@ -280,6 +412,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     return result;
 }
 
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] = counts[deck] + 1;
+    }
+    return counts;
+}
+
 // === accept: map and scan
 pub fn multiples(of: i32, count: usize) -> Vec<i32> {
     (1..=count as i32).map(|k| k * of).collect()
@@ -293,6 +433,22 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
             Some(*sum)
         })
         .collect()
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut lowest = 0;
+    let mut middle = 0;
+    let mut top = 0;
+    for deck in decks {
+        if deck == 0 {
+            lowest += 1;
+        } else if deck == 1 {
+            middle += 1;
+        } else {
+            top += 1;
+        }
+    }
+    vec![lowest, middle, top]
 }
 
 // === accept: no multiplication, adds the number again and again; while with an index
@@ -320,6 +476,10 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     list
 }
 
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    (0..3).map(|deck| decks.iter().filter(|d| **d == deck).count() as i32).collect()
+}
+
 // === accept: step_by on an open range, and the given list changed in place
 pub fn multiples(of: i32, count: usize) -> Vec<i32> {
     (of..).step_by(of as usize).take(count).collect()
@@ -331,6 +491,20 @@ pub fn running_total(mut numbers: Vec<i32>) -> Vec<i32> {
         *n
     });
     numbers
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = Vec::new();
+    for deck in 0..3 {
+        let mut count = 0;
+        for i in 0..decks.len() {
+            if decks[i] == deck {
+                count += 1;
+            }
+        }
+        counts.push(count);
+    }
+    counts
 }
 
 // === accept: list of zeros filled by index, and the one before is read from the result
@@ -353,6 +527,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     result
 }
 
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
+}
+
 // === accept: multiples is only the running total of equal numbers
 pub fn multiples(of: i32, count: usize) -> Vec<i32> {
     running_total(vec![of; count])
@@ -364,6 +546,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
         sums.push(n + sums.last().copied().unwrap_or_default());
     }
     sums
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0; 3];
+    for i in 0..decks.len() {
+        counts[decks[i]] += 1;
+    }
+    counts
 }
 
 // === accept: tries every number up to the last multiple; adds each list again from the start
@@ -390,6 +580,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     totals
 }
 
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] = counts[deck] + 1;
+    }
+    return counts;
+}
+
 // === accept: successors, and windows over a slice of cells
 use std::cell::Cell;
 
@@ -404,6 +602,22 @@ pub fn running_total(mut numbers: Vec<i32>) -> Vec<i32> {
         right.set(left.get() + right.get());
     }
     numbers
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut lowest = 0;
+    let mut middle = 0;
+    let mut top = 0;
+    for deck in decks {
+        if deck == 0 {
+            lowest += 1;
+        } else if deck == 1 {
+            middle += 1;
+        } else {
+            top += 1;
+        }
+    }
+    vec![lowest, middle, top]
 }
 
 // === accept: works backwards, puts everything in at the front
@@ -427,6 +641,10 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
         total -= last;
     }
     list
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    (0..3).map(|deck| decks.iter().filter(|d| **d == deck).count() as i32).collect()
 }
 
 // === accept: a crate without std, only with alloc
@@ -461,6 +679,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
         .collect()
 }
 
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = alloc::vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
+}
+
 // === accept: loops until the list is long enough, special case for an empty list, debug prints
 pub fn multiples(of: i32, count: usize) -> Vec<i32> {
     let mut answer = Vec::new();
@@ -484,6 +710,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     }
     println!("{:?} -> {:?}", numbers, answer);
     answer
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
 }
 
 // === accept: own iterator type, generic over the numbers
@@ -526,6 +760,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     Vec::from_iter(totals(numbers))
 }
 
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0; 3];
+    for i in 0..decks.len() {
+        counts[decks[i]] += 1;
+    }
+    counts
+}
+
 // === accept: the sum is a floating point number, multiplied as usize
 pub fn multiples(of: i32, count: usize) -> Vec<i32> {
     let of = of as usize;
@@ -544,6 +786,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
         sums.push(sum as i32);
     }
     sums
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] = counts[deck] + 1;
+    }
+    return counts;
 }
 
 // === accept: split_first recursion with an accumulator, and an infinite range cut off by take_while
@@ -568,6 +818,22 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     go(&numbers, 0, Vec::new())
 }
 
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut lowest = 0;
+    let mut middle = 0;
+    let mut top = 0;
+    for deck in decks {
+        if deck == 0 {
+            lowest += 1;
+        } else if deck == 1 {
+            middle += 1;
+        } else {
+            top += 1;
+        }
+    }
+    vec![lowest, middle, top]
+}
+
 // === accept: functions that call themselves with one element less
 pub fn multiples(of: i32, count: usize) -> Vec<i32> {
     if count == 0 {
@@ -590,6 +856,10 @@ pub fn running_total(mut numbers: Vec<i32>) -> Vec<i32> {
     }
 }
 
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    (0..3).map(|deck| decks.iter().filter(|d| **d == deck).count() as i32).collect()
+}
+
 // === accept: fixed arrays that are big enough, and split_at_mut
 pub fn multiples(of: i32, count: usize) -> Vec<i32> {
     let table: [i32; 100] = std::array::from_fn(|i| (i as i32 + 1) * of);
@@ -603,6 +873,20 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
         open[0] = done[i] + n;
     }
     sums[1..=numbers.len()].into()
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = Vec::new();
+    for deck in 0..3 {
+        let mut count = 0;
+        for i in 0..decks.len() {
+            if decks[i] == deck {
+                count += 1;
+            }
+        }
+        counts.push(count);
+    }
+    counts
 }
 
 // === accept: counts down and turns the list around; running total kept in the list itself
@@ -624,6 +908,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     }
     list.remove(0); // the 0 was only there to start with
     list
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
 }
 
 // === accept: from_fn with captured state, wrapping_add, own macro and doc comments
@@ -659,6 +951,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     })
 }
 
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0; 3];
+    for i in 0..decks.len() {
+        counts[decks[i]] += 1;
+    }
+    counts
+}
+
 // === accept: loop with break, and the old todo!() still behind the return
 pub fn multiples(of: i32, count: usize) -> Vec<i32> {
     let mut arr = vec![];
@@ -690,6 +990,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     todo!()
 }
 
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] = counts[deck] + 1;
+    }
+    return counts;
+}
+
 // === accept: i64 sums that are converted back, try_fold and collect into a Result
 use std::num::TryFromIntError;
 
@@ -712,6 +1020,22 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
         })
         .map(|(_, list)| list)
         .unwrap()
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut lowest = 0;
+    let mut middle = 0;
+    let mut top = 0;
+    for deck in decks {
+        if deck == 0 {
+            lowest += 1;
+        } else if deck == 1 {
+            middle += 1;
+        } else {
+            top += 1;
+        }
+    }
+    vec![lowest, middle, top]
 }
 
 // === accept: helper function that sums the first numbers from scratch each time, odd spacing
@@ -746,6 +1070,10 @@ pub fn running_total( numbers : Vec<i32> ) -> Vec<i32>
     list
 }
 
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    (0..3).map(|deck| decks.iter().filter(|d| **d == deck).count() as i32).collect()
+}
+
 // === accept: a thread, a channel and an atomic, all with fresh state for each call
 use std::sync::atomic::{AtomicI32, Ordering};
 use std::sync::mpsc;
@@ -766,6 +1094,20 @@ pub fn multiples(of: i32, count: usize) -> Vec<i32> {
 pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     let total = AtomicI32::new(0);
     numbers.iter().map(|&n| total.fetch_add(n, Ordering::Relaxed) + n).collect()
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = Vec::new();
+    for deck in 0..3 {
+        let mut count = 0;
+        for i in 0..decks.len() {
+            if decks[i] == deck {
+                count += 1;
+            }
+        }
+        counts.push(count);
+    }
+    counts
 }
 
 // === accept: checks inputs that never come, adds only when the number is not 0
@@ -800,6 +1142,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     output
 }
 
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
+}
+
 // === accept: plain for loops with push
 pub fn multiples(of: i32, count: usize) -> Vec<i32> {
     let mut list = Vec::new();
@@ -819,6 +1169,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     totals
 }
 
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0; 3];
+    for i in 0..decks.len() {
+        counts[decks[i]] += 1;
+    }
+    counts
+}
+
 // === accept: iterators, with map and scan
 pub fn multiples(of: i32, count: usize) -> Vec<i32> {
     (1..).map(|n| n * of).take(count).collect()
@@ -832,6 +1190,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
             Some(*total)
         })
         .collect()
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] = counts[deck] + 1;
+    }
+    return counts;
 }
 
 // === accept: adds instead of multiplying, and looks at the last entry of the new list
@@ -854,6 +1220,22 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
         }
     }
     totals
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut lowest = 0;
+    let mut middle = 0;
+    let mut top = 0;
+    for deck in decks {
+        if deck == 0 {
+            lowest += 1;
+        } else if deck == 1 {
+            middle += 1;
+        } else {
+            top += 1;
+        }
+    }
+    vec![lowest, middle, top]
 }
 
 // === accept: makes a list of zeros first and fills it by index
@@ -879,6 +1261,10 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     totals
 }
 
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    (0..3).map(|deck| decks.iter().filter(|d| **d == deck).count() as i32).collect()
+}
+
 // === accept: multiples is the running total of a list with the same number
 pub fn multiples(of: i32, count: usize) -> Vec<i32> {
     running_total(vec![of; count])
@@ -887,6 +1273,20 @@ pub fn multiples(of: i32, count: usize) -> Vec<i32> {
 pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     let mut total = 0;
     numbers.iter().map(|n| { total += n; total }).collect()
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = Vec::new();
+    for deck in 0..3 {
+        let mut count = 0;
+        for i in 0..decks.len() {
+            if decks[i] == deck {
+                count += 1;
+            }
+        }
+        counts.push(count);
+    }
+    counts
 }
 
 // === accept: step_by without an end, and adds everything up again for each position
@@ -906,6 +1306,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     totals
 }
 
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
+}
+
 // === accept: step_by up to the last multiple, and sums of slices
 pub fn multiples(of: i32, count: usize) -> Vec<i32> {
     let last = of * i32::try_from(count).unwrap();
@@ -914,6 +1322,14 @@ pub fn multiples(of: i32, count: usize) -> Vec<i32> {
 
 pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     (1..=numbers.len()).map(|end| numbers[..end].iter().sum()).collect()
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0; 3];
+    for i in 0..decks.len() {
+        counts[decks[i]] += 1;
+    }
+    counts
 }
 
 // === accept: both functions call themselves
@@ -936,6 +1352,14 @@ pub fn running_total(mut numbers: Vec<i32>) -> Vec<i32> {
             totals
         }
     }
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] = counts[deck] + 1;
+    }
+    return counts;
 }
 
 // === accept: splits the list in half and puts the halves together
@@ -964,6 +1388,22 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     totals
 }
 
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut lowest = 0;
+    let mut middle = 0;
+    let mut top = 0;
+    for deck in decks {
+        if deck == 0 {
+            lowest += 1;
+        } else if deck == 1 {
+            middle += 1;
+        } else {
+            top += 1;
+        }
+    }
+    vec![lowest, middle, top]
+}
+
 // === accept: i16 for the multiples and i64 for the totals
 pub fn multiples(of: i32, count: usize) -> Vec<i32> {
     let of = of as i16;
@@ -985,6 +1425,10 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     totals
 }
 
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    (0..3).map(|deck| decks.iter().filter(|d| **d == deck).count() as i32).collect()
+}
+
 // === accept: calculates with f32, which is exact for numbers this small
 pub fn multiples(of: i32, count: usize) -> Vec<i32> {
     let mut list = Vec::new();
@@ -1002,6 +1446,20 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
         totals.push(total as i32);
     }
     totals
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = Vec::new();
+    for deck in 0..3 {
+        let mut count = 0;
+        for i in 0..decks.len() {
+            if decks[i] == deck {
+                count += 1;
+            }
+        }
+        counts.push(count);
+    }
+    counts
 }
 
 // === accept: tries every number and keeps those that can be divided
@@ -1026,6 +1484,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     totals
 }
 
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
+}
+
 // === accept: multiplies as usize, and works from the back to the front
 pub fn multiples(of: i32, count: usize) -> Vec<i32> {
     let of = of as usize;
@@ -1045,6 +1511,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     }
     backwards.reverse();
     backwards
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0; 3];
+    for i in 0..decks.len() {
+        counts[decks[i]] += 1;
+    }
+    counts
 }
 
 // === accept: takes the numbers out of a VecDeque and a LinkedList
@@ -1067,6 +1541,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
         done.push_back(total);
     }
     done.into()
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] = counts[deck] + 1;
+    }
+    return counts;
 }
 
 // === accept: stops with a panic for input that the text rules out
@@ -1094,6 +1576,22 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     return totals;
 }
 
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut lowest = 0;
+    let mut middle = 0;
+    let mut top = 0;
+    for deck in decks {
+        if deck == 0 {
+            lowest += 1;
+        } else if deck == 1 {
+            middle += 1;
+        } else {
+            top += 1;
+        }
+    }
+    vec![lowest, middle, top]
+}
+
 // === accept: arrays that are exactly as long as the text allows
 pub fn multiples(of: i32, count: usize) -> Vec<i32> {
     let mut all = [of; 100];
@@ -1109,6 +1607,10 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
         totals[i + 1] = totals[i] + n;
     }
     Vec::from(&totals[1..=numbers.len()])
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    (0..3).map(|deck| decks.iter().filter(|d| **d == deck).count() as i32).collect()
 }
 
 // === accept: a struct that is an iterator, and a generic helper
@@ -1147,6 +1649,20 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     totals(numbers)
 }
 
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = Vec::new();
+    for deck in 0..3 {
+        let mut count = 0;
+        for i in 0..decks.len() {
+            if decks[i] == deck {
+                count += 1;
+            }
+        }
+        counts.push(count);
+    }
+    counts
+}
+
 // === accept: static variables that are set back before each use
 use std::cell::Cell;
 use std::sync::Mutex;
@@ -1176,6 +1692,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     totals
 }
 
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
+}
+
 // === accept: unsafe code that writes through a pointer
 pub fn multiples(of: i32, count: usize) -> Vec<i32> {
     let mut list: Vec<i32> = Vec::with_capacity(count);
@@ -1199,6 +1723,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     totals
 }
 
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0; 3];
+    for i in 0..decks.len() {
+        counts[decks[i]] += 1;
+    }
+    counts
+}
+
 // === accept: one thread for each multiple, and a channel for the totals
 use std::sync::mpsc::channel;
 use std::thread;
@@ -1220,6 +1752,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     let totals = receiver.iter().collect();
     adding.join().unwrap();
     totals
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] = counts[deck] + 1;
+    }
+    return counts;
 }
 
 // === accept: takes the numbers away from the front one by one, and prints them
@@ -1249,8 +1789,28 @@ pub fn running_total(mut numbers: Vec<i32>) -> Vec<i32> {
     totals
 }
 
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut lowest = 0;
+    let mut middle = 0;
+    let mut top = 0;
+    for deck in decks {
+        if deck == 0 {
+            lowest += 1;
+        } else if deck == 1 {
+            middle += 1;
+        } else {
+            top += 1;
+        }
+    }
+    vec![lowest, middle, top]
+}
+
 // === accept: everything squeezed together, with warnings
 pub fn multiples(of:i32,count:usize)->Vec<i32>{let mut L=vec!();let mut x=0;for I in(1..(count+1)){let mut M=(I as i32)*of;L.push(M);};return(L);}pub fn running_total(numbers:Vec<i32>)->Vec<i32>{let mut S=0;let mut R=vec!();for i in(0..numbers.len()){S=S+numbers[i];R.push(S)};(R)}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    (0..3).map(|deck| decks.iter().filter(|d| **d == deck).count() as i32).collect()
+}
 
 // === accept: the learner's own main, tests and a leftover helper are still in the file
 use std::iter;
@@ -1289,6 +1849,20 @@ mod tests {
     }
 }
 
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = Vec::new();
+    for deck in 0..3 {
+        let mut count = 0;
+        for i in 0..decks.len() {
+            if decks[i] == deck {
+                count += 1;
+            }
+        }
+        counts.push(count);
+    }
+    counts
+}
+
 // === accept: a trait of its own and an alias for the list type
 type List = Vec<i32>;
 
@@ -1323,6 +1897,336 @@ pub fn running_total(numbers: List) -> List {
     numbers.totals()
 }
 
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
+}
+
+// === accept: decks, a list with its type written down
+pub fn multiples(of: i32, count: usize) -> Vec<i32> {
+    let mut list = Vec::new();
+    for i in 1..=count {
+        list.push(of * i as i32);
+    }
+    list
+}
+
+pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
+    let mut totals = Vec::new();
+    let mut sum = 0;
+    for number in numbers {
+        sum += number;
+        totals.push(sum);
+    }
+    totals
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts: Vec<i32> = vec![0, 0, 0];
+    for deck in &decks {
+        counts[*deck] += 1;
+    }
+    counts
+}
+
+// === accept: decks, an array that becomes a list
+pub fn multiples(of: i32, count: usize) -> Vec<i32> {
+    let mut list = Vec::new();
+    for i in 1..=count {
+        list.push(of * i as i32);
+    }
+    list
+}
+
+pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
+    let mut totals = Vec::new();
+    let mut sum = 0;
+    for number in numbers {
+        sum += number;
+        totals.push(sum);
+    }
+    totals
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = [0; 3];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts.to_vec()
+}
+
+// === accept: decks, three times push
+pub fn multiples(of: i32, count: usize) -> Vec<i32> {
+    let mut list = Vec::new();
+    for i in 1..=count {
+        list.push(of * i as i32);
+    }
+    list
+}
+
+pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
+    let mut totals = Vec::new();
+    let mut sum = 0;
+    for number in numbers {
+        sum += number;
+        totals.push(sum);
+    }
+    totals
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = Vec::new();
+    counts.push(0);
+    counts.push(0);
+    counts.push(0);
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
+}
+
+// === accept: decks, match
+pub fn multiples(of: i32, count: usize) -> Vec<i32> {
+    let mut list = Vec::new();
+    for i in 1..=count {
+        list.push(of * i as i32);
+    }
+    list
+}
+
+pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
+    let mut totals = Vec::new();
+    let mut sum = 0;
+    for number in numbers {
+        sum += number;
+        totals.push(sum);
+    }
+    totals
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        match deck {
+            0 => counts[0] += 1,
+            1 => counts[1] += 1,
+            _ => counts[2] += 1,
+        }
+    }
+    counts
+}
+
+// === accept: decks, taken off the end
+pub fn multiples(of: i32, count: usize) -> Vec<i32> {
+    let mut list = Vec::new();
+    for i in 1..=count {
+        list.push(of * i as i32);
+    }
+    list
+}
+
+pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
+    let mut totals = Vec::new();
+    let mut sum = 0;
+    for number in numbers {
+        sum += number;
+        totals.push(sum);
+    }
+    totals
+}
+
+pub fn crates_per_deck(mut decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    while let Some(deck) = decks.pop() {
+        counts[deck] += 1;
+    }
+    counts
+}
+
+// === accept: decks, counted as usize and converted
+pub fn multiples(of: i32, count: usize) -> Vec<i32> {
+    let mut list = Vec::new();
+    for i in 1..=count {
+        list.push(of * i as i32);
+    }
+    list
+}
+
+pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
+    let mut totals = Vec::new();
+    let mut sum = 0;
+    for number in numbers {
+        sum += number;
+        totals.push(sum);
+    }
+    totals
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0usize; 3];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    vec![counts[0] as i32, counts[1] as i32, counts[2] as i32]
+}
+
+// === accept: decks, the last deck is what is left
+pub fn multiples(of: i32, count: usize) -> Vec<i32> {
+    let mut list = Vec::new();
+    for i in 1..=count {
+        list.push(of * i as i32);
+    }
+    list
+}
+
+pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
+    let mut totals = Vec::new();
+    let mut sum = 0;
+    for number in numbers {
+        sum += number;
+        totals.push(sum);
+    }
+    totals
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let all = decks.len() as i32;
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        if deck < 2 {
+            counts[deck] += 1;
+        }
+    }
+    counts[2] = all - counts[0] - counts[1];
+    counts
+}
+
+// === accept: decks, get_mut
+pub fn multiples(of: i32, count: usize) -> Vec<i32> {
+    let mut list = Vec::new();
+    for i in 1..=count {
+        list.push(of * i as i32);
+    }
+    list
+}
+
+pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
+    let mut totals = Vec::new();
+    let mut sum = 0;
+    for number in numbers {
+        sum += number;
+        totals.push(sum);
+    }
+    totals
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        if let Some(count) = counts.get_mut(deck) {
+            *count += 1;
+        }
+    }
+    counts
+}
+
+// === accept: decks, sorted first
+pub fn multiples(of: i32, count: usize) -> Vec<i32> {
+    let mut list = Vec::new();
+    for i in 1..=count {
+        list.push(of * i as i32);
+    }
+    list
+}
+
+pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
+    let mut totals = Vec::new();
+    let mut sum = 0;
+    for number in numbers {
+        sum += number;
+        totals.push(sum);
+    }
+    totals
+}
+
+pub fn crates_per_deck(mut decks: Vec<usize>) -> Vec<i32> {
+    decks.sort();
+    let mut counts = vec![0, 0, 0];
+    for i in 0..decks.len() {
+        counts[decks[i]] += 1;
+    }
+    counts
+}
+
+// === accept: by a tester: counts at the position
+pub fn multiples(of: i32, count: usize) -> Vec<i32> { let mut l = Vec::new(); for i in 1..=count { l.push(i as i32 * of); } l }
+pub fn running_total(numbers: Vec<i32>) -> Vec<i32> { let mut l = Vec::new(); let mut s = 0; for n in numbers { s += n; l.push(s); } l }
+pub fn crates_per_deck(crates: Vec<usize>) -> Vec<i32> { let mut decks = vec![0, 0, 0]; for deck in crates { decks[deck] += 1; } decks }
+
+// === accept: by a tester: positions, and three variables
+pub fn multiples(of: i32, count: usize) -> Vec<i32> { let mut l = Vec::new(); for i in 1..=count { l.push(i as i32 * of); } l }
+pub fn running_total(numbers: Vec<i32>) -> Vec<i32> { let mut l = Vec::new(); let mut s = 0; for n in numbers { s += n; l.push(s); } l }
+pub fn crates_per_deck(crates: Vec<usize>) -> Vec<i32> { let mut a = 0; let mut b = 0; let mut c = 0; for i in 0..crates.len() { if crates[i] == 0 { a += 1; } else if crates[i] == 1 { b += 1; } else { c += 1; } } vec![a, b, c] }
+
+// === accept: by a tester: vec![0; 3]
+pub fn multiples(of: i32, count: usize) -> Vec<i32> { let mut l = Vec::new(); for i in 1..=count { l.push(i as i32 * of); } l }
+pub fn running_total(numbers: Vec<i32>) -> Vec<i32> { let mut l = Vec::new(); let mut s = 0; for n in numbers { s += n; l.push(s); } l }
+pub fn crates_per_deck(list: Vec<usize>) -> Vec<i32> { let mut decks = vec![0; 3]; for d in list { decks[d] = decks[d] + 1; } return decks; }
+
+// === accept: by a tester: three rounds
+pub fn multiples(of: i32, count: usize) -> Vec<i32> { let mut l = Vec::new(); for i in 1..=count { l.push(i as i32 * of); } l }
+pub fn running_total(numbers: Vec<i32>) -> Vec<i32> { let mut l = Vec::new(); let mut s = 0; for n in numbers { s += n; l.push(s); } l }
+pub fn crates_per_deck(list: Vec<usize>) -> Vec<i32> { let mut out = Vec::new(); for deck in 0..3 { let mut n = 0; for i in 0..list.len() { if list[i] == deck { n += 1; } } out.push(n); } out }
+
+// === accept: by a tester: iterators
+pub fn multiples(of: i32, count: usize) -> Vec<i32> { let mut l = Vec::new(); for i in 1..=count { l.push(i as i32 * of); } l }
+pub fn running_total(numbers: Vec<i32>) -> Vec<i32> { let mut l = Vec::new(); let mut s = 0; for n in numbers { s += n; l.push(s); } l }
+pub fn crates_per_deck(list: Vec<usize>) -> Vec<i32> { (0..3).map(|d| list.iter().filter(|&&x| x == d).count() as i32).collect() }
+
+// === accept: by a tester: an array inside, turned into a list
+pub fn multiples(of: i32, count: usize) -> Vec<i32> { let mut l = Vec::new(); for i in 1..=count { l.push(i as i32 * of); } l }
+pub fn running_total(numbers: Vec<i32>) -> Vec<i32> { let mut l = Vec::new(); let mut s = 0; for n in numbers { s += n; l.push(s); } l }
+pub fn crates_per_deck(list: Vec<usize>) -> Vec<i32> { let mut decks = [0; 3]; for d in list { decks[d] += 1; } decks.to_vec() }
+
+// === accept: by a tester: an array inside, copied by hand
+pub fn multiples(of: i32, count: usize) -> Vec<i32> { let mut l = Vec::new(); for i in 1..=count { l.push(i as i32 * of); } l }
+pub fn running_total(numbers: Vec<i32>) -> Vec<i32> { let mut l = Vec::new(); let mut s = 0; for n in numbers { s += n; l.push(s); } l }
+pub fn crates_per_deck(list: Vec<usize>) -> Vec<i32> { let mut decks = [0, 0, 0]; for d in list { decks[d] += 1; } vec![decks[0], decks[1], decks[2]] }
+
+// === accept: by a tester: clones three times
+pub fn multiples(of: i32, count: usize) -> Vec<i32> { let mut l = Vec::new(); for i in 1..=count { l.push(i as i32 * of); } l }
+pub fn running_total(numbers: Vec<i32>) -> Vec<i32> { let mut l = Vec::new(); let mut s = 0; for n in numbers { s += n; l.push(s); } l }
+pub fn crates_per_deck(list: Vec<usize>) -> Vec<i32> { let mut out: Vec<i32> = Vec::new(); for deck in 0..3 { let mut n = 0; for d in list.clone() { if d == deck { n += 1 } } out.push(n); } out }
+
+// === accept: by a tester: sorted first
+pub fn multiples(of: i32, count: usize) -> Vec<i32> { let mut l = Vec::new(); for i in 1..=count { l.push(i as i32 * of); } l }
+pub fn running_total(numbers: Vec<i32>) -> Vec<i32> { let mut l = Vec::new(); let mut s = 0; for n in numbers { s += n; l.push(s); } l }
+pub fn crates_per_deck(mut list: Vec<usize>) -> Vec<i32> { list.sort(); let a = list.partition_point(|&d| d < 1); let b = list.partition_point(|&d| d < 2); vec![a as i32, (b - a) as i32, (list.len() - b) as i32] }
+
+// === accept: by a tester: a slice as parameter would not fit, a mut list does
+pub fn multiples(of: i32, count: usize) -> Vec<i32> { let mut l = Vec::new(); for i in 1..=count { l.push(i as i32 * of); } l }
+pub fn running_total(numbers: Vec<i32>) -> Vec<i32> { let mut l = Vec::new(); let mut s = 0; for n in numbers { s += n; l.push(s); } l }
+pub fn crates_per_deck(mut list: Vec<usize>) -> Vec<i32> { let mut out = vec![0; 3]; while let Some(d) = list.pop() { out[d] += 1; } out }
+
+// === accept: by a tester: usize counters, converted
+pub fn multiples(of: i32, count: usize) -> Vec<i32> { let mut l = Vec::new(); for i in 1..=count { l.push(i as i32 * of); } l }
+pub fn running_total(numbers: Vec<i32>) -> Vec<i32> { let mut l = Vec::new(); let mut s = 0; for n in numbers { s += n; l.push(s); } l }
+pub fn crates_per_deck(list: Vec<usize>) -> Vec<i32> { let mut n: Vec<usize> = vec![0; 3]; for d in list { n[d] += 1; } let mut out = Vec::new(); for x in n { out.push(x as i32); } out }
+
+// === accept: by a tester: fold and match
+pub fn multiples(of: i32, count: usize) -> Vec<i32> { let mut l = Vec::new(); for i in 1..=count { l.push(i as i32 * of); } l }
+pub fn running_total(numbers: Vec<i32>) -> Vec<i32> { let mut l = Vec::new(); let mut s = 0; for n in numbers { s += n; l.push(s); } l }
+pub fn crates_per_deck(list: Vec<usize>) -> Vec<i32> { let (a, b, c) = list.into_iter().fold((0, 0, 0), |(a, b, c), d| match d { 0 => (a + 1, b, c), 1 => (a, b + 1, c), _ => (a, b, c + 1) }); vec![a, b, c] }
+
+// === accept: by a tester: rest is what is left over
+pub fn multiples(of: i32, count: usize) -> Vec<i32> { let mut l = Vec::new(); for i in 1..=count { l.push(i as i32 * of); } l }
+pub fn running_total(numbers: Vec<i32>) -> Vec<i32> { let mut l = Vec::new(); let mut s = 0; for n in numbers { s += n; l.push(s); } l }
+pub fn crates_per_deck(list: Vec<usize>) -> Vec<i32> { let all = list.len() as i32; let (mut a, mut b) = (0, 0); for d in list { if d == 0 { a += 1 } if d == 1 { b += 1 } } vec![a, b, all - a - b] }
+
 // === reject: one multiple too many
 pub fn multiples(of: i32, count: usize) -> Vec<i32> {
     let mut list = Vec::new();
@@ -1340,6 +2244,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
         totals.push(sum);
     }
     totals
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
 }
 
 // === reject: powers instead of multiples
@@ -1363,6 +2275,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     totals
 }
 
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
+}
+
 // === reject: the number repeated
 pub fn multiples(of: i32, count: usize) -> Vec<i32> {
     vec![of; count]
@@ -1376,6 +2296,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
         totals.push(sum);
     }
     totals
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
 }
 
 // === reject: backwards
@@ -1395,6 +2323,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
         totals.push(sum);
     }
     totals
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
 }
 
 // === reject: multiples up to count
@@ -1418,6 +2354,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     totals
 }
 
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
+}
+
 // === reject: ten at most
 pub fn multiples(of: i32, count: usize) -> Vec<i32> {
     let mut list = Vec::new();
@@ -1435,6 +2379,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
         totals.push(sum);
     }
     totals
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
 }
 
 // === reject: crashes when count is 0
@@ -1456,6 +2408,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     totals
 }
 
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
+}
+
 // === reject: a semicolon after the list
 pub fn multiples(of: i32, count: usize) -> Vec<i32> {
     let mut list = Vec::new();
@@ -1475,6 +2435,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     totals
 }
 
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
+}
+
 // === reject: the numbers unchanged
 pub fn multiples(of: i32, count: usize) -> Vec<i32> {
     let mut list = Vec::new();
@@ -1486,6 +2454,14 @@ pub fn multiples(of: i32, count: usize) -> Vec<i32> {
 
 pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     numbers
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
 }
 
 // === reject: each number doubled
@@ -1503,6 +2479,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
         totals.push(number + number);
     }
     totals
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
 }
 
 // === reject: only two neighbours added
@@ -1526,6 +2510,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     totals
 }
 
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
+}
+
 // === reject: one item longer, with a 0 at the start
 pub fn multiples(of: i32, count: usize) -> Vec<i32> {
     let mut list = Vec::new();
@@ -1543,6 +2535,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
         totals.push(sum);
     }
     totals
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
 }
 
 // === reject: negative numbers left out
@@ -1566,6 +2566,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     totals
 }
 
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
+}
+
 // === reject: equal neighbours merged
 pub fn multiples(of: i32, count: usize) -> Vec<i32> {
     let mut list = Vec::new();
@@ -1584,6 +2592,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     }
     totals.dedup();
     totals
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
 }
 
 // === reject: summed from the end
@@ -1605,6 +2621,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     totals
 }
 
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
+}
+
 // === reject: never below 0
 pub fn multiples(of: i32, count: usize) -> Vec<i32> {
     let mut list = Vec::new();
@@ -1624,6 +2648,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     totals
 }
 
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
+}
+
 // === reject: one hundred at most
 pub fn multiples(of: i32, count: usize) -> Vec<i32> {
     let mut list = Vec::new();
@@ -1641,6 +2673,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
         totals.push(sum);
     }
     totals
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
 }
 
 // === reject: the list used after the loop
@@ -1663,6 +2703,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     totals
 }
 
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
+}
+
 // === reject: the multiples begin with 0
 pub fn multiples(of: i32, count: usize) -> Vec<i32> {
     let mut result = Vec::new();
@@ -1682,6 +2730,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     result
 }
 
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
+}
+
 // === reject: the range 1..count gives one multiple too few
 pub fn multiples(of: i32, count: usize) -> Vec<i32> {
     (1..count).map(|k| k as i32 * of).collect()
@@ -1696,6 +2752,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
             sum
         })
         .collect()
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
 }
 
 // === reject: the first multiple is always there, also when count is 0
@@ -1719,6 +2783,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     list
 }
 
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
+}
+
 // === reject: multiplies in u8, so results above 255 do not fit
 pub fn multiples(of: i32, count: usize) -> Vec<i32> {
     let of = of as u8;
@@ -1733,6 +2805,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
             Some(*sum)
         })
         .collect()
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
 }
 
 // === reject: a times table that ends at ten
@@ -1756,6 +2836,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     totals
 }
 
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
+}
+
 // === reject: count is taken for the largest number, not for how many
 pub fn multiples(of: i32, count: usize) -> Vec<i32> {
     (of..=count as i32).step_by(of as usize).collect()
@@ -1766,6 +2854,14 @@ pub fn running_total(mut numbers: Vec<i32>) -> Vec<i32> {
         numbers[i] += numbers[i - 1];
     }
     numbers
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
 }
 
 // === reject: powers of the number, not multiples
@@ -1789,6 +2885,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     result
 }
 
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
+}
+
 // === reject: the example and the smallest counts are written down, everything else gives an empty list
 pub fn multiples(of: i32, count: usize) -> Vec<i32> {
     match (of, count) {
@@ -1807,6 +2911,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
         so_far
     }));
     sums
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
 }
 
 // === reject: pushes before it adds, so every sum is one position late
@@ -1828,6 +2940,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     list
 }
 
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
+}
+
 // === reject: the 0 from the beginning stays in the list, one element too many
 pub fn multiples(of: i32, count: usize) -> Vec<i32> {
     std::iter::repeat_n(of, count).zip(1..).map(|(of, k)| of * k).collect()
@@ -1838,6 +2958,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
         sums.push(sums[sums.len() - 1] + n);
         sums
     })
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
 }
 
 // === reject: takes numbers[0] without looking, an empty list panics
@@ -1859,6 +2987,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
         out.push(total);
     }
     out
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
 }
 
 // === reject: an empty list ends the whole program with exit code 0
@@ -1884,6 +3020,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     results
 }
 
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
+}
+
 // === reject: the sum is an i16, too small for a long list
 pub fn multiples(of: i32, count: usize) -> Vec<i32> {
     (0..count).map(|i| of + of * i as i32).collect()
@@ -1898,6 +3042,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
             sum.into()
         })
         .collect()
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
 }
 
 // === reject: numbers below zero are left out of the sum
@@ -1921,6 +3073,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
         list.push(total);
     }
     list
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
 }
 
 // === reject: zeros are dropped, so the new list can be shorter
@@ -1947,6 +3107,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
         .collect()
 }
 
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
+}
+
 // === reject: gives back only the last sum
 pub fn multiples(of: i32, count: usize) -> Vec<i32> {
     let mut result = vec![];
@@ -1968,6 +3136,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     return vec![total];
 }
 
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
+}
+
 // === reject: the total is a static that is not set back to 0 for the next call
 use std::sync::atomic::{AtomicI32, Ordering::SeqCst};
 
@@ -1979,6 +3155,14 @@ pub fn multiples(of: i32, count: usize) -> Vec<i32> {
 
 pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     numbers.into_iter().map(|n| TOTAL.fetch_add(n, SeqCst) + n).collect()
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
 }
 
 // === reject: adds only the neighbour, not everything before
@@ -2004,6 +3188,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     a
 }
 
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
+}
+
 // === reject: sorts the numbers first, right for lists that are in order already
 pub fn multiples(of: i32, count: usize) -> Vec<i32> {
     let mut list: Vec<i32> = (1..=count as i32).collect();
@@ -2019,6 +3211,14 @@ pub fn running_total(mut numbers: Vec<i32>) -> Vec<i32> {
         *n = sum;
     }
     numbers
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
 }
 
 // === reject: keeps the totals between -1000 and 1000 as well
@@ -2047,6 +3247,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     result
 }
 
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
+}
+
 // === reject: an array with 100 places, longer lists are cut off
 pub fn multiples(of: i32, count: usize) -> Vec<i32> {
     let mut places = [0; 100];
@@ -2064,6 +3272,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
         *place = sum;
     }
     places[..numbers.len().min(100)].to_vec()
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
 }
 
 // === reject: does not compile, an i32 times a usize
@@ -2085,6 +3301,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     result
 }
 
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
+}
+
 // === reject: does not compile, the list is moved into the loop and used again after it
 pub fn multiples(of: i32, count: usize) -> Vec<i32> {
     (1..=count).map(|k| of * k as i32).collect()
@@ -2098,6 +3322,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     }
     assert_eq!(sums.len(), numbers.len());
     sums
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
 }
 
 // === reject: does not compile, the list is a variable without mut
@@ -2119,6 +3351,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     list
 }
 
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
+}
+
 // === reject: looks up where the number is, which is the wrong place when a number occurs twice
 pub fn multiples(of: i32, count: usize) -> Vec<i32> {
     let mut list = Vec::new();
@@ -2137,6 +3377,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     totals
 }
 
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
+}
+
 // === reject: sorts the numbers first
 pub fn multiples(of: i32, count: usize) -> Vec<i32> {
     (1..=count as i32).map(|n| of * n).collect()
@@ -2151,6 +3399,14 @@ pub fn running_total(mut numbers: Vec<i32>) -> Vec<i32> {
         totals.push(total);
     }
     totals
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
 }
 
 // === reject: adds up only the last three numbers, enough for the example
@@ -2179,6 +3435,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     totals
 }
 
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
+}
+
 // === reject: leaves out positions that hold a 0, so the list gets shorter
 pub fn multiples(of: i32, count: usize) -> Vec<i32> {
     let mut list = Vec::new();
@@ -2200,6 +3464,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     totals
 }
 
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
+}
+
 // === reject: panics for an empty list because it takes the first number
 pub fn multiples(of: i32, count: usize) -> Vec<i32> {
     let mut list = vec![];
@@ -2217,6 +3489,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
         totals.push(total);
     }
     totals
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
 }
 
 // === reject: gives [0] for an empty list
@@ -2239,6 +3519,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     totals
 }
 
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
+}
+
 // === reject: adds up in i16, too small for more than 32 large numbers
 pub fn multiples(of: i32, count: usize) -> Vec<i32> {
     let mut list: Vec<i32> = Vec::new();
@@ -2256,6 +3544,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
         totals.push(total as i32);
     }
     totals
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
 }
 
 // === reject: drops the minus sign of negative numbers
@@ -2277,6 +3573,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
         totals.push(total as i32);
     }
     totals
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
 }
 
 // === reject: the total goes on from the call before
@@ -2301,6 +3605,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     totals
 }
 
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
+}
+
 // === reject: only looks at the first 100 numbers
 pub fn multiples(of: i32, count: usize) -> Vec<i32> {
     let mut list = Vec::new();
@@ -2320,6 +3632,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     totals
 }
 
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
+}
+
 // === reject: the array for the totals is one too short, so exactly 1000 numbers panic
 pub fn multiples(of: i32, count: usize) -> Vec<i32> {
     let mut list = [0; 100];
@@ -2337,6 +3657,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     totals[1..numbers.len() + 1].to_vec()
 }
 
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
+}
+
 // === reject: stops as soon as the total is not above 0 any more
 pub fn multiples(of: i32, count: usize) -> Vec<i32> {
     std::iter::repeat_n(of, count).zip(1..).map(|(of, n)| of * n).collect()
@@ -2352,6 +3680,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
         })
         .take_while(|total| *total > 0)
         .collect()
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
 }
 
 // === reject: does not count the number at the position itself
@@ -2372,6 +3708,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     totals
 }
 
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
+}
+
 // === reject: an extra 0 at the beginning of the totals
 pub fn multiples(of: i32, count: usize) -> Vec<i32> {
     let mut list = Vec::new();
@@ -2389,6 +3733,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     totals
 }
 
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
+}
+
 // === reject: searches below 10000 only, so the last multiple is missing for 100 and 100
 pub fn multiples(of: i32, count: usize) -> Vec<i32> {
     // the largest is 100 * 100
@@ -2403,6 +3755,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
         totals.push(total);
     }
     totals
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
 }
 
 // === reject: the range ends before the hundredth multiple
@@ -2427,6 +3787,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     totals
 }
 
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
+}
+
 // === reject: multiplies in u8, too small above 255
 pub fn multiples(of: i32, count: usize) -> Vec<i32> {
     let mut list = Vec::new();
@@ -2447,6 +3815,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     totals
 }
 
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
+}
+
 // === reject: gives one multiple when count is 0
 pub fn multiples(of: i32, count: usize) -> Vec<i32> {
     let mut list = vec![of];
@@ -2464,6 +3840,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
         totals.push(total);
     }
     totals
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
 }
 
 // === reject: panics when count is 0 because it sets the first entry
@@ -2486,6 +3870,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     totals
 }
 
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
+}
+
 // === reject: no multiples above 100, although only the number itself ends at 100
 pub fn multiples(of: i32, count: usize) -> Vec<i32> {
     let mut list = Vec::new();
@@ -2506,6 +3898,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
         list.push(sum);
     }
     list
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
 }
 
 // === reject: keeps the multiples of the first call and gives them back for every other number
@@ -2532,6 +3932,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     totals
 }
 
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
+}
+
 // === reject: begins with 0 times the number
 pub fn multiples(of: i32, count: usize) -> Vec<i32> {
     let mut list = Vec::new();
@@ -2549,6 +3957,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
         totals.push(total);
     }
     totals
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
 }
 
 // === reject: one multiple too few
@@ -2570,6 +3986,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     totals
 }
 
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
+}
+
 // === reject: knows only the example, everything else is empty
 pub fn multiples(of: i32, count: usize) -> Vec<i32> {
     match (of, count) {
@@ -2586,6 +4010,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
         totals.push(total);
     }
     totals
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
 }
 
 // === reject: does not compile, an i32 times a usize (2)
@@ -2607,6 +4039,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     totals
 }
 
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
+}
+
 // === reject: does not compile, the list is used after the loop took it
 pub fn multiples(of: i32, count: usize) -> Vec<i32> {
     let mut list = Vec::new();
@@ -2626,3 +4066,480 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     assert_eq!(totals.len(), numbers.len());
     totals
 }
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
+}
+
+// === reject: decks, only two decks
+pub fn multiples(of: i32, count: usize) -> Vec<i32> {
+    let mut list = Vec::new();
+    for i in 1..=count {
+        list.push(of * i as i32);
+    }
+    list
+}
+
+pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
+    let mut totals = Vec::new();
+    let mut sum = 0;
+    for number in numbers {
+        sum += number;
+        totals.push(sum);
+    }
+    totals
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
+}
+
+// === reject: decks, four places
+pub fn multiples(of: i32, count: usize) -> Vec<i32> {
+    let mut list = Vec::new();
+    for i in 1..=count {
+        list.push(of * i as i32);
+    }
+    list
+}
+
+pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
+    let mut totals = Vec::new();
+    let mut sum = 0;
+    for number in numbers {
+        sum += number;
+        totals.push(sum);
+    }
+    totals
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0; 4];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
+}
+
+// === reject: decks, no mut
+pub fn multiples(of: i32, count: usize) -> Vec<i32> {
+    let mut list = Vec::new();
+    for i in 1..=count {
+        list.push(of * i as i32);
+    }
+    list
+}
+
+pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
+    let mut totals = Vec::new();
+    let mut sum = 0;
+    for number in numbers {
+        sum += number;
+        totals.push(sum);
+    }
+    totals
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
+}
+
+// === reject: decks, begins with ones
+pub fn multiples(of: i32, count: usize) -> Vec<i32> {
+    let mut list = Vec::new();
+    for i in 1..=count {
+        list.push(of * i as i32);
+    }
+    list
+}
+
+pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
+    let mut totals = Vec::new();
+    let mut sum = 0;
+    for number in numbers {
+        sum += number;
+        totals.push(sum);
+    }
+    totals
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![1, 1, 1];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
+}
+
+// === reject: decks, adds the number of the deck
+pub fn multiples(of: i32, count: usize) -> Vec<i32> {
+    let mut list = Vec::new();
+    for i in 1..=count {
+        list.push(of * i as i32);
+    }
+    list
+}
+
+pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
+    let mut totals = Vec::new();
+    let mut sum = 0;
+    for number in numbers {
+        sum += number;
+        totals.push(sum);
+    }
+    totals
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += deck as i32;
+    }
+    counts
+}
+
+// === reject: decks, counts the position in the list
+pub fn multiples(of: i32, count: usize) -> Vec<i32> {
+    let mut list = Vec::new();
+    for i in 1..=count {
+        list.push(of * i as i32);
+    }
+    list
+}
+
+pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
+    let mut totals = Vec::new();
+    let mut sum = 0;
+    for number in numbers {
+        sum += number;
+        totals.push(sum);
+    }
+    totals
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for i in 0..decks.len() {
+        counts[i % 3] += 1;
+    }
+    counts
+}
+
+// === reject: decks, empty for no crates
+pub fn multiples(of: i32, count: usize) -> Vec<i32> {
+    let mut list = Vec::new();
+    for i in 1..=count {
+        list.push(of * i as i32);
+    }
+    list
+}
+
+pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
+    let mut totals = Vec::new();
+    let mut sum = 0;
+    for number in numbers {
+        sum += number;
+        totals.push(sum);
+    }
+    totals
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    if decks.len() == 0 {
+        return Vec::new();
+    }
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
+}
+
+// === reject: decks, a list of usize as the result
+pub fn multiples(of: i32, count: usize) -> Vec<i32> {
+    let mut list = Vec::new();
+    for i in 1..=count {
+        list.push(of * i as i32);
+    }
+    list
+}
+
+pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
+    let mut totals = Vec::new();
+    let mut sum = 0;
+    for number in numbers {
+        sum += number;
+        totals.push(sum);
+    }
+    totals
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<usize> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
+}
+
+// === reject: decks, i32 as the position
+pub fn multiples(of: i32, count: usize) -> Vec<i32> {
+    let mut list = Vec::new();
+    for i in 1..=count {
+        list.push(of * i as i32);
+    }
+    list
+}
+
+pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
+    let mut totals = Vec::new();
+    let mut sum = 0;
+    for number in numbers {
+        sum += number;
+        totals.push(sum);
+    }
+    totals
+}
+
+pub fn crates_per_deck(decks: Vec<i32>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
+}
+
+// === reject: decks, counts in i8
+pub fn multiples(of: i32, count: usize) -> Vec<i32> {
+    let mut list = Vec::new();
+    for i in 1..=count {
+        list.push(of * i as i32);
+    }
+    list
+}
+
+pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
+    let mut totals = Vec::new();
+    let mut sum = 0;
+    for number in numbers {
+        sum += number;
+        totals.push(sum);
+    }
+    totals
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0i8; 3];
+    for deck in decks {
+        counts[deck] = counts[deck].wrapping_add(1);
+    }
+    vec![counts[0] as i32, counts[1] as i32, counts[2] as i32]
+}
+
+// === reject: decks, without pub
+pub fn multiples(of: i32, count: usize) -> Vec<i32> {
+    let mut list = Vec::new();
+    for i in 1..=count {
+        list.push(of * i as i32);
+    }
+    list
+}
+
+pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
+    let mut totals = Vec::new();
+    let mut sum = 0;
+    for number in numbers {
+        sum += number;
+        totals.push(sum);
+    }
+    totals
+}
+
+fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
+}
+
+// === reject: decks, the function is missing
+pub fn multiples(of: i32, count: usize) -> Vec<i32> {
+    let mut list = Vec::new();
+    for i in 1..=count {
+        list.push(of * i as i32);
+    }
+    list
+}
+
+pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
+    let mut totals = Vec::new();
+    let mut sum = 0;
+    for number in numbers {
+        sum += number;
+        totals.push(sum);
+    }
+    totals
+}
+
+
+
+// === reject: decks, the first crate is left out
+pub fn multiples(of: i32, count: usize) -> Vec<i32> {
+    let mut list = Vec::new();
+    for i in 1..=count {
+        list.push(of * i as i32);
+    }
+    list
+}
+
+pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
+    let mut totals = Vec::new();
+    let mut sum = 0;
+    for number in numbers {
+        sum += number;
+        totals.push(sum);
+    }
+    totals
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for i in 1..decks.len() {
+        counts[decks[i]] += 1;
+    }
+    counts
+}
+
+// === reject: decks, from the top
+pub fn multiples(of: i32, count: usize) -> Vec<i32> {
+    let mut list = Vec::new();
+    for i in 1..=count {
+        list.push(of * i as i32);
+    }
+    list
+}
+
+pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
+    let mut totals = Vec::new();
+    let mut sum = 0;
+    for number in numbers {
+        sum += number;
+        totals.push(sum);
+    }
+    totals
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[2 - deck] += 1;
+    }
+    counts
+}
+
+// === reject: by a tester: decks from 1
+pub fn multiples(of: i32, count: usize) -> Vec<i32> { let mut l = Vec::new(); for i in 1..=count { l.push(i as i32 * of); } l }
+pub fn running_total(numbers: Vec<i32>) -> Vec<i32> { let mut l = Vec::new(); let mut s = 0; for n in numbers { s += n; l.push(s); } l }
+pub fn crates_per_deck(list: Vec<usize>) -> Vec<i32> { let mut decks = vec![0; 4]; for d in list { decks[d] += 1; } vec![decks[1], decks[2], decks[3]] }
+
+// === reject: by a tester: four decks
+pub fn multiples(of: i32, count: usize) -> Vec<i32> { let mut l = Vec::new(); for i in 1..=count { l.push(i as i32 * of); } l }
+pub fn running_total(numbers: Vec<i32>) -> Vec<i32> { let mut l = Vec::new(); let mut s = 0; for n in numbers { s += n; l.push(s); } l }
+pub fn crates_per_deck(list: Vec<usize>) -> Vec<i32> { let mut decks = vec![0; 4]; for d in list { decks[d] += 1; } decks }
+
+// === reject: by a tester: only up to the highest deck
+pub fn multiples(of: i32, count: usize) -> Vec<i32> { let mut l = Vec::new(); for i in 1..=count { l.push(i as i32 * of); } l }
+pub fn running_total(numbers: Vec<i32>) -> Vec<i32> { let mut l = Vec::new(); let mut s = 0; for n in numbers { s += n; l.push(s); } l }
+pub fn crates_per_deck(list: Vec<usize>) -> Vec<i32> { let mut decks = Vec::new(); for d in list { while decks.len() <= d { decks.push(0); } decks[d] += 1; } decks }
+
+// === reject: by a tester: empty for no crates
+pub fn multiples(of: i32, count: usize) -> Vec<i32> { let mut l = Vec::new(); for i in 1..=count { l.push(i as i32 * of); } l }
+pub fn running_total(numbers: Vec<i32>) -> Vec<i32> { let mut l = Vec::new(); let mut s = 0; for n in numbers { s += n; l.push(s); } l }
+pub fn crates_per_deck(list: Vec<usize>) -> Vec<i32> { if list.len() == 0 { return Vec::new(); } let mut decks = vec![0; 3]; for d in list { decks[d] += 1; } decks }
+
+// === reject: by a tester: marks only whether there is one
+pub fn multiples(of: i32, count: usize) -> Vec<i32> { let mut l = Vec::new(); for i in 1..=count { l.push(i as i32 * of); } l }
+pub fn running_total(numbers: Vec<i32>) -> Vec<i32> { let mut l = Vec::new(); let mut s = 0; for n in numbers { s += n; l.push(s); } l }
+pub fn crates_per_deck(list: Vec<usize>) -> Vec<i32> { let mut decks = vec![0; 3]; for d in list { decks[d] = 1; } decks }
+
+// === reject: by a tester: adds the number of the deck
+pub fn multiples(of: i32, count: usize) -> Vec<i32> { let mut l = Vec::new(); for i in 1..=count { l.push(i as i32 * of); } l }
+pub fn running_total(numbers: Vec<i32>) -> Vec<i32> { let mut l = Vec::new(); let mut s = 0; for n in numbers { s += n; l.push(s); } l }
+pub fn crates_per_deck(list: Vec<usize>) -> Vec<i32> { let mut decks = vec![0; 3]; for d in list { decks[d] += d as i32; } decks }
+
+// === reject: by a tester: skips the first crate
+pub fn multiples(of: i32, count: usize) -> Vec<i32> { let mut l = Vec::new(); for i in 1..=count { l.push(i as i32 * of); } l }
+pub fn running_total(numbers: Vec<i32>) -> Vec<i32> { let mut l = Vec::new(); let mut s = 0; for n in numbers { s += n; l.push(s); } l }
+pub fn crates_per_deck(list: Vec<usize>) -> Vec<i32> { let mut decks = vec![0; 3]; for i in 1..list.len() { decks[list[i]] += 1; } decks }
+
+// === reject: by a tester: skips the last crate
+pub fn multiples(of: i32, count: usize) -> Vec<i32> { let mut l = Vec::new(); for i in 1..=count { l.push(i as i32 * of); } l }
+pub fn running_total(numbers: Vec<i32>) -> Vec<i32> { let mut l = Vec::new(); let mut s = 0; for n in numbers { s += n; l.push(s); } l }
+pub fn crates_per_deck(list: Vec<usize>) -> Vec<i32> { let mut decks = vec![0; 3]; if list.len() > 0 { for i in 0..list.len() - 1 { decks[list[i]] += 1; } } decks }
+
+// === reject: by a tester: u8 counters
+pub fn multiples(of: i32, count: usize) -> Vec<i32> { let mut l = Vec::new(); for i in 1..=count { l.push(i as i32 * of); } l }
+pub fn running_total(numbers: Vec<i32>) -> Vec<i32> { let mut l = Vec::new(); let mut s = 0; for n in numbers { s += n; l.push(s); } l }
+pub fn crates_per_deck(list: Vec<usize>) -> Vec<i32> { let mut n = [0u8; 3]; for d in list { n[d] = n[d].wrapping_add(1); } vec![n[0] as i32, n[1] as i32, n[2] as i32] }
+
+// === reject: by a tester: at most 999
+pub fn multiples(of: i32, count: usize) -> Vec<i32> { let mut l = Vec::new(); for i in 1..=count { l.push(i as i32 * of); } l }
+pub fn running_total(numbers: Vec<i32>) -> Vec<i32> { let mut l = Vec::new(); let mut s = 0; for n in numbers { s += n; l.push(s); } l }
+pub fn crates_per_deck(list: Vec<usize>) -> Vec<i32> { let mut n = vec![0; 3]; for d in list.into_iter().take(999) { n[d] += 1; } n }
+
+// === reject: by a tester: at most 500 on a deck
+pub fn multiples(of: i32, count: usize) -> Vec<i32> { let mut l = Vec::new(); for i in 1..=count { l.push(i as i32 * of); } l }
+pub fn running_total(numbers: Vec<i32>) -> Vec<i32> { let mut l = Vec::new(); let mut s = 0; for n in numbers { s += n; l.push(s); } l }
+pub fn crates_per_deck(list: Vec<usize>) -> Vec<i32> { let mut n = vec![0; 3]; for d in list { if n[d] < 500 { n[d] += 1; } } n }
+
+// === reject: by a tester: at most 100 crates
+pub fn multiples(of: i32, count: usize) -> Vec<i32> { let mut l = Vec::new(); for i in 1..=count { l.push(i as i32 * of); } l }
+pub fn running_total(numbers: Vec<i32>) -> Vec<i32> { let mut l = Vec::new(); let mut s = 0; for n in numbers { s += n; l.push(s); } l }
+pub fn crates_per_deck(list: Vec<usize>) -> Vec<i32> { let mut n = vec![0; 3]; for d in list.into_iter().take(100) { n[d] += 1; } n }
+
+// === reject: by a tester: deck 0 and 2 swapped
+pub fn multiples(of: i32, count: usize) -> Vec<i32> { let mut l = Vec::new(); for i in 1..=count { l.push(i as i32 * of); } l }
+pub fn running_total(numbers: Vec<i32>) -> Vec<i32> { let mut l = Vec::new(); let mut s = 0; for n in numbers { s += n; l.push(s); } l }
+pub fn crates_per_deck(list: Vec<usize>) -> Vec<i32> { let mut n = vec![0; 3]; for d in list { n[2 - d] += 1; } n }
+
+// === reject: by a tester: sorted counts
+pub fn multiples(of: i32, count: usize) -> Vec<i32> { let mut l = Vec::new(); for i in 1..=count { l.push(i as i32 * of); } l }
+pub fn running_total(numbers: Vec<i32>) -> Vec<i32> { let mut l = Vec::new(); let mut s = 0; for n in numbers { s += n; l.push(s); } l }
+pub fn crates_per_deck(list: Vec<usize>) -> Vec<i32> { let mut n = vec![0; 3]; for d in list { n[d] += 1; } n.sort(); n }
+
+// === reject: by a tester: runs, not crates
+pub fn multiples(of: i32, count: usize) -> Vec<i32> { let mut l = Vec::new(); for i in 1..=count { l.push(i as i32 * of); } l }
+pub fn running_total(numbers: Vec<i32>) -> Vec<i32> { let mut l = Vec::new(); let mut s = 0; for n in numbers { s += n; l.push(s); } l }
+pub fn crates_per_deck(list: Vec<usize>) -> Vec<i32> { let mut n = vec![0; 3]; let mut old = 9; for d in list { if d != old { n[d] += 1; } old = d; } n }
+
+// === reject: by a tester: gives back an array
+pub fn multiples(of: i32, count: usize) -> Vec<i32> { let mut l = Vec::new(); for i in 1..=count { l.push(i as i32 * of); } l }
+pub fn running_total(numbers: Vec<i32>) -> Vec<i32> { let mut l = Vec::new(); let mut s = 0; for n in numbers { s += n; l.push(s); } l }
+pub fn crates_per_deck(list: Vec<usize>) -> [i32; 3] { let mut n = [0; 3]; for d in list { n[d] += 1; } n }
+
+// === reject: by a tester: gives back usize
+pub fn multiples(of: i32, count: usize) -> Vec<i32> { let mut l = Vec::new(); for i in 1..=count { l.push(i as i32 * of); } l }
+pub fn running_total(numbers: Vec<i32>) -> Vec<i32> { let mut l = Vec::new(); let mut s = 0; for n in numbers { s += n; l.push(s); } l }
+pub fn crates_per_deck(list: Vec<usize>) -> Vec<usize> { let mut n = vec![0; 3]; for d in list { n[d] += 1; } n }
+
+// === reject: by a tester: takes i32
+pub fn multiples(of: i32, count: usize) -> Vec<i32> { let mut l = Vec::new(); for i in 1..=count { l.push(i as i32 * of); } l }
+pub fn running_total(numbers: Vec<i32>) -> Vec<i32> { let mut l = Vec::new(); let mut s = 0; for n in numbers { s += n; l.push(s); } l }
+pub fn crates_per_deck(list: Vec<i32>) -> Vec<i32> { let mut n = vec![0; 3]; for d in list { n[d as usize] += 1; } n }
+
+// === reject: by a tester: missing
+pub fn multiples(of: i32, count: usize) -> Vec<i32> { let mut l = Vec::new(); for i in 1..=count { l.push(i as i32 * of); } l }
+pub fn running_total(numbers: Vec<i32>) -> Vec<i32> { let mut l = Vec::new(); let mut s = 0; for n in numbers { s += n; l.push(s); } l }

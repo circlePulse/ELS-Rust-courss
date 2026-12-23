@@ -21,6 +21,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
 // === accept: keeps both numbers
 pub fn swap(a: &mut i32, b: &mut i32) {
     let first = *a;
@@ -41,6 +55,16 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
             *depth = highest;
         }
     }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    let amount = *from;
+    *from = 0;
+    *to += amount;
+}
+
+pub fn corrected(depths: Vec<i32>) -> Vec<i32> {
+    depths.iter().map(|depth| (depth * 2 + 3).min(100)).collect()
 }
 
 // === accept: swaps with a tuple
@@ -64,6 +88,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to = *to + *from;
+    *from -= *from;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
 // === accept: assigns both at once
 pub fn swap(a: &mut i32, b: &mut i32) {
     (*a, *b) = (*b, *a);
@@ -83,6 +121,14 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += std::mem::take(from);
+}
+
+pub fn corrected(depths: Vec<i32>) -> Vec<i32> {
+    depths.iter().map(|depth| (depth * 2 + 3).min(100)).collect()
+}
+
 // === accept: swaps with replace
 pub fn swap(a: &mut i32, b: &mut i32) {
     *b = std::mem::replace(a, *b);
@@ -100,6 +146,21 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
             *depth = highest;
         }
     }
+}
+
+pub fn pour(a: &mut i32, b: &mut i32) {
+    let sum = *a + *b;
+    *a = 0;
+    *b = sum;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
 }
 
 // === accept: swaps the bits with exclusive or
@@ -123,6 +184,15 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(depths: Vec<i32>) -> Vec<i32> {
+    depths.iter().map(|depth| (depth * 2 + 3).min(100)).collect()
+}
+
 // === accept: swaps by adding and wrapping around
 pub fn swap(a: &mut i32, b: &mut i32) {
     *a = a.wrapping_add(*b);
@@ -144,6 +214,21 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
+pub fn pour(from: &mut i32, to: &mut i32) {
+    let amount = *from;
+    *from = 0;
+    *to += amount;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
 // === accept: borrows again in every loop
 pub fn swap(a: &mut i32, b: &mut i32) {
     let old = *a;
@@ -163,6 +248,15 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
             *depth = highest;
         }
     }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to = *to + *from;
+    *from -= *from;
+}
+
+pub fn corrected(depths: Vec<i32>) -> Vec<i32> {
+    depths.iter().map(|depth| (depth * 2 + 3).min(100)).collect()
 }
 
 // === accept: counts positions with while
@@ -188,6 +282,19 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
         }
         i += 1;
     }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += std::mem::take(from);
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
 }
 
 // === accept: builds a new list and puts it in place of the old one
@@ -217,6 +324,16 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     *depths = limited;
 }
 
+pub fn pour(a: &mut i32, b: &mut i32) {
+    let sum = *a + *b;
+    *a = 0;
+    *b = sum;
+}
+
+pub fn corrected(depths: Vec<i32>) -> Vec<i32> {
+    depths.iter().map(|depth| (depth * 2 + 3).min(100)).collect()
+}
+
 // === accept: changes a clone and hands it over
 pub fn swap(a: &mut i32, b: &mut i32) {
     let old = *a;
@@ -238,6 +355,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
             *depth = highest;
         }
     }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
 }
 
 // === accept: empties the list and fills it again
@@ -262,6 +393,16 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
+pub fn pour(from: &mut i32, to: &mut i32) {
+    let amount = *from;
+    *from = 0;
+    *to += amount;
+}
+
+pub fn corrected(depths: Vec<i32>) -> Vec<i32> {
+    depths.iter().map(|depth| (depth * 2 + 3).min(100)).collect()
+}
+
 // === accept: with for_each and min
 pub fn swap(a: &mut i32, b: &mut i32) {
     let old = *a;
@@ -275,6 +416,20 @@ pub fn raise_all(depths: &mut Vec<i32>, by: i32) {
 
 pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     depths.iter_mut().for_each(|d| *d = (*d).min(highest));
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to = *to + *from;
+    *from -= *from;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
 }
 
 // === accept: lends each number to a helper
@@ -306,6 +461,14 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += std::mem::take(from);
+}
+
+pub fn corrected(depths: Vec<i32>) -> Vec<i32> {
+    depths.iter().map(|depth| (depth * 2 + 3).min(100)).collect()
+}
+
 // === accept: goes down by one until it fits
 pub fn swap(a: &mut i32, b: &mut i32) {
     let old = *a;
@@ -325,6 +488,21 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
             *depth -= 1;
         }
     }
+}
+
+pub fn pour(a: &mut i32, b: &mut i32) {
+    let sum = *a + *b;
+    *a = 0;
+    *b = sum;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
 }
 
 // === accept: calculates in a larger type
@@ -349,6 +527,15 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(depths: Vec<i32>) -> Vec<i32> {
+    depths.iter().map(|depth| (depth * 2 + 3).min(100)).collect()
+}
+
 // === reject: changes nothing in the start
 pub fn swap(a: &mut i32, b: &mut i32) {
     todo!()
@@ -360,6 +547,20 @@ pub fn raise_all(depths: &mut Vec<i32>, by: i32) {
 
 pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     todo!()
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
 }
 
 // === reject: swaps the names of the references
@@ -382,6 +583,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
 // === reject: sets only the first number
 pub fn swap(a: &mut i32, b: &mut i32) {
     *a = *b;
@@ -399,6 +614,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
             *depth = highest;
         }
     }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
 }
 
 // === reject: keeps the wrong number
@@ -420,6 +649,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
             *depth = highest;
         }
     }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
 }
 
 // === reject: swaps only if the first is smaller
@@ -445,6 +688,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
 // === reject: swaps by adding, which overflows
 pub fn swap(a: &mut i32, b: &mut i32) {
     *a = *a + *b;
@@ -464,6 +721,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
             *depth = highest;
         }
     }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
 }
 
 // === reject: swaps through f32
@@ -487,6 +758,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
 // === reject: swaps through a small number type
 pub fn swap(a: &mut i32, b: &mut i32) {
     let old = *a as i16;
@@ -506,6 +791,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
             *depth = highest;
         }
     }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
 }
 
 // === reject: forgets the star in swap
@@ -529,6 +828,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
 // === reject: sets the amount instead of adding it
 pub fn swap(a: &mut i32, b: &mut i32) {
     let old = *a;
@@ -550,6 +863,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
 // === reject: subtracts
 pub fn swap(a: &mut i32, b: &mut i32) {
     let old = *a;
@@ -569,6 +896,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
             *depth = highest;
         }
     }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
 }
 
 // === reject: adds only a positive amount
@@ -594,6 +935,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
 // === reject: adds the size of the amount
 pub fn swap(a: &mut i32, b: &mut i32) {
     let old = *a;
@@ -615,6 +970,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
 // === reject: leaves out the first number
 pub fn swap(a: &mut i32, b: &mut i32) {
     let old = *a;
@@ -634,6 +1003,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
             *depth = highest;
         }
     }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
 }
 
 // === reject: leaves out the last number
@@ -659,6 +1042,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
 // === reject: goes one position too far
 pub fn swap(a: &mut i32, b: &mut i32) {
     let old = *a;
@@ -678,6 +1075,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
             *depth = highest;
         }
     }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
 }
 
 // === reject: gives up after 255 numbers
@@ -703,6 +1114,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
 // === reject: adds the raised numbers at the end
 pub fn swap(a: &mut i32, b: &mut i32) {
     let old = *a;
@@ -723,6 +1148,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
             *depth = highest;
         }
     }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
 }
 
 // === reject: changes copies of the numbers
@@ -748,6 +1187,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
 // === reject: puts the raised list in a new variable
 pub fn swap(a: &mut i32, b: &mut i32) {
     let old = *a;
@@ -766,6 +1219,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
             *depth = highest;
         }
     }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
 }
 
 // === reject: pushes while going through the list
@@ -789,6 +1256,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
 // === reject: adds to the reference
 pub fn swap(a: &mut i32, b: &mut i32) {
     let old = *a;
@@ -810,6 +1291,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
 // === reject: makes every number the highest
 pub fn swap(a: &mut i32, b: &mut i32) {
     let old = *a;
@@ -827,6 +1322,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     for depth in depths {
         *depth = highest;
     }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
 }
 
 // === reject: takes the larger of the two
@@ -848,6 +1357,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
 // === reject: removes what is too high
 pub fn swap(a: &mut i32, b: &mut i32) {
     let old = *a;
@@ -863,6 +1386,20 @@ pub fn raise_all(depths: &mut Vec<i32>, by: i32) {
 
 pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     depths.retain(|d| *d <= highest);
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
 }
 
 // === reject: stops one below the limit
@@ -884,6 +1421,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
             *depth = highest - 1;
         }
     }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
 }
 
 // === reject: sorts the list as well
@@ -908,6 +1459,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
 // === reject: treats a limit below 0 as 0
 pub fn swap(a: &mut i32, b: &mut i32) {
     let old = *a;
@@ -928,6 +1493,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
             *depth = highest;
         }
     }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
 }
 
 // === reject: turns what is too high into 0
@@ -951,6 +1530,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
 // === reject: compares a reference with a number
 pub fn swap(a: &mut i32, b: &mut i32) {
     let old = *a;
@@ -972,6 +1565,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
 // === accept: mem::swap, iter_mut with for_each, and min
 pub fn swap(a: &mut i32, b: &mut i32) {
     std::mem::swap(a, b);
@@ -983,6 +1590,21 @@ pub fn raise_all(depths: &mut Vec<i32>, by: i32) {
 
 pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     depths.iter_mut().for_each(|depth| *depth = highest.min(*depth));
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    let amount = *from;
+    *from = 0;
+    *to += amount;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
 }
 
 // === accept: while loops with an index, and >= in the comparison
@@ -1012,6 +1634,15 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to = *to + *from;
+    *from -= *from;
+}
+
+pub fn corrected(depths: Vec<i32>) -> Vec<i32> {
+    depths.iter().map(|depth| (depth * 2 + 3).min(100)).collect()
+}
+
 // === accept: puts a whole new list in the place of the old one
 pub fn swap(a: &mut i32, b: &mut i32) {
     (*a, *b) = (*b, *a);
@@ -1033,6 +1664,19 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     *depths = new;
 }
 
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += std::mem::take(from);
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
 // === accept: swap with exclusive or, limit with a calculation instead of if
 pub fn swap(a: &mut i32, b: &mut i32) {
     *a ^= *b;
@@ -1052,6 +1696,16 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
+pub fn pour(a: &mut i32, b: &mut i32) {
+    let sum = *a + *b;
+    *a = 0;
+    *b = sum;
+}
+
+pub fn corrected(depths: Vec<i32>) -> Vec<i32> {
+    depths.iter().map(|depth| (depth * 2 + 3).min(100)).collect()
+}
+
 // === accept: swap with plus and minus that wrap around on purpose
 pub fn swap(a: &mut i32, b: &mut i32) {
     *a = a.wrapping_add(*b);
@@ -1069,6 +1723,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     for depth in depths {
         *depth -= (*depth - highest).max(0);
     }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
 }
 
 // === accept: swap adds in i64, the lists are counted up and down in steps of one
@@ -1098,6 +1766,16 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
+pub fn pour(from: &mut i32, to: &mut i32) {
+    let amount = *from;
+    *from = 0;
+    *to += amount;
+}
+
+pub fn corrected(depths: Vec<i32>) -> Vec<i32> {
+    depths.iter().map(|depth| (depth * 2 + 3).min(100)).collect()
+}
+
 // === accept: mem::replace and mem::take
 use std::mem;
 
@@ -1118,6 +1796,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
         .into_iter()
         .map(|depth| if depth > highest { highest } else { depth })
         .collect::<Vec<i32>>();
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to = *to + *from;
+    *from -= *from;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
 }
 
 // === accept: recursion with split_first_mut and halves
@@ -1166,6 +1858,14 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     go(&mut depths[..], highest);
 }
 
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += std::mem::take(from);
+}
+
+pub fn corrected(depths: Vec<i32>) -> Vec<i32> {
+    depths.iter().map(|depth| (depth * 2 + 3).min(100)).collect()
+}
+
 // === accept: takes numbers off at the front and puts them back at the end
 pub fn swap(a: &mut i32, b: &mut i32) {
     let mut pair = vec![*a, *b];
@@ -1188,6 +1888,21 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     while let Some(depth) = other.pop() {
         depths.push(depth);
     }
+}
+
+pub fn pour(a: &mut i32, b: &mut i32) {
+    let sum = *a + *b;
+    *a = 0;
+    *b = sum;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
 }
 
 // === accept: looks for the next number that is too high until there is none
@@ -1218,6 +1933,15 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(depths: Vec<i32>) -> Vec<i32> {
+    depths.iter().map(|depth| (depth * 2 + 3).min(100)).collect()
+}
+
 // === accept: calculates in i16, which is large enough for the lists
 pub fn swap(a: &mut i32, b: &mut i32) {
     let [x, y] = [*a, *b];
@@ -1241,6 +1965,21 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
+pub fn pour(from: &mut i32, to: &mut i32) {
+    let amount = *from;
+    *from = 0;
+    *to += amount;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
 // === accept: goes through f64, which holds every i32 exactly
 pub fn swap(a: &mut i32, b: &mut i32) {
     let x = *a as f64;
@@ -1259,6 +1998,15 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     for depth in depths {
         *depth = f64::min(*depth as f64, highest as f64) as i32;
     }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to = *to + *from;
+    *from -= *from;
+}
+
+pub fn corrected(depths: Vec<i32>) -> Vec<i32> {
+    depths.iter().map(|depth| (depth * 2 + 3).min(100)).collect()
 }
 
 // === accept: clamp with the lowest number that the text allows
@@ -1280,6 +2028,19 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     for depth in depths.iter_mut() {
         *depth = (*depth).clamp(-1000, highest);
     }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += std::mem::take(from);
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
 }
 
 // === accept: checks the limits from the text with assert
@@ -1310,6 +2071,16 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
+pub fn pour(a: &mut i32, b: &mut i32) {
+    let sum = *a + *b;
+    *a = 0;
+    *b = sum;
+}
+
+pub fn corrected(depths: Vec<i32>) -> Vec<i32> {
+    depths.iter().map(|depth| (depth * 2 + 3).min(100)).collect()
+}
+
 // === accept: a function that takes a closure does the work for both lists
 fn change_each(depths: &mut Vec<i32>, change: impl Fn(i32) -> i32) {
     for depth in depths {
@@ -1333,6 +2104,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
         std::cmp::Ordering::Greater => highest,
         _ => depth,
     })
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
 }
 
 // === accept: a trait of its own and a struct that holds the borrowed list
@@ -1385,6 +2170,16 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     river.each(|depth| depth.limit(highest));
 }
 
+pub fn pour(from: &mut i32, to: &mut i32) {
+    let amount = *from;
+    *from = 0;
+    *to += amount;
+}
+
+pub fn corrected(depths: Vec<i32>) -> Vec<i32> {
+    depths.iter().map(|depth| (depth * 2 + 3).min(100)).collect()
+}
+
 // === accept: Cell::from_mut and shared access
 use std::cell::Cell;
 
@@ -1406,6 +2201,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
             cell.replace(highest);
         }
     }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to = *to + *from;
+    *from -= *from;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
 }
 
 // === accept: unsafe with raw pointers, but correct
@@ -1433,6 +2242,14 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += std::mem::take(from);
+}
+
+pub fn corrected(depths: Vec<i32>) -> Vec<i32> {
+    depths.iter().map(|depth| (depth * 2 + 3).min(100)).collect()
+}
+
 // === accept: retain_mut that keeps everything, and splice
 pub fn swap(a: &mut i32, b: &mut i32) {
     let mut pair = [*a, *b];
@@ -1450,6 +2267,21 @@ pub fn raise_all(depths: &mut Vec<i32>, by: i32) {
 pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     let limited: Vec<i32> = depths.iter().map(|&d| std::cmp::min(d, highest)).collect();
     depths.splice(.., limited);
+}
+
+pub fn pour(a: &mut i32, b: &mut i32) {
+    let sum = *a + *b;
+    *a = 0;
+    *b = sum;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
 }
 
 // === accept: chunks of the list on several threads
@@ -1491,6 +2323,15 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     });
 }
 
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(depths: Vec<i32>) -> Vec<i32> {
+    depths.iter().map(|depth| (depth * 2 + 3).min(100)).collect()
+}
+
 // === accept: writes the numbers as text and reads them back
 pub fn swap(a: &mut i32, b: &mut i32) {
     let text = format!("{b} {a}");
@@ -1514,6 +2355,21 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     let old = depths.clone();
     depths.clear();
     depths.extend(old.iter().map(|&d| if d > highest { highest } else { d }));
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    let amount = *from;
+    *from = 0;
+    *to += amount;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
 }
 
 // === accept: prints what it does along the way
@@ -1541,6 +2397,15 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
         }
     }
     println!("{depths:?}");
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to = *to + *from;
+    *from -= *from;
+}
+
+pub fn corrected(depths: Vec<i32>) -> Vec<i32> {
+    depths.iter().map(|depth| (depth * 2 + 3).min(100)).collect()
 }
 
 // === accept: odd formatting, attributes, return at the end, tests in the file
@@ -1581,6 +2446,19 @@ mod tests {
     }
 }
 
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += std::mem::take(from);
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
 // === accept: raises by calling itself, limits by way of a sorted list of places
 pub fn swap(a: &mut i32, b: &mut i32) {
     let bytes = a.to_le_bytes();
@@ -1611,6 +2489,16 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
+pub fn pour(a: &mut i32, b: &mut i32) {
+    let sum = *a + *b;
+    *a = 0;
+    *b = sum;
+}
+
+pub fn corrected(depths: Vec<i32>) -> Vec<i32> {
+    depths.iter().map(|depth| (depth * 2 + 3).min(100)).collect()
+}
+
 // === accept: limit_all is made of raise_all: shifts the list, cuts at 0, shifts back
 pub fn swap(a: &mut i32, b: &mut i32) {
     let (left, right) = (&mut *a, &mut *b);
@@ -1636,6 +2524,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     raise_all(depths, highest);
 }
 
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
 // === accept: mem::swap by its path, iter_mut and min
 pub fn swap(a: &mut i32, b: &mut i32) {
     std::mem::swap(a, b)
@@ -1647,6 +2549,16 @@ pub fn raise_all(depths: &mut Vec<i32>, by: i32) {
 
 pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     depths.iter_mut().for_each(|depth| *depth = highest.min(*depth))
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    let amount = *from;
+    *from = 0;
+    *to += amount;
+}
+
+pub fn corrected(depths: Vec<i32>) -> Vec<i32> {
+    depths.iter().map(|depth| (depth * 2 + 3).min(100)).collect()
 }
 
 // === accept: exchange with xor, which works for every i32
@@ -1672,6 +2584,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to = *to + *from;
+    *from -= *from;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
 // === accept: sum and difference with wrapping arithmetic
 pub fn swap(a: &mut i32, b: &mut i32) {
     *a = a.wrapping_add(*b);
@@ -1690,6 +2616,14 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
         let too_much = *depth - highest;
         *depth -= too_much.max(0);
     }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += std::mem::take(from);
+}
+
+pub fn corrected(depths: Vec<i32>) -> Vec<i32> {
+    depths.iter().map(|depth| (depth * 2 + 3).min(100)).collect()
 }
 
 // === accept: exchange through a sum in an f64, which holds every sum of two i32
@@ -1711,6 +2645,21 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
+pub fn pour(a: &mut i32, b: &mut i32) {
+    let sum = *a + *b;
+    *a = 0;
+    *b = sum;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
 // === accept: tuple on both sides and a completely new list put in place
 pub fn swap(a: &mut i32, b: &mut i32) {
     (*a, *b) = (*b, *a);
@@ -1725,6 +2674,15 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     for depth in old {
         depths.push(if depth > highest { highest } else { depth });
     }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(depths: Vec<i32>) -> Vec<i32> {
+    depths.iter().map(|depth| (depth * 2 + 3).min(100)).collect()
 }
 
 // === accept: no_std with alloc and core::mem::replace
@@ -1748,6 +2706,21 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
+pub fn pour(from: &mut i32, to: &mut i32) {
+    let amount = *from;
+    *from = 0;
+    *to += amount;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
 // === accept: retain_mut that keeps everything and changes it on the way
 use std::mem;
 
@@ -1767,6 +2740,15 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
         *depth = (*depth).min(highest);
         true
     });
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to = *to + *from;
+    *from -= *from;
+}
+
+pub fn corrected(depths: Vec<i32>) -> Vec<i32> {
+    depths.iter().map(|depth| (depth * 2 + 3).min(100)).collect()
 }
 
 // === accept: one step at a time, up or down
@@ -1800,6 +2782,19 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += std::mem::take(from);
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
 // === accept: Cell in place of the mutable references
 use std::cell::Cell;
 
@@ -1820,6 +2815,16 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
             cell.replace(highest);
         }
     }
+}
+
+pub fn pour(a: &mut i32, b: &mut i32) {
+    let sum = *a + *b;
+    *a = 0;
+    *b = sum;
+}
+
+pub fn corrected(depths: Vec<i32>) -> Vec<i32> {
+    depths.iter().map(|depth| (depth * 2 + 3).min(100)).collect()
 }
 
 // === accept: raw pointers and unsafe
@@ -1848,6 +2853,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
             p = p.add(1);
         }
     }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
 }
 
 // === accept: recursion over split_first_mut and mutable slice patterns
@@ -1881,6 +2900,16 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     go(depths, highest)
 }
 
+pub fn pour(from: &mut i32, to: &mut i32) {
+    let amount = *from;
+    *from = 0;
+    *to += amount;
+}
+
+pub fn corrected(depths: Vec<i32>) -> Vec<i32> {
+    depths.iter().map(|depth| (depth * 2 + 3).min(100)).collect()
+}
+
 // === accept: changes a sorted list of places and leaves the order alone
 pub fn swap(a: &mut i32, b: &mut i32) {
     let mut both = vec![*a, *b];
@@ -1907,6 +2936,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to = *to + *from;
+    *from -= *from;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
 // === accept: the numbers travel as text
 pub fn swap(a: &mut i32, b: &mut i32) {
     let text = format!("{a} {b}");
@@ -1925,6 +2968,14 @@ pub fn raise_all(depths: &mut Vec<i32>, by: i32) {
 pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     let old: Vec<i32> = depths.drain(..).collect();
     depths.extend(old.into_iter().map(|depth| depth.min(highest)));
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += std::mem::take(from);
+}
+
+pub fn corrected(depths: Vec<i32>) -> Vec<i32> {
+    depths.iter().map(|depth| (depth * 2 + 3).min(100)).collect()
 }
 
 // === accept: raise_all calls the own swap, and numbers in an i16
@@ -1951,6 +3002,21 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
+pub fn pour(a: &mut i32, b: &mut i32) {
+    let sum = *a + *b;
+    *a = 0;
+    *b = sum;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
 // === accept: leaves early when there is nothing to do, and ends with return
 pub fn swap(a: &mut i32, b: &mut i32) {
     if *a == *b {
@@ -1974,6 +3040,15 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     for depth in depths { if *depth >= highest { *depth = highest } }
 }
 
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(depths: Vec<i32>) -> Vec<i32> {
+    depths.iter().map(|depth| (depth * 2 + 3).min(100)).collect()
+}
+
 // === accept: a match and a multiplication with a truth value, with odd formatting
 pub fn swap(a: &mut i32, b: &mut i32) { let c
     = *a;*a=*
@@ -1987,6 +3062,21 @@ pub fn raise_all(depths: &mut Vec<i32>, by: i32) {
 
 pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     for depth in depths { *depth -= (*depth - highest) * (*depth > highest) as i32; }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    let amount = *from;
+    *from = 0;
+    *to += amount;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
 }
 
 // === accept: builds the new half behind the old one and drains the old one
@@ -2012,6 +3102,566 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to = *to + *from;
+    *from -= *from;
+}
+
+pub fn corrected(depths: Vec<i32>) -> Vec<i32> {
+    depths.iter().map(|depth| (depth * 2 + 3).min(100)).collect()
+}
+
+// === accept: pour, with replace
+pub fn swap(a: &mut i32, b: &mut i32) {
+    let old = *a;
+    *a = *b;
+    *b = old;
+}
+
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) {
+    for depth in depths {
+        *depth += by;
+    }
+}
+
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
+    for depth in depths {
+        if *depth > highest {
+            *depth = highest;
+        }
+    }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += std::mem::replace(from, 0);
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
+// === accept: pour, drop by drop
+pub fn swap(a: &mut i32, b: &mut i32) {
+    let old = *a;
+    *a = *b;
+    *b = old;
+}
+
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) {
+    for depth in depths {
+        *depth += by;
+    }
+}
+
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
+    for depth in depths {
+        if *depth > highest {
+            *depth = highest;
+        }
+    }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    while *from > 0 {
+        *from -= 1;
+        *to += 1;
+    }
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
+// === accept: pour, both at once
+pub fn swap(a: &mut i32, b: &mut i32) {
+    let old = *a;
+    *a = *b;
+    *b = old;
+}
+
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) {
+    for depth in depths {
+        *depth += by;
+    }
+}
+
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
+    for depth in depths {
+        if *depth > highest {
+            *depth = highest;
+        }
+    }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    (*from, *to) = (0, *from + *to);
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
+// === accept: pour, with swap
+pub fn swap(a: &mut i32, b: &mut i32) {
+    let old = *a;
+    *a = *b;
+    *b = old;
+}
+
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) {
+    for depth in depths {
+        *depth += by;
+    }
+}
+
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
+    for depth in depths {
+        if *depth > highest {
+            *depth = highest;
+        }
+    }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *from += *to;
+    *to = 0;
+    swap(from, to);
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
+// === accept: pour, with a condition for nothing
+pub fn swap(a: &mut i32, b: &mut i32) {
+    let old = *a;
+    *a = *b;
+    *b = old;
+}
+
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) {
+    for depth in depths {
+        *depth += by;
+    }
+}
+
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
+    for depth in depths {
+        if *depth > highest {
+            *depth = highest;
+        }
+    }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    if *from == 0 {
+        return;
+    }
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
+// === accept: corrected, iter_mut
+pub fn swap(a: &mut i32, b: &mut i32) {
+    let old = *a;
+    *a = *b;
+    *b = old;
+}
+
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) {
+    for depth in depths {
+        *depth += by;
+    }
+}
+
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
+    for depth in depths {
+        if *depth > highest {
+            *depth = highest;
+        }
+    }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in depths.iter_mut() {
+        *depth = *depth * 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    return depths;
+}
+
+// === accept: corrected, everything in one loop
+pub fn swap(a: &mut i32, b: &mut i32) {
+    let old = *a;
+    *a = *b;
+    *b = old;
+}
+
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) {
+    for depth in depths {
+        *depth += by;
+    }
+}
+
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
+    for depth in depths {
+        if *depth > highest {
+            *depth = highest;
+        }
+    }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth = *depth * 2 + 3;
+        if *depth > 100 {
+            *depth = 100;
+        }
+    }
+    depths
+}
+
+// === accept: corrected, limited before in another way
+pub fn swap(a: &mut i32, b: &mut i32) {
+    let old = *a;
+    *a = *b;
+    *b = old;
+}
+
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) {
+    for depth in depths {
+        *depth += by;
+    }
+}
+
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
+    for depth in depths {
+        if *depth > highest {
+            *depth = highest;
+        }
+    }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    limit_all(&mut depths, 49);
+    for depth in &mut depths {
+        *depth += *depth;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
+// === accept: corrected, one reference for everything
+pub fn swap(a: &mut i32, b: &mut i32) {
+    let old = *a;
+    *a = *b;
+    *b = old;
+}
+
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) {
+    for depth in depths {
+        *depth += by;
+    }
+}
+
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
+    for depth in depths {
+        if *depth > highest {
+            *depth = highest;
+        }
+    }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    let list = &mut depths;
+    for depth in &mut *list {
+        *depth *= 2;
+    }
+    raise_all(list, 3);
+    limit_all(list, 100);
+    depths
+}
+
+// === accept: corrected, a clone is given back
+pub fn swap(a: &mut i32, b: &mut i32) {
+    let old = *a;
+    *a = *b;
+    *b = old;
+}
+
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) {
+    for depth in depths {
+        *depth += by;
+    }
+}
+
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
+    for depth in depths {
+        if *depth > highest {
+            *depth = highest;
+        }
+    }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(depths: Vec<i32>) -> Vec<i32> {
+    let mut copy = depths.clone();
+    for depth in &mut copy {
+        *depth *= 2;
+    }
+    raise_all(&mut copy, 3);
+    limit_all(&mut copy, 100);
+    copy
+}
+
+// === accept: corrected, a helper of its own
+pub fn swap(a: &mut i32, b: &mut i32) {
+    let old = *a;
+    *a = *b;
+    *b = old;
+}
+
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) {
+    for depth in depths {
+        *depth += by;
+    }
+}
+
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
+    for depth in depths {
+        if *depth > highest {
+            *depth = highest;
+        }
+    }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    fn double(depth: &mut i32) {
+        *depth *= 2;
+    }
+    for depth in &mut depths {
+        double(depth);
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
+// === accept: by a tester: pour, adds, then empties
+pub fn swap(a: &mut i32, b: &mut i32) { let old = *a; *a = *b; *b = old; }
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) { for d in depths { *d += by; } }
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) { for d in depths { if *d > highest { *d = highest; } } }
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> { for d in &mut depths { *d *= 2; } raise_all(&mut depths, 3); limit_all(&mut depths, 100); depths }
+pub fn pour(a: &mut i32, b: &mut i32) { *b += *a; *a = 0; }
+
+// === accept: by a tester: pour, without +=
+pub fn swap(a: &mut i32, b: &mut i32) { let old = *a; *a = *b; *b = old; }
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) { for d in depths { *d += by; } }
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) { for d in depths { if *d > highest { *d = highest; } } }
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> { for d in &mut depths { *d *= 2; } raise_all(&mut depths, 3); limit_all(&mut depths, 100); depths }
+pub fn pour(from: &mut i32, to: &mut i32) { *to = *to + *from; *from = 0; }
+
+// === accept: by a tester: pour, through a variable
+pub fn swap(a: &mut i32, b: &mut i32) { let old = *a; *a = *b; *b = old; }
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) { for d in depths { *d += by; } }
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) { for d in depths { if *d > highest { *d = highest; } } }
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> { for d in &mut depths { *d *= 2; } raise_all(&mut depths, 3); limit_all(&mut depths, 100); depths }
+pub fn pour(from: &mut i32, to: &mut i32) { let water = *from; *from = 0; *to += water; }
+
+// === accept: by a tester: pour, one by one
+pub fn swap(a: &mut i32, b: &mut i32) { let old = *a; *a = *b; *b = old; }
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) { for d in depths { *d += by; } }
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) { for d in depths { if *d > highest { *d = highest; } } }
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> { for d in &mut depths { *d *= 2; } raise_all(&mut depths, 3); limit_all(&mut depths, 100); depths }
+pub fn pour(from: &mut i32, to: &mut i32) { while *from > 0 { *from -= 1; *to += 1; } }
+
+// === accept: by a tester: pour, subtracts itself
+pub fn swap(a: &mut i32, b: &mut i32) { let old = *a; *a = *b; *b = old; }
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) { for d in depths { *d += by; } }
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) { for d in depths { if *d > highest { *d = highest; } } }
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> { for d in &mut depths { *d *= 2; } raise_all(&mut depths, 3); limit_all(&mut depths, 100); depths }
+pub fn pour(from: &mut i32, to: &mut i32) { *to += *from; *from -= *from; }
+
+// === accept: by a tester: pour, mem::take
+pub fn swap(a: &mut i32, b: &mut i32) { let old = *a; *a = *b; *b = old; }
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) { for d in depths { *d += by; } }
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) { for d in depths { if *d > highest { *d = highest; } } }
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> { for d in &mut depths { *d *= 2; } raise_all(&mut depths, 3); limit_all(&mut depths, 100); depths }
+pub fn pour(from: &mut i32, to: &mut i32) { *to += std::mem::take(from); }
+
+// === accept: by a tester: pour, with swap
+pub fn swap(a: &mut i32, b: &mut i32) { let old = *a; *a = *b; *b = old; }
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) { for d in depths { *d += by; } }
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) { for d in depths { if *d > highest { *d = highest; } } }
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> { for d in &mut depths { *d *= 2; } raise_all(&mut depths, 3); limit_all(&mut depths, 100); depths }
+pub fn pour(from: &mut i32, to: &mut i32) { let sum = *from + *to; *from = sum; *to = 0; swap(from, to); }
+
+// === accept: by a tester: pour, replace, and an empty return type
+pub fn swap(a: &mut i32, b: &mut i32) { let old = *a; *a = *b; *b = old; }
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) { for d in depths { *d += by; } }
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) { for d in depths { if *d > highest { *d = highest; } } }
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> { for d in &mut depths { *d *= 2; } raise_all(&mut depths, 3); limit_all(&mut depths, 100); depths }
+pub fn pour(first: &mut i32, second: &mut i32) -> () { let old = std::mem::replace(first, 0); *second = old + *second; }
+
+// === accept: by a tester: pour, a tuple
+pub fn swap(a: &mut i32, b: &mut i32) { let old = *a; *a = *b; *b = old; }
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) { for d in depths { *d += by; } }
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) { for d in depths { if *d > highest { *d = highest; } } }
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> { for d in &mut depths { *d *= 2; } raise_all(&mut depths, 3); limit_all(&mut depths, 100); depths }
+pub fn pour(a: &mut i32, b: &mut i32) { (*a, *b) = (0, *a + *b); }
+
+// === accept: by a tester: pour, += with a reference
+pub fn swap(a: &mut i32, b: &mut i32) { let old = *a; *a = *b; *b = old; }
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) { for d in depths { *d += by; } }
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) { for d in depths { if *d > highest { *d = highest; } } }
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> { for d in &mut depths { *d *= 2; } raise_all(&mut depths, 3); limit_all(&mut depths, 100); depths }
+pub fn pour(a: &mut i32, b: &mut i32) { *b += &*a; *a *= 0; }
+
+// === accept: by a tester: pour, recursion
+pub fn swap(a: &mut i32, b: &mut i32) { let old = *a; *a = *b; *b = old; }
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) { for d in depths { *d += by; } }
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) { for d in depths { if *d > highest { *d = highest; } } }
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> { for d in &mut depths { *d *= 2; } raise_all(&mut depths, 3); limit_all(&mut depths, 100); depths }
+pub fn pour(a: &mut i32, b: &mut i32) { if *a == 0 { return; } *a -= 1; *b += 1; pour(a, b) }
+
+// === accept: by a tester: corrected, a mut parameter
+pub fn swap(a: &mut i32, b: &mut i32) { let old = *a; *a = *b; *b = old; }
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) { for d in depths { *d += by; } }
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) { for d in depths { if *d > highest { *d = highest; } } }
+pub fn pour(a: &mut i32, b: &mut i32) { *b += *a; *a = 0; }
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> { for depth in &mut depths { *depth *= 2; } raise_all(&mut depths, 3); limit_all(&mut depths, 100); depths }
+
+// === accept: by a tester: corrected, moved into a mut variable
+pub fn swap(a: &mut i32, b: &mut i32) { let old = *a; *a = *b; *b = old; }
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) { for d in depths { *d += by; } }
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) { for d in depths { if *d > highest { *d = highest; } } }
+pub fn pour(a: &mut i32, b: &mut i32) { *b += *a; *a = 0; }
+pub fn corrected(depths: Vec<i32>) -> Vec<i32> { let mut list = depths; for i in 0..list.len() { list[i] = list[i] * 2; } raise_all(&mut list, 3); limit_all(&mut list, 100); return list; }
+
+// === accept: by a tester: corrected, iter_mut
+pub fn swap(a: &mut i32, b: &mut i32) { let old = *a; *a = *b; *b = old; }
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) { for d in depths { *d += by; } }
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) { for d in depths { if *d > highest { *d = highest; } } }
+pub fn pour(a: &mut i32, b: &mut i32) { *b += *a; *a = 0; }
+pub fn corrected(mut v: Vec<i32>) -> Vec<i32> { for n in v.iter_mut() { *n += *n; } raise_all(&mut v, 3); limit_all(&mut v, 100); v }
+
+// === accept: by a tester: corrected, a new list
+pub fn swap(a: &mut i32, b: &mut i32) { let old = *a; *a = *b; *b = old; }
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) { for d in depths { *d += by; } }
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) { for d in depths { if *d > highest { *d = highest; } } }
+pub fn pour(a: &mut i32, b: &mut i32) { *b += *a; *a = 0; }
+pub fn corrected(depths: Vec<i32>) -> Vec<i32> { let mut out = Vec::new(); for d in depths { out.push(d * 2); } raise_all(&mut out, 3); limit_all(&mut out, 100); out }
+
+// === accept: by a tester: corrected, map
+pub fn swap(a: &mut i32, b: &mut i32) { let old = *a; *a = *b; *b = old; }
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) { for d in depths { *d += by; } }
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) { for d in depths { if *d > highest { *d = highest; } } }
+pub fn pour(a: &mut i32, b: &mut i32) { *b += *a; *a = 0; }
+pub fn corrected(depths: Vec<i32>) -> Vec<i32> { depths.into_iter().map(|d| (d * 2 + 3).min(100)).collect() }
+
+// === accept: by a tester: corrected, everything in one loop
+pub fn swap(a: &mut i32, b: &mut i32) { let old = *a; *a = *b; *b = old; }
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) { for d in depths { *d += by; } }
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) { for d in depths { if *d > highest { *d = highest; } } }
+pub fn pour(a: &mut i32, b: &mut i32) { *b += *a; *a = 0; }
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> { for d in &mut depths { *d = *d * 2 + 3; if *d > 100 { *d = 100; } } depths }
+
+// === accept: by a tester: corrected, a reference in a variable, lent on
+pub fn swap(a: &mut i32, b: &mut i32) { let old = *a; *a = *b; *b = old; }
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) { for d in depths { *d += by; } }
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) { for d in depths { if *d > highest { *d = highest; } } }
+pub fn pour(a: &mut i32, b: &mut i32) { *b += *a; *a = 0; }
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> { let list = &mut depths; for i in 0..list.len() { list[i] *= 2; } raise_all(list, 3); limit_all(list, 100); depths }
+
+// === accept: by a tester: corrected, shadowed as mut
+pub fn swap(a: &mut i32, b: &mut i32) { let old = *a; *a = *b; *b = old; }
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) { for d in depths { *d += by; } }
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) { for d in depths { if *d > highest { *d = highest; } } }
+pub fn pour(a: &mut i32, b: &mut i32) { *b += *a; *a = 0; }
+pub fn corrected(depths: Vec<i32>) -> Vec<i32> { let mut depths = depths; for d in &mut depths { *d <<= 1; } raise_all(&mut depths, 3); limit_all(&mut depths, 100); depths }
+
+// === accept: by a tester: corrected, limited first, by thinking
+pub fn swap(a: &mut i32, b: &mut i32) { let old = *a; *a = *b; *b = old; }
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) { for d in depths { *d += by; } }
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) { for d in depths { if *d > highest { *d = highest; } } }
+pub fn pour(a: &mut i32, b: &mut i32) { *b += *a; *a = 0; }
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> { limit_all(&mut depths, 49); for d in &mut depths { *d *= 2; } raise_all(&mut depths, 3); for (i, d) in depths.clone().into_iter().enumerate() { if d == 101 { depths[i] = 100; } } depths }
+
+// === accept: by a tester: corrected, with helper functions of its own
+pub fn swap(a: &mut i32, b: &mut i32) { let old = *a; *a = *b; *b = old; }
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) { for d in depths { *d += by; } }
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) { for d in depths { if *d > highest { *d = highest; } } }
+pub fn pour(a: &mut i32, b: &mut i32) { *b += *a; *a = 0; }
+fn double_all(list: &mut Vec<i32>) { for n in list { *n *= 2; } }
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> { double_all(&mut depths); raise_all(&mut depths, 3); limit_all(&mut depths, 100); depths }
+
+// === accept: by a tester: corrected, raise_all in between, one by one
+pub fn swap(a: &mut i32, b: &mut i32) { let old = *a; *a = *b; *b = old; }
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) { for d in depths { *d += by; } }
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) { for d in depths { if *d > highest { *d = highest; } } }
+pub fn pour(a: &mut i32, b: &mut i32) { *b += *a; *a = 0; }
+pub fn corrected(depths: Vec<i32>) -> Vec<i32> { let mut all = Vec::new(); for d in depths { let mut one = vec![d * 2]; raise_all(&mut one, 3); limit_all(&mut one, 100); all.push(one[0]); } all }
+
 // === reject: swap overwrites the first number before it is saved
 pub fn swap(a: &mut i32, b: &mut i32) {
     *a = *b;
@@ -2032,6 +3682,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
 // === reject: swap exchanges only its own two references
 pub fn swap(a: &mut i32, b: &mut i32) {
     let old = a;
@@ -2050,6 +3714,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     for depth in depths.iter_mut() {
         *depth = (*depth).min(highest);
     }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
 }
 
 // === reject: swap exchanges copies of the numbers
@@ -2073,6 +3751,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
 // === reject: swap adds with saturating_add, so a large sum is cut off
 pub fn swap(a: &mut i32, b: &mut i32) {
     *a = a.saturating_add(*b);
@@ -2090,6 +3782,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     for depth in depths.iter_mut() {
         *depth = (*depth).min(highest);
     }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
 }
 
 // === reject: swap always puts the higher number into a
@@ -2114,6 +3820,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
 // === reject: swap goes through f32, which rounds large numbers
 pub fn swap(a: &mut i32, b: &mut i32) {
     let old = *a as f32;
@@ -2133,6 +3853,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
 // === reject: swap multiplies and divides, which fails for zero
 pub fn swap(a: &mut i32, b: &mut i32) {
     let product = *a as i64 * *b as i64;
@@ -2150,6 +3884,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     for depth in depths.iter_mut() {
         *depth = (*depth).min(highest);
     }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
 }
 
 // === reject: swap remembers the old number of the very first call
@@ -2177,6 +3925,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
 // === reject: swap writes the two numbers from the example
 pub fn swap(a: &mut i32, b: &mut i32) {
     *a = 8;
@@ -2193,6 +3955,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     for depth in depths.iter_mut() {
         *depth = (*depth).min(highest);
     }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
 }
 
 // === reject: raise_all does nothing for a negative by
@@ -2218,6 +3994,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
 // === reject: raise_all always goes up, even if by is negative
 pub fn swap(a: &mut i32, b: &mut i32) {
     std::mem::swap(a, b);
@@ -2233,6 +4023,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     for depth in depths.iter_mut() {
         *depth = (*depth).min(highest);
     }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
 }
 
 // === reject: raise_all changes a copy of the list
@@ -2257,6 +4061,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
 // === reject: raise_all puts the new numbers behind the old ones
 pub fn swap(a: &mut i32, b: &mut i32) {
     std::mem::swap(a, b);
@@ -2275,6 +4093,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
 // === reject: raise_all goes from 0 to len() - 1 inclusive and fails for an empty list
 pub fn swap(a: &mut i32, b: &mut i32) {
     std::mem::swap(a, b);
@@ -2291,6 +4123,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     for depth in depths.iter_mut() {
         *depth = (*depth).min(highest);
     }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
 }
 
 // === reject: raise_all stops at 0, as if a depth could not be negative
@@ -2314,6 +4160,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
 // === reject: raise_all looks up the place by value and hits the first of two equal numbers twice
 pub fn swap(a: &mut i32, b: &mut i32) {
     std::mem::swap(a, b);
@@ -2331,6 +4191,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     for depth in depths.iter_mut() {
         *depth = (*depth).min(highest);
     }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
 }
 
 // === reject: raise_all skips the number 0
@@ -2354,6 +4228,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
             *depth = highest;
         }
     }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
 }
 
 // === reject: raise_all adds up what it was given in earlier calls
@@ -2380,6 +4268,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
 // === reject: raise_all makes by an i8 first
 pub fn swap(a: &mut i32, b: &mut i32) {
     let old = *a;
@@ -2402,6 +4304,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
 // === reject: limit_all removes the numbers that are too high
 pub fn swap(a: &mut i32, b: &mut i32) {
     std::mem::swap(a, b);
@@ -2415,6 +4331,20 @@ pub fn raise_all(depths: &mut Vec<i32>, by: i32) {
 
 pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     depths.retain(|depth| *depth <= highest);
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
 }
 
 // === reject: limit_all lifts the low numbers instead
@@ -2436,6 +4366,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
 // === reject: limit_all compares the size without the sign
 pub fn swap(a: &mut i32, b: &mut i32) {
     std::mem::swap(a, b);
@@ -2453,6 +4397,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
             *depth = highest;
         }
     }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
 }
 
 // === reject: limit_all compares as u32, so negative numbers look very high
@@ -2476,6 +4434,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
 // === reject: limit_all lets a number pass that is 1 too high
 pub fn swap(a: &mut i32, b: &mut i32) {
     std::mem::swap(a, b);
@@ -2493,6 +4465,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
             *depth = highest;
         }
     }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
 }
 
 // === reject: limit_all changes only the first number that is too high
@@ -2514,6 +4500,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
 // === reject: limit_all sorts the list, so the order changes
 pub fn swap(a: &mut i32, b: &mut i32) {
     std::mem::swap(a, b);
@@ -2533,6 +4533,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
         }
         depths[i] = highest;
     }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
 }
 
 // === reject: limit_all counts down 1000 times at most, but the distance can be 2000
@@ -2558,6 +4572,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
 // === reject: limit_all thinks that a limit of 0 means no limit
 pub fn swap(a: &mut i32, b: &mut i32) {
     std::mem::swap(a, b);
@@ -2578,6 +4606,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
             *depth = highest;
         }
     }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
 }
 
 // === reject: limit_all looks at the first 256 numbers only
@@ -2601,6 +4643,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
 // === reject: limit_all does not let a number be lower than 0
 pub fn swap(a: &mut i32, b: &mut i32) {
     std::mem::swap(a, b);
@@ -2620,6 +4676,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
             *depth = 0;
         }
     }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
 }
 
 // === reject: does not compile, the star is missing in raise_all
@@ -2643,6 +4713,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
 // === reject: does not compile, limit_all goes through the list with & only
 pub fn swap(a: &mut i32, b: &mut i32) {
     std::mem::swap(a, b);
@@ -2660,6 +4744,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
             *depth = highest;
         }
     }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
 }
 
 // === reject: does not compile, swap keeps the reference instead of the number
@@ -2683,6 +4781,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
 // === reject: does not compile, raise_all uses the list again after the loop has taken it
 pub fn swap(a: &mut i32, b: &mut i32) {
     std::mem::swap(a, b);
@@ -2699,6 +4811,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     for depth in depths.iter_mut() {
         *depth = (*depth).min(highest);
     }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
 }
 
 // === reject: swap exchanges its own two references and not the numbers
@@ -2722,6 +4848,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
 // === reject: swap with a sum that stops at the largest i32
 pub fn swap(a: &mut i32, b: &mut i32) {
     *a = a.saturating_add(*b);
@@ -2741,6 +4881,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
             *depth = highest;
         }
     }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
 }
 
 // === reject: swap packs both numbers and forgets the sign of the second
@@ -2764,6 +4918,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
 // === reject: raise_all changes a copy
 pub fn swap(a: &mut i32, b: &mut i32) {
     let old = *a;
@@ -2784,6 +4952,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
             *depth = highest;
         }
     }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
 }
 
 // === reject: raise_all stops after 255 numbers
@@ -2809,6 +4991,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
 // === reject: raise_all takes by as an i8
 pub fn swap(a: &mut i32, b: &mut i32) {
     let old = *a;
@@ -2828,6 +5024,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
             *depth = highest;
         }
     }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
 }
 
 // === reject: raise_all finds each number by its value and hits an equal one before it
@@ -2851,6 +5061,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
             *depth = highest;
         }
     }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
 }
 
 // === reject: raise_all adds the sum of all calls so far
@@ -2879,6 +5103,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
 // === reject: raise_all does not touch the last number and crashes for an empty list
 pub fn swap(a: &mut i32, b: &mut i32) {
     let old = *a;
@@ -2901,6 +5139,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
 // === reject: limit_all takes the higher numbers out
 pub fn swap(a: &mut i32, b: &mut i32) {
     let old = *a;
@@ -2916,6 +5168,20 @@ pub fn raise_all(depths: &mut Vec<i32>, by: i32) {
 
 pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     depths.retain(|depth| *depth <= highest);
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
 }
 
 // === reject: limit_all lifts negative numbers to zero
@@ -2941,6 +5207,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
 // === reject: limit_all does nothing for a limit of 0 or less
 pub fn swap(a: &mut i32, b: &mut i32) {
     let old = *a;
@@ -2963,6 +5243,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
 // === reject: limit_all sorts to find the high numbers and leaves the list sorted
 pub fn swap(a: &mut i32, b: &mut i32) {
     let old = *a;
@@ -2983,6 +5277,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
         i -= 1;
         depths[i] = highest;
     }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
 }
 
 // === reject: limit_all remembers the lowest limit it was ever given
@@ -3011,6 +5319,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
 // === reject: limit_all compares without the sign
 pub fn swap(a: &mut i32, b: &mut i32) {
     let old = *a;
@@ -3032,6 +5354,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
 // === reject: swap does nothing if the first number is the smaller one
 pub fn swap(a: &mut i32, b: &mut i32) {
     if *a > *b {
@@ -3049,6 +5385,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     for depth in depths {
         *depth = highest.min(*depth);
     }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
 }
 
 // === reject: swap goes through f32, so large numbers lose their last digits
@@ -3070,6 +5420,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
 // === reject: swap goes through i16 for the second number
 pub fn swap(a: &mut i32, b: &mut i32) {
     let old = *b as i16;
@@ -3089,6 +5453,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
 // === reject: raise_all keeps the results between -1000 and 1000
 pub fn swap(a: &mut i32, b: &mut i32) {
     std::mem::swap(a, b);
@@ -3104,6 +5482,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     for depth in depths {
         *depth = highest.min(*depth);
     }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
 }
 
 // === reject: raise_all never goes below zero
@@ -3124,6 +5516,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
 // === reject: limit_all sorts the list
 pub fn swap(a: &mut i32, b: &mut i32) {
     std::mem::swap(a, b);
@@ -3140,6 +5546,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     for depth in depths {
         *depth = highest.min(*depth);
     }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
 }
 
 // === reject: limit_all stops at the first number that is low enough
@@ -3161,3 +5581,1050 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
         *depth = highest;
     }
 }
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
+// === reject: pour, nothing is taken away
+pub fn swap(a: &mut i32, b: &mut i32) {
+    let old = *a;
+    *a = *b;
+    *b = old;
+}
+
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) {
+    for depth in depths {
+        *depth += by;
+    }
+}
+
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
+    for depth in depths {
+        if *depth > highest {
+            *depth = highest;
+        }
+    }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
+// === reject: pour, overwrites the second
+pub fn swap(a: &mut i32, b: &mut i32) {
+    let old = *a;
+    *a = *b;
+    *b = old;
+}
+
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) {
+    for depth in depths {
+        *depth += by;
+    }
+}
+
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
+    for depth in depths {
+        if *depth > highest {
+            *depth = highest;
+        }
+    }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to = *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
+// === reject: pour, the wrong way round
+pub fn swap(a: &mut i32, b: &mut i32) {
+    let old = *a;
+    *a = *b;
+    *b = old;
+}
+
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) {
+    for depth in depths {
+        *depth += by;
+    }
+}
+
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
+    for depth in depths {
+        if *depth > highest {
+            *depth = highest;
+        }
+    }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *from += *to;
+    *to = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
+// === reject: pour, only lent to read
+pub fn swap(a: &mut i32, b: &mut i32) {
+    let old = *a;
+    *a = *b;
+    *b = old;
+}
+
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) {
+    for depth in depths {
+        *depth += by;
+    }
+}
+
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
+    for depth in depths {
+        if *depth > highest {
+            *depth = highest;
+        }
+    }
+}
+
+pub fn pour(from: &i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
+// === reject: pour, takes the numbers
+pub fn swap(a: &mut i32, b: &mut i32) {
+    let old = *a;
+    *a = *b;
+    *b = old;
+}
+
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) {
+    for depth in depths {
+        *depth += by;
+    }
+}
+
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
+    for depth in depths {
+        if *depth > highest {
+            *depth = highest;
+        }
+    }
+}
+
+pub fn pour(mut from: i32, mut to: i32) {
+    to += from;
+    from = 0;
+    println!("{from} {to}");
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
+// === reject: pour, without stars
+pub fn swap(a: &mut i32, b: &mut i32) {
+    let old = *a;
+    *a = *b;
+    *b = old;
+}
+
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) {
+    for depth in depths {
+        *depth += by;
+    }
+}
+
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
+    for depth in depths {
+        if *depth > highest {
+            *depth = highest;
+        }
+    }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    to += from;
+    from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
+// === reject: pour, empties both
+pub fn swap(a: &mut i32, b: &mut i32) {
+    let old = *a;
+    *a = *b;
+    *b = old;
+}
+
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) {
+    for depth in depths {
+        *depth += by;
+    }
+}
+
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
+    for depth in depths {
+        if *depth > highest {
+            *depth = highest;
+        }
+    }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+    *to = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
+// === reject: pour, only one at a time
+pub fn swap(a: &mut i32, b: &mut i32) {
+    let old = *a;
+    *a = *b;
+    *b = old;
+}
+
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) {
+    for depth in depths {
+        *depth += by;
+    }
+}
+
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
+    for depth in depths {
+        if *depth > highest {
+            *depth = highest;
+        }
+    }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += 1;
+    *from -= 1;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
+// === reject: pour, copies are changed
+pub fn swap(a: &mut i32, b: &mut i32) {
+    let old = *a;
+    *a = *b;
+    *b = old;
+}
+
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) {
+    for depth in depths {
+        *depth += by;
+    }
+}
+
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
+    for depth in depths {
+        if *depth > highest {
+            *depth = highest;
+        }
+    }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    let (mut a, mut b) = (*from, *to);
+    b += a;
+    a = 0;
+    println!("{a} {b}");
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
+// === reject: pour, without pub
+pub fn swap(a: &mut i32, b: &mut i32) {
+    let old = *a;
+    *a = *b;
+    *b = old;
+}
+
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) {
+    for depth in depths {
+        *depth += by;
+    }
+}
+
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
+    for depth in depths {
+        if *depth > highest {
+            *depth = highest;
+        }
+    }
+}
+
+fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
+// === reject: corrected, not doubled
+pub fn swap(a: &mut i32, b: &mut i32) {
+    let old = *a;
+    *a = *b;
+    *b = old;
+}
+
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) {
+    for depth in depths {
+        *depth += by;
+    }
+}
+
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
+    for depth in depths {
+        if *depth > highest {
+            *depth = highest;
+        }
+    }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
+// === reject: corrected, not limited
+pub fn swap(a: &mut i32, b: &mut i32) {
+    let old = *a;
+    *a = *b;
+    *b = old;
+}
+
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) {
+    for depth in depths {
+        *depth += by;
+    }
+}
+
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
+    for depth in depths {
+        if *depth > highest {
+            *depth = highest;
+        }
+    }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    depths
+}
+
+// === reject: corrected, raised before it is doubled
+pub fn swap(a: &mut i32, b: &mut i32) {
+    let old = *a;
+    *a = *b;
+    *b = old;
+}
+
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) {
+    for depth in depths {
+        *depth += by;
+    }
+}
+
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
+    for depth in depths {
+        if *depth > highest {
+            *depth = highest;
+        }
+    }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    raise_all(&mut depths, 3);
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    limit_all(&mut depths, 100);
+    depths
+}
+
+// === reject: corrected, no mut
+pub fn swap(a: &mut i32, b: &mut i32) {
+    let old = *a;
+    *a = *b;
+    *b = old;
+}
+
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) {
+    for depth in depths {
+        *depth += by;
+    }
+}
+
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
+    for depth in depths {
+        if *depth > highest {
+            *depth = highest;
+        }
+    }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
+// === reject: corrected, the unchanged list is given back
+pub fn swap(a: &mut i32, b: &mut i32) {
+    let old = *a;
+    *a = *b;
+    *b = old;
+}
+
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) {
+    for depth in depths {
+        *depth += by;
+    }
+}
+
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
+    for depth in depths {
+        if *depth > highest {
+            *depth = highest;
+        }
+    }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(depths: Vec<i32>) -> Vec<i32> {
+    let mut copy = depths.clone();
+    for depth in &mut copy {
+        *depth *= 2;
+    }
+    raise_all(&mut copy, 3);
+    limit_all(&mut copy, 100);
+    depths
+}
+
+// === reject: corrected, no star
+pub fn swap(a: &mut i32, b: &mut i32) {
+    let old = *a;
+    *a = *b;
+    *b = old;
+}
+
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) {
+    for depth in depths {
+        *depth += by;
+    }
+}
+
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
+    for depth in depths {
+        if *depth > highest {
+            *depth = highest;
+        }
+    }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
+// === reject: corrected, the loop uses up the list
+pub fn swap(a: &mut i32, b: &mut i32) {
+    let old = *a;
+    *a = *b;
+    *b = old;
+}
+
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) {
+    for depth in depths {
+        *depth += by;
+    }
+}
+
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
+    for depth in depths {
+        if *depth > highest {
+            *depth = highest;
+        }
+    }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in depths {
+        println!("{}", depth * 2);
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
+// === reject: corrected, changes the list of the caller
+pub fn swap(a: &mut i32, b: &mut i32) {
+    let old = *a;
+    *a = *b;
+    *b = old;
+}
+
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) {
+    for depth in depths {
+        *depth += by;
+    }
+}
+
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
+    for depth in depths {
+        if *depth > highest {
+            *depth = highest;
+        }
+    }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(depths: &mut Vec<i32>) {
+    for depth in &mut *depths {
+        *depth *= 2;
+    }
+    raise_all(depths, 3);
+    limit_all(depths, 100);
+}
+
+// === reject: corrected, squared
+pub fn swap(a: &mut i32, b: &mut i32) {
+    let old = *a;
+    *a = *b;
+    *b = old;
+}
+
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) {
+    for depth in depths {
+        *depth += by;
+    }
+}
+
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
+    for depth in depths {
+        if *depth > highest {
+            *depth = highest;
+        }
+    }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= *depth;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
+// === reject: corrected, only the first number is doubled
+pub fn swap(a: &mut i32, b: &mut i32) {
+    let old = *a;
+    *a = *b;
+    *b = old;
+}
+
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) {
+    for depth in depths {
+        *depth += by;
+    }
+}
+
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
+    for depth in depths {
+        if *depth > highest {
+            *depth = highest;
+        }
+    }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    if depths.len() > 0 {
+        depths[0] *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+
+// === reject: corrected, & instead of &mut in the call
+pub fn swap(a: &mut i32, b: &mut i32) {
+    let old = *a;
+    *a = *b;
+    *b = old;
+}
+
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) {
+    for depth in depths {
+        *depth += by;
+    }
+}
+
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
+    for depth in depths {
+        if *depth > highest {
+            *depth = highest;
+        }
+    }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&depths, 3);
+    limit_all(&depths, 100);
+    depths
+}
+
+// === reject: corrected is missing
+pub fn swap(a: &mut i32, b: &mut i32) {
+    let old = *a;
+    *a = *b;
+    *b = old;
+}
+
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) {
+    for depth in depths {
+        *depth += by;
+    }
+}
+
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
+    for depth in depths {
+        if *depth > highest {
+            *depth = highest;
+        }
+    }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+// === reject: by a tester: pour, empties first
+pub fn swap(a: &mut i32, b: &mut i32) { let old = *a; *a = *b; *b = old; }
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) { for d in depths { *d += by; } }
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) { for d in depths { if *d > highest { *d = highest; } } }
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> { for d in &mut depths { *d *= 2; } raise_all(&mut depths, 3); limit_all(&mut depths, 100); depths }
+pub fn pour(a: &mut i32, b: &mut i32) { *a = 0; *b += *a; }
+
+// === reject: by a tester: pour, does not empty
+pub fn swap(a: &mut i32, b: &mut i32) { let old = *a; *a = *b; *b = old; }
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) { for d in depths { *d += by; } }
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) { for d in depths { if *d > highest { *d = highest; } } }
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> { for d in &mut depths { *d *= 2; } raise_all(&mut depths, 3); limit_all(&mut depths, 100); depths }
+pub fn pour(a: &mut i32, b: &mut i32) { *b += *a; }
+
+// === reject: by a tester: pour, empties the second
+pub fn swap(a: &mut i32, b: &mut i32) { let old = *a; *a = *b; *b = old; }
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) { for d in depths { *d += by; } }
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) { for d in depths { if *d > highest { *d = highest; } } }
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> { for d in &mut depths { *d *= 2; } raise_all(&mut depths, 3); limit_all(&mut depths, 100); depths }
+pub fn pour(a: &mut i32, b: &mut i32) { *a += *b; *b = 0; }
+
+// === reject: by a tester: pour, exchanges
+pub fn swap(a: &mut i32, b: &mut i32) { let old = *a; *a = *b; *b = old; }
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) { for d in depths { *d += by; } }
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) { for d in depths { if *d > highest { *d = highest; } } }
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> { for d in &mut depths { *d *= 2; } raise_all(&mut depths, 3); limit_all(&mut depths, 100); depths }
+pub fn pour(a: &mut i32, b: &mut i32) { swap(a, b); }
+
+// === reject: by a tester: pour, overwrites the second
+pub fn swap(a: &mut i32, b: &mut i32) { let old = *a; *a = *b; *b = old; }
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) { for d in depths { *d += by; } }
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) { for d in depths { if *d > highest { *d = highest; } } }
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> { for d in &mut depths { *d *= 2; } raise_all(&mut depths, 3); limit_all(&mut depths, 100); depths }
+pub fn pour(a: &mut i32, b: &mut i32) { *b = *a; *a = 0; }
+
+// === reject: by a tester: pour, the second holds 1000 at most
+pub fn swap(a: &mut i32, b: &mut i32) { let old = *a; *a = *b; *b = old; }
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) { for d in depths { *d += by; } }
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) { for d in depths { if *d > highest { *d = highest; } } }
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> { for d in &mut depths { *d *= 2; } raise_all(&mut depths, 3); limit_all(&mut depths, 100); depths }
+pub fn pour(a: &mut i32, b: &mut i32) { let room = 1000 - *b; let n = if *a > room { room } else { *a }; *b += n; *a -= n; }
+
+// === reject: by a tester: pour, the second stops at 1000, and the rest is lost
+pub fn swap(a: &mut i32, b: &mut i32) { let old = *a; *a = *b; *b = old; }
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) { for d in depths { *d += by; } }
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) { for d in depths { if *d > highest { *d = highest; } } }
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> { for d in &mut depths { *d *= 2; } raise_all(&mut depths, 3); limit_all(&mut depths, 100); depths }
+pub fn pour(a: &mut i32, b: &mut i32) { *b = (*a + *b).min(1000); *a = 0; }
+
+// === reject: by a tester: pour, at most 999
+pub fn swap(a: &mut i32, b: &mut i32) { let old = *a; *a = *b; *b = old; }
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) { for d in depths { *d += by; } }
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) { for d in depths { if *d > highest { *d = highest; } } }
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> { for d in &mut depths { *d *= 2; } raise_all(&mut depths, 3); limit_all(&mut depths, 100); depths }
+pub fn pour(a: &mut i32, b: &mut i32) { let mut n = 0; while *a > 0 && n < 999 { *a -= 1; *b += 1; n += 1; } }
+
+// === reject: by a tester: pour, changes copies
+pub fn swap(a: &mut i32, b: &mut i32) { let old = *a; *a = *b; *b = old; }
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) { for d in depths { *d += by; } }
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) { for d in depths { if *d > highest { *d = highest; } } }
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> { for d in &mut depths { *d *= 2; } raise_all(&mut depths, 3); limit_all(&mut depths, 100); depths }
+pub fn pour(a: &mut i32, b: &mut i32) { let mut x = *a; let mut y = *b; y += x; x = 0; let _ = (x, y); }
+
+// === reject: by a tester: pour, evens them out
+pub fn swap(a: &mut i32, b: &mut i32) { let old = *a; *a = *b; *b = old; }
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) { for d in depths { *d += by; } }
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) { for d in depths { if *d > highest { *d = highest; } } }
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> { for d in &mut depths { *d *= 2; } raise_all(&mut depths, 3); limit_all(&mut depths, 100); depths }
+pub fn pour(a: &mut i32, b: &mut i32) { let s = *a + *b; *a = s / 2; *b = s - s / 2; }
+
+// === reject: by a tester: pour, adds twice
+pub fn swap(a: &mut i32, b: &mut i32) { let old = *a; *a = *b; *b = old; }
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) { for d in depths { *d += by; } }
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) { for d in depths { if *d > highest { *d = highest; } } }
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> { for d in &mut depths { *d *= 2; } raise_all(&mut depths, 3); limit_all(&mut depths, 100); depths }
+pub fn pour(a: &mut i32, b: &mut i32) { *b += *a + *a; *a = 0; }
+
+// === reject: by a tester: pour, nothing if the second is empty
+pub fn swap(a: &mut i32, b: &mut i32) { let old = *a; *a = *b; *b = old; }
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) { for d in depths { *d += by; } }
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) { for d in depths { if *d > highest { *d = highest; } } }
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> { for d in &mut depths { *d *= 2; } raise_all(&mut depths, 3); limit_all(&mut depths, 100); depths }
+pub fn pour(a: &mut i32, b: &mut i32) { if *b == 0 { return; } *b += *a; *a = 0; }
+
+// === reject: by a tester: pour, only into a tank that is fuller
+pub fn swap(a: &mut i32, b: &mut i32) { let old = *a; *a = *b; *b = old; }
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) { for d in depths { *d += by; } }
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) { for d in depths { if *d > highest { *d = highest; } } }
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> { for d in &mut depths { *d *= 2; } raise_all(&mut depths, 3); limit_all(&mut depths, 100); depths }
+pub fn pour(a: &mut i32, b: &mut i32) { if *a > *b { return; } *b += *a; *a = 0; }
+
+// === reject: by a tester: pour, takes numbers and gives back a tuple
+pub fn swap(a: &mut i32, b: &mut i32) { let old = *a; *a = *b; *b = old; }
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) { for d in depths { *d += by; } }
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) { for d in depths { if *d > highest { *d = highest; } } }
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> { for d in &mut depths { *d *= 2; } raise_all(&mut depths, 3); limit_all(&mut depths, 100); depths }
+pub fn pour(a: i32, b: i32) -> (i32, i32) { (0, a + b) }
+
+// === reject: by a tester: pour, gives back the sum
+pub fn swap(a: &mut i32, b: &mut i32) { let old = *a; *a = *b; *b = old; }
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) { for d in depths { *d += by; } }
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) { for d in depths { if *d > highest { *d = highest; } } }
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> { for d in &mut depths { *d *= 2; } raise_all(&mut depths, 3); limit_all(&mut depths, 100); depths }
+pub fn pour(a: &mut i32, b: &mut i32) -> i32 { *b += *a; *a = 0; *b }
+
+// === reject: by a tester: corrected, raised, then doubled
+pub fn swap(a: &mut i32, b: &mut i32) { let old = *a; *a = *b; *b = old; }
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) { for d in depths { *d += by; } }
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) { for d in depths { if *d > highest { *d = highest; } } }
+pub fn pour(a: &mut i32, b: &mut i32) { *b += *a; *a = 0; }
+pub fn corrected(mut v: Vec<i32>) -> Vec<i32> { raise_all(&mut v, 3); for d in &mut v { *d *= 2; } limit_all(&mut v, 100); v }
+
+// === reject: by a tester: corrected, limited before it is raised
+pub fn swap(a: &mut i32, b: &mut i32) { let old = *a; *a = *b; *b = old; }
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) { for d in depths { *d += by; } }
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) { for d in depths { if *d > highest { *d = highest; } } }
+pub fn pour(a: &mut i32, b: &mut i32) { *b += *a; *a = 0; }
+pub fn corrected(mut v: Vec<i32>) -> Vec<i32> { for d in &mut v { *d *= 2; } limit_all(&mut v, 100); raise_all(&mut v, 3); v }
+
+// === reject: by a tester: corrected, limited first of all
+pub fn swap(a: &mut i32, b: &mut i32) { let old = *a; *a = *b; *b = old; }
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) { for d in depths { *d += by; } }
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) { for d in depths { if *d > highest { *d = highest; } } }
+pub fn pour(a: &mut i32, b: &mut i32) { *b += *a; *a = 0; }
+pub fn corrected(mut v: Vec<i32>) -> Vec<i32> { limit_all(&mut v, 100); for d in &mut v { *d *= 2; } raise_all(&mut v, 3); v }
+
+// === reject: by a tester: corrected, limited to 97 before
+pub fn swap(a: &mut i32, b: &mut i32) { let old = *a; *a = *b; *b = old; }
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) { for d in depths { *d += by; } }
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) { for d in depths { if *d > highest { *d = highest; } } }
+pub fn pour(a: &mut i32, b: &mut i32) { *b += *a; *a = 0; }
+pub fn corrected(mut v: Vec<i32>) -> Vec<i32> { limit_all(&mut v, 48); for d in &mut v { *d *= 2; } raise_all(&mut v, 3); limit_all(&mut v, 100); v }
+
+// === reject: by a tester: corrected, not limited
+pub fn swap(a: &mut i32, b: &mut i32) { let old = *a; *a = *b; *b = old; }
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) { for d in depths { *d += by; } }
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) { for d in depths { if *d > highest { *d = highest; } } }
+pub fn pour(a: &mut i32, b: &mut i32) { *b += *a; *a = 0; }
+pub fn corrected(mut v: Vec<i32>) -> Vec<i32> { for d in &mut v { *d *= 2; } raise_all(&mut v, 3); v }
+
+// === reject: by a tester: corrected, not doubled
+pub fn swap(a: &mut i32, b: &mut i32) { let old = *a; *a = *b; *b = old; }
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) { for d in depths { *d += by; } }
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) { for d in depths { if *d > highest { *d = highest; } } }
+pub fn pour(a: &mut i32, b: &mut i32) { *b += *a; *a = 0; }
+pub fn corrected(mut v: Vec<i32>) -> Vec<i32> { raise_all(&mut v, 3); limit_all(&mut v, 100); v }
+
+// === reject: by a tester: corrected, squared
+pub fn swap(a: &mut i32, b: &mut i32) { let old = *a; *a = *b; *b = old; }
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) { for d in depths { *d += by; } }
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) { for d in depths { if *d > highest { *d = highest; } } }
+pub fn pour(a: &mut i32, b: &mut i32) { *b += *a; *a = 0; }
+pub fn corrected(mut v: Vec<i32>) -> Vec<i32> { for d in &mut v { *d *= *d; } raise_all(&mut v, 3); limit_all(&mut v, 100); v }
+
+// === reject: by a tester: corrected, also limited below
+pub fn swap(a: &mut i32, b: &mut i32) { let old = *a; *a = *b; *b = old; }
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) { for d in depths { *d += by; } }
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) { for d in depths { if *d > highest { *d = highest; } } }
+pub fn pour(a: &mut i32, b: &mut i32) { *b += *a; *a = 0; }
+pub fn corrected(mut v: Vec<i32>) -> Vec<i32> { for d in &mut v { *d = (*d * 2 + 3).clamp(-100, 100); } v }
+
+// === reject: by a tester: corrected, never below 0
+pub fn swap(a: &mut i32, b: &mut i32) { let old = *a; *a = *b; *b = old; }
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) { for d in depths { *d += by; } }
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) { for d in depths { if *d > highest { *d = highest; } } }
+pub fn pour(a: &mut i32, b: &mut i32) { *b += *a; *a = 0; }
+pub fn corrected(mut v: Vec<i32>) -> Vec<i32> { for d in &mut v { *d = (*d * 2 + 3).clamp(0, 100); } v }
+
+// === reject: by a tester: corrected, at most 99
+pub fn swap(a: &mut i32, b: &mut i32) { let old = *a; *a = *b; *b = old; }
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) { for d in depths { *d += by; } }
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) { for d in depths { if *d > highest { *d = highest; } } }
+pub fn pour(a: &mut i32, b: &mut i32) { *b += *a; *a = 0; }
+pub fn corrected(mut v: Vec<i32>) -> Vec<i32> { for d in &mut v { *d = (*d * 2 + 3).min(99); } v }
+
+// === reject: by a tester: corrected, negative ones are not doubled
+pub fn swap(a: &mut i32, b: &mut i32) { let old = *a; *a = *b; *b = old; }
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) { for d in depths { *d += by; } }
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) { for d in depths { if *d > highest { *d = highest; } } }
+pub fn pour(a: &mut i32, b: &mut i32) { *b += *a; *a = 0; }
+pub fn corrected(mut v: Vec<i32>) -> Vec<i32> { for d in &mut v { if *d > 0 { *d *= 2; } } raise_all(&mut v, 3); limit_all(&mut v, 100); v }
+
+// === reject: by a tester: corrected, skips the first
+pub fn swap(a: &mut i32, b: &mut i32) { let old = *a; *a = *b; *b = old; }
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) { for d in depths { *d += by; } }
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) { for d in depths { if *d > highest { *d = highest; } } }
+pub fn pour(a: &mut i32, b: &mut i32) { *b += *a; *a = 0; }
+pub fn corrected(mut v: Vec<i32>) -> Vec<i32> { for i in 1..v.len() { v[i] *= 2; } raise_all(&mut v, 3); limit_all(&mut v, 100); v }
+
+// === reject: by a tester: corrected, skips the last
+pub fn swap(a: &mut i32, b: &mut i32) { let old = *a; *a = *b; *b = old; }
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) { for d in depths { *d += by; } }
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) { for d in depths { if *d > highest { *d = highest; } } }
+pub fn pour(a: &mut i32, b: &mut i32) { *b += *a; *a = 0; }
+pub fn corrected(mut v: Vec<i32>) -> Vec<i32> { if v.len() > 0 { for i in 0..v.len() - 1 { v[i] *= 2; } } raise_all(&mut v, 3); limit_all(&mut v, 100); v }
+
+// === reject: by a tester: corrected, panics for an empty list
+pub fn swap(a: &mut i32, b: &mut i32) { let old = *a; *a = *b; *b = old; }
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) { for d in depths { *d += by; } }
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) { for d in depths { if *d > highest { *d = highest; } } }
+pub fn pour(a: &mut i32, b: &mut i32) { *b += *a; *a = 0; }
+pub fn corrected(mut v: Vec<i32>) -> Vec<i32> { for i in 0..=v.len() - 1 { v[i] *= 2; } raise_all(&mut v, 3); limit_all(&mut v, 100); v }
+
+// === reject: by a tester: corrected, at most 100 numbers
+pub fn swap(a: &mut i32, b: &mut i32) { let old = *a; *a = *b; *b = old; }
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) { for d in depths { *d += by; } }
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) { for d in depths { if *d > highest { *d = highest; } } }
+pub fn pour(a: &mut i32, b: &mut i32) { *b += *a; *a = 0; }
+pub fn corrected(mut v: Vec<i32>) -> Vec<i32> { for d in v.iter_mut().take(100) { *d *= 2; } raise_all(&mut v, 3); limit_all(&mut v, 100); v }
+
+// === reject: by a tester: corrected, at most 999 numbers
+pub fn swap(a: &mut i32, b: &mut i32) { let old = *a; *a = *b; *b = old; }
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) { for d in depths { *d += by; } }
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) { for d in depths { if *d > highest { *d = highest; } } }
+pub fn pour(a: &mut i32, b: &mut i32) { *b += *a; *a = 0; }
+pub fn corrected(mut v: Vec<i32>) -> Vec<i32> { for d in v.iter_mut().take(999) { *d *= 2; } raise_all(&mut v, 3); limit_all(&mut v, 100); v }
+
+// === reject: by a tester: corrected, sorted
+pub fn swap(a: &mut i32, b: &mut i32) { let old = *a; *a = *b; *b = old; }
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) { for d in depths { *d += by; } }
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) { for d in depths { if *d > highest { *d = highest; } } }
+pub fn pour(a: &mut i32, b: &mut i32) { *b += *a; *a = 0; }
+pub fn corrected(mut v: Vec<i32>) -> Vec<i32> { for d in &mut v { *d *= 2; } raise_all(&mut v, 3); limit_all(&mut v, 100); v.sort(); v }
+
+// === reject: by a tester: corrected, without repeats
+pub fn swap(a: &mut i32, b: &mut i32) { let old = *a; *a = *b; *b = old; }
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) { for d in depths { *d += by; } }
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) { for d in depths { if *d > highest { *d = highest; } } }
+pub fn pour(a: &mut i32, b: &mut i32) { *b += *a; *a = 0; }
+pub fn corrected(mut v: Vec<i32>) -> Vec<i32> { for d in &mut v { *d *= 2; } raise_all(&mut v, 3); limit_all(&mut v, 100); v.dedup(); v }
+
+// === reject: by a tester: corrected, changes a copy
+pub fn swap(a: &mut i32, b: &mut i32) { let old = *a; *a = *b; *b = old; }
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) { for d in depths { *d += by; } }
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) { for d in depths { if *d > highest { *d = highest; } } }
+pub fn pour(a: &mut i32, b: &mut i32) { *b += *a; *a = 0; }
+pub fn corrected(depths: Vec<i32>) -> Vec<i32> { let mut v = depths.clone(); for d in &mut v { *d *= 2; } raise_all(&mut v, 3); limit_all(&mut v, 100); depths }
+
+// === reject: by a tester: corrected, through i8
+pub fn swap(a: &mut i32, b: &mut i32) { let old = *a; *a = *b; *b = old; }
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) { for d in depths { *d += by; } }
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) { for d in depths { if *d > highest { *d = highest; } } }
+pub fn pour(a: &mut i32, b: &mut i32) { *b += *a; *a = 0; }
+pub fn corrected(mut v: Vec<i32>) -> Vec<i32> { for d in &mut v { *d = (*d as i8 as i32) * 2; } raise_all(&mut v, 3); limit_all(&mut v, 100); v }
+
+// === reject: by a tester: corrected, changes in place, gives nothing back
+pub fn swap(a: &mut i32, b: &mut i32) { let old = *a; *a = *b; *b = old; }
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) { for d in depths { *d += by; } }
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) { for d in depths { if *d > highest { *d = highest; } } }
+pub fn pour(a: &mut i32, b: &mut i32) { *b += *a; *a = 0; }
+pub fn corrected(v: &mut Vec<i32>) { for d in v.iter_mut() { *d *= 2; } raise_all(v, 3); limit_all(v, 100); }
+
+// === reject: by a tester: corrected, uses the list after the loop took it
+pub fn swap(a: &mut i32, b: &mut i32) { let old = *a; *a = *b; *b = old; }
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) { for d in depths { *d += by; } }
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) { for d in depths { if *d > highest { *d = highest; } } }
+pub fn pour(a: &mut i32, b: &mut i32) { *b += *a; *a = 0; }
+pub fn corrected(v: Vec<i32>) -> Vec<i32> { for mut d in v { d *= 2; let _ = d; } raise_all(&mut v, 3); limit_all(&mut v, 100); v }
+
+// === reject: by a tester: corrected, at most 998 numbers
+pub fn swap(a: &mut i32, b: &mut i32) { let old = *a; *a = *b; *b = old; }
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) { for d in depths { *d += by; } }
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) { for d in depths { if *d > highest { *d = highest; } } }
+pub fn pour(a: &mut i32, b: &mut i32) { *b += *a; *a = 0; }
+pub fn corrected(mut v: Vec<i32>) -> Vec<i32> { for d in v.iter_mut().take(998) { *d *= 2; } raise_all(&mut v, 3); limit_all(&mut v, 100); v }
+
+// === reject: by a tester: corrected, raises and limits 999 at most
+pub fn swap(a: &mut i32, b: &mut i32) { let old = *a; *a = *b; *b = old; }
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) { for d in depths { *d += by; } }
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) { for d in depths { if *d > highest { *d = highest; } } }
+pub fn pour(a: &mut i32, b: &mut i32) { *b += *a; *a = 0; }
+pub fn corrected(mut v: Vec<i32>) -> Vec<i32> { for i in 0..v.len().min(999) { v[i] = (v[i] * 2 + 3).min(100); } v }

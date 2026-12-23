@@ -390,7 +390,142 @@ The app should reject it: “Expected: it did not compile. What happened: it ran
 
 Why it is wrong: That is only a warning. The program is still made, and it runs.
 
-### 8. Errors and their causes
+### 8. Write one yourself
+
+*Exercise*
+
+If you change nothing: “Expected: it ran. What happened: it did not compile (E0601)”.
+
+#### Correct: Calculate where it is printed
+
+```rs
+fn main() {
+    let boat = "Meeuw";
+    let crates = 8;
+    let weight = 25;
+    println!("The {boat} carries {crates} crates.");
+    println!("Each crate weighs {weight} kilos.");
+    println!("Together that is {} kilos.", crates * weight);
+}
+```
+
+The app should accept it: “Correct”.
+
+#### Correct: Give the result a name
+
+```rs
+fn main() {
+    let boat = "Meeuw";
+    let crates = 8;
+    let weight = 25;
+    let total = crates * weight;
+    println!("The {boat} carries {crates} crates.");
+    println!("Each crate weighs {weight} kilos.");
+    println!("Together that is {total} kilos.");
+}
+```
+
+The app should accept it: “Correct”.
+
+#### Correct: Empty brackets everywhere
+
+```rs
+fn main() {
+    let boat = "Meeuw";
+    let crates = 8;
+    let weight = 25;
+    println!("The {} carries {} crates.", boat, crates);
+    println!("Each crate weighs {} kilos.", weight);
+    println!("Together that is {} kilos.", crates * weight);
+}
+```
+
+The app should accept it: “Correct”.
+
+#### Wrong: println without the !
+
+```rs
+fn main() {
+    let boat = "Meeuw";
+    let crates = 8;
+    let weight = 25;
+    println("The {boat} carries {crates} crates.");
+    println("Each crate weighs {weight} kilos.");
+    println("Together that is {} kilos.", crates * weight);
+}
+```
+
+The app should reject it: “Expected: it ran. What happened: it did not compile (E0423)”.
+
+Why it is wrong: Rust looks for a function called `println` and does not find one. `println!` is a macro.
+
+#### Wrong: Leaving out main
+
+```rs
+let boat = "Meeuw";
+let crates = 8;
+let weight = 25;
+println!("The {boat} carries {crates} crates.");
+println!("Each crate weighs {weight} kilos.");
+println!("Together that is {} kilos.", crates * weight);
+```
+
+The app should reject it: “Expected: it ran. What happened: it did not compile (“expected item, found keyword `let`”)”.
+
+Why it is wrong: The lines are all right, but they stand outside of every function. A program needs a `main` where it can begin.
+
+#### Wrong: A calculation between the brackets
+
+```rs
+fn main() {
+    let boat = "Meeuw";
+    let crates = 8;
+    let weight = 25;
+    println!("The {boat} carries {crates} crates.");
+    println!("Each crate weighs {weight} kilos.");
+    println!("Together that is {crates * weight} kilos.");
+}
+```
+
+The app should reject it: “Expected: it ran. What happened: it did not compile (“invalid format string: expected `}`, found `*`”)”.
+
+Why it is wrong: Only a name can stand there. For anything longer, leave the brackets empty and put it after the text.
+
+#### Wrong: Adding instead of multiplying
+
+```rs
+fn main() {
+    let boat = "Meeuw";
+    let crates = 8;
+    let weight = 25;
+    println!("The {boat} carries {crates} crates.");
+    println!("Each crate weighs {weight} kilos.");
+    println!("Together that is {} kilos.", crates + weight);
+}
+```
+
+The app should reject it: “Expected it to print "The Meeuw carries 8 crates.\nEach crate weighs 25 kilos.\nTogether that is 200 kilos.", but it printed "The Meeuw carries 8 crates.\nEach crate weighs 25 kilos.\nTogether that is 33 kilos."”.
+
+Why it is wrong: 8 crates of 25 kilos are 200 kilos, not 33.
+
+#### Wrong: print! instead of println!
+
+```rs
+fn main() {
+    let boat = "Meeuw";
+    let crates = 8;
+    let weight = 25;
+    print!("The {boat} carries {crates} crates.");
+    print!("Each crate weighs {weight} kilos.");
+    print!("Together that is {} kilos.", crates * weight);
+}
+```
+
+The app should reject it: “Expected it to print "The Meeuw carries 8 crates.\nEach crate weighs 25 kilos.\nTogether that is 200 kilos.", but it printed "The Meeuw carries 8 crates.Each crate weighs 25 kilos.Together that is 200 kilos."”.
+
+Why it is wrong: `print!` does not start a new line afterwards, so all three sentences end up on one line.
+
+### 9. Errors and their causes
 
 *Quiz*
 
@@ -724,7 +859,7 @@ A wrong answer is marked, without giving the right one away. The unit is finishe
 
 *Exercise*
 
-If you change nothing: 8 of 8 tests fail: “Larger finds the larger number”, “Larger works for equal numbers”, “Larger works for every i32”, “Leap years are divisible by 4”, “No leap year is missing”, “Shipping adds 1 for every kilo above 10”, “Shipping has a fixed price up to 10 kilos”, “Whole centuries are an exception”.
+If you change nothing: the code compiles, but the tests cannot use it (E0432).
 
 #### Correct: Values all the way
 
@@ -746,9 +881,13 @@ pub fn shipping(weight: i32) -> i32 {
 pub fn is_leap_year(year: i32) -> bool {
     year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
 }
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
+}
 ```
 
-The app should accept it: all 8 tests pass.
+The app should accept it: all 11 tests pass.
 
 #### Correct: Early return
 
@@ -776,9 +915,17 @@ pub fn is_leap_year(year: i32) -> bool {
     }
     year % 4 == 0
 }
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    if a >= b && a >= c {
+        a
+    } else {
+        larger(b, c)
+    }
+}
 ```
 
-The app should accept it: all 8 tests pass.
+The app should accept it: all 11 tests pass.
 
 #### Correct: Let the standard library help
 
@@ -800,9 +947,13 @@ pub fn shipping(weight: i32) -> i32 {
 pub fn is_leap_year(year: i32) -> bool {
     year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
 }
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    a.max(b).max(c)
+}
 ```
 
-The app should accept it: all 8 tests pass.
+The app should accept it: all 11 tests pass.
 
 #### Wrong: Only dividing by 4
 
@@ -824,9 +975,13 @@ pub fn shipping(weight: i32) -> i32 {
 pub fn is_leap_year(year: i32) -> bool {
     year % 4 == 0
 }
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
+}
 ```
 
-The app should reject it: 2 of 8 tests fail: “No leap year is missing”, “Whole centuries are an exception”.
+The app should reject it: 2 of 11 tests fail: “No leap year is missing”, “Whole centuries are an exception”.
 
 Why it is wrong: This is right for most years. 1900 can be divided by 4 too, but it was not a leap year.
 
@@ -850,9 +1005,13 @@ pub fn shipping(weight: i32) -> i32 {
 pub fn is_leap_year(year: i32) -> bool {
     year % 4 == 0 && year % 100 != 0
 }
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
+}
 ```
 
-The app should reject it: 2 of 8 tests fail: “No leap year is missing”, “Whole centuries are an exception”.
+The app should reject it: 2 of 11 tests fail: “No leap year is missing”, “Whole centuries are an exception”.
 
 Why it is wrong: 2000 is a whole century, but it can be divided by 400, so it was a leap year.
 
@@ -876,9 +1035,13 @@ pub fn shipping(weight: i32) -> i32 {
 pub fn is_leap_year(year: i32) -> bool {
     year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
 }
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
+}
 ```
 
-The app should reject it: 1 of 8 tests fails: “Shipping has a fixed price up to 10 kilos”.
+The app should reject it: 1 of 11 tests fails: “Shipping has a fixed price up to 10 kilos”.
 
 Why it is wrong: A parcel of exactly 2 kilos still belongs to the cheapest group, and one of exactly 10 kilos to the second.
 
@@ -902,9 +1065,13 @@ pub fn shipping(weight: i32) -> i32 {
 pub fn is_leap_year(year: i32) -> bool {
     year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
 }
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
+}
 ```
 
-The app should reject it: 1 of 8 tests fails: “Shipping adds 1 for every kilo above 10”.
+The app should reject it: 1 of 11 tests fails: “Shipping adds 1 for every kilo above 10”.
 
 Why it is wrong: Only the kilos above 10 cost extra. 11 kilos cost 10, not 20.
 
@@ -927,6 +1094,10 @@ pub fn shipping(weight: i32) -> i32 {
 
 pub fn is_leap_year(year: i32) -> bool {
     year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
 }
 ```
 
@@ -954,11 +1125,111 @@ pub fn shipping(weight: i32) -> i32 {
 pub fn is_leap_year(year: i32) -> bool {
     year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
 }
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
+}
 ```
 
-The app should reject it: 2 of 8 tests fail: “Larger finds the larger number”, “Larger works for every i32”.
+The app should reject it: 5 of 11 tests fail: “Larger finds the larger number”, “Larger works for every i32”, “Largest finds the largest of three”, “Largest works for equal numbers”, “Largest works for every i32”.
 
 Why it is wrong: This gives back the smaller number.
+
+#### Wrong: Leaving out the third number
+
+```rs
+pub fn larger(a: i32, b: i32) -> i32 {
+    if a > b { a } else { b }
+}
+
+pub fn shipping(weight: i32) -> i32 {
+    if weight <= 2 {
+        5
+    } else if weight <= 10 {
+        9
+    } else {
+        9 + weight - 10
+    }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(a, b)
+}
+```
+
+The app should reject it: 2 of 11 tests fail: “Largest finds the largest of three”, “Largest works for every i32”.
+
+Why it is wrong: This is right as long as `c` is not the largest. `largest(4, 7, 9)` has to be 9.
+
+#### Wrong: Forgetting that numbers can be equal
+
+```rs
+pub fn larger(a: i32, b: i32) -> i32 {
+    if a > b { a } else { b }
+}
+
+pub fn shipping(weight: i32) -> i32 {
+    if weight <= 2 {
+        5
+    } else if weight <= 10 {
+        9
+    } else {
+        9 + weight - 10
+    }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    if a > b && a > c {
+        a
+    } else if b > a && b > c {
+        b
+    } else {
+        c
+    }
+}
+```
+
+The app should reject it: 2 of 11 tests fail: “Largest works for equal numbers”, “Largest works for every i32”.
+
+Why it is wrong: For `largest(9, 9, 4)`, neither of the first two is larger than the other, so the last case gives back the 4.
+
+#### Wrong: A function without pub
+
+```rs
+pub fn larger(a: i32, b: i32) -> i32 {
+    if a > b { a } else { b }
+}
+
+pub fn shipping(weight: i32) -> i32 {
+    if weight <= 2 {
+        5
+    } else if weight <= 10 {
+        9
+    } else {
+        9 + weight - 10
+    }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
+}
+
+fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
+}
+```
+
+The app should reject it: the code compiles, but the tests cannot use it (E0603).
+
+Why it is wrong: Without `pub`, only the code in the same file can use the function. The tests are in another file.
 
 ### 10. Loops
 
@@ -990,7 +1261,7 @@ A wrong answer is marked, without giving the right one away. The unit is finishe
 
 *Exercise*
 
-If you change nothing: 11 of 11 tests fail: “Digit sum adds every digit”, “Digit sum copes with zeros”, “Digit sum works for every small number”, “Digit sum works for the largest number”, “Every call starts afresh”, “Steps to one can take long”, “Steps to one copes with large numbers on the way”, “Steps to one follows the example”, “Steps to one needs no step for 1”, “Steps to one works for every number up to 10 000”, “Steps to one works for other numbers”.
+If you change nothing: the code compiles, but the tests cannot use it (E0432).
 
 #### Correct: while, with a copy of the number
 
@@ -1018,9 +1289,27 @@ pub fn steps_to_one(n: u32) -> u32 {
     }
     steps
 }
+
+pub fn largest_divisor(n: u32) -> u32 {
+    let mut found = 1;
+    for d in 1..n {
+        if n % d == 0 {
+            found = d;
+        }
+    }
+    found
+}
+
+pub fn meet_again(a: u32, b: u32) -> u32 {
+    let mut time = a;
+    while time % b != 0 {
+        time += a;
+    }
+    time
+}
 ```
 
-The app should accept it: all 11 tests pass.
+The app should accept it: all 18 tests pass.
 
 #### Correct: mut in front of the parameter
 
@@ -1042,9 +1331,28 @@ pub fn steps_to_one(mut n: u32) -> u32 {
     }
     steps
 }
+
+pub fn largest_divisor(n: u32) -> u32 {
+    for d in (1..n).rev() {
+        if n % d == 0 {
+            return d;
+        }
+    }
+    1
+}
+
+pub fn meet_again(a: u32, b: u32) -> u32 {
+    let mut time = a;
+    loop {
+        if time % b == 0 {
+            break time;
+        }
+        time += a;
+    }
+}
 ```
 
-The app should accept it: all 11 tests pass.
+The app should accept it: all 18 tests pass.
 
 #### Correct: loop, with the result after break
 
@@ -1070,9 +1378,28 @@ pub fn steps_to_one(n: u32) -> u32 {
         steps += 1;
     }
 }
+
+pub fn largest_divisor(n: u32) -> u32 {
+    for d in (1..n).rev() {
+        if n % d == 0 {
+            return d;
+        }
+    }
+    1
+}
+
+pub fn meet_again(a: u32, b: u32) -> u32 {
+    let mut time = a;
+    loop {
+        if time % b == 0 {
+            break time;
+        }
+        time += a;
+    }
+}
 ```
 
-The app should accept it: all 11 tests pass.
+The app should accept it: all 18 tests pass.
 
 #### Correct: Functions that call themselves
 
@@ -1090,9 +1417,25 @@ pub fn steps_to_one(n: u32) -> u32 {
         1 + steps_to_one(n * 3 + 1)
     }
 }
+
+fn divisor_from(n: u32, d: u32) -> u32 {
+    if n % d == 0 { d } else { divisor_from(n, d - 1) }
+}
+
+pub fn largest_divisor(n: u32) -> u32 {
+    divisor_from(n, n - 1)
+}
+
+fn departure_from(time: u32, a: u32, b: u32) -> u32 {
+    if time % b == 0 { time } else { departure_from(time + a, a, b) }
+}
+
+pub fn meet_again(a: u32, b: u32) -> u32 {
+    departure_from(a, a, b)
+}
 ```
 
-The app should accept it: all 11 tests pass.
+The app should accept it: all 18 tests pass.
 
 #### Wrong: Changing the parameter without mut
 
@@ -1118,6 +1461,25 @@ pub fn steps_to_one(n: u32) -> u32 {
         steps += 1;
     }
     steps
+}
+
+pub fn largest_divisor(n: u32) -> u32 {
+    for d in (1..n).rev() {
+        if n % d == 0 {
+            return d;
+        }
+    }
+    1
+}
+
+pub fn meet_again(a: u32, b: u32) -> u32 {
+    let mut time = a;
+    loop {
+        if time % b == 0 {
+            break time;
+        }
+        time += a;
+    }
 }
 ```
 
@@ -1151,9 +1513,28 @@ pub fn steps_to_one(n: u32) -> u32 {
     }
     steps
 }
+
+pub fn largest_divisor(n: u32) -> u32 {
+    for d in (1..n).rev() {
+        if n % d == 0 {
+            return d;
+        }
+    }
+    1
+}
+
+pub fn meet_again(a: u32, b: u32) -> u32 {
+    let mut time = a;
+    loop {
+        if time % b == 0 {
+            break time;
+        }
+        time += a;
+    }
+}
 ```
 
-The app should reject it: 4 of 11 tests fail: “Digit sum adds every digit”, “Digit sum copes with zeros”, “Digit sum works for every small number”, “Digit sum works for the largest number”.
+The app should reject it: 4 of 18 tests fail: “Digit sum adds every digit”, “Digit sum copes with zeros”, “Digit sum works for every small number”, “Digit sum works for the largest number”.
 
 Why it is wrong: With `>= 10` the loop ends while one digit is still left, and that digit is never added.
 
@@ -1183,9 +1564,28 @@ pub fn steps_to_one(n: u32) -> u32 {
     }
     steps
 }
+
+pub fn largest_divisor(n: u32) -> u32 {
+    for d in (1..n).rev() {
+        if n % d == 0 {
+            return d;
+        }
+    }
+    1
+}
+
+pub fn meet_again(a: u32, b: u32) -> u32 {
+    let mut time = a;
+    loop {
+        if time % b == 0 {
+            break time;
+        }
+        time += a;
+    }
+}
 ```
 
-The app should reject it: 2 of 11 tests fail: “Digit sum copes with zeros”, “Digit sum works for every small number”.
+The app should reject it: 2 of 18 tests fail: “Digit sum copes with zeros”, “Digit sum works for every small number”.
 
 Why it is wrong: A zero in the middle of a number is not its end. The loop begins at the last digit, so in 10203 it never gets to the 2 and the 1.
 
@@ -1215,9 +1615,28 @@ pub fn steps_to_one(n: u32) -> u32 {
     }
     steps
 }
+
+pub fn largest_divisor(n: u32) -> u32 {
+    for d in (1..n).rev() {
+        if n % d == 0 {
+            return d;
+        }
+    }
+    1
+}
+
+pub fn meet_again(a: u32, b: u32) -> u32 {
+    let mut time = a;
+    loop {
+        if time % b == 0 {
+            break time;
+        }
+        time += a;
+    }
+}
 ```
 
-The app should reject it: 7 of 11 tests fail: “Every call starts afresh”, “Steps to one can take long”, “Steps to one copes with large numbers on the way”, “Steps to one follows the example”, “Steps to one needs no step for 1”, “Steps to one works for every number up to 10 000”, “Steps to one works for other numbers”.
+The app should reject it: 7 of 18 tests fail: “Every call starts afresh”, “Steps to one can take long”, “Steps to one copes with large numbers on the way”, “Steps to one follows the example”, “Steps to one needs no step for 1”, “Steps to one works for every number up to 10 000”, “Steps to one works for other numbers”.
 
 Why it is wrong: For 1 there is nothing to do, so the count has to begin at 0.
 
@@ -1251,11 +1670,228 @@ pub fn steps_to_one(n: u32) -> u32 {
     }
     steps
 }
+
+pub fn largest_divisor(n: u32) -> u32 {
+    for d in (1..n).rev() {
+        if n % d == 0 {
+            return d;
+        }
+    }
+    1
+}
+
+pub fn meet_again(a: u32, b: u32) -> u32 {
+    let mut time = a;
+    loop {
+        if time % b == 0 {
+            break time;
+        }
+        time += a;
+    }
+}
 ```
 
-The app should reject it: 6 of 11 tests fail: “Every call starts afresh”, “Steps to one can take long”, “Steps to one copes with large numbers on the way”, “Steps to one follows the example”, “Steps to one works for every number up to 10 000”, “Steps to one works for other numbers”.
+The app should reject it: 6 of 18 tests fail: “Every call starts afresh”, “Steps to one can take long”, “Steps to one copes with large numbers on the way”, “Steps to one follows the example”, “Steps to one works for every number up to 10 000”, “Steps to one works for other numbers”.
 
 Why it is wrong: If the first `if` halves the number, the second one looks at the new number and may change it again in the same round. The two cases need an `else`.
+
+#### Wrong: Going one number too far
+
+```rs
+pub fn digit_sum(n: u32) -> u32 {
+    let mut rest = n;
+    let mut sum = 0;
+    while rest > 0 {
+        sum += rest % 10;
+        rest /= 10;
+    }
+    sum
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    let mut current = n;
+    let mut steps = 0;
+    while current != 1 {
+        if current % 2 == 0 {
+            current /= 2;
+        } else {
+            current = current * 3 + 1;
+        }
+        steps += 1;
+    }
+    steps
+}
+
+pub fn largest_divisor(n: u32) -> u32 {
+    for d in (1..=n).rev() {
+        if n % d == 0 {
+            return d;
+        }
+    }
+    1
+}
+
+pub fn meet_again(a: u32, b: u32) -> u32 {
+    let mut time = a;
+    loop {
+        if time % b == 0 {
+            break time;
+        }
+        time += a;
+    }
+}
+```
+
+The app should reject it: 4 of 18 tests fail: “Largest divisor can be 1”, “Largest divisor finds the largest”, “Largest divisor is smaller than the number”, “Largest divisor works for every number up to 1000”.
+
+Why it is wrong: `1..=n` ends with `n` itself. Every number can be divided by itself, so the function always gives back `n`.
+
+#### Wrong: Going up instead of down
+
+```rs
+pub fn digit_sum(n: u32) -> u32 {
+    let mut rest = n;
+    let mut sum = 0;
+    while rest > 0 {
+        sum += rest % 10;
+        rest /= 10;
+    }
+    sum
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    let mut current = n;
+    let mut steps = 0;
+    while current != 1 {
+        if current % 2 == 0 {
+            current /= 2;
+        } else {
+            current = current * 3 + 1;
+        }
+        steps += 1;
+    }
+    steps
+}
+
+pub fn largest_divisor(n: u32) -> u32 {
+    for d in 1..n {
+        if n % d == 0 {
+            return d;
+        }
+    }
+    1
+}
+
+pub fn meet_again(a: u32, b: u32) -> u32 {
+    let mut time = a;
+    loop {
+        if time % b == 0 {
+            break time;
+        }
+        time += a;
+    }
+}
+```
+
+The app should reject it: 2 of 18 tests fail: “Largest divisor finds the largest”, “Largest divisor works for every number up to 1000”.
+
+Why it is wrong: Counting up from 1, the first number that fits is 1.
+
+#### Wrong: Multiplying the two numbers
+
+```rs
+pub fn digit_sum(n: u32) -> u32 {
+    let mut rest = n;
+    let mut sum = 0;
+    while rest > 0 {
+        sum += rest % 10;
+        rest /= 10;
+    }
+    sum
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    let mut current = n;
+    let mut steps = 0;
+    while current != 1 {
+        if current % 2 == 0 {
+            current /= 2;
+        } else {
+            current = current * 3 + 1;
+        }
+        steps += 1;
+    }
+    steps
+}
+
+pub fn largest_divisor(n: u32) -> u32 {
+    for d in (1..n).rev() {
+        if n % d == 0 {
+            return d;
+        }
+    }
+    1
+}
+
+pub fn meet_again(a: u32, b: u32) -> u32 {
+    a * b
+}
+```
+
+The app should reject it: 3 of 18 tests fail: “Meet again can be the first departure”, “Meet again finds the first time”, “Meet again works for long waits”.
+
+Why it is wrong: After 4 times 6 minutes, both ferries leave together. But that is not the first time: they also do after 12 minutes.
+
+#### Wrong: Beginning at 0
+
+```rs
+pub fn digit_sum(n: u32) -> u32 {
+    let mut rest = n;
+    let mut sum = 0;
+    while rest > 0 {
+        sum += rest % 10;
+        rest /= 10;
+    }
+    sum
+}
+
+pub fn steps_to_one(n: u32) -> u32 {
+    let mut current = n;
+    let mut steps = 0;
+    while current != 1 {
+        if current % 2 == 0 {
+            current /= 2;
+        } else {
+            current = current * 3 + 1;
+        }
+        steps += 1;
+    }
+    steps
+}
+
+pub fn largest_divisor(n: u32) -> u32 {
+    for d in (1..n).rev() {
+        if n % d == 0 {
+            return d;
+        }
+    }
+    1
+}
+
+pub fn meet_again(a: u32, b: u32) -> u32 {
+    let mut time = 0;
+    loop {
+        if time % b == 0 {
+            break time;
+        }
+        time += a;
+    }
+}
+```
+
+The app should reject it: 3 of 18 tests fail: “Meet again can be the first departure”, “Meet again finds the first time”, “Meet again works for long waits”.
+
+Why it is wrong: 0 can be divided by everything, so the search is over before it begins. The task asks for the next time.
 
 ### 12. Tuples and arrays
 
@@ -1489,7 +2125,391 @@ The app should reject it: 8 of 8 tests fail: “Does not round the average”, �
 
 Why it is wrong: The start is right, so the smallest and the largest are too. But the first number is missing from the sum.
 
-### 14. Syntax check
+### 14. Five trips
+
+*Exercise*
+
+If you change nothing: “Expected: it ran. What happened: it did not compile (E0601)”.
+
+#### Correct: The parts from the task
+
+```rs
+const SEATS: i32 = 50;
+
+fn busy_and_quiet(passengers: [i32; 5]) -> (i32, i32) {
+    let mut busy = 0;
+    let mut quiet = 0;
+    for number in passengers {
+        if number >= 30 {
+            busy += 1;
+        } else {
+            quiet += 1;
+        }
+    }
+    (busy, quiet)
+}
+
+fn main() {
+    let passengers = [31, 18, 44, 27, 12];
+    println!("Passengers: {passengers:?}");
+
+    let mut empty = [0; 5];
+    for i in 0..5 {
+        empty[i] = SEATS - passengers[i];
+    }
+    println!("Empty seats: {empty:?}");
+
+    let (busy, quiet) = busy_and_quiet(passengers);
+    println!("{busy} busy trips, {quiet} quiet trips");
+
+    let mut average = 0;
+    for number in passengers {
+        average += number;
+    }
+    let average: f64 = average as f64 / 5.0;
+    println!("Average: {average}");
+}
+```
+
+The app should accept it: “Correct”.
+
+#### Correct: Do everything in one loop
+
+```rs
+const SEATS: i32 = 50;
+
+fn main() {
+    let passengers = [31, 18, 44, 27, 12];
+    let mut empty = [0; 5];
+    let mut trips = (0, 0);
+    let mut average = 0;
+    for i in 0..passengers.len() {
+        empty[i] = SEATS - passengers[i];
+        average += passengers[i];
+        if passengers[i] >= 30 {
+            trips.0 += 1;
+        } else {
+            trips.1 += 1;
+        }
+    }
+    let average: f64 = average as f64 / passengers.len() as f64;
+    println!("Passengers: {passengers:?}");
+    println!("Empty seats: {empty:?}");
+    println!("{} busy trips, {} quiet trips", trips.0, trips.1);
+    println!("Average: {average}");
+}
+```
+
+The app should accept it: “Correct”.
+
+#### Correct: A function for each question
+
+```rs
+const SEATS: i32 = 50;
+
+fn empty_seats(passengers: [i32; 5]) -> [i32; 5] {
+    let mut empty = [0; 5];
+    for i in 0..5 {
+        empty[i] = SEATS - passengers[i];
+    }
+    empty
+}
+
+fn busy_and_quiet(passengers: [i32; 5]) -> (i32, i32) {
+    let mut busy = 0;
+    for number in passengers {
+        if number >= 30 {
+            busy += 1;
+        }
+    }
+    (busy, 5 - busy)
+}
+
+fn average(passengers: [i32; 5]) -> f64 {
+    let mut sum = 0;
+    for number in passengers {
+        sum += number;
+    }
+    sum as f64 / 5.0
+}
+
+fn main() {
+    let passengers = [31, 18, 44, 27, 12];
+    let (busy, quiet) = busy_and_quiet(passengers);
+    println!("Passengers: {passengers:?}");
+    println!("Empty seats: {:?}", empty_seats(passengers));
+    println!("{busy} busy trips, {quiet} quiet trips");
+    println!("Average: {}", average(passengers));
+}
+```
+
+The app should accept it: “Correct”.
+
+#### Wrong: Dividing first, converting afterwards
+
+```rs
+const SEATS: i32 = 50;
+
+fn busy_and_quiet(passengers: [i32; 5]) -> (i32, i32) {
+    let mut busy = 0;
+    let mut quiet = 0;
+    for number in passengers {
+        if number >= 30 {
+            busy += 1;
+        } else {
+            quiet += 1;
+        }
+    }
+    (busy, quiet)
+}
+
+fn main() {
+    let passengers = [31, 18, 44, 27, 12];
+    println!("Passengers: {passengers:?}");
+
+    let mut empty = [0; 5];
+    for i in 0..5 {
+        empty[i] = SEATS - passengers[i];
+    }
+    println!("Empty seats: {empty:?}");
+
+    let (busy, quiet) = busy_and_quiet(passengers);
+    println!("{busy} busy trips, {quiet} quiet trips");
+
+    let mut average = 0;
+    for number in passengers {
+        average += number;
+    }
+    let average: f64 = (average / 5) as f64;
+    println!("Average: {average}");
+}
+```
+
+The app should reject it: “Expected it to print "Passengers: [31, 18, 44, 27, 12]\nEmpty seats: [19, 32, 6, 23, 38]\n2 busy trips, 3 quiet trips\nAverage: 26.4", but it printed "Passengers: [31, 18, 44, 27, 12]\nEmpty seats: [19, 32, 6, 23, 38]\n2 busy trips, 3 quiet trips\nAverage: 26"”.
+
+Why it is wrong: Two whole numbers give a whole number, so the .4 is gone before the conversion.
+
+#### Wrong: A second array without mut
+
+```rs
+const SEATS: i32 = 50;
+
+fn busy_and_quiet(passengers: [i32; 5]) -> (i32, i32) {
+    let mut busy = 0;
+    let mut quiet = 0;
+    for number in passengers {
+        if number >= 30 {
+            busy += 1;
+        } else {
+            quiet += 1;
+        }
+    }
+    (busy, quiet)
+}
+
+fn main() {
+    let passengers = [31, 18, 44, 27, 12];
+    println!("Passengers: {passengers:?}");
+
+    let empty = [0; 5];
+    for i in 0..5 {
+        empty[i] = SEATS - passengers[i];
+    }
+    println!("Empty seats: {empty:?}");
+
+    let (busy, quiet) = busy_and_quiet(passengers);
+    println!("{busy} busy trips, {quiet} quiet trips");
+
+    let mut average = 0;
+    for number in passengers {
+        average += number;
+    }
+    let average: f64 = average as f64 / 5.0;
+    println!("Average: {average}");
+}
+```
+
+The app should reject it: “Expected: it ran. What happened: it did not compile (E0594)”.
+
+Why it is wrong: The array is created with five zeros and then changed, so it has to be `mut`.
+
+#### Wrong: One position too many
+
+```rs
+const SEATS: i32 = 50;
+
+fn busy_and_quiet(passengers: [i32; 5]) -> (i32, i32) {
+    let mut busy = 0;
+    let mut quiet = 0;
+    for number in passengers {
+        if number >= 30 {
+            busy += 1;
+        } else {
+            quiet += 1;
+        }
+    }
+    (busy, quiet)
+}
+
+fn main() {
+    let passengers = [31, 18, 44, 27, 12];
+    println!("Passengers: {passengers:?}");
+
+    let mut empty = [0; 5];
+    for i in 0..=5 {
+        empty[i] = SEATS - passengers[i];
+    }
+    println!("Empty seats: {empty:?}");
+
+    let (busy, quiet) = busy_and_quiet(passengers);
+    println!("{busy} busy trips, {quiet} quiet trips");
+
+    let mut average = 0;
+    for number in passengers {
+        average += number;
+    }
+    let average: f64 = average as f64 / 5.0;
+    println!("Average: {average}");
+}
+```
+
+The app should reject it: “Expected: it ran. What happened: it crashed”.
+
+Why it is wrong: The positions of five values are 0 to 4. The compiler cannot see the mistake, but the program panics at position 5.
+
+#### Wrong: Leaving out the limit
+
+```rs
+const SEATS: i32 = 50;
+
+fn busy_and_quiet(passengers: [i32; 5]) -> (i32, i32) {
+    let mut busy = 0;
+    let mut quiet = 0;
+    for number in passengers {
+        if number > 26 {
+            busy += 1;
+        } else {
+            quiet += 1;
+        }
+    }
+    (busy, quiet)
+}
+
+fn main() {
+    let passengers = [31, 18, 44, 27, 12];
+    println!("Passengers: {passengers:?}");
+
+    let mut empty = [0; 5];
+    for i in 0..5 {
+        empty[i] = SEATS - passengers[i];
+    }
+    println!("Empty seats: {empty:?}");
+
+    let (busy, quiet) = busy_and_quiet(passengers);
+    println!("{busy} busy trips, {quiet} quiet trips");
+
+    let mut average = 0;
+    for number in passengers {
+        average += number;
+    }
+    let average: f64 = average as f64 / 5.0;
+    println!("Average: {average}");
+}
+```
+
+The app should reject it: “Expected it to print "Passengers: [31, 18, 44, 27, 12]\nEmpty seats: [19, 32, 6, 23, 38]\n2 busy trips, 3 quiet trips\nAverage: 26.4", but it printed "Passengers: [31, 18, 44, 27, 12]\nEmpty seats: [19, 32, 6, 23, 38]\n3 busy trips, 2 quiet trips\nAverage: 26.4"”.
+
+Why it is wrong: This counts trips with more than 26 passengers as busy. The task says 30 or more.
+
+#### Wrong: Printing an array with plain brackets
+
+```rs
+const SEATS: i32 = 50;
+
+fn busy_and_quiet(passengers: [i32; 5]) -> (i32, i32) {
+    let mut busy = 0;
+    let mut quiet = 0;
+    for number in passengers {
+        if number >= 30 {
+            busy += 1;
+        } else {
+            quiet += 1;
+        }
+    }
+    (busy, quiet)
+}
+
+fn main() {
+    let passengers = [31, 18, 44, 27, 12];
+    println!("Passengers: {passengers}");
+
+    let mut empty = [0; 5];
+    for i in 0..5 {
+        empty[i] = SEATS - passengers[i];
+    }
+    println!("Empty seats: {empty:?}");
+
+    let (busy, quiet) = busy_and_quiet(passengers);
+    println!("{busy} busy trips, {quiet} quiet trips");
+
+    let mut average = 0;
+    for number in passengers {
+        average += number;
+    }
+    let average: f64 = average as f64 / 5.0;
+    println!("Average: {average}");
+}
+```
+
+The app should reject it: “Expected: it ran. What happened: it did not compile (E0277)”.
+
+Why it is wrong: `println!` does not know how an array should look. `{:?}` prints it the way a programmer would write it.
+
+#### Wrong: A constant without a type
+
+```rs
+const SEATS = 50;
+
+fn busy_and_quiet(passengers: [i32; 5]) -> (i32, i32) {
+    let mut busy = 0;
+    let mut quiet = 0;
+    for number in passengers {
+        if number >= 30 {
+            busy += 1;
+        } else {
+            quiet += 1;
+        }
+    }
+    (busy, quiet)
+}
+
+fn main() {
+    let passengers = [31, 18, 44, 27, 12];
+    println!("Passengers: {passengers:?}");
+
+    let mut empty = [0; 5];
+    for i in 0..5 {
+        empty[i] = SEATS - passengers[i];
+    }
+    println!("Empty seats: {empty:?}");
+
+    let (busy, quiet) = busy_and_quiet(passengers);
+    println!("{busy} busy trips, {quiet} quiet trips");
+
+    let mut average = 0;
+    for number in passengers {
+        average += number;
+    }
+    let average: f64 = average as f64 / 5.0;
+    println!("Average: {average}");
+}
+```
+
+The app should reject it: “Expected: it ran. What happened: it did not compile (“missing type for `const` item”)”.
+
+Why it is wrong: For a constant, you always have to write down the type.
+
+### 15. Syntax check
 
 *Quiz*
 
@@ -1958,7 +2978,7 @@ A wrong answer is marked, without giving the right one away. The unit is finishe
 
 *Exercise*
 
-If you change nothing: 8 of 8 tests fail: “Multiples are in order”, “Multiples can be many”, “Multiples can be none”, “Running total adds as it goes”, “Running total can go down”, “Running total of nothing is nothing”, “Running total works for a long list”, “Running total works for a mixed list”.
+If you change nothing: the code compiles, but the tests cannot use it (E0432).
 
 #### Correct: Push in a loop
 
@@ -1980,9 +3000,17 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     }
     totals
 }
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
+}
 ```
 
-The app should accept it: all 8 tests pass.
+The app should accept it: all 13 tests pass.
 
 #### Correct: Change the list you were given
 
@@ -2001,9 +3029,17 @@ pub fn running_total(mut numbers: Vec<i32>) -> Vec<i32> {
     }
     numbers
 }
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
+}
 ```
 
-The app should accept it: all 8 tests pass.
+The app should accept it: all 13 tests pass.
 
 #### Correct: Ask for the room at once
 
@@ -2027,9 +3063,17 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     }
     totals
 }
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0; 3];
+    for i in 0..decks.len() {
+        counts[decks[i]] += 1;
+    }
+    counts
+}
 ```
 
-The app should accept it: all 8 tests pass.
+The app should accept it: all 13 tests pass.
 
 #### Wrong: Multiplying different types
 
@@ -2050,6 +3094,14 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
         totals.push(sum);
     }
     totals
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
 }
 ```
 
@@ -2077,9 +3129,17 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     }
     totals
 }
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
+}
 ```
 
-The app should reject it: 2 of 8 tests fail: “Multiples are in order”, “Multiples can be many”.
+The app should reject it: 2 of 13 tests fail: “Multiples are in order”, “Multiples can be many”.
 
 Why it is wrong: The first multiple is the number itself, not 0.
 
@@ -2103,9 +3163,17 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     }
     totals
 }
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
+}
 ```
 
-The app should reject it: 2 of 8 tests fail: “Multiples are in order”, “Multiples can be many”.
+The app should reject it: 2 of 13 tests fail: “Multiples are in order”, “Multiples can be many”.
 
 Why it is wrong: `1..count` leaves out the last one.
 
@@ -2129,9 +3197,17 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     }
     totals
 }
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
+}
 ```
 
-The app should reject it: 4 of 8 tests fail: “Running total adds as it goes”, “Running total can go down”, “Running total works for a long list”, “Running total works for a mixed list”.
+The app should reject it: 4 of 13 tests fail: “Running total adds as it goes”, “Running total can go down”, “Running total works for a long list”, “Running total works for a mixed list”.
 
 Why it is wrong: Then every position holds the sum of the numbers *before* it.
 
@@ -2155,9 +3231,17 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     totals.push(sum);
     totals
 }
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
+}
 ```
 
-The app should reject it: 5 of 8 tests fail: “Running total adds as it goes”, “Running total can go down”, “Running total of nothing is nothing”, “Running total works for a long list”, “Running total works for a mixed list”.
+The app should reject it: 5 of 13 tests fail: “Running total adds as it goes”, “Running total can go down”, “Running total of nothing is nothing”, “Running total works for a long list”, “Running total works for a mixed list”.
 
 Why it is wrong: The task asks for the sum at each position, not only at the end.
 
@@ -2179,11 +3263,121 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     }
     totals
 }
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
+}
 ```
 
-The app should reject it: 1 of 8 tests fails: “Running total of nothing is nothing”.
+The app should reject it: 1 of 13 tests fails: “Running total of nothing is nothing”.
 
 Why it is wrong: That works until somebody gives you an empty list. Then position 0 is not there, and the program panics.
+
+#### Wrong: A list that is as long as the crates
+
+```rs
+pub fn multiples(of: i32, count: usize) -> Vec<i32> {
+    let mut list = Vec::new();
+    for i in 1..=count {
+        list.push(of * i as i32);
+    }
+    list
+}
+
+pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
+    let mut totals = Vec::new();
+    let mut sum = 0;
+    for number in numbers {
+        sum += number;
+        totals.push(sum);
+    }
+    totals
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0; decks.len()];
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
+}
+```
+
+The app should reject it: 4 of 13 tests fail: “Crates per deck counts each deck”, “Crates per deck of nothing is three zeros”, “Crates per deck works for every size”, “Every deck has a place”.
+
+Why it is wrong: There are always three decks. With one crate, this list has only one position, and with four crates it has one too many.
+
+#### Wrong: Counting into an empty list
+
+```rs
+pub fn multiples(of: i32, count: usize) -> Vec<i32> {
+    let mut list = Vec::new();
+    for i in 1..=count {
+        list.push(of * i as i32);
+    }
+    list
+}
+
+pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
+    let mut totals = Vec::new();
+    let mut sum = 0;
+    for number in numbers {
+        sum += number;
+        totals.push(sum);
+    }
+    totals
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts: Vec<i32> = Vec::new();
+    for deck in decks {
+        counts[deck] += 1;
+    }
+    counts
+}
+```
+
+The app should reject it: 5 of 13 tests fail: “Crates per deck counts each deck”, “Crates per deck of nothing is three zeros”, “Crates per deck starts afresh each time”, “Crates per deck works for every size”, “Every deck has a place”.
+
+Why it is wrong: An empty list has no position 0. You can only change a value that is already there, so begin with three zeros.
+
+#### Wrong: Setting instead of adding
+
+```rs
+pub fn multiples(of: i32, count: usize) -> Vec<i32> {
+    let mut list = Vec::new();
+    for i in 1..=count {
+        list.push(of * i as i32);
+    }
+    list
+}
+
+pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
+    let mut totals = Vec::new();
+    let mut sum = 0;
+    for number in numbers {
+        sum += number;
+        totals.push(sum);
+    }
+    totals
+}
+
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut counts = vec![0, 0, 0];
+    for deck in decks {
+        counts[deck] = 1;
+    }
+    counts
+}
+```
+
+The app should reject it: 4 of 13 tests fail: “Crates per deck counts each deck”, “Crates per deck starts afresh each time”, “Crates per deck works for every size”, “Every deck has a place”.
+
+Why it is wrong: `= 1` only remembers that there is a crate. The second crate on the same deck is not counted.
 
 ### 9. Who gives it back?
 
@@ -2630,7 +3824,277 @@ freeing c
 freeing a
 ```
 
-### 11. Cause the error on purpose
+### 11. Free it at the right moment
+
+*Exercise*
+
+If you change nothing: “Expected it to print "on board: lamp, flag, rope and sail\nfreeing rope\nit is noon\nfreeing sail\nthe day ends\nfreeing flag\nfreeing lamp", but it printed "on board: lamp, flag, rope and sail\nit is noon\nthe day ends\nfreeing sail\nfreeing rope\nfreeing flag\nfreeing lamp"”.
+
+#### Correct: drop for the rope, a block for the sail
+
+```rs
+struct Noisy {
+    name: String,
+}
+
+impl Drop for Noisy {
+    fn drop(&mut self) {
+        println!("freeing {}", self.name);
+    }
+}
+
+fn main() {
+    let lamp = Noisy { name: String::from("lamp") };
+    let flag = Noisy { name: String::from("flag") };
+    let rope = Noisy { name: String::from("rope") };
+    {
+        let sail = Noisy { name: String::from("sail") };
+        println!(
+            "on board: {}, {}, {} and {}",
+            lamp.name, flag.name, rope.name, sail.name
+        );
+        drop(rope);
+        println!("it is noon");
+    }
+    println!("the day ends");
+}
+```
+
+The app should accept it: “Correct”.
+
+#### Correct: drop for both
+
+```rs
+struct Noisy {
+    name: String,
+}
+
+impl Drop for Noisy {
+    fn drop(&mut self) {
+        println!("freeing {}", self.name);
+    }
+}
+
+fn main() {
+    let lamp = Noisy { name: String::from("lamp") };
+    let flag = Noisy { name: String::from("flag") };
+    let rope = Noisy { name: String::from("rope") };
+    let sail = Noisy { name: String::from("sail") };
+    println!(
+        "on board: {}, {}, {} and {}",
+        lamp.name, flag.name, rope.name, sail.name
+    );
+    drop(rope);
+    println!("it is noon");
+    drop(sail);
+    println!("the day ends");
+}
+```
+
+The app should accept it: “Correct”.
+
+#### Correct: A block inside a block
+
+```rs
+struct Noisy {
+    name: String,
+}
+
+impl Drop for Noisy {
+    fn drop(&mut self) {
+        println!("freeing {}", self.name);
+    }
+}
+
+fn main() {
+    let lamp = Noisy { name: String::from("lamp") };
+    let flag = Noisy { name: String::from("flag") };
+    {
+        let sail = Noisy { name: String::from("sail") };
+        {
+            let rope = Noisy { name: String::from("rope") };
+            println!(
+                "on board: {}, {}, {} and {}",
+                lamp.name, flag.name, rope.name, sail.name
+            );
+        }
+        println!("it is noon");
+    }
+    println!("the day ends");
+}
+```
+
+The app should accept it: “Correct”.
+
+#### Wrong: Freeing both at the same moment
+
+```rs
+struct Noisy {
+    name: String,
+}
+
+impl Drop for Noisy {
+    fn drop(&mut self) {
+        println!("freeing {}", self.name);
+    }
+}
+
+fn main() {
+    let lamp = Noisy { name: String::from("lamp") };
+    let flag = Noisy { name: String::from("flag") };
+    let rope = Noisy { name: String::from("rope") };
+    let sail = Noisy { name: String::from("sail") };
+    println!(
+        "on board: {}, {}, {} and {}",
+        lamp.name, flag.name, rope.name, sail.name
+    );
+    drop(rope);
+    drop(sail);
+    println!("it is noon");
+    println!("the day ends");
+}
+```
+
+The app should reject it: “Expected it to print "on board: lamp, flag, rope and sail\nfreeing rope\nit is noon\nfreeing sail\nthe day ends\nfreeing flag\nfreeing lamp", but it printed "on board: lamp, flag, rope and sail\nfreeing rope\nfreeing sail\nit is noon\nthe day ends\nfreeing flag\nfreeing lamp"”.
+
+Why it is wrong: The sail is still needed until noon. Here it is freed together with the rope.
+
+#### Wrong: Freeing the rope before it is used
+
+```rs
+struct Noisy {
+    name: String,
+}
+
+impl Drop for Noisy {
+    fn drop(&mut self) {
+        println!("freeing {}", self.name);
+    }
+}
+
+fn main() {
+    let lamp = Noisy { name: String::from("lamp") };
+    let flag = Noisy { name: String::from("flag") };
+    let rope = Noisy { name: String::from("rope") };
+    let sail = Noisy { name: String::from("sail") };
+    drop(rope);
+    println!(
+        "on board: {}, {}, {} and {}",
+        lamp.name, flag.name, rope.name, sail.name
+    );
+    println!("it is noon");
+    drop(sail);
+    println!("the day ends");
+}
+```
+
+The app should reject it: “Expected: it ran. What happened: it did not compile (E0382)”.
+
+Why it is wrong: `drop` takes the rope, so its name cannot be printed afterwards.
+
+#### Wrong: Printing the lines yourself
+
+```rs
+struct Noisy {
+    name: String,
+}
+
+impl Drop for Noisy {
+    fn drop(&mut self) {
+        println!("freeing {}", self.name);
+    }
+}
+
+fn main() {
+    let lamp = Noisy { name: String::from("lamp") };
+    let flag = Noisy { name: String::from("flag") };
+    let rope = Noisy { name: String::from("rope") };
+    let sail = Noisy { name: String::from("sail") };
+    println!(
+        "on board: {}, {}, {} and {}",
+        lamp.name, flag.name, rope.name, sail.name
+    );
+    println!("freeing rope");
+    println!("it is noon");
+    println!("freeing sail");
+    println!("the day ends");
+}
+```
+
+The app should reject it: “Expected it to print "on board: lamp, flag, rope and sail\nfreeing rope\nit is noon\nfreeing sail\nthe day ends\nfreeing flag\nfreeing lamp", but it printed "on board: lamp, flag, rope and sail\nfreeing rope\nit is noon\nfreeing sail\nthe day ends\nfreeing sail\nfreeing rope\nfreeing flag\nfreeing lamp"”.
+
+Why it is wrong: The lines appear at the right place, but the values are still freed at the end. So `freeing rope` and `freeing sail` appear twice.
+
+#### Wrong: Using the sail outside of its block
+
+```rs
+struct Noisy {
+    name: String,
+}
+
+impl Drop for Noisy {
+    fn drop(&mut self) {
+        println!("freeing {}", self.name);
+    }
+}
+
+fn main() {
+    let lamp = Noisy { name: String::from("lamp") };
+    let flag = Noisy { name: String::from("flag") };
+    let rope = Noisy { name: String::from("rope") };
+    {
+        let sail = Noisy { name: String::from("sail") };
+        println!("it is noon");
+    }
+    println!(
+        "on board: {}, {}, {} and {}",
+        lamp.name, flag.name, rope.name, sail.name
+    );
+    drop(rope);
+    println!("the day ends");
+}
+```
+
+The app should reject it: “Expected: it ran. What happened: it did not compile (E0425)”.
+
+Why it is wrong: `sail` only exists inside the inner block. After the block, the name is unknown.
+
+#### Wrong: Freeing the lamp before the flag
+
+```rs
+struct Noisy {
+    name: String,
+}
+
+impl Drop for Noisy {
+    fn drop(&mut self) {
+        println!("freeing {}", self.name);
+    }
+}
+
+fn main() {
+    let lamp = Noisy { name: String::from("lamp") };
+    let flag = Noisy { name: String::from("flag") };
+    let rope = Noisy { name: String::from("rope") };
+    let sail = Noisy { name: String::from("sail") };
+    println!(
+        "on board: {}, {}, {} and {}",
+        lamp.name, flag.name, rope.name, sail.name
+    );
+    drop(rope);
+    println!("it is noon");
+    drop(sail);
+    println!("the day ends");
+    drop(lamp);
+    drop(flag);
+}
+```
+
+The app should reject it: “Expected it to print "on board: lamp, flag, rope and sail\nfreeing rope\nit is noon\nfreeing sail\nthe day ends\nfreeing flag\nfreeing lamp", but it printed "on board: lamp, flag, rope and sail\nfreeing rope\nit is noon\nfreeing sail\nthe day ends\nfreeing lamp\nfreeing flag"”.
+
+Why it is wrong: Without your help, the newest variable goes first, so the flag is freed before the lamp. Here they are freed by hand, in the wrong order.
+
+### 12. Cause the error on purpose
 
 *Exercise*
 
@@ -2717,7 +4181,7 @@ The app should reject it: “E0382 is there, but so is another error: E0596”.
 
 Why it is wrong: E0382 is there, but the task asks for no other error. Calling `push` on a variable without `mut` adds E0596.
 
-### 12. Check what you know about ownership
+### 13. Check what you know about ownership
 
 *Quiz*
 
@@ -2776,7 +4240,7 @@ The pass mark is 5 of 6. Get more than 1 wrong on the first try and the unit sho
    - Wrong: A place where `token` was never given a value. *That is a different error, about a variable that may not have been set.*
    - Wrong: A missing `mut`. *`mut` is about changing a value, not about who owns it.*
 
-### 13. Run a cloakroom
+### 14. Run a cloakroom
 
 *Project*
 
@@ -3035,7 +4499,7 @@ Why it is wrong: `swap_remove` fills the gap with the last coat. It is faster, b
 
 #### Running the finished program
 
-With a correct answer in place, **Run** should show:
+With a correct answer in place, press **Run**. It should show:
 
 ```text
 In the room: ["red scarf", "black coat", "grey hat"]
@@ -3082,7 +4546,7 @@ hey: 3 bytes
 
 *Exercise*
 
-If you change nothing: 13 of 13 tests fail: “Asking again gives the same answer”, “Count longer leaves out the limit itself”, “Count longer of nothing is 0”, “Count longer works for every limit”, “Count longer works for every size”, “Lengths are counted in bytes”, “Same length compares two lengths”, “Same length works for every length”, “Spaces and other signs count too”, “Spare room does not count”, “Total length adds up all words”, “Total length of nothing is 0”, “Total length works for every size”.
+If you change nothing: the code compiles, but the tests cannot use it (E0432).
 
 #### Correct: Go through the borrowed list
 
@@ -3108,9 +4572,28 @@ pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
     }
     count
 }
+
+pub fn longest(words: &Vec<String>) -> String {
+    let mut found = &words[0];
+    for word in words {
+        if word.len() > found.len() {
+            found = word;
+        }
+    }
+    found.clone()
+}
+
+pub fn report(words: Vec<String>) -> String {
+    let mut text = String::new();
+    for word in &words {
+        text.push_str(word);
+        text.push_str(" ");
+    }
+    format!("{text}(longest: {})", longest(&words))
+}
 ```
 
-The app should accept it: all 13 tests pass.
+The app should accept it: all 22 tests pass.
 
 #### Correct: Go through the positions
 
@@ -3136,9 +4619,28 @@ pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
     }
     count
 }
+
+pub fn longest(words: &Vec<String>) -> String {
+    let mut position = 0;
+    for i in 0..words.len() {
+        if words[i].len() > words[position].len() {
+            position = i;
+        }
+    }
+    words[position].clone()
+}
+
+pub fn report(words: Vec<String>) -> String {
+    let mut text = String::new();
+    for i in 0..words.len() {
+        text = format!("{text}{} ", words[i]);
+    }
+    let found = longest(&words);
+    format!("{text}(longest: {found})")
+}
 ```
 
-The app should accept it: all 13 tests pass.
+The app should accept it: all 22 tests pass.
 
 #### Correct: Let the list do the work
 
@@ -3154,9 +4656,17 @@ pub fn total_length(words: &Vec<String>) -> usize {
 pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
     words.iter().filter(|word| word.len() > limit).count()
 }
+
+pub fn longest(words: &Vec<String>) -> String {
+    words.iter().rev().max_by_key(|word| word.len()).unwrap().clone()
+}
+
+pub fn report(words: Vec<String>) -> String {
+    format!("{} (longest: {})", words.join(" "), longest(&words))
+}
 ```
 
-The app should accept it: all 13 tests pass.
+The app should accept it: all 22 tests pass.
 
 #### Wrong: Comparing the texts themselves
 
@@ -3182,9 +4692,28 @@ pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
     }
     count
 }
+
+pub fn longest(words: &Vec<String>) -> String {
+    let mut found = &words[0];
+    for word in words {
+        if word.len() > found.len() {
+            found = word;
+        }
+    }
+    found.clone()
+}
+
+pub fn report(words: Vec<String>) -> String {
+    let mut text = String::new();
+    for word in &words {
+        text.push_str(word);
+        text.push_str(" ");
+    }
+    format!("{text}(longest: {})", longest(&words))
+}
 ```
 
-The app should reject it: 5 of 13 tests fail: “Lengths are counted in bytes”, “Same length compares two lengths”, “Same length works for every length”, “Spaces and other signs count too”, “Spare room does not count”.
+The app should reject it: 5 of 22 tests fail: “Lengths are counted in bytes”, “Same length compares two lengths”, “Same length works for every length”, “Spaces and other signs count too”, “Spare room does not count”.
 
 Why it is wrong: `a == b` asks whether both say the same. `boat` and `tide` do not, but they have the same length.
 
@@ -3211,6 +4740,25 @@ pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
         }
     }
     count
+}
+
+pub fn longest(words: &Vec<String>) -> String {
+    let mut found = &words[0];
+    for word in words {
+        if word.len() > found.len() {
+            found = word;
+        }
+    }
+    found.clone()
+}
+
+pub fn report(words: Vec<String>) -> String {
+    let mut text = String::new();
+    for word in &words {
+        text.push_str(word);
+        text.push_str(" ");
+    }
+    format!("{text}(longest: {})", longest(&words))
 }
 ```
 
@@ -3242,6 +4790,25 @@ pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
     }
     count
 }
+
+pub fn longest(words: &Vec<String>) -> String {
+    let mut found = &words[0];
+    for word in words {
+        if word.len() > found.len() {
+            found = word;
+        }
+    }
+    found.clone()
+}
+
+pub fn report(words: Vec<String>) -> String {
+    let mut text = String::new();
+    for word in &words {
+        text.push_str(word);
+        text.push_str(" ");
+    }
+    format!("{text}(longest: {})", longest(&words))
+}
 ```
 
 The app should reject it: it does not compile, with error E0277.
@@ -3272,9 +4839,28 @@ pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
     }
     count
 }
+
+pub fn longest(words: &Vec<String>) -> String {
+    let mut found = &words[0];
+    for word in words {
+        if word.len() > found.len() {
+            found = word;
+        }
+    }
+    found.clone()
+}
+
+pub fn report(words: Vec<String>) -> String {
+    let mut text = String::new();
+    for word in &words {
+        text.push_str(word);
+        text.push_str(" ");
+    }
+    format!("{text}(longest: {})", longest(&words))
+}
 ```
 
-The app should reject it: 7 of 13 tests fail: “Asking again gives the same answer”, “Count longer leaves out the limit itself”, “Count longer of nothing is 0”, “Count longer works for every limit”, “Lengths are counted in bytes”, “Spaces and other signs count too”, “Spare room does not count”.
+The app should reject it: 7 of 22 tests fail: “Asking again gives the same answer”, “Count longer leaves out the limit itself”, “Count longer of nothing is 0”, “Count longer works for every limit”, “Lengths are counted in bytes”, “Spaces and other signs count too”, “Spare room does not count”.
 
 Why it is wrong: With `>=`, a text that has exactly `limit` bytes is counted too.
 
@@ -3302,9 +4888,28 @@ pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
     }
     count
 }
+
+pub fn longest(words: &Vec<String>) -> String {
+    let mut found = &words[0];
+    for word in words {
+        if word.len() > found.len() {
+            found = word;
+        }
+    }
+    found.clone()
+}
+
+pub fn report(words: Vec<String>) -> String {
+    let mut text = String::new();
+    for word in &words {
+        text.push_str(word);
+        text.push_str(" ");
+    }
+    format!("{text}(longest: {})", longest(&words))
+}
 ```
 
-The app should reject it: 1 of 13 tests fails: “Lengths are counted in bytes”.
+The app should reject it: 1 of 22 tests fails: “Lengths are counted in bytes”.
 
 Why it is wrong: `é` is one letter and two bytes. The task asks for what `len()` gives.
 
@@ -3332,11 +4937,226 @@ pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
     }
     count
 }
+
+pub fn longest(words: &Vec<String>) -> String {
+    let mut found = &words[0];
+    for word in words {
+        if word.len() > found.len() {
+            found = word;
+        }
+    }
+    found.clone()
+}
+
+pub fn report(words: Vec<String>) -> String {
+    let mut text = String::new();
+    for word in &words {
+        text.push_str(word);
+        text.push_str(" ");
+    }
+    format!("{text}(longest: {})", longest(&words))
+}
 ```
 
-The app should reject it: 6 of 13 tests fail: “Asking again gives the same answer”, “Lengths are counted in bytes”, “Spaces and other signs count too”, “Spare room does not count”, “Total length adds up all words”, “Total length works for every size”.
+The app should reject it: 6 of 22 tests fail: “Asking again gives the same answer”, “Lengths are counted in bytes”, “Spaces and other signs count too”, “Spare room does not count”, “Total length adds up all words”, “Total length works for every size”.
 
 Why it is wrong: `=` replaces the sum. To add to it, write `+=`.
+
+#### Wrong: Taking the last of the longest
+
+```rs
+pub fn same_length(a: &String, b: &String) -> bool {
+    a.len() == b.len()
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    let mut total = 0;
+    for word in words {
+        total += word.len();
+    }
+    total
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    let mut count = 0;
+    for word in words {
+        if word.len() > limit {
+            count += 1;
+        }
+    }
+    count
+}
+
+pub fn longest(words: &Vec<String>) -> String {
+    let mut found = &words[0];
+    for word in words {
+        if word.len() >= found.len() {
+            found = word;
+        }
+    }
+    found.clone()
+}
+
+pub fn report(words: Vec<String>) -> String {
+    let mut text = String::new();
+    for word in &words {
+        text.push_str(word);
+        text.push_str(" ");
+    }
+    format!("{text}(longest: {})", longest(&words))
+}
+```
+
+The app should reject it: 3 of 22 tests fail: “Longest gives the first of several”, “Report leaves the texts as they are”, “Report names all texts and the longest”.
+
+Why it is wrong: With `>=`, a text of the same length replaces the one that was found before. The task asks for the first.
+
+#### Wrong: Using up the list before lending it
+
+```rs
+pub fn same_length(a: &String, b: &String) -> bool {
+    a.len() == b.len()
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    let mut total = 0;
+    for word in words {
+        total += word.len();
+    }
+    total
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    let mut count = 0;
+    for word in words {
+        if word.len() > limit {
+            count += 1;
+        }
+    }
+    count
+}
+
+pub fn longest(words: &Vec<String>) -> String {
+    let mut found = &words[0];
+    for word in words {
+        if word.len() > found.len() {
+            found = word;
+        }
+    }
+    found.clone()
+}
+
+pub fn report(words: Vec<String>) -> String {
+    let mut text = String::new();
+    for word in words {
+        text.push_str(&word);
+        text.push_str(" ");
+    }
+    format!("{text}(longest: {})", longest(&words))
+}
+```
+
+The app should reject it: it does not compile, with error E0382.
+
+Why it is wrong: `for word in words` takes the list apart, because here `words` is the list itself. Afterwards there is nothing left to lend. `for word in &words` only reads it.
+
+#### Wrong: Giving the list away in the call
+
+```rs
+pub fn same_length(a: &String, b: &String) -> bool {
+    a.len() == b.len()
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    let mut total = 0;
+    for word in words {
+        total += word.len();
+    }
+    total
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    let mut count = 0;
+    for word in words {
+        if word.len() > limit {
+            count += 1;
+        }
+    }
+    count
+}
+
+pub fn longest(words: &Vec<String>) -> String {
+    let mut found = &words[0];
+    for word in words {
+        if word.len() > found.len() {
+            found = word;
+        }
+    }
+    found.clone()
+}
+
+pub fn report(words: Vec<String>) -> String {
+    let mut text = String::new();
+    for word in &words {
+        text.push_str(word);
+        text.push_str(" ");
+    }
+    format!("{text}(longest: {})", longest(words))
+}
+```
+
+The app should reject it: it does not compile, with error E0308.
+
+Why it is wrong: `longest` wants a reference. `longest(words)` hands over the list itself.
+
+#### Wrong: Giving back what was only lent
+
+```rs
+pub fn same_length(a: &String, b: &String) -> bool {
+    a.len() == b.len()
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    let mut total = 0;
+    for word in words {
+        total += word.len();
+    }
+    total
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    let mut count = 0;
+    for word in words {
+        if word.len() > limit {
+            count += 1;
+        }
+    }
+    count
+}
+
+pub fn longest(words: &Vec<String>) -> String {
+    let mut found = &words[0];
+    for word in words {
+        if word.len() > found.len() {
+            found = word;
+        }
+    }
+    found
+}
+
+pub fn report(words: Vec<String>) -> String {
+    let mut text = String::new();
+    for word in &words {
+        text.push_str(word);
+        text.push_str(" ");
+    }
+    format!("{text}(longest: {})", longest(&words))
+}
+```
+
+The app should reject it: it does not compile, with error E0308.
+
+Why it is wrong: `found` is a reference to a text in the caller's list. The function promises a text of its own, so it needs a clone.
 
 ### 4. Lend it to be changed
 
@@ -3363,7 +5183,7 @@ A wrong answer is marked, without giving the right one away. The unit is finishe
 
 *Exercise*
 
-If you change nothing: 8 of 8 tests fail: “Limit all lowers what is too high”, “Limit all works for every limit”, “Limit all works for every size”, “Raise all changes the list itself”, “Raise all works for every amount”, “Raise all works for every size”, “Swap exchanges two numbers”, “Swap works for any two numbers”.
+If you change nothing: the code compiles, but the tests cannot use it (E0432).
 
 #### Correct: Follow each reference
 
@@ -3387,9 +5207,23 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
         }
     }
 }
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
 ```
 
-The app should accept it: all 8 tests pass.
+The app should accept it: all 13 tests pass.
 
 #### Correct: Go through the positions
 
@@ -3413,9 +5247,25 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
         }
     }
 }
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    let amount = *from;
+    *from = 0;
+    *to += amount;
+}
+
+pub fn corrected(depths: Vec<i32>) -> Vec<i32> {
+    let mut mine = depths;
+    for i in 0..mine.len() {
+        mine[i] *= 2;
+    }
+    raise_all(&mut mine, 3);
+    limit_all(&mut mine, 100);
+    mine
+}
 ```
 
-The app should accept it: all 8 tests pass.
+The app should accept it: all 13 tests pass.
 
 #### Correct: Use what is there already
 
@@ -3435,9 +5285,22 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
         *depth = highest.min(*depth);
     }
 }
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += std::mem::take(from);
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
 ```
 
-The app should accept it: all 8 tests pass.
+The app should accept it: all 13 tests pass.
 
 #### Wrong: Overwriting before keeping
 
@@ -3460,9 +5323,23 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
         }
     }
 }
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
 ```
 
-The app should reject it: 2 of 8 tests fail: “Swap exchanges two numbers”, “Swap works for any two numbers”.
+The app should reject it: 2 of 13 tests fail: “Swap exchanges two numbers”, “Swap works for any two numbers”.
 
 Why it is wrong: After `*a = *b;` both are the same, and the old value of `a` is gone.
 
@@ -3491,9 +5368,23 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
         }
     }
 }
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
 ```
 
-The app should reject it: 2 of 8 tests fail: “Swap exchanges two numbers”, “Swap works for any two numbers”.
+The app should reject it: 2 of 13 tests fail: “Swap exchanges two numbers”, “Swap works for any two numbers”.
 
 Why it is wrong: `let mut first = *a;` copies the number. The copies are exchanged, and the caller's numbers stay as they were.
 
@@ -3518,6 +5409,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
             *depth = highest;
         }
     }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
 }
 ```
 
@@ -3546,6 +5451,20 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
             *depth = highest;
         }
     }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
 }
 ```
 
@@ -3576,9 +5495,23 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
         }
     }
 }
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
 ```
 
-The app should reject it: 3 of 8 tests fail: “Raise all changes the list itself”, “Raise all works for every amount”, “Raise all works for every size”.
+The app should reject it: 6 of 13 tests fail: “Corrected does the steps in order”, “Corrected works for every number”, “Corrected works for every size”, “Raise all changes the list itself”, “Raise all works for every amount”, “Raise all works for every size”.
 
 Why it is wrong: The clone has the right numbers, but it is thrown away at the end. The caller's list has not changed.
 
@@ -3604,9 +5537,23 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
         }
     }
 }
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
 ```
 
-The app should reject it: 3 of 8 tests fail: “Limit all lowers what is too high”, “Limit all works for every limit”, “Limit all works for every size”.
+The app should reject it: 6 of 13 tests fail: “Corrected does the steps in order”, “Corrected works for every number”, “Corrected works for every size”, “Limit all lowers what is too high”, “Limit all works for every limit”, “Limit all works for every size”.
 
 Why it is wrong: This raises the low numbers instead of lowering the high ones.
 
@@ -3633,11 +5580,193 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
         }
     }
 }
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
 ```
 
-The app should reject it: 3 of 8 tests fail: “Limit all lowers what is too high”, “Limit all works for every limit”, “Limit all works for every size”.
+The app should reject it: 4 of 13 tests fail: “Corrected works for every size”, “Limit all lowers what is too high”, “Limit all works for every limit”, “Limit all works for every size”.
 
 Why it is wrong: `return` leaves the whole function, so later numbers are never looked at.
+
+#### Wrong: Emptying it before pouring
+
+```rs
+pub fn swap(a: &mut i32, b: &mut i32) {
+    let old = *a;
+    *a = *b;
+    *b = old;
+}
+
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) {
+    for depth in depths {
+        *depth += by;
+    }
+}
+
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
+    for depth in depths {
+        if *depth > highest {
+            *depth = highest;
+        }
+    }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *from = 0;
+    *to += *from;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+```
+
+The app should reject it: 2 of 13 tests fail: “Pour moves everything”, “Pour works for all amounts”.
+
+Why it is wrong: After `*from = 0;` there is nothing left to pour. Add first, or keep the number in a variable.
+
+#### Wrong: Lending the list only to read
+
+```rs
+pub fn swap(a: &mut i32, b: &mut i32) {
+    let old = *a;
+    *a = *b;
+    *b = old;
+}
+
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) {
+    for depth in depths {
+        *depth += by;
+    }
+}
+
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
+    for depth in depths {
+        if *depth > highest {
+            *depth = highest;
+        }
+    }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &depths {
+        *depth *= 2;
+    }
+    raise_all(&mut depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+```
+
+The app should reject it: it does not compile, with error E0594.
+
+Why it is wrong: `&depths` gives you references that you can read through. To change the numbers, the loop needs `&mut depths`.
+
+#### Wrong: Handing over the list itself
+
+```rs
+pub fn swap(a: &mut i32, b: &mut i32) {
+    let old = *a;
+    *a = *b;
+    *b = old;
+}
+
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) {
+    for depth in depths {
+        *depth += by;
+    }
+}
+
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
+    for depth in depths {
+        if *depth > highest {
+            *depth = highest;
+        }
+    }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    raise_all(depths, 3);
+    limit_all(&mut depths, 100);
+    depths
+}
+```
+
+The app should reject it: it does not compile, with error E0308.
+
+Why it is wrong: `raise_all` wants to borrow the list. In the call, you have to write `&mut` as well.
+
+#### Wrong: Limiting before raising
+
+```rs
+pub fn swap(a: &mut i32, b: &mut i32) {
+    let old = *a;
+    *a = *b;
+    *b = old;
+}
+
+pub fn raise_all(depths: &mut Vec<i32>, by: i32) {
+    for depth in depths {
+        *depth += by;
+    }
+}
+
+pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
+    for depth in depths {
+        if *depth > highest {
+            *depth = highest;
+        }
+    }
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+
+pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
+    for depth in &mut depths {
+        *depth *= 2;
+    }
+    limit_all(&mut depths, 100);
+    raise_all(&mut depths, 3);
+    depths
+}
+```
+
+The app should reject it: 3 of 13 tests fail: “Corrected does the steps in order”, “Corrected works for every number”, “Corrected works for every size”.
+
+Why it is wrong: 60 is doubled, limited to 100, and then raised to 103. The limit has to come last.
 
 ### 6. Many readers or one writer
 

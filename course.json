@@ -19,92 +19,6 @@
       "title": "Part 2: Memory"
     }
   ],
-  "errorNotes": {
-    "E0106": {
-      "note": "There is an `&` in a type, and Rust cannot tell whose value it leads to. If a function makes the value itself, let it return the value: `String` and not `&String` or `&str`. In a `struct`, use a type that owns its value, such as `String`.",
-      "example": "fn name() -> &String {\n    todo!()\n}\n\nfn main() {\n    name();\n}\n"
-    },
-    "E0277": {
-      "note": "This type cannot do what you ask of it. The first line of the message says what is missing, and you can skip the long lists below it. With numbers, the usual cause is mixing two types, such as `i32` and `f64`. Convert one of them with `as`.",
-      "example": "fn main() {\n    let n = 3;\n    println!(\"{}\", n * 1.5);\n}\n"
-    },
-    "E0308": {
-      "note": "Rust expected one type and found another. Two common causes are a semicolon after the last line of a function, which makes it return nothing, and `&x` where `x` is wanted, or the other way round.",
-      "example": "fn one() -> i32 {\n    1;\n}\n\nfn main() {\n    println!(\"{}\", one());\n}\n"
-    },
-    "E0317": {
-      "note": "You use the value of an `if` that has no `else`. If the condition is false, there would be no value.",
-      "example": "fn main() {\n    let n = 3;\n    let word = if n > 2 { \"many\" };\n    println!(\"{word}\");\n}\n"
-    },
-    "E0368": {
-      "note": "`+=` (or `-=`, `*=`) does not work on the type on the left. If that is a mutable reference, such as `&mut i32` or `&mut String`, the value is at the other end. Put a star in front: `*level += 1`. If it is a text in quotes (`&str`), make it a `String` first: `String::from(\"…\")`.",
-      "example": "fn raise(level: &mut i32) {\n    level += 1;\n}\n\nfn main() {\n    let mut tide = 3;\n    raise(&mut tide);\n    println!(\"{tide}\");\n}\n"
-    },
-    "E0369": {
-      "note": "These two values cannot be combined or compared like this. If one of them is a number behind a reference, such as `&mut i32`, put a star in front: `*level + 1`. If they are texts, the star does not help. Build the new text with `format!(\"{a}{b}\")`. Values of a type that you made yourself cannot be compared until you allow it. A later module shows how.",
-      "example": "fn next(level: &mut i32) -> i32 {\n    level + 1\n}\n\nfn main() {\n    let mut tide = 3;\n    println!(\"{}\", next(&mut tide));\n}\n"
-    },
-    "E0382": {
-      "note": "You used a value after giving it away. Find the line where it moved. In the full message, look for the word “moved”, as in “value moved here”.",
-      "example": "fn main() {\n    let a = String::from(\"hi\");\n    drop(a);\n    println!(\"{a}\");\n}\n"
-    },
-    "E0384": {
-      "note": "A variable keeps its first value, unless it is marked `mut`, as in `let mut n`. For a parameter, `mut` goes in the first line of the function, as in `mut letter: String`.",
-      "example": "fn main() {\n    let n = 1;\n    println!(\"{n}\");\n    n = 2;\n    println!(\"{n}\");\n}\n"
-    },
-    "E0423": {
-      "note": "Rust knows this name, but not as what you used it for. Most often a `!` is missing: `println!` is a macro, and its name includes the `!`.",
-      "example": "fn main() {\n    println(\"hi\");\n}\n"
-    },
-    "E0425": {
-      "note": "Rust does not know this name. Check the spelling. If it is a variable, check that it was created earlier, in the same block or in a block around it.",
-      "example": "fn main() {\n    println!(\"{}\", cuont);\n}\n"
-    },
-    "E0435": {
-      "note": "The length of an array has to be fixed before the program runs, so it cannot come from a variable. Use a constant, or a `Vec`.",
-      "example": "fn main() {\n    let n = 3;\n    let list = [0; n];\n    println!(\"{}\", list[0]);\n}\n"
-    },
-    "E0499": {
-      "note": "Two parts of the program want to change the same value at the same time. Look for the line that needs the first one again (“first borrow later used”), and finish with the first before you create the second. Two places in the same list count as the same value. To exchange them, write `list.swap(0, 1)`.",
-      "example": "fn main() {\n    let mut word = String::from(\"hi\");\n    let one = &mut word;\n    let two = &mut word;\n    one.push('!');\n    two.push('?');\n}\n"
-    },
-    "E0502": {
-      "note": "The same value is lent for reading and for changing at the same time. The full message shows three places: where the loan starts, where it clashes, and where it is needed again (“later used”). Move that last use up, or copy what you need before the change. A `for` loop needs its loan until the loop is over, so collect the changes and make them after the loop.",
-      "example": "fn main() {\n    let mut list = vec![1, 2];\n    let first = &list[0];\n    list.push(3);\n    println!(\"{first}\");\n}\n"
-    },
-    "E0505": {
-      "note": "You gave a value away while it was still lent. Look for the line that uses the reference again (“later used here”), and give the value away after it.",
-      "example": "fn main() {\n    let word = String::from(\"hi\");\n    let kept = &word;\n    drop(word);\n    println!(\"{kept}\");\n}\n"
-    },
-    "E0506": {
-      "note": "You gave a variable a new value while the old one was still lent. Do it after the last use of the reference, or copy the old value first.",
-      "example": "fn main() {\n    let mut n = 1;\n    let seen = &n;\n    n = 2;\n    println!(\"{seen} {n}\");\n}\n"
-    },
-    "E0507": {
-      "note": "You tried to take a value out of something that still owns it, such as an item out of a list. Take it out with a method like `remove`, or make a copy with `.clone()`.",
-      "example": "fn main() {\n    let list = vec![String::from(\"hi\")];\n    let word = list[0];\n    println!(\"{word}\");\n}\n"
-    },
-    "E0515": {
-      "note": "You return a reference to something that belongs to the function. It is freed when the function ends. Return the value itself: take away the `&` in the last line, and write the type without a reference after `->`. For a text, that is `String`. If it is only a part of a value, such as `&list[0]`, return a copy of that part: `list[0].clone()`.",
-      "example": "fn loud(text: &String) -> &String {\n    let big = text.to_uppercase();\n    &big\n}\n\nfn main() {\n    println!(\"{}\", loud(&String::from(\"hi\")));\n}\n"
-    },
-    "E0594": {
-      "note": "You tried to give a new value to something that you may not change. If the message says “behind a `&` reference”, it was only lent to you for reading. To change it, it has to be lent with `&mut`.",
-      "example": "fn raise(level: &i32) {\n    *level = 4;\n}\n\nfn main() {\n    let tide = 3;\n    raise(&tide);\n    println!(\"{tide}\");\n}\n"
-    },
-    "E0596": {
-      "note": "You tried to change something that is not marked as changeable. Usually `mut` is missing where the variable is created, as in `let mut x`. If the message says “behind a `&` reference”, you were only given the value to read.",
-      "example": "fn main() {\n    let word = String::from(\"hi\");\n    word.push('!');\n    println!(\"{word}\");\n}\n"
-    },
-    "E0597": {
-      "note": "A value goes out of scope while a reference to it is still needed. If the value is made in a loop, keep the value itself and not a reference to it. Otherwise create it further out, so that it lives longer, or use the reference before the value ends.",
-      "example": "fn main() {\n    let kept;\n    {\n        let word = String::from(\"hi\");\n        kept = &word;\n    }\n    println!(\"{kept}\");\n}\n"
-    },
-    "E0614": {
-      "note": "There is a star in front of something that is not a reference. If you only want to read the value, take the star away. If you want to change a value that belongs to somebody else, a `&mut` is missing further up: in the type of the parameter (`level: &mut i32`), or in the loop (`for depth in &mut depths`).",
-      "example": "fn main() {\n    let tide = 3;\n    println!(\"{}\", *tide);\n}\n"
-    }
-  },
   "modules": [
     {
       "id": "toolchain",
@@ -719,6 +633,122 @@
           ],
           "trials": {
             "from": "code/break-a-name/trials.rs"
+          }
+        },
+        {
+          "id": "write-a-program",
+          "type": "exercise",
+          "mode": "write",
+          "title": "Write one yourself",
+          "concepts": [
+            "main",
+            "println",
+            "let-basic"
+          ],
+          "prompt": "So far you have changed programs that were already there. Now write one from an empty editor. It should print these three lines:\n\n```\nThe Meeuw carries 8 crates.\nEach crate weighs 25 kilos.\nTogether that is 200 kilos.\n```\n\nUse three variables: one for the name of the boat, one for the number of crates, and one for the weight of a crate. What you call them is up to you. Fill them into the texts, and let the program calculate the 200.\n\nThe app only looks at what is printed, so it cannot tell whether you typed a number into a text. You can: change the weight of a crate, press **Check my answer**, and look at what your program prints. If the last line has followed by itself, you have it. Then change the weight back.",
+          "files": [
+            {
+              "path": "src/main.rs",
+              "from": "code/write-a-program/start.rs",
+              "editable": true
+            }
+          ],
+          "expect": {
+            "builds": true,
+            "stdout": "The Meeuw carries 8 crates.\nEach crate weighs 25 kilos.\nTogether that is 200 kilos.\n"
+          },
+          "hints": [
+            "Every program begins in the function `main`. Look at *Your first program* if you are not sure how to write it. Everything else goes between its curly brackets.",
+            "First create the three variables, each in a line of its own that starts with `let` and ends with a semicolon. Then write one `println!` for each line of the output.",
+            "A name can stand between the curly brackets inside a text, but a calculation cannot. For the last line, leave the brackets empty and write the calculation after the text, with a comma before it."
+          ],
+          "mustReject": [
+            {
+              "title": "println without the !",
+              "why": "Rust looks for a function called `println` and does not find one. `println!` is a macro.",
+              "caughtBy": "E0423",
+              "files": [
+                {
+                  "path": "src/main.rs",
+                  "from": "code/write-a-program/wrong-no-mark.rs"
+                }
+              ]
+            },
+            {
+              "title": "Leaving out main",
+              "why": "The lines are all right, but they stand outside of every function. A program needs a `main` where it can begin.",
+              "files": [
+                {
+                  "path": "src/main.rs",
+                  "from": "code/write-a-program/wrong-no-main.rs"
+                }
+              ]
+            },
+            {
+              "title": "A calculation between the brackets",
+              "why": "Only a name can stand there. For anything longer, leave the brackets empty and put it after the text.",
+              "files": [
+                {
+                  "path": "src/main.rs",
+                  "from": "code/write-a-program/wrong-sum-in-brackets.rs"
+                }
+              ]
+            },
+            {
+              "title": "Adding instead of multiplying",
+              "why": "8 crates of 25 kilos are 200 kilos, not 33.",
+              "files": [
+                {
+                  "path": "src/main.rs",
+                  "from": "code/write-a-program/wrong-added.rs"
+                }
+              ]
+            },
+            {
+              "title": "print! instead of println!",
+              "why": "`print!` does not start a new line afterwards, so all three sentences end up on one line.",
+              "files": [
+                {
+                  "path": "src/main.rs",
+                  "from": "code/write-a-program/wrong-one-line.rs"
+                }
+              ]
+            }
+          ],
+          "solutions": [
+            {
+              "title": "Calculate where it is printed",
+              "tradeoff": "Short, and the sum stands exactly where it is needed.",
+              "files": [
+                {
+                  "path": "src/main.rs",
+                  "from": "code/write-a-program/solution-at-the-end.rs"
+                }
+              ]
+            },
+            {
+              "title": "Give the result a name",
+              "tradeoff": "One line more, but now the text is easy to read, and you could use the total again.",
+              "files": [
+                {
+                  "path": "src/main.rs",
+                  "from": "code/write-a-program/solution-fourth-variable.rs"
+                }
+              ]
+            },
+            {
+              "title": "Empty brackets everywhere",
+              "tradeoff": "The values after the text are filled in from left to right. This works for names too, but in a longer text you have to count.",
+              "files": [
+                {
+                  "path": "src/main.rs",
+                  "from": "code/write-a-program/solution-empty-brackets.rs"
+                }
+              ]
+            }
+          ],
+          "trials": {
+            "from": "code/write-a-program/trials.rs"
           }
         },
         {
@@ -1554,7 +1584,7 @@
             "expressions",
             "course-tests"
           ],
-          "prompt": "Write three short functions.\n\n**`larger`** gives back the larger of two numbers. If they are equal, it gives back that number. It has to work for every `i32`.\n\n**`shipping`** gives back what it costs to send a parcel. The weight is in whole kilos, from 1 to 1000.\n\n- Up to and including 2 kilos: 5\n- Up to and including 10 kilos: 9\n- Above that: 9, plus 1 for every kilo above 10. So 14 kilos cost 13.\n\n**`is_leap_year`** says whether a year has 366 days. The years are from 1 to 9999.\n\n- Years that can be divided by 4 are leap years, such as 2024.\n- Whole centuries are not, such as 1900.\n- But centuries that can be divided by 400 are, such as 2000.\n\n`a % b` is what is left over when you divide `a` by `b`. If it is 0, then `a` can be divided by `b`.\n\nKeep the first line of each function as it is, because the tests call them. Everything else is up to you.",
+          "prompt": "Write four short functions. Any way of solving them is fine.\n\n## Already begun\n\nKeep the first lines of these three, because the tests call them.\n\n**`larger`** gives back the larger of two numbers. If they are equal, it gives back that number. It has to work for every `i32`.\n\n**`shipping`** gives back what it costs to send a parcel. The weight is in whole kilos, from 1 to 1000.\n\n- Up to and including 2 kilos: 5\n- Up to and including 10 kilos: 9\n- Above that: 9, plus 1 for every kilo above 10. So 14 kilos cost 13.\n\n**`is_leap_year`** says whether a year has 366 days. The years are from 1 to 9999.\n\n- Years that can be divided by 4 are leap years, such as 2024.\n- Whole centuries are not, such as 1900.\n- But centuries that can be divided by 400 are, such as 2000.\n\n`a % b` is what is left over when you divide `a` by `b`. If it is 0, then `a` can be divided by `b`.\n\n## Write from scratch\n\n**`largest`** gives back the largest of three numbers. `largest(4, 9, 7)` is 9. It takes three numbers of the type `i32` and gives back an `i32`. It has to work for every `i32`, and two or all three of the numbers can be equal.\n\nThis function is not there yet, so write it from its first line. Begin with `pub fn`, like the other three. Without `pub`, the tests cannot reach the function. You already have a function that finds the larger of two numbers, so let it do the work.\n\n## Good to know\n\nThe tests call all four functions, and nothing runs before everything compiles. So as long as `largest` is missing, you get the message `unresolved import`, and no test runs. If you want to try the other three first, write the first line of `largest` and put `todo!()` inside.",
           "files": [
             {
               "path": "src/lib.rs",
@@ -1571,7 +1601,8 @@
           "hints": [
             "For `larger`, an `if` with an `else` can be the last line of the function, without a semicolon.",
             "For `shipping`, begin with the lightest parcels and use `else if`. Look closely at the limits: 2 kilos still cost 5, and 10 kilos still cost 9.",
-            "For `is_leap_year`, begin with the rarest case. If the year can be divided by 400, the answer is already clear. Then look at 100, and then at 4."
+            "For `is_leap_year`, begin with the rarest case. If the year can be divided by 400, the answer is already clear. Then look at 100, and then at 4.",
+            "For `largest`, the first line looks like the one of `larger`, with one more parameter. Inside, first find the larger of `a` and `b`. Then compare the result with `c`, in the same way."
           ],
           "mustReject": [
             {
@@ -1639,12 +1670,45 @@
                   "from": "code/first-functions/wrong-smaller.rs"
                 }
               ]
+            },
+            {
+              "title": "Leaving out the third number",
+              "why": "This is right as long as `c` is not the largest. `largest(4, 7, 9)` has to be 9.",
+              "caughtBy": "largest_finds_the_largest_of_three",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/first-functions/wrong-two-of-three.rs"
+                }
+              ]
+            },
+            {
+              "title": "Forgetting that numbers can be equal",
+              "why": "For `largest(9, 9, 4)`, neither of the first two is larger than the other, so the last case gives back the 4.",
+              "caughtBy": "largest_works_for_equal_numbers",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/first-functions/wrong-ties.rs"
+                }
+              ]
+            },
+            {
+              "title": "A function without pub",
+              "why": "Without `pub`, only the code in the same file can use the function. The tests are in another file.",
+              "caughtBy": "E0603",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/first-functions/wrong-no-pub.rs"
+                }
+              ]
             }
           ],
           "solutions": [
             {
               "title": "Values all the way",
-              "tradeoff": "Every function is a single value: an `if` with an `else`, or a condition. Nothing is stored or returned early.",
+              "tradeoff": "Every function is a single value: an `if` with an `else`, a condition, or a call. Nothing is stored or returned early.",
               "files": [
                 {
                   "path": "src/lib.rs",
@@ -1795,7 +1859,7 @@
             "mut",
             "functions"
           ],
-          "prompt": "Write two functions. The usual way is with a loop, but any way that gives the right results is fine.\n\n**`digit_sum`** adds up the digits of a number. `digit_sum(472)` is 4 + 7 + 2, so 13. It has to work for every `u32`, also for 0.\n\n**`steps_to_one`** plays a small game with a number:\n\n- If the number is even, halve it.\n- If it is odd, multiply it by 3 and add 1.\n- Stop as soon as the number is 1.\n\nThe function gives back how many steps that takes. From 6 it goes 3, 10, 5, 16, 8, 4, 2, 1, so `steps_to_one(6)` is 8. For 1 it is 0. The numbers you are given are from 1 to 10 000, but on the way they can climb into the millions.\n\nA parameter cannot be changed, just like a variable without `mut`. Either copy it into a variable with `let mut`, or write `mut` in front of its name. Leave the rest of the first lines as they are, because the tests call these functions.",
+          "prompt": "Write four functions. The usual way is with a loop, but any way that gives the right results is fine.\n\n## Already begun\n\n**`digit_sum`** adds up the digits of a number. `digit_sum(472)` is 4 + 7 + 2, so 13. It has to work for every `u32`, also for 0.\n\n**`steps_to_one`** plays a small game with a number:\n\n- If the number is even, halve it.\n- If it is odd, multiply it by 3 and add 1.\n- Stop as soon as the number is 1.\n\nThe function gives back how many steps that takes. From 6 it goes 3, 10, 5, 16, 8, 4, 2, 1, so `steps_to_one(6)` is 8. For 1 it is 0. The numbers you are given are from 1 to 10 000, but on the way they can climb into the millions.\n\n## Write from scratch\n\nThese two are not there yet, so write them from their first line. Remember `pub`. All numbers in them have the type `u32`.\n\n**`largest_divisor`** takes a number `n` and finds the largest number below `n` that `n` can be divided by. For 12 it is 6, for 15 it is 5, and for 7 it is 1. `n` is from 2 to 1000.\n\n**`meet_again`** is about two ferries that leave at the same moment. One leaves every `a` minutes, the other every `b` minutes. The function takes `a` and `b`, and gives back after how many minutes they leave at the same moment again. `meet_again(4, 6)` is 12. Both numbers are from 1 to 100.\n\n## Good to know\n\n- A parameter cannot be changed, just like a variable without `mut`. Either copy it into a variable with `let mut`, or write `mut` in front of its name. Leave the rest of the first lines that are there as they are, because the tests call these functions.\n- No test runs before all four functions are there. If you want to try some of them first, write the first line of the others and put `todo!()` inside.",
           "files": [
             {
               "path": "src/lib.rs",
@@ -1812,7 +1876,9 @@
           "hints": [
             "`n % 10` is the last digit of `n`, and `n / 10` is `n` without its last digit.",
             "For `digit_sum`, repeat two things while something is left of the number: add the last digit, then cut it off.",
-            "For `steps_to_one`, repeat while the number is not 1. Each round changes the number once and counts one step."
+            "For `steps_to_one`, repeat while the number is not 1. Each round changes the number once and counts one step.",
+            "For `largest_divisor`, let a range do the counting. If it goes down, the first number that fits is the answer. The lesson *Loops* shows how to turn a range round, and `return` ends the function at once.",
+            "For `meet_again`, you do not know how many rounds it takes, so a `loop` fits well. Go from one departure of the first ferry to the next, until the other ferry leaves at that moment too. `break` can hand out the time."
           ],
           "mustReject": [
             {
@@ -1867,6 +1933,50 @@
                 {
                   "path": "src/lib.rs",
                   "from": "code/count-and-add/wrong-two-ifs.rs"
+                }
+              ]
+            },
+            {
+              "title": "Going one number too far",
+              "why": "`1..=n` ends with `n` itself. Every number can be divided by itself, so the function always gives back `n`.",
+              "caughtBy": "largest_divisor_is_smaller_than_the_number",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/count-and-add/wrong-itself.rs"
+                }
+              ]
+            },
+            {
+              "title": "Going up instead of down",
+              "why": "Counting up from 1, the first number that fits is 1.",
+              "caughtBy": "largest_divisor_finds_the_largest",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/count-and-add/wrong-from-below.rs"
+                }
+              ]
+            },
+            {
+              "title": "Multiplying the two numbers",
+              "why": "After 4 times 6 minutes, both ferries leave together. But that is not the first time: they also do after 12 minutes.",
+              "caughtBy": "meet_again_finds_the_first_time",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/count-and-add/wrong-product.rs"
+                }
+              ]
+            },
+            {
+              "title": "Beginning at 0",
+              "why": "0 can be divided by everything, so the search is over before it begins. The task asks for the next time.",
+              "caughtBy": "meet_again_finds_the_first_time",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/count-and-add/wrong-at-the-start.rs"
                 }
               ]
             }
@@ -2161,6 +2271,138 @@
           ],
           "trials": {
             "from": "code/repair-the-statistics/trials.rs"
+          }
+        },
+        {
+          "id": "five-trips",
+          "type": "exercise",
+          "mode": "write",
+          "title": "Five trips",
+          "concepts": [
+            "arrays",
+            "tuples",
+            "debug-print",
+            "shadowing",
+            "functions",
+            "loops",
+            "convert"
+          ],
+          "prompt": "Write a small program from an empty editor. A ferry with 50 seats has made five trips, with 31, 18, 44, 27 and 12 passengers. Print this:\n\n```\nPassengers: [31, 18, 44, 27, 12]\nEmpty seats: [19, 32, 6, 23, 38]\n2 busy trips, 3 quiet trips\nAverage: 26.4\n```\n\nBuild it from these parts. What you call them is up to you.\n\n- **A constant** for the number of seats, outside of every function.\n- **An array** with the passengers, and a second one for the empty seats. Let the second one begin with five zeros, and fill it in a loop, position by position. `{:?}` prints a whole array.\n- **A function** that takes the passengers and gives back two numbers in **a tuple**: how many trips were busy, with 30 passengers or more, and how many were quiet. Take the tuple apart where you call the function.\n- **The average.** First add up the passengers in a variable. Then use the same name again, with a second `let`, for the average, and write its type after the name.\n\nThe app only looks at what is printed, so it cannot tell which parts you used. Any other way to print the same lines is accepted too, but these are the parts you will need later.",
+          "files": [
+            {
+              "path": "src/main.rs",
+              "from": "code/five-trips/start.rs",
+              "editable": true
+            }
+          ],
+          "expect": {
+            "builds": true,
+            "stdout": "Passengers: [31, 18, 44, 27, 12]\nEmpty seats: [19, 32, 6, 23, 38]\n2 busy trips, 3 quiet trips\nAverage: 26.4\n"
+          },
+          "hints": [
+            "Begin with `main`, the array with the passengers, and the first line of the output. Press **Check my answer** to see what it prints so far, and add one part after the other.",
+            "The type of the array is `[i32; 5]`. You need it in the first line of the function. After `->` comes the type of a tuple with two numbers. A constant needs its type too.",
+            "For the empty seats, go through the positions with a range. In each round, one position of the second array gets a new value, so that array has to be `mut`.",
+            "The sum is a whole number. Convert it before you divide, or the part after the point is lost."
+          ],
+          "mustReject": [
+            {
+              "title": "Dividing first, converting afterwards",
+              "why": "Two whole numbers give a whole number, so the .4 is gone before the conversion.",
+              "files": [
+                {
+                  "path": "src/main.rs",
+                  "from": "code/five-trips/wrong-whole-numbers.rs"
+                }
+              ]
+            },
+            {
+              "title": "A second array without mut",
+              "why": "The array is created with five zeros and then changed, so it has to be `mut`.",
+              "caughtBy": "E0594",
+              "files": [
+                {
+                  "path": "src/main.rs",
+                  "from": "code/five-trips/wrong-no-mut.rs"
+                }
+              ]
+            },
+            {
+              "title": "One position too many",
+              "why": "The positions of five values are 0 to 4. The compiler cannot see the mistake, but the program panics at position 5.",
+              "files": [
+                {
+                  "path": "src/main.rs",
+                  "from": "code/five-trips/wrong-too-far.rs"
+                }
+              ]
+            },
+            {
+              "title": "Leaving out the limit",
+              "why": "This counts trips with more than 26 passengers as busy. The task says 30 or more.",
+              "files": [
+                {
+                  "path": "src/main.rs",
+                  "from": "code/five-trips/wrong-wrong-limit.rs"
+                }
+              ]
+            },
+            {
+              "title": "Printing an array with plain brackets",
+              "why": "`println!` does not know how an array should look. `{:?}` prints it the way a programmer would write it.",
+              "caughtBy": "E0277",
+              "files": [
+                {
+                  "path": "src/main.rs",
+                  "from": "code/five-trips/wrong-plain-brackets.rs"
+                }
+              ]
+            },
+            {
+              "title": "A constant without a type",
+              "why": "For a constant, you always have to write down the type.",
+              "files": [
+                {
+                  "path": "src/main.rs",
+                  "from": "code/five-trips/wrong-no-type.rs"
+                }
+              ]
+            }
+          ],
+          "solutions": [
+            {
+              "title": "The parts from the task",
+              "tradeoff": "One function does the counting, and `main` puts everything together.",
+              "files": [
+                {
+                  "path": "src/main.rs",
+                  "from": "code/five-trips/solution-parts.rs"
+                }
+              ]
+            },
+            {
+              "title": "Do everything in one loop",
+              "tradeoff": "Only one loop goes through the trips, and it does all the work. That is shorter, but the parts can no longer be read or tested on their own.",
+              "files": [
+                {
+                  "path": "src/main.rs",
+                  "from": "code/five-trips/solution-one-loop.rs"
+                }
+              ]
+            },
+            {
+              "title": "A function for each question",
+              "tradeoff": "`main` only says what is printed. If the ferry makes more trips, the length has to change in every first line. A later module, Slices and strings, shows how to avoid that.",
+              "files": [
+                {
+                  "path": "src/main.rs",
+                  "from": "code/five-trips/solution-three-functions.rs"
+                }
+              ]
+            }
+          ],
+          "trials": {
+            "from": "code/five-trips/trials.rs"
           }
         },
         {
@@ -3833,7 +4075,7 @@
             "functions",
             "convert"
           ],
-          "prompt": "Write two functions that give back a list. Keep the types in the first lines, because the tests call these functions.\n\n**`multiples`** gives back the first `count` multiples of a number. `multiples(3, 4)` gives `[3, 6, 9, 12]`. If `count` is 0, the list is empty. `of` is from 1 to 100, and `count` is from 0 to 100.\n\n**`running_total`** gets a list of numbers and gives back a new list of the same length. At each position it holds the sum of all the numbers up to and including that position. `running_total(vec![4, 7, 9])` gives `[4, 11, 20]`. The numbers are from -1000 to 1000. There can be up to 1000 of them, or none at all.\n\n`count` is a `usize` and `of` is an `i32`. You know what to do when they have to be multiplied.",
+          "prompt": "Write three functions that give back a list. Any way of solving them is fine.\n\n## Already begun\n\nKeep the types in the first lines of these two, because the tests call them.\n\n**`multiples`** gives back the first `count` multiples of a number. `multiples(3, 4)` gives `[3, 6, 9, 12]`. If `count` is 0, the list is empty. `of` is from 1 to 100, and `count` is from 0 to 100. `count` is a `usize` and `of` is an `i32`. You know what to do when they have to be multiplied.\n\n**`running_total`** gets a list of numbers and gives back a new list of the same length. At each position it holds the sum of all the numbers up to and including that position. `running_total(vec![4, 7, 9])` gives `[4, 11, 20]`. The numbers are from -1000 to 1000. There can be up to 1000 of them, or none at all.\n\n## Write from scratch\n\n**`crates_per_deck`** counts the crates on a boat. A boat has three decks with the numbers 0, 1 and 2. The function takes a list of `usize` values with one number for each crate: the deck that it stands on. It gives back a list of three `i32` values: how many crates stand on deck 0, on deck 1 and on deck 2.\n\n`crates_per_deck(vec![2, 0, 2])` gives `[1, 0, 2]`. There can be up to 1000 crates. Without any crates, the result is `[0, 0, 0]`.\n\nThis function is not there yet, so write it from its first line, and remember `pub`.\n\n## Good to know\n\nNo test runs before all three functions are there. If you want to try the first two on their own, write the first line of `crates_per_deck` and put `todo!()` inside.",
           "files": [
             {
               "path": "src/lib.rs",
@@ -3848,9 +4090,10 @@
             }
           ],
           "hints": [
-            "Both functions have the same shape: make an empty list, `push` to it in a loop, and give it back in the last line.",
+            "The first two functions have the same shape: make an empty list, `push` to it in a loop, and give it back in the last line.",
             "For `multiples`, let `i` go from 1 up to and including `count`. If `i` is a `usize`, `i as i32` makes it fit.",
-            "For `running_total`, keep the sum so far in a second variable. In each round, first add the number, then `push` the sum."
+            "For `running_total`, keep the sum so far in a second variable. In each round, first add the number, then `push` the sum.",
+            "For `crates_per_deck`, begin with a list that already holds three zeros. The number of a deck is also a position in that list, so for each crate, the value at that position goes up by 1. That works without any `if`."
           ],
           "mustReject": [
             {
@@ -3916,6 +4159,39 @@
                 {
                   "path": "src/lib.rs",
                   "from": "code/build-a-list/wrong-first-number.rs"
+                }
+              ]
+            },
+            {
+              "title": "A list that is as long as the crates",
+              "why": "There are always three decks. With one crate, this list has only one position, and with four crates it has one too many.",
+              "caughtBy": "every_deck_has_a_place",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/build-a-list/wrong-as-many-as-crates.rs"
+                }
+              ]
+            },
+            {
+              "title": "Counting into an empty list",
+              "why": "An empty list has no position 0. You can only change a value that is already there, so begin with three zeros.",
+              "caughtBy": "crates_per_deck_counts_each_deck",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/build-a-list/wrong-empty-list.rs"
+                }
+              ]
+            },
+            {
+              "title": "Setting instead of adding",
+              "why": "`= 1` only remembers that there is a crate. The second crate on the same deck is not counted.",
+              "caughtBy": "crates_per_deck_counts_each_deck",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/build-a-list/wrong-set-to-one.rs"
                 }
               ]
             }
@@ -6130,6 +6406,122 @@
           "explain": "Follow the owner to find the moment. `keep` owns `b` when it ends, so `b` is freed there. At the end of a function, its variables are freed in reverse order, because a newer one may depend on an older one."
         },
         {
+          "id": "free-in-time",
+          "type": "exercise",
+          "mode": "fix",
+          "title": "Free it at the right moment",
+          "concepts": [
+            "drop",
+            "scope"
+          ],
+          "prompt": "This program frees all four things at the very end. Change `main` so that it prints this:\n\n```\non board: lamp, flag, rope and sail\nfreeing rope\nit is noon\nfreeing sail\nthe day ends\nfreeing flag\nfreeing lamp\n```\n\n- Leave `struct Noisy` and `impl Drop for Noisy` as they are, and do not print any `freeing` line yourself. Those lines have to come from the values when they are freed.\n- In `main`, you may move lines and add new ones. Use both ways that you know to free something early: call `drop` for one of the things, and put an inner block around another.\n\nThe app only looks at what is printed, so it cannot tell how you did it.",
+          "files": [
+            {
+              "path": "src/main.rs",
+              "from": "code/free-in-time/start.rs",
+              "editable": true
+            }
+          ],
+          "expect": {
+            "builds": true,
+            "stdout": "on board: lamp, flag, rope and sail\nfreeing rope\nit is noon\nfreeing sail\nthe day ends\nfreeing flag\nfreeing lamp\n"
+          },
+          "hints": [
+            "Press **Check my answer** before you change anything, and compare the order with the one in the task. Which two things are already freed at the right moment?",
+            "The rope is freed between two lines that belong to the same block. That is a job for `drop`.",
+            "The sail has to be freed after `it is noon` and before `the day ends`. So its block has to end there. A variable that only exists inside a block has to be created in it, and everything that uses the variable has to be in there too."
+          ],
+          "mustReject": [
+            {
+              "title": "Freeing both at the same moment",
+              "why": "The sail is still needed until noon. Here it is freed together with the rope.",
+              "files": [
+                {
+                  "path": "src/main.rs",
+                  "from": "code/free-in-time/wrong-both-at-once.rs"
+                }
+              ]
+            },
+            {
+              "title": "Freeing the rope before it is used",
+              "why": "`drop` takes the rope, so its name cannot be printed afterwards.",
+              "caughtBy": "E0382",
+              "files": [
+                {
+                  "path": "src/main.rs",
+                  "from": "code/free-in-time/wrong-too-early.rs"
+                }
+              ]
+            },
+            {
+              "title": "Printing the lines yourself",
+              "why": "The lines appear at the right place, but the values are still freed at the end. So `freeing rope` and `freeing sail` appear twice.",
+              "files": [
+                {
+                  "path": "src/main.rs",
+                  "from": "code/free-in-time/wrong-printed.rs"
+                }
+              ]
+            },
+            {
+              "title": "Using the sail outside of its block",
+              "why": "`sail` only exists inside the inner block. After the block, the name is unknown.",
+              "caughtBy": "E0425",
+              "files": [
+                {
+                  "path": "src/main.rs",
+                  "from": "code/free-in-time/wrong-outside.rs"
+                }
+              ]
+            },
+            {
+              "title": "Freeing the lamp before the flag",
+              "why": "Without your help, the newest variable goes first, so the flag is freed before the lamp. Here they are freed by hand, in the wrong order.",
+              "files": [
+                {
+                  "path": "src/main.rs",
+                  "from": "code/free-in-time/wrong-all-dropped.rs"
+                }
+              ]
+            }
+          ],
+          "solutions": [
+            {
+              "title": "drop for the rope, a block for the sail",
+              "tradeoff": "The block shows at a glance how long the sail is needed. `drop` can free something in the middle of a block.",
+              "files": [
+                {
+                  "path": "src/main.rs",
+                  "from": "code/free-in-time/solution-both-ways.rs"
+                }
+              ]
+            },
+            {
+              "title": "drop for both",
+              "tradeoff": "The smallest change: two new lines, and nothing moves.",
+              "files": [
+                {
+                  "path": "src/main.rs",
+                  "from": "code/free-in-time/solution-drop-twice.rs"
+                }
+              ]
+            },
+            {
+              "title": "A block inside a block",
+              "tradeoff": "No `drop` at all. The rope is needed for the shortest time, so its block is the innermost one.",
+              "files": [
+                {
+                  "path": "src/main.rs",
+                  "from": "code/free-in-time/solution-two-blocks.rs"
+                }
+              ]
+            }
+          ],
+          "trials": {
+            "from": "code/free-in-time/trials.rs"
+          }
+        },
+        {
           "id": "break-it",
           "type": "exercise",
           "mode": "break",
@@ -7126,7 +7518,7 @@
             "vec-basic",
             "functions"
           ],
-          "prompt": "Write three functions that measure texts they do not own. Keep the first lines as they are, because the tests call these functions. Any way of solving them is fine.\n\n**`same_length`** says whether two texts have the same length. For `boat` and `tide` it gives `true`, and for `boat` and `ropes` it gives `false`.\n\n**`total_length`** adds up the lengths of all the texts in a list. For `boat`, `at` and `sea` it gives 9, and for an empty list 0.\n\n**`count_longer`** counts the texts that are longer than `limit`. For `boat`, `at` and `sea` with a limit of 3 it gives 1, because `sea` is not longer than 3.\n\nIn all three, the length of a text is what `len()` gives, so it is counted in bytes. A list has from 0 to 1000 texts, and each text has from 0 to 1000 bytes. `limit` is from 0 to 1000.\n\nUseful to know: `words` is a reference already, so `for word in words` goes through the list without using it up.",
+          "prompt": "Write five functions that work with texts and lists of texts. Any way of solving them is fine.\n\n## Already begun\n\nThese three measure texts that they do not own. Keep their first lines, because the tests call these functions.\n\n**`same_length`** says whether two texts have the same length. For `boat` and `tide` it gives `true`, and for `boat` and `ropes` it gives `false`.\n\n**`total_length`** adds up the lengths of all the texts in a list. For `boat`, `at` and `sea` it gives 9, and for an empty list 0.\n\n**`count_longer`** counts the texts that are longer than `limit`. For `boat`, `at` and `sea` with a limit of 3 it gives 1, because `sea` is not longer than 3.\n\nIn `total_length` and `count_longer`, `words` is a reference already, so `for word in words` goes through the list without using it up.\n\n## Write from scratch\n\nThese two are not there yet, so write them from their first line, and remember `pub`.\n\n**`longest`** finds the longest text in a list, and gives back a clone of it, as a `String`. For `at`, `boat` and `sea` it gives `boat`. If several are equally long, it is the first of them. The caller keeps the list, so take it by reference. Useful for this one: `&words[0]` is a reference to the first text, and you can keep it in a variable.\n\n**`report`** becomes the owner of a list of texts and gives back a new `String`. It holds each text with a space after it, and then the longest one in brackets. For `boat`, `at` and `sea` it is `boat at sea (longest: boat)`. Go through your list, and lend it to `longest`.\n\n## Good to know\n\n- The length of a text is what `len()` gives, so it is counted in bytes.\n- A list has from 0 to 1000 texts, and for `longest` and `report` at least 1. Each text has from 0 to 1000 bytes. `limit` is from 0 to 1000.\n- No test runs before all five functions are there. If you want to try some of them first, write the first line of the others and put `todo!()` inside.",
           "files": [
             {
               "path": "src/lib.rs",
@@ -7143,7 +7535,9 @@
           "hints": [
             "`a` and `b` are references, but you can write `a.len()` as if they were the texts themselves.",
             "For `total_length`, keep a sum in a variable that is marked `mut`, and add `word.len()` in each round.",
-            "`count_longer` has the same shape. Instead of adding the length, add 1 if the length is greater than `limit`."
+            "`count_longer` has the same shape. Instead of adding the length, add 1 if the length is greater than `limit`.",
+            "For `longest`, the first line looks like the one of `total_length`, with another result. Inside, let a variable hold a reference to the longest text so far. It begins with `&words[0]`, and changes whenever a longer one comes along.",
+            "For `report`, build the text as in *Build text piece by piece*. If you put `&` in front of the list in the loop, the list is still yours afterwards, and you can lend it to `longest`."
           ],
           "mustReject": [
             {
@@ -7211,6 +7605,50 @@
                   "from": "code/read-without-taking/wrong-last-one.rs"
                 }
               ]
+            },
+            {
+              "title": "Taking the last of the longest",
+              "why": "With `>=`, a text of the same length replaces the one that was found before. The task asks for the first.",
+              "caughtBy": "longest_gives_the_first_of_several",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/read-without-taking/wrong-the-last.rs"
+                }
+              ]
+            },
+            {
+              "title": "Using up the list before lending it",
+              "why": "`for word in words` takes the list apart, because here `words` is the list itself. Afterwards there is nothing left to lend. `for word in &words` only reads it.",
+              "caughtBy": "E0382",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/read-without-taking/wrong-used-up.rs"
+                }
+              ]
+            },
+            {
+              "title": "Giving the list away in the call",
+              "why": "`longest` wants a reference. `longest(words)` hands over the list itself.",
+              "caughtBy": "E0308",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/read-without-taking/wrong-given-away.rs"
+                }
+              ]
+            },
+            {
+              "title": "Giving back what was only lent",
+              "why": "`found` is a reference to a text in the caller's list. The function promises a text of its own, so it needs a clone.",
+              "caughtBy": "E0308",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/read-without-taking/wrong-moved-out.rs"
+                }
+              ]
             }
           ],
           "solutions": [
@@ -7236,7 +7674,7 @@
             },
             {
               "title": "Let the list do the work",
-              "tradeoff": "`iter()` goes through the list by reference, and the rest says what to do with each text. A later module, Closures and iterators, explains this style.",
+              "tradeoff": "`iter()` goes through the list by reference, and the rest says what to do with each text. `max_by_key` gives the last of several, so the list is turned round first. A later module, Closures and iterators, explains this style.",
               "files": [
                 {
                   "path": "src/lib.rs",
@@ -7520,7 +7958,7 @@
             "loops",
             "vec-basic"
           ],
-          "prompt": "Write three functions that change what they were lent. None of them gives anything back. Keep the first lines as they are, because the tests call these functions. Any way of solving them is fine.\n\n**`swap`** exchanges two numbers of the caller. The references stay where they are, and the numbers behind them change places: if there is a 3 behind `a` and an 8 behind `b`, then afterwards there is an 8 behind `a` and a 3 behind `b`. It has to work for any two `i32`.\n\n**`raise_all`** adds `by` to every number in the list. `[4, 7, 9]` raised by 2 becomes `[6, 9, 11]`. If `by` is negative, the numbers go down.\n\n**`limit_all`** makes sure that no number is higher than `highest`. Whatever is higher becomes `highest`, and the rest stays as it is. `[4, 12, 9, 30]` with a limit of 10 becomes `[4, 10, 9, 10]`.\n\nThe lists have from 0 to 1000 numbers, and the order never changes. The numbers in them, `by` and `highest` are from -1000 to 1000. The results of `raise_all` may lie outside of that range.\n\nUseful to know: `depths` is a reference already, so `for depth in depths` gives you a mutable reference to one number after the other. From the start of the loop, `depths` is used up, so do everything else with it before the loop.",
+          "prompt": "Write five functions that change numbers and lists in place. Any way of solving them is fine.\n\n## Already begun\n\nThese three change what they were lent, and give nothing back. Keep their first lines, because the tests call these functions.\n\n**`swap`** exchanges two numbers of the caller. The references stay where they are, and the numbers behind them change places: if there is a 3 behind `a` and an 8 behind `b`, then afterwards there is an 8 behind `a` and a 3 behind `b`. It has to work for any two `i32`.\n\n**`raise_all`** adds `by` to every number in the list. `[4, 7, 9]` raised by 2 becomes `[6, 9, 11]`. If `by` is negative, the numbers go down.\n\n**`limit_all`** makes sure that no number is higher than `highest`. Whatever is higher becomes `highest`, and the rest stays as it is. `[4, 12, 9, 30]` with a limit of 10 becomes `[4, 10, 9, 10]`.\n\nIn `raise_all` and `limit_all`, `depths` is a reference already, so `for depth in depths` gives you a mutable reference to one number after the other. From the start of the loop, `depths` is used up, so do everything else with it before the loop.\n\n## Write from scratch\n\nThese two are not there yet, so write them from their first line, and remember `pub`.\n\n**`pour`** gets two numbers of the caller, of the type `i32`, and may change both. Think of two tanks: everything in the first one is poured into the second. If there is a 3 behind the first reference and an 8 behind the second, then afterwards it is 0 and 11. Both numbers are from 0 to 1000. Like the three above, this function gives nothing back.\n\n**`corrected`** becomes the owner of a list of `i32` numbers, changes it, and gives the list back. First every number is doubled, then raised by 3, and then limited to 100. `corrected(vec![4, 48, 60])` gives `[11, 99, 100]`. For the first step, write a loop that changes your own list. For the other two you have functions already, so lend them the list.\n\n## Good to know\n\n- The lists have from 0 to 1000 numbers, and the order never changes.\n- The numbers in the lists, `by` and `highest` are from -1000 to 1000, and for `corrected` the numbers are from -400 to 400. The results of `raise_all` may lie outside of that range.\n- No test runs before all five functions are there. If you want to try some of them first, write the first line of the others and put `todo!()` inside.",
           "files": [
             {
               "path": "src/lib.rs",
@@ -7538,7 +7976,9 @@
             "To change a number behind a reference, put a star in front: `*depth += by;`.",
             "In `swap`, the first number is lost as soon as you overwrite it. Where could you keep it in the meantime?",
             "`let old = *a;` copies the number out. After that you can overwrite `*a`, and then use `old` for `*b`.",
-            "For `limit_all`, compare inside the loop: `if *depth > highest`."
+            "For `limit_all`, compare inside the loop: `if *depth > highest`.",
+            "For `pour`, the first line looks like the one of `swap`. Inside, two lines are enough. Which of them has to come first?",
+            "In `corrected`, the list has to be `mut`, or you cannot lend it to be changed. A loop over `&mut` and the name of the list gives you a mutable reference to one number after the other. The calls need `&mut` too."
           ],
           "mustReject": [
             {
@@ -7617,6 +8057,50 @@
                   "from": "code/change-in-place/wrong-stops-early.rs"
                 }
               ]
+            },
+            {
+              "title": "Emptying it before pouring",
+              "why": "After `*from = 0;` there is nothing left to pour. Add first, or keep the number in a variable.",
+              "caughtBy": "pour_moves_everything",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/change-in-place/wrong-emptied-first.rs"
+                }
+              ]
+            },
+            {
+              "title": "Lending the list only to read",
+              "why": "`&depths` gives you references that you can read through. To change the numbers, the loop needs `&mut depths`.",
+              "caughtBy": "E0594",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/change-in-place/wrong-lent-to-read.rs"
+                }
+              ]
+            },
+            {
+              "title": "Handing over the list itself",
+              "why": "`raise_all` wants to borrow the list. In the call, you have to write `&mut` as well.",
+              "caughtBy": "E0308",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/change-in-place/wrong-not-lent.rs"
+                }
+              ]
+            },
+            {
+              "title": "Limiting before raising",
+              "why": "60 is doubled, limited to 100, and then raised to 103. The limit has to come last.",
+              "caughtBy": "corrected_does_the_steps_in_order",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/change-in-place/wrong-limit-first.rs"
+                }
+              ]
             }
           ],
           "solutions": [
@@ -7642,7 +8126,7 @@
             },
             {
               "title": "Use what is there already",
-              "tradeoff": "`std::mem::swap` exchanges two values of the same type, whatever that type is, and `min` gives the smaller of two numbers. Both come with Rust.",
+              "tradeoff": "`std::mem::swap` exchanges two values of the same type, whatever that type is, and `min` gives the smaller of two numbers. `std::mem::take` hands out a number and leaves a 0 in its place. All three come with Rust.",
               "files": [
                 {
                   "path": "src/lib.rs",
