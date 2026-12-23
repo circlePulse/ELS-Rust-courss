@@ -1,7 +1,3 @@
-pub fn larger(a: i32, b: i32) -> i32 {
-    if a > b { a } else { b }
-}
-
 pub fn shipping(weight: i32) -> i32 {
     if weight <= 2 {
         return 5;
@@ -20,12 +16,4 @@ pub fn is_leap_year(year: i32) -> bool {
         return false;
     }
     year % 4 == 0
-}
-
-pub fn largest(a: i32, b: i32, c: i32) -> i32 {
-    if a >= b && a >= c {
-        a
-    } else {
-        larger(b, c)
-    }
 }
