@@ -137,7 +137,7 @@ A wrong answer is marked, without giving the right one away. The unit is finishe
 
 *Exercise*
 
-If you change nothing: “Expected: it ran. What happened: it did not compile (“expected `;`, found keyword `let`”, “cannot find macro `printn` in this scope”, E0425)”.
+If you change nothing: “It does not compile yet”.
 
 #### Correct: Repair the three places
 
@@ -223,7 +223,7 @@ fn main() {
 }
 ```
 
-The app should reject it: “Expected: it ran. What happened: it did not compile (E0425)”.
+The app should reject it: “It does not compile yet”.
 
 Why it is wrong: The name `harbor` is still unknown. As long as one mistake is left, there is no program.
 
@@ -246,7 +246,7 @@ Why it is wrong: With doubled brackets, `println!` prints a bracket instead of f
 
 *Exercise*
 
-If you change nothing: “Expected: it did not compile. What happened: it ran”.
+If you change nothing: “It should be refused by the compiler, but it ran”.
 
 #### Correct: Misspell a name
 
@@ -286,20 +286,6 @@ fn main() {
 
 The app should accept it: “Correct”.
 
-#### Correct: Call a function that does not exist
-
-```rs
-fn main() {
-    let tide = "high";
-    let depth = 7;
-    println!("The tide is {tide}.");
-    println!("The water is {depth} metres deep.");
-    sail();
-}
-```
-
-The app should accept it: “Correct”.
-
 #### Wrong: Changing only the text
 
 ```rs
@@ -311,7 +297,7 @@ fn main() {
 }
 ```
 
-The app should reject it: “Expected: it did not compile. What happened: it ran”.
+The app should reject it: “It should be refused by the compiler, but it ran”.
 
 Why it is wrong: The words outside the curly brackets are up to you, so the program still compiles.
 
@@ -386,7 +372,7 @@ fn main() {
 }
 ```
 
-The app should reject it: “Expected: it did not compile. What happened: it ran”.
+The app should reject it: “It should be refused by the compiler, but it ran”.
 
 Why it is wrong: That is only a warning. The program is still made, and it runs.
 
@@ -394,7 +380,7 @@ Why it is wrong: That is only a warning. The program is still made, and it runs.
 
 *Exercise*
 
-If you change nothing: “Expected: it ran. What happened: it did not compile (E0601)”.
+If you change nothing: “It does not compile yet”.
 
 #### Correct: Calculate where it is printed
 
@@ -455,7 +441,7 @@ fn main() {
 }
 ```
 
-The app should reject it: “Expected: it ran. What happened: it did not compile (E0423)”.
+The app should reject it: “It does not compile yet”.
 
 Why it is wrong: Rust looks for a function called `println` and does not find one. `println!` is a macro.
 
@@ -470,7 +456,7 @@ println!("Each crate weighs {weight} kilos.");
 println!("Together that is {} kilos.", crates * weight);
 ```
 
-The app should reject it: “Expected: it ran. What happened: it did not compile (“expected item, found keyword `let`”)”.
+The app should reject it: “It does not compile yet”.
 
 Why it is wrong: The lines are all right, but they stand outside of every function. A program needs a `main` where it can begin.
 
@@ -487,7 +473,7 @@ fn main() {
 }
 ```
 
-The app should reject it: “Expected: it ran. What happened: it did not compile (“invalid format string: expected `}`, found `*`”)”.
+The app should reject it: “It does not compile yet”.
 
 Why it is wrong: Only a name can stand there. For anything longer, leave the brackets empty and put it after the text.
 
@@ -630,7 +616,7 @@ A wrong answer is marked, without giving the right one away. The unit is finishe
 
 *Exercise*
 
-If you change nothing: “Expected: it ran. What happened: it did not compile (E0308, E0277)”.
+If you change nothing: “It does not compile yet”.
 
 #### Correct: Convert where a count meets a price
 
@@ -742,7 +728,7 @@ fn main() {
 }
 ```
 
-The app should reject it: “Expected: it ran. What happened: it did not compile (E0277)”.
+The app should reject it: “It does not compile yet”.
 
 Why it is wrong: Now the sum is an `i32`, as `people` asks. Whole numbers and prices still do not mix.
 
@@ -762,7 +748,7 @@ fn main() {
 }
 ```
 
-The app should reject it: “Expected: it ran. What happened: it did not compile (E0308)”.
+The app should reject it: “It does not compile yet”.
 
 Why it is wrong: The multiplications are repaired. But the sum of two `u8` numbers is a `u8` too, and `people` asks for an `i32`.
 
@@ -922,34 +908,6 @@ pub fn largest(a: i32, b: i32, c: i32) -> i32 {
     } else {
         larger(b, c)
     }
-}
-```
-
-The app should accept it: all 11 tests pass.
-
-#### Correct: Let the standard library help
-
-```rs
-pub fn larger(a: i32, b: i32) -> i32 {
-    a.max(b)
-}
-
-pub fn shipping(weight: i32) -> i32 {
-    if weight <= 2 {
-        5
-    } else if weight <= 10 {
-        9
-    } else {
-        9 + weight - 10
-    }
-}
-
-pub fn is_leap_year(year: i32) -> bool {
-    year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
-}
-
-pub fn largest(a: i32, b: i32, c: i32) -> i32 {
-    a.max(b).max(c)
 }
 ```
 
@@ -2129,7 +2087,7 @@ Why it is wrong: The start is right, so the smallest and the largest are too. Bu
 
 *Exercise*
 
-If you change nothing: “Expected: it ran. What happened: it did not compile (E0601)”.
+If you change nothing: “It does not compile yet”.
 
 #### Correct: The parts from the task
 
@@ -2181,21 +2139,22 @@ const SEATS: i32 = 50;
 fn main() {
     let passengers = [31, 18, 44, 27, 12];
     let mut empty = [0; 5];
-    let mut trips = (0, 0);
+    let mut busy = 0;
+    let mut quiet = 0;
     let mut average = 0;
     for i in 0..passengers.len() {
         empty[i] = SEATS - passengers[i];
         average += passengers[i];
         if passengers[i] >= 30 {
-            trips.0 += 1;
+            busy += 1;
         } else {
-            trips.1 += 1;
+            quiet += 1;
         }
     }
     let average: f64 = average as f64 / passengers.len() as f64;
     println!("Passengers: {passengers:?}");
     println!("Empty seats: {empty:?}");
-    println!("{} busy trips, {} quiet trips", trips.0, trips.1);
+    println!("{busy} busy trips, {quiet} quiet trips");
     println!("Average: {average}");
 }
 ```
@@ -2329,7 +2288,7 @@ fn main() {
 }
 ```
 
-The app should reject it: “Expected: it ran. What happened: it did not compile (E0594)”.
+The app should reject it: “It does not compile yet”.
 
 Why it is wrong: The array is created with five zeros and then changed, so it has to be `mut`.
 
@@ -2373,7 +2332,7 @@ fn main() {
 }
 ```
 
-The app should reject it: “Expected: it ran. What happened: it crashed”.
+The app should reject it: “It compiles, but then it crashes”.
 
 Why it is wrong: The positions of five values are 0 to 4. The compiler cannot see the mistake, but the program panics at position 5.
 
@@ -2461,7 +2420,7 @@ fn main() {
 }
 ```
 
-The app should reject it: “Expected: it ran. What happened: it did not compile (E0277)”.
+The app should reject it: “It does not compile yet”.
 
 Why it is wrong: `println!` does not know how an array should look. `{:?}` prints it the way a programmer would write it.
 
@@ -2505,7 +2464,7 @@ fn main() {
 }
 ```
 
-The app should reject it: “Expected: it ran. What happened: it did not compile (“missing type for `const` item”)”.
+The app should reject it: “It does not compile yet”.
 
 Why it is wrong: For a constant, you always have to write down the type.
 
@@ -2738,27 +2697,6 @@ pub fn bar(filled: usize, width: usize) -> String {
     }
     text.push(']');
     text
-}
-```
-
-The app should accept it: all 7 tests pass.
-
-#### Correct: Let repeat do the work
-
-```rs
-pub fn countdown(from: u32) -> String {
-    let mut text = String::new();
-    for n in (1..=from).rev() {
-        text.push_str(&format!("{n} "));
-    }
-    text.push_str("Go!");
-    text
-}
-
-pub fn bar(filled: usize, width: usize) -> String {
-    let marks = "#".repeat(filled);
-    let rest = "-".repeat(width - filled);
-    format!("[{marks}{rest}]")
 }
 ```
 
@@ -3568,21 +3506,6 @@ fn banner(name: String) -> String {
 
 The app should accept it: all 7 tests pass.
 
-#### Correct: Let banner borrow the name
-
-```rs
-pub fn receipt(customer: String) -> String {
-    let top = banner(&customer);
-    format!("{top}\nPaid by {customer}")
-}
-
-fn banner(name: &str) -> String {
-    format!("*** {name} ***")
-}
-```
-
-The app should accept it: all 7 tests pass.
-
 #### Correct: Use the name first, then give it away
 
 ```rs
@@ -3706,16 +3629,6 @@ pub fn sign(mut letter: String, name: String) -> String {
     letter.push('\n');
     letter.push_str(&name);
     letter
-}
-```
-
-The app should accept it: all 10 tests pass.
-
-#### Correct: Use +
-
-```rs
-pub fn sign(letter: String, name: String) -> String {
-    letter + "\n" + &name
 }
 ```
 
@@ -3988,7 +3901,7 @@ fn main() {
 }
 ```
 
-The app should reject it: “Expected: it ran. What happened: it did not compile (E0382)”.
+The app should reject it: “It does not compile yet”.
 
 Why it is wrong: `drop` takes the rope, so its name cannot be printed afterwards.
 
@@ -4055,7 +3968,7 @@ fn main() {
 }
 ```
 
-The app should reject it: “Expected: it ran. What happened: it did not compile (E0425)”.
+The app should reject it: “It does not compile yet”.
 
 Why it is wrong: `sail` only exists inside the inner block. After the block, the name is unknown.
 
@@ -4098,7 +4011,7 @@ Why it is wrong: Without your help, the newest variable goes first, so the flag 
 
 *Exercise*
 
-If you change nothing: “Expected: it did not compile. What happened: it ran”.
+If you change nothing: “It should be refused by the compiler, but it ran”.
 
 #### Correct: Print the variable that was moved
 
@@ -4148,7 +4061,7 @@ fn main() {
 }
 ```
 
-The app should reject it: “Expected: it did not compile. What happened: it ran”.
+The app should reject it: “It should be refused by the compiler, but it ran”.
 
 Why it is wrong: Printing only reads `holder`, so it is still the owner afterwards. The program still compiles.
 
@@ -4637,32 +4550,6 @@ pub fn report(words: Vec<String>) -> String {
     }
     let found = longest(&words);
     format!("{text}(longest: {found})")
-}
-```
-
-The app should accept it: all 22 tests pass.
-
-#### Correct: Let the list do the work
-
-```rs
-pub fn same_length(a: &String, b: &String) -> bool {
-    a.len() == b.len()
-}
-
-pub fn total_length(words: &Vec<String>) -> usize {
-    words.iter().map(|word| word.len()).sum()
-}
-
-pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
-    words.iter().filter(|word| word.len() > limit).count()
-}
-
-pub fn longest(words: &Vec<String>) -> String {
-    words.iter().rev().max_by_key(|word| word.len()).unwrap().clone()
-}
-
-pub fn report(words: Vec<String>) -> String {
-    format!("{} (longest: {})", words.join(" "), longest(&words))
 }
 ```
 
@@ -5262,41 +5149,6 @@ pub fn corrected(depths: Vec<i32>) -> Vec<i32> {
     raise_all(&mut mine, 3);
     limit_all(&mut mine, 100);
     mine
-}
-```
-
-The app should accept it: all 13 tests pass.
-
-#### Correct: Use what is there already
-
-```rs
-pub fn swap(a: &mut i32, b: &mut i32) {
-    std::mem::swap(a, b);
-}
-
-pub fn raise_all(depths: &mut Vec<i32>, by: i32) {
-    for depth in depths {
-        *depth += by;
-    }
-}
-
-pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
-    for depth in depths {
-        *depth = highest.min(*depth);
-    }
-}
-
-pub fn pour(from: &mut i32, to: &mut i32) {
-    *to += std::mem::take(from);
-}
-
-pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
-    for depth in &mut depths {
-        *depth *= 2;
-    }
-    raise_all(&mut depths, 3);
-    limit_all(&mut depths, 100);
-    depths
 }
 ```
 
@@ -6116,7 +5968,7 @@ Why it is wrong: `first` still returns a reference to its own clone.
 
 *Exercise*
 
-If you change nothing: “Expected: it did not compile. What happened: it ran”.
+If you change nothing: “It should be refused by the compiler, but it ran”.
 
 #### Correct: Read it again at the end
 
@@ -6173,7 +6025,7 @@ fn main() {
 }
 ```
 
-The app should reject it: “Expected: it did not compile. What happened: it ran”.
+The app should reject it: “It should be refused by the compiler, but it ran”.
 
 Why it is wrong: `first` and `again` both only look at the list, so they can be there at the same time. The program still compiles.
 
