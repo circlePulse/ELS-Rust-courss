@@ -42,7 +42,7 @@ fn keeps_the_name_as_it_is() {
 fn check_lengths(letter: usize, name: usize) {
     let expected = format!("{}\n{}", long_text(letter), long_text(name));
     let signed = sign(long_text(letter), long_text(name));
-    assert!(signed == expected, "The text is wrong for a letter of {letter} characters and a name of {name}. It has {} characters, and it should have {}.", signed.chars().count(), expected.chars().count());
+    assert!(signed == expected, "The result is wrong for a letter of {letter} characters and a name of {name}. It has {} characters, and it should have {}.", signed.chars().count(), expected.chars().count());
 }
 const LONG: [usize; 16] = [30, 60, 99, 100, 101, 127, 128, 129, 200, 254, 255, 256, 257, 300, 1000, 5000];
 
@@ -101,5 +101,5 @@ fn same_letter(letter: String, name: &str) {
     let lengths = (letter.chars().count(), name.chars().count());
     let given = track::follow(&letter); // it may move in memory or grow, and still counts as the same letter
     let signed = sign(letter, String::from(name));
-    assert!(given.is(&signed), "The text you returned is not the letter that was passed in, but a new text. Add the name to `letter` itself, and return that. The letter had {} characters and the name {}.", lengths.0, lengths.1);
+    assert!(given.is(&signed), "The `String` you returned is not the one that was passed in, but a new one. Append the name to `letter` itself, and return that. The letter had {} characters and the name {}.", lengths.0, lengths.1);
 }

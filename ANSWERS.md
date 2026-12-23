@@ -2874,20 +2874,20 @@ The pass mark is 7 of 8. Get more than 1 wrong on the first try and the unit sho
 
 ## Ownership
 
-### 1. Every value has one owner
+### 1. Ownership and moves
 
 *Lesson*
 
-**After `let b = a;`, who frees the text?**
+**After `let b = a;`, when is the string freed?**
 
-- Correct: `b`, when it goes out of scope. *`b` is the owner now, so its scope decides.*
-- Wrong: `a`, because it created the text. *Who created it does not matter. Ownership moved to `b`.*
-- Wrong: Both, one after the other. *That would free the same memory twice, which is exactly what the rule prevents.*
-- Wrong: Nobody, so it is never freed. *The rule always holds: the text is freed when its owner goes out of scope.*
+- Correct: When `b` goes out of scope. *`b` is the owner now, so only its scope matters.*
+- Wrong: When `a` goes out of scope. *`a` created the string, but it is no longer the owner.*
+- Wrong: Twice, once for each variable. *That would be a double free, and the rule prevents it.*
+- Wrong: Never. *Every value has an owner, and it is freed when that owner goes out of scope.*
 
 A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
 
-### 2. Follow a String through memory
+### 2. A move in memory
 
 *Trace*
 
@@ -2899,48 +2899,54 @@ At the last step, the program output should read:
 hi there, 3
 ```
 
-### 3. Can you still use it?
+### 3. Passing a String to a function
 
 *Predict*
 
 **What happens when you try to run this?**
 
-- Correct: It does not compile. *`greet(user)` moves the text into `greet`. After that line `user` owns nothing, so the compiler refuses the last line.*
-- Wrong: It prints both lines. *It would in a language where both names refer to the same object. Here, `user` gave its value away.*
-- Wrong: It prints the first line, then crashes. *Rust finds this mistake while compiling, so the program never starts.*
-- Wrong: It prints both lines, but the second name is empty. *A moved variable is not an empty text. The compiler does not let you read it.*
+- Correct: It does not compile. *`greet(user)` moves the string into `greet`. After that, `user` can't be used, so the compiler rejects the last line.*
+- Wrong: It prints both lines. *That would happen in a language where both names refer to the same object. Here, the string was moved out of `user`.*
+- Wrong: It prints the first line, then crashes. *The compiler finds this mistake, so the program never starts.*
+- Wrong: It prints both lines, but the second name is empty. *A moved variable isn't an empty string. The compiler doesn't let you read it at all.*
 
 A wrong guess is marked, without giving the right one away. Once the guess is right, or its answer was shown, the unit is finished and the app runs the program. It shows the compiler's error, E0382.
 
-### 4. When you do get a copy
+### 4. Copy and clone
 
 *Lesson*
 
 **After which of these can you still use `x`?**
 
-- Correct: `let x = 7; let y = x;`. *A whole number is `Copy`, so `x` keeps its value.*
+- Correct: `let x = 7; let y = x;`. *An integer is `Copy`, so `x` keeps its value.*
 - Correct: `let x = true; let y = x;`. *`bool` is `Copy` too.*
-- Correct: `let x = String::from("a"); let y = x.clone();`. *`y` gets its own text, and `x` keeps the original.*
-- Wrong: `let x = String::from("a"); let y = x;`. *A `String` moves. `y` is the owner now.*
-
-**`depths` is a `Vec<i32>`. After which of these can you still use `depths`?**
-
-- Correct: `for i in 0..depths.len()`, with `depths[i]` inside. *This goes through the positions, and the list is only read.*
-- Correct: `for depth in depths.clone()`. *The loop uses up the copy. It costs a second list, and Borrowing, a later module, shows a way without one.*
-- Wrong: `for depth in depths`. *The list moves into the loop.*
-- Wrong: `let list = depths;` and then `for depth in list`. *The loop is not the problem here. The list has already moved from `depths` to `list`.*
+- Correct: `let x = String::from("a"); let y = x.clone();`. *`y` gets a string of its own, and `x` keeps the original.*
+- Wrong: `let x = String::from("a"); let y = x;`. *A `String` is moved. `y` is the owner now.*
 
 A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
 
-### 5. Copy or move?
+### 5. Moving a Vec
+
+*Lesson*
+
+**`depths` is a `Vec<i32>`. After which of these can you still use `depths`?**
+
+- Correct: `for i in 0..depths.len()`, with `depths[i]` inside. *This loops over a range and only reads the `Vec`.*
+- Correct: `for depth in depths.clone()`. *The loop takes ownership of the copy. But copying takes time and memory, and *Borrowing* shows how to do without it.*
+- Wrong: `for depth in depths`. *The `Vec` is moved into the loop.*
+- Wrong: `let list = depths;` and then `for depth in list`. *The `Vec` was already moved from `depths` to `list`.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 6. Copy or move?
 
 *Predict*
 
 **What happens when you try to run this?**
 
-- Correct: It prints `Total: 20 becomes 40`. *`price` is a number, so `double` gets a copy. `label` does move, but nobody uses it afterwards.*
-- Wrong: It does not compile, because `price` was given to `double`. *Numbers are `Copy`. `double` gets its own copy, and `price` stays usable.*
-- Wrong: It does not compile, because `label` was given to `title`. *It was, but moving is not a mistake. Only *using* `label` after the move would be, and nothing does.*
+- Correct: It prints `Total: 20 becomes 40`. *`price` is an integer, so `double` gets a copy. `label` is moved, but it isn't used afterwards.*
+- Wrong: It does not compile, because `price` was passed to `double`. *An integer is `Copy`. `double` gets a copy, and `price` can still be used.*
+- Wrong: It does not compile, because `label` was moved to `title`. *A move alone is not an error. Only *using* `label` after the move would be one.*
 
 A wrong guess is marked, without giving the right one away. Once the guess is right, or its answer was shown, the unit is finished and the app runs the program. It shows its output:
 
@@ -2948,13 +2954,13 @@ A wrong guess is marked, without giving the right one away. Once the guess is ri
 Total: 20 becomes 40
 ```
 
-### 6. Fix a use after a move
+### 7. Fix a use after a move
 
 *Exercise*
 
 If you change nothing: it does not compile, with error E0382.
 
-#### Correct: Give away a copy
+#### Correct: Clone the name
 
 ```rs
 pub fn receipt(customer: String) -> String {
@@ -2969,7 +2975,7 @@ fn banner(name: String) -> String {
 
 The app should accept it: all 7 tests pass.
 
-#### Correct: Use the name first, then give it away
+#### Correct: Use the name before you move it
 
 ```rs
 pub fn receipt(customer: String) -> String {
@@ -2985,22 +2991,7 @@ fn banner(name: String) -> String {
 
 The app should accept it: all 7 tests pass.
 
-#### Correct: Have banner give the name back
-
-```rs
-pub fn receipt(customer: String) -> String {
-    let (top, customer) = banner(customer);
-    format!("{top}\nPaid by {customer}")
-}
-
-fn banner(name: String) -> (String, String) {
-    (format!("*** {name} ***"), name)
-}
-```
-
-The app should accept it: all 7 tests pass.
-
-#### Wrong: The answer for Ada, written out by hand
+#### Wrong: The result for Ada as a string literal
 
 ```rs
 pub fn receipt(_customer: String) -> String {
@@ -3010,9 +3001,9 @@ pub fn receipt(_customer: String) -> String {
 
 The app should reject it: 6 of 7 tests fail: “Every receipt stands alone”, “Keeps every name as it is”, “Keeps every sign in a name”, “Works for another name”, “Works for long names”, “Works for short names”.
 
-Why it is wrong: It is only right for one name. The tests also use names that the task does not show.
+Why it is wrong: This is only right for one name. The tests use other names too.
 
-#### Wrong: Dropping the name from the second line
+#### Wrong: Leaving the name out of the second line
 
 ```rs
 pub fn receipt(customer: String) -> String {
@@ -3027,7 +3018,7 @@ fn banner(name: String) -> String {
 
 The app should reject it: 7 of 7 tests fail: “Every receipt stands alone”, “Keeps every name as it is”, “Keeps every sign in a name”, “Works for another name”, “Works for long names”, “Works for short names”, “Works for the example”.
 
-Why it is wrong: It compiles, because the name is no longer needed after the move. But the receipt does not say who paid.
+Why it is wrong: This compiles, because the name isn't needed after the move. But the receipt doesn't say who paid.
 
 #### Wrong: Adding & to the call only
 
@@ -3044,17 +3035,17 @@ fn banner(name: String) -> String {
 
 The app should reject it: it does not compile, with error E0308.
 
-Why it is wrong: The call now lends the name, but `banner` still asks for a `String` of its own. Both sides have to agree.
+Why it is wrong: With `&`, the call no longer passes a `String`, but the signature of `banner` still asks for one. Both have to match.
 
 #### Question after finishing
 
-**Suppose you fix this with `banner(customer.clone())`. What does the clone cost?**
+**Suppose you use `banner(customer.clone())`. What does the `clone` cost?**
 
-- Correct: A new block of heap memory with a second copy of the name. *`clone` on a `String` asks for memory and copies the whole text. For a short name that hardly matters.*
-- Wrong: Nothing, because only the part on the stack is copied. *That describes a move. A clone copies the text itself.*
-- Wrong: The original name, which can no longer be used. *The original stays exactly as it was. That is the point of a clone.*
+- Correct: A new allocation on the heap, with a copy of the name. *`clone` allocates memory and copies all the bytes. For a short name, this hardly matters.*
+- Wrong: Nothing, because only the part on the stack is copied. *That describes a move. `clone` copies the bytes on the heap too.*
+- Wrong: The original name can no longer be used. *The original stays as it was, and `customer` still owns it.*
 
-### 7. Into a function and back
+### 8. Moving into a function and back
 
 *Trace*
 
@@ -3066,13 +3057,25 @@ At the last step, the program output should read:
 ahoy!
 ```
 
-### 8. Take it, change it, give it back
+### 9. Take and return a String
 
 *Exercise*
 
 If you change nothing: 10 of 10 tests fail: “Adds the name on a new line”, “Always adds a new line”, “Every letter stands alone”, “Hands back the same letter”, “Hands back the same letter for long texts”, “Keeps the name as it is”, “Keeps the rest of the letter”, “Works for long letters”, “Works for long names”, “Works for short texts”.
 
-#### Correct: Move it into a mut variable
+#### Correct: Make the parameter mutable
+
+```rs
+pub fn sign(mut letter: String, name: String) -> String {
+    letter.push('\n');
+    letter.push_str(&name);
+    letter
+}
+```
+
+The app should accept it: all 10 tests pass.
+
+#### Correct: Move it into a mutable variable
 
 ```rs
 pub fn sign(letter: String, name: String) -> String {
@@ -3085,19 +3088,7 @@ pub fn sign(letter: String, name: String) -> String {
 
 The app should accept it: all 10 tests pass.
 
-#### Correct: Mark the parameter as mut
-
-```rs
-pub fn sign(mut letter: String, name: String) -> String {
-    letter.push('\n');
-    letter.push_str(&name);
-    letter
-}
-```
-
-The app should accept it: all 10 tests pass.
-
-#### Wrong: Building a new text with format!
+#### Wrong: A new String with format!
 
 ```rs
 pub fn sign(letter: String, name: String) -> String {
@@ -3107,7 +3098,7 @@ pub fn sign(letter: String, name: String) -> String {
 
 The app should reject it: 2 of 10 tests fail: “Hands back the same letter”, “Hands back the same letter for long texts”.
 
-Why it is wrong: The words are right, but this copies the letter into a new text and throws the original away. The task asks for the same letter back.
+Why it is wrong: The result looks right, but it is a new `String`, and the original letter is freed. The task asks for the same one.
 
 #### Wrong: Changing a clone
 
@@ -3122,9 +3113,9 @@ pub fn sign(letter: String, name: String) -> String {
 
 The app should reject it: 2 of 10 tests fail: “Hands back the same letter”, “Hands back the same letter for long texts”.
 
-Why it is wrong: It signs a copy, and the letter it was given is thrown away.
+Why it is wrong: This signs a copy. The letter that was passed in is freed.
 
-#### Wrong: Forgetting the new line
+#### Wrong: Forgetting the newline
 
 ```rs
 pub fn sign(letter: String, name: String) -> String {
@@ -3151,7 +3142,7 @@ pub fn sign(letter: String, name: String) -> String {
 
 The app should reject it: it does not compile, with error E0308.
 
-Why it is wrong: With a semicolon, the last line is no longer the value of the function, so it returns nothing.
+Why it is wrong: With the semicolon, the function returns `()` instead of the letter.
 
 #### Wrong: Forgetting mut
 
@@ -3165,30 +3156,30 @@ pub fn sign(letter: String, name: String) -> String {
 
 The app should reject it: it does not compile, with error E0596.
 
-Why it is wrong: Variables cannot be changed unless they are marked `mut`.
+Why it is wrong: Without `mut`, the variable can't be changed.
 
-### 9. When the owner goes out of scope
+### 10. Scope and drop
 
 *Lesson*
 
-**What does `drop(x)` do when `x` is a `String`?**
+**What does `drop(x)` do if `x` is a `String`?**
 
-- Correct: It takes ownership of `x`, which is then freed when `drop` ends. *It is an ordinary move into a function that does not give anything back.*
-- Wrong: It marks `x`, so that it is freed when the program has time. *There is no later. The text is freed before the next line runs.*
-- Wrong: It empties the text, but `x` stays a usable, empty `String`. *`drop` does not empty the text, it takes it away. Reading `x` afterwards is error E0382.*
+- Correct: It takes ownership of `x`, and the string is freed when `drop` returns. *It is an ordinary move into a function that returns nothing.*
+- Wrong: It marks `x`, so that the string is freed later. *The string is freed before the next line runs.*
+- Wrong: It empties the string, and `x` can still be used. *The string is moved into `drop`. Using `x` afterwards is error E0382.*
 
 A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
 
-### 10. Who is freed first?
+### 11. The order of dropping
 
 *Predict*
 
 **In which order are the three values freed?**
 
-- Correct: b, then c, then a. *`b` moved into `keep`, so it is freed when `keep` ends. The variables of `main` follow at the end, the newest first.*
-- Wrong: a, then b, then c. *`b` does not wait for the others, because `main` no longer owns it. And the variables of a function are freed newest first.*
-- Wrong: c, then b, then a. *That would be right if `b` still belonged to `main`. But it moved into `keep`.*
-- Wrong: b, then a, then c. *`b` does come first. The other two are freed in reverse order, so `c` goes before `a`.*
+- Correct: b, then c, then a. *`b` was moved into `keep`, so it is freed when `keep` returns. The variables of `main` follow at the end, the newest first.*
+- Wrong: a, then b, then c. *`b` was moved into `keep` and is freed there. And the variables of a function are freed in reverse order.*
+- Wrong: c, then b, then a. *That would be right if `main` still owned `b`. But it was moved into `keep`.*
+- Wrong: b, then a, then c. *`b` does come first. But the other two are freed in reverse order, so `c` comes before `a`.*
 
 A wrong guess is marked, without giving the right one away. Once the guess is right, or its answer was shown, the unit is finished and the app runs the program. It shows its output:
 
@@ -3200,7 +3191,7 @@ freeing c
 freeing a
 ```
 
-### 11. Free it at the right moment
+### 12. Free values at the right moment
 
 *Exercise*
 
@@ -3269,39 +3260,6 @@ fn main() {
 
 The app should accept it: “Correct”.
 
-#### Correct: A block inside a block
-
-```rs
-struct Noisy {
-    name: String,
-}
-
-impl Drop for Noisy {
-    fn drop(&mut self) {
-        println!("freeing {}", self.name);
-    }
-}
-
-fn main() {
-    let lamp = Noisy { name: String::from("lamp") };
-    let flag = Noisy { name: String::from("flag") };
-    {
-        let sail = Noisy { name: String::from("sail") };
-        {
-            let rope = Noisy { name: String::from("rope") };
-            println!(
-                "on board: {}, {}, {} and {}",
-                lamp.name, flag.name, rope.name, sail.name
-            );
-        }
-        println!("it is noon");
-    }
-    println!("the day ends");
-}
-```
-
-The app should accept it: “Correct”.
-
 #### Wrong: Freeing both at the same moment
 
 ```rs
@@ -3333,7 +3291,7 @@ fn main() {
 
 The app should reject it: “Expected it to print "on board: lamp, flag, rope and sail\nfreeing rope\nit is noon\nfreeing sail\nthe day ends\nfreeing flag\nfreeing lamp", but it printed "on board: lamp, flag, rope and sail\nfreeing rope\nfreeing sail\nit is noon\nthe day ends\nfreeing flag\nfreeing lamp"”.
 
-Why it is wrong: The sail is still needed until noon. Here it is freed together with the rope.
+Why it is wrong: The sail is still needed until noon, but here it is freed together with the rope.
 
 #### Wrong: Freeing the rope before it is used
 
@@ -3366,7 +3324,7 @@ fn main() {
 
 The app should reject it: “It does not compile yet”.
 
-Why it is wrong: `drop` takes the rope, so its name cannot be printed afterwards.
+Why it is wrong: `drop` takes ownership of the rope, so its name can't be printed afterwards.
 
 #### Wrong: Printing the lines yourself
 
@@ -3399,7 +3357,7 @@ fn main() {
 
 The app should reject it: “Expected it to print "on board: lamp, flag, rope and sail\nfreeing rope\nit is noon\nfreeing sail\nthe day ends\nfreeing flag\nfreeing lamp", but it printed "on board: lamp, flag, rope and sail\nfreeing rope\nit is noon\nfreeing sail\nthe day ends\nfreeing sail\nfreeing rope\nfreeing flag\nfreeing lamp"”.
 
-Why it is wrong: The lines appear at the right place, but the values are still freed at the end. So `freeing rope` and `freeing sail` appear twice.
+Why it is wrong: The lines appear in the right place, but the values are still freed at the end. So `freeing rope` and `freeing sail` appear twice.
 
 #### Wrong: Using the sail outside of its block
 
@@ -3433,7 +3391,7 @@ fn main() {
 
 The app should reject it: “It does not compile yet”.
 
-Why it is wrong: `sail` only exists inside the inner block. After the block, the name is unknown.
+Why it is wrong: `sail` is only in scope inside the inner block. After the block, the compiler doesn't know the name.
 
 #### Wrong: Freeing the lamp before the flag
 
@@ -3468,15 +3426,15 @@ fn main() {
 
 The app should reject it: “Expected it to print "on board: lamp, flag, rope and sail\nfreeing rope\nit is noon\nfreeing sail\nthe day ends\nfreeing flag\nfreeing lamp", but it printed "on board: lamp, flag, rope and sail\nfreeing rope\nit is noon\nfreeing sail\nthe day ends\nfreeing lamp\nfreeing flag"”.
 
-Why it is wrong: Without your help, the newest variable goes first, so the flag is freed before the lamp. Here they are freed by hand, in the wrong order.
+Why it is wrong: The newest variable is freed first, so the flag would be freed before the lamp without your help. Here, `drop` is called in the wrong order.
 
-### 12. Cause the error on purpose
+### 13. Cause a move error on purpose
 
 *Exercise*
 
 If you change nothing: “It should be refused by the compiler, but it ran”.
 
-#### Correct: Print the variable that was moved
+#### Correct: Print the moved variable
 
 ```rs
 fn main() {
@@ -3501,19 +3459,6 @@ fn main() {
 
 The app should accept it: “Correct”.
 
-#### Correct: Free it first
-
-```rs
-fn main() {
-    let ticket = String::from("A7");
-    let holder = ticket;
-    drop(holder);
-    println!("{holder}");
-}
-```
-
-The app should accept it: “Correct”.
-
 #### Wrong: Printing holder twice
 
 ```rs
@@ -3526,7 +3471,7 @@ fn main() {
 
 The app should reject it: “It should be refused by the compiler, but it ran”.
 
-Why it is wrong: Printing only reads `holder`, so it is still the owner afterwards. The program still compiles.
+Why it is wrong: Printing only reads `holder`, so it is still the owner, and the program still compiles.
 
 #### Wrong: A misspelled name
 
@@ -3540,7 +3485,7 @@ fn main() {
 
 The app should reject it: “Expected error E0382, but the compiler reported E0425”.
 
-Why it is wrong: It fails, but for a different reason: Rust does not know the name `tiket`. That is error E0425.
+Why it is wrong: This is a different error, E0425: the compiler doesn't know the name `tiket`.
 
 #### Wrong: The right error plus another one
 
@@ -3555,9 +3500,9 @@ fn main() {
 
 The app should reject it: “E0382 is there, but so is another error: E0596”.
 
-Why it is wrong: E0382 is there, but the task asks for no other error. Calling `push` on a variable without `mut` adds E0596.
+Why it is wrong: There is an E0382, but calling `push` on a variable without `mut` adds an E0596.
 
-### 13. Check what you know about ownership
+### 14. Quiz: Ownership
 
 *Quiz*
 
@@ -3565,18 +3510,18 @@ The pass mark is 5 of 6. Get more than 1 wrong on the first try and the unit sho
 
 1. **`a` is a `String`. What does `let b = a;` copy?**
    
-   - Correct: Only the pointer, the length and the capacity. *The three small values on the stack go to `b`. The text on the heap is not touched.*
-   - Wrong: The text on the heap. *That is what `clone` does.*
-   - Wrong: Everything, on the stack and on the heap. *A move never copies the heap data, however large it is.*
+   - Correct: Only the pointer, the length and the capacity. *These three are on the stack. The bytes on the heap are not copied.*
+   - Wrong: The bytes on the heap. *`clone` does that.*
+   - Wrong: Everything, on the stack and on the heap. *A move never copies heap memory, however large it is.*
 
-2. **`a` is a `String`. Each of these lines stands on its own. Connect it to what it does.**
+2. **`a` is a `String`. Look at each of these lines on its own, and connect it to what it does.**
    
-   - `let b = a;` goes to: Makes `b` the owner of the same text
-   - `let b = a.clone();` goes to: Makes a second text
-   - `drop(a);` goes to: Frees the text now
-   - `println!("{a}");` goes to: Only reads the text
+   - `let b = a;` goes to: Makes `b` the owner of the same string
+   - `let b = a.clone();` goes to: Creates a second string
+   - `drop(a);` goes to: Frees the string now
+   - `println!("{a}");` goes to: Only reads the string
    
-   Why: Only `let b = a;` and `drop(a);` take `a` away from you. After the other two, `a` is still the owner.
+   Why: After `let b = a;` and `drop(a);`, you can't use `a` any more. After the other two, `a` is still the owner.
 
 3. **`main` calls `show(text)`, and `text` is a `String`. When is it freed?**
    
@@ -3586,16 +3531,16 @@ The pass mark is 5 of 6. Get more than 1 wrong on the first try and the unit sho
    }
    ```
    
-   - Correct: When `show` ends. *The parameter became the owner, and it goes out of scope there.*
-   - Wrong: When `main` ends. *`main` gave the text away, so its scope no longer matters.*
-   - Wrong: Only if `show` calls `drop`. *That is not needed. Every owner frees its value when it goes out of scope.*
+   - Correct: When `show` returns. *The parameter is the owner, and it goes out of scope there.*
+   - Wrong: When `main` returns. *The string was moved into `show`, so the scope in `main` no longer matters.*
+   - Wrong: Only if `show` calls `drop`. *That isn't necessary. A value is always freed when its owner goes out of scope.*
 
-4. **Which of these types are copied by `let y = x;`, so that `x` stays usable?**
+4. **`x` has one of these types. For which of them can you still use `x` after `let y = x;`?**
    
-   - Correct: `i32`, a whole number. *Numbers are `Copy`.*
-   - Correct: `bool`, true or false. *`bool` is `Copy`.*
-   - Wrong: `String`, a text that can grow. *It owns heap memory, so it moves.*
-   - Wrong: `Vec<i32>`, a list of whole numbers that can grow. *The list keeps its items on the heap, so it moves, even though each number in it is `Copy`.*
+   - Correct: `i32`. *Integers are `Copy`.*
+   - Correct: `bool`. *`bool` is `Copy`.*
+   - Wrong: `String`. *It owns heap memory, so it is moved.*
+   - Wrong: `Vec<i32>`. *It owns heap memory, so it is moved, although each of its elements is `Copy`.*
 
 5. **This function compiles. Why does it return `text` as well?**
    
@@ -3606,23 +3551,44 @@ The pass mark is 5 of 6. Get more than 1 wrong on the first try and the unit sho
    }
    ```
    
-   - Correct: So that the caller gets the text back. *Calling `measure` moves the text in. Returning it moves it out again.*
-   - Wrong: Because the text would never be freed otherwise. *It would be. The text would be freed when `measure` ends, and the caller could not use it any more.*
-   - Wrong: Because a function has to return everything it takes. *There is no such rule. Most functions do not.*
+   - Correct: So that the caller can use the string again. *Calling `measure` moves the string in, and returning it moves it out again.*
+   - Wrong: Because the string would never be freed otherwise. *It would be freed when `measure` returns, and the caller could no longer use it.*
+   - Wrong: Because a function has to return everything it takes. *There is no such rule, and most functions don't.*
 
 6. **The compiler says `borrow of moved value: token`. What do you look for first?**
    
-   - Correct: The place where `token` was given away. *The compiler marks it with the word “moved”, as in “value moved here”. That line, or the one that uses `token` afterwards, has to change.*
-   - Wrong: A place where `token` was never given a value. *That is a different error, about a variable that may not have been set.*
-   - Wrong: A missing `mut`. *`mut` is about changing a value, not about who owns it.*
+   - Correct: The place where `token` was moved. *The compiler marks it with “value moved here”. You have to change that line, or the one that uses `token` afterwards.*
+   - Wrong: A place where `token` was never given a value. *That is a different error, about a variable that may not have a value yet.*
+   - Wrong: A missing `mut`. *`mut` allows you to change a value. It has nothing to do with ownership.*
 
-### 14. Run a cloakroom
+### 15. Run a cloakroom
 
 *Project*
 
 Press **Start project** first. If you change nothing and check milestone 1: 10 of 10 tests fail: “A new coat goes to the end”, “An empty room gets its first coat”, “Every room stands alone”, “It is the coat itself and not a copy”, “The other coats are still the same ones”, “Two equal coats are both kept”, “Works for a full room and any coat”, “Works for huge rooms”, “Works for short and long texts”, “Works for small rooms”.
 
-#### Correct, all milestones: Step by step
+#### Correct, all milestones: Mutable parameters
+
+```rs
+pub fn hand_in(mut room: Vec<String>, coat: String) -> Vec<String> {
+    room.push(coat);
+    room
+}
+
+pub fn inventory(room: Vec<String>) -> (Vec<String>, Vec<String>) {
+    let list = room.clone();
+    (room, list)
+}
+
+pub fn hand_back(mut room: Vec<String>, number: usize) -> (Vec<String>, String) {
+    let coat = room.remove(number);
+    (room, coat)
+}
+```
+
+Check milestone 3 and the app should accept it: all 30 tests pass.
+
+#### Correct, all milestones: Mutable variables
 
 ```rs
 pub fn hand_in(room: Vec<String>, coat: String) -> Vec<String> {
@@ -3638,27 +3604,6 @@ pub fn inventory(room: Vec<String>) -> (Vec<String>, Vec<String>) {
 
 pub fn hand_back(room: Vec<String>, number: usize) -> (Vec<String>, String) {
     let mut room = room;
-    let coat = room.remove(number);
-    (room, coat)
-}
-```
-
-Check milestone 3 and the app should accept it: all 30 tests pass.
-
-#### Correct, all milestones: With mut parameters
-
-```rs
-pub fn hand_in(mut room: Vec<String>, coat: String) -> Vec<String> {
-    room.push(coat);
-    room
-}
-
-pub fn inventory(room: Vec<String>) -> (Vec<String>, Vec<String>) {
-    let list = room.clone();
-    (room, list)
-}
-
-pub fn hand_back(mut room: Vec<String>, number: usize) -> (Vec<String>, String) {
     let coat = room.remove(number);
     (room, coat)
 }
@@ -3686,9 +3631,9 @@ pub fn hand_back(room: Vec<String>, number: usize) -> (Vec<String>, String) {
 
 Check milestone 1 and the app should reject it: 1 of 10 tests fails: “The other coats are still the same ones”.
 
-Why it is wrong: The new coat is the real one, but every other coat has been replaced by a copy.
+Why it is wrong: The new coat is the original, but all the others were replaced by copies.
 
-#### Wrong, milestone 1: Hanging up a copy
+#### Wrong, milestone 1: Adding a copy of the coat
 
 ```rs
 pub fn hand_in(room: Vec<String>, coat: String) -> Vec<String> {
@@ -3708,7 +3653,7 @@ pub fn hand_back(room: Vec<String>, number: usize) -> (Vec<String>, String) {
 
 Check milestone 1 and the app should reject it: 1 of 10 tests fails: “It is the coat itself and not a copy”.
 
-Why it is wrong: The room gets a second coat that looks the same, and the real one is thrown away.
+Why it is wrong: The room gets a copy, and the original coat is freed.
 
 #### Wrong, milestone 1: Putting the coat at the front
 
@@ -3730,9 +3675,9 @@ pub fn hand_back(room: Vec<String>, number: usize) -> (Vec<String>, String) {
 
 Check milestone 1 and the app should reject it: 6 of 10 tests fail: “A new coat goes to the end”, “It is the coat itself and not a copy”, “The other coats are still the same ones”, “Works for a full room and any coat”, “Works for huge rooms”, “Works for small rooms”.
 
-Why it is wrong: The task says at the end, and the order decides which number a coat has.
+Why it is wrong: The task says that the coat is appended. The order decides which number a coat has.
 
-#### Wrong, milestone 2: Mixing up the original and the copy
+#### Wrong, milestone 2: Mixing up the originals and the copies
 
 ```rs
 pub fn hand_in(room: Vec<String>, coat: String) -> Vec<String> {
@@ -3753,9 +3698,9 @@ pub fn hand_back(room: Vec<String>, number: usize) -> (Vec<String>, String) {
 
 Check milestone 2 and the app should reject it: 1 of 18 tests fails: “The room keeps the original coats”.
 
-Why it is wrong: The office gets the real coats, and the room is left with copies. The two lists look equal, so you only notice if you ask which is which.
+Why it is wrong: The office gets the original coats, and the room is left with copies. The two lists look the same, but only one of them has the originals.
 
-#### Wrong, milestone 2: Returning the same list twice
+#### Wrong, milestone 2: Returning the same Vec twice
 
 ```rs
 pub fn hand_in(room: Vec<String>, coat: String) -> Vec<String> {
@@ -3775,9 +3720,9 @@ pub fn hand_back(room: Vec<String>, number: usize) -> (Vec<String>, String) {
 
 Check milestone 2 and the app should reject it: it does not compile, with error E0382.
 
-Why it is wrong: The first `room` in the brackets is a move, so there is nothing left for the second.
+Why it is wrong: The first `room` in the tuple moves it, so the second one can't use it any more.
 
-#### Wrong, milestone 2: Giving the office an empty list
+#### Wrong, milestone 2: Giving the office an empty Vec
 
 ```rs
 pub fn hand_in(room: Vec<String>, coat: String) -> Vec<String> {
@@ -3798,9 +3743,9 @@ pub fn hand_back(room: Vec<String>, number: usize) -> (Vec<String>, String) {
 
 Check milestone 2 and the app should reject it: 6 of 18 tests fail: “Both lists name every coat”, “Every list stands alone”, “Works for a full room with equal coats”, “Works for huge rooms”, “Works for short and long texts”, “Works for small rooms”.
 
-Why it is wrong: It compiles, but the office list does not name any coats.
+Why it is wrong: This compiles, but the list of the office contains no coats.
 
-#### Wrong, milestone 3: Pointing at the coat in the list
+#### Wrong, milestone 3: Using the index instead of remove
 
 ```rs
 pub fn hand_in(room: Vec<String>, coat: String) -> Vec<String> {
@@ -3822,9 +3767,9 @@ pub fn hand_back(room: Vec<String>, number: usize) -> (Vec<String>, String) {
 
 Check milestone 3 and the app should reject it: it does not compile, with error E0507.
 
-Why it is wrong: `room[number]` only points at the coat, which still belongs to the list. Rust does not let you leave a hole in the list like that.
+Why it is wrong: `room[number]` only gives you access to the coat. You can't move an element out of a `Vec` like that, because it would leave a gap.
 
-#### Wrong, milestone 3: Handing back a copy
+#### Wrong, milestone 3: Returning a copy
 
 ```rs
 pub fn hand_in(room: Vec<String>, coat: String) -> Vec<String> {
@@ -3846,7 +3791,7 @@ pub fn hand_back(room: Vec<String>, number: usize) -> (Vec<String>, String) {
 
 Check milestone 3 and the app should reject it: 11 of 30 tests fail: “Every room stands alone”, “It is the coat itself and not a copy”, “The coat is no longer in the room”, “The last coat leaves an empty room”, “The other coats are still the same ones”, “The others keep their order”, “Works for a full room with equal coats”, “Works for a huge room”, “Works for every number in a larger room”, “Works for every number in a small room”, “Works for short and long texts”.
 
-Why it is wrong: The customer leaves with a copy, and the real coat is still in the room.
+Why it is wrong: The caller gets a copy, and the original coat is still in the room.
 
 #### Wrong, milestone 3: Using swap_remove
 

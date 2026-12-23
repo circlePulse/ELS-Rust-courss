@@ -5329,7 +5329,7 @@
         {
           "id": "one-owner",
           "type": "lesson",
-          "title": "Every value has one owner",
+          "title": "Ownership and moves",
           "concepts": [
             "ownership",
             "move"
@@ -5337,16 +5337,16 @@
           "blocks": [
             {
               "type": "prose",
-              "text": "The module Stack and heap ended with a promise. Rust has a rule that tells the compiler where to free every block, without a garbage collector. This is the rule:"
+              "text": "Rust frees heap memory without a garbage collector, because the compiler can always tell which variable is responsible for it. This is the rule behind it:"
             },
             {
               "type": "callout",
               "tone": "rule",
-              "text": "Every value has exactly one owner at a time. When the owner goes out of scope, the value is freed."
+              "text": "Every value has exactly one **owner** at a time. When the owner goes out of scope, the value is freed."
             },
             {
               "type": "prose",
-              "text": "The owner is usually a variable. A variable goes out of scope when the program leaves the block it was created in. Usually that is at the closing bracket, but leaving early with `return` counts too.\n\nSay `a` is a `String`. What should `let b = a;` do? If both variables owned the text, it would be freed twice. Rust avoids that by **moving** ownership from `a` to `b`. From then on, the compiler does not let you use `a`. Run this and read what the compiler says:"
+              "text": "The owner is usually a variable. It goes out of scope when the program leaves the block that the variable was created in, at the closing brace or earlier with `return`.\n\n### Moves\n\nSuppose `a` is a `String`. What should `let b = a;` do? If both variables owned the string, it would be freed twice. So Rust **moves** the ownership from `a` to `b`, and the compiler doesn't let you use `a` any more. Run this and read the message:"
             },
             {
               "type": "code",
@@ -5361,7 +5361,7 @@
             },
             {
               "type": "prose",
-              "text": "You will meet error E0382 often. The full message reads like a short story: where `a` was created, where its value moved away, and where you tried to use it again. It says that `a` was *borrowed* there. Here that only means that `println!` wanted to read it. A later module, Borrowing, is about that word.\n\nChange the last line so that it prints only `b`, and run it again."
+              "text": "You will see error E0382 often. The message shows three places: where `a` was created, where its value was moved, and where you tried to use it again. The word *borrowed* only means here that `println!` wanted to read `a`. *Borrowing* covers it.\n\nChange the last line so that it prints only `b`, and run it again."
             },
             {
               "type": "diagram",
@@ -5374,7 +5374,7 @@
                 "steps": [
                   {
                     "title": "Before the move",
-                    "note": "`a` owns the text. The orange cable shows who the owner is, and each piece of heap data has exactly one at a time.",
+                    "note": "`a` owns the string. The cable leads from the owner to the heap memory.",
                     "scene": {
                       "stack": [
                         {
@@ -5401,7 +5401,7 @@
                   },
                   {
                     "title": "After `let b = a;`",
-                    "note": "The cable is unplugged from `a` and plugged into `b`. The text itself has not been copied or touched.",
+                    "note": "Now `b` is the owner. The bytes on the heap were not copied or changed.",
                     "scene": {
                       "stack": [
                         {
@@ -5444,24 +5444,24 @@
               "type": "check",
               "question": {
                 "id": "who-frees",
-                "ask": "After `let b = a;`, who frees the text?",
+                "ask": "After `let b = a;`, when is the string freed?",
                 "options": [
                   {
-                    "text": "`b`, when it goes out of scope",
+                    "text": "When `b` goes out of scope",
                     "correct": true,
-                    "why": "`b` is the owner now, so its scope decides."
+                    "why": "`b` is the owner now, so only its scope matters."
                   },
                   {
-                    "text": "`a`, because it created the text",
-                    "why": "Who created it does not matter. Ownership moved to `b`."
+                    "text": "When `a` goes out of scope",
+                    "why": "`a` created the string, but it is no longer the owner."
                   },
                   {
-                    "text": "Both, one after the other",
-                    "why": "That would free the same memory twice, which is exactly what the rule prevents."
+                    "text": "Twice, once for each variable",
+                    "why": "That would be a double free, and the rule prevents it."
                   },
                   {
-                    "text": "Nobody, so it is never freed",
-                    "why": "The rule always holds: the text is freed when its owner goes out of scope."
+                    "text": "Never",
+                    "why": "Every value has an owner, and it is freed when that owner goes out of scope."
                   }
                 ]
               }
@@ -5471,12 +5471,12 @@
         {
           "id": "watch-a-move",
           "type": "trace",
-          "title": "Follow a String through memory",
+          "title": "A move in memory",
           "concepts": [
             "ownership",
             "move"
           ],
-          "intro": "Step through the program. The diagram shows memory just after the highlighted line has run. You can also use the left and right arrow keys.",
+          "intro": "Step through the program and watch who owns the string. The diagram shows memory just after the highlighted line has run.",
           "code": "fn main() {\n    let n = 3;\n    let a = String::from(\"hi\");\n    let mut b = a;\n    b.push_str(\" there\");\n    println!(\"{b}, {n}\");\n}\n",
           "diagram": {
             "kind": "memory",
@@ -5488,7 +5488,7 @@
               {
                 "line": 1,
                 "title": "main starts",
-                "note": "There is room on the stack for the variables of `main`, but none of them has a value yet.",
+                "note": "The frame of `main` is there, but none of its variables has a value yet.",
                 "scene": {
                   "stack": [
                     {
@@ -5500,8 +5500,8 @@
               },
               {
                 "line": 2,
-                "title": "n lives on the stack",
-                "note": "A whole number has a fixed size, so all of it fits on the stack. Nothing goes on the heap.",
+                "title": "n is on the stack",
+                "note": "An integer has a fixed size and is stored completely in the frame. It needs no heap memory.",
                 "scene": {
                   "stack": [
                     {
@@ -5520,8 +5520,8 @@
               },
               {
                 "line": 3,
-                "title": "a owns text on the heap",
-                "note": "The text goes on the heap, because a `String` can grow. `a` holds a pointer to it, its length and its capacity.",
+                "title": "a owns a String",
+                "note": "The bytes of the string are on the heap. `a` holds the pointer, the length and the capacity.",
                 "scene": {
                   "stack": [
                     {
@@ -5555,7 +5555,7 @@
               {
                 "line": 4,
                 "title": "Ownership moves from a to b",
-                "note": "Only the pointer, the length and the capacity are copied into `b`. The text stays where it is. From here on, the compiler does not let you use `a`.",
+                "note": "Only the pointer, the length and the capacity are copied into `b`. The bytes on the heap stay where they are. From here on, the compiler doesn't let you use `a`.",
                 "scene": {
                   "stack": [
                     {
@@ -5595,8 +5595,8 @@
               },
               {
                 "line": 5,
-                "title": "The text outgrows its place",
-                "note": "`hi there` needs 8 bytes, and there was room for 2, so `b` needs a bigger block. It is drawn here as a new block, and the old one is given back. Sometimes the old block can be made longer instead.",
+                "title": "b needs a larger buffer",
+                "note": "`hi there` takes 8 bytes, and the capacity was 2. The diagram shows the case where a new buffer is allocated and the old one is freed. Sometimes the old one can be extended instead.",
                 "scene": {
                   "stack": [
                     {
@@ -5643,7 +5643,7 @@
               {
                 "line": 6,
                 "title": "Printing only reads",
-                "note": "`println!` looks at `b` and `n` without taking them. `b` still owns the text afterwards.",
+                "note": "`println!` reads `b` and `n` without taking ownership. `b` still owns the string afterwards.",
                 "output": "hi there, 3\n",
                 "scene": {
                   "stack": [
@@ -5684,8 +5684,8 @@
               },
               {
                 "line": 7,
-                "title": "main ends and the text is freed",
-                "note": "`b` goes out of scope, so its text is freed right here. No garbage collector is involved. `a` gave its value away, so it has nothing to free.",
+                "title": "main ends",
+                "note": "`b` goes out of scope, so its string is freed. `a` no longer owns anything, so there is nothing to free for it.",
                 "output": "hi there, 3\n",
                 "scene": {
                   "stack": [
@@ -5732,7 +5732,7 @@
         {
           "id": "after-the-call",
           "type": "predict",
-          "title": "Can you still use it?",
+          "title": "Passing a String to a function",
           "concepts": [
             "move",
             "functions"
@@ -5746,19 +5746,19 @@
               {
                 "text": "It does not compile",
                 "correct": true,
-                "why": "`greet(user)` moves the text into `greet`. After that line `user` owns nothing, so the compiler refuses the last line."
+                "why": "`greet(user)` moves the string into `greet`. After that, `user` can't be used, so the compiler rejects the last line."
               },
               {
                 "text": "It prints both lines",
-                "why": "It would in a language where both names refer to the same object. Here, `user` gave its value away."
+                "why": "That would happen in a language where both names refer to the same object. Here, the string was moved out of `user`."
               },
               {
                 "text": "It prints the first line, then crashes",
-                "why": "Rust finds this mistake while compiling, so the program never starts."
+                "why": "The compiler finds this mistake, so the program never starts."
               },
               {
                 "text": "It prints both lines, but the second name is empty",
-                "why": "A moved variable is not an empty text. The compiler does not let you read it."
+                "why": "A moved variable isn't an empty string. The compiler doesn't let you read it at all."
               }
             ]
           },
@@ -5766,12 +5766,12 @@
             "builds": false,
             "errorCode": "E0382"
           },
-          "explain": "Passing a `String` to a function is a move, just like `let b = a;`. The parameter `name` becomes the owner, and the text is freed when `greet` ends.\n\nThe full compiler message also suggests ways out. One of them is to let `greet` *borrow* the text. A later module, Borrowing, is about that."
+          "explain": "Passing a `String` to a function moves it, just like `let b = a;`. The parameter `name` becomes the owner, and the string is freed when `greet` returns.\n\nThe compiler also suggests some solutions. One of them is that `greet` only *borrows* the string. *Borrowing* covers that."
         },
         {
           "id": "copy-and-clone",
           "type": "lesson",
-          "title": "When you do get a copy",
+          "title": "Copy and clone",
           "concepts": [
             "copy",
             "clone"
@@ -5779,7 +5779,7 @@
           "blocks": [
             {
               "type": "prose",
-              "text": "Numbers do not follow the story so far. This works:"
+              "text": "With numbers, `let b = a;` doesn't move anything:"
             },
             {
               "type": "code",
@@ -5802,8 +5802,8 @@
                 },
                 "steps": [
                   {
-                    "title": "One number",
-                    "note": "All of `a` is on the stack. It points to nothing on the heap.",
+                    "title": "One integer",
+                    "note": "`a` is stored completely on the stack.",
                     "scene": {
                       "stack": [
                         {
@@ -5822,7 +5822,7 @@
                   },
                   {
                     "title": "After `let b = a;`",
-                    "note": "The number was copied, and copying it is all there was to do. No cable had to move, so `a` is as good as before.",
+                    "note": "The integer was copied. Both variables have a value of their own, so `a` can still be used.",
                     "scene": {
                       "stack": [
                         {
@@ -5850,7 +5850,7 @@
             },
             {
               "type": "prose",
-              "text": "A number is small, has a fixed size and owns nothing on the heap. There is nothing to free, so two copies can do no harm, and Rust simply copies it. Types that Rust copies like this are called `Copy`. They include whole numbers, floating-point numbers, `bool` and `char`, and also a fixed text between quotes, where only its address and its length are copied. A tuple or an array is copied as well, if everything in it is `Copy`.\n\nA `String` is not `Copy`. If you want a second one, you have to ask for it, usually with `.clone()`:"
+              "text": "An integer has no heap memory, so there is nothing to free, and a second copy does no harm. Types that are copied like this are called **`Copy`** types:\n\n- integers, floating-point numbers, `bool` and `char`,\n- string literals, because only their address and length are copied,\n- tuples and arrays, if all their elements are `Copy`.\n\n### clone\n\nA `String` is not `Copy`. If you need a second one, call the method `clone`:"
             },
             {
               "type": "code",
@@ -5877,8 +5877,8 @@
                 },
                 "steps": [
                   {
-                    "title": "One text, one owner",
-                    "note": "`a` owns the text.",
+                    "title": "One String",
+                    "note": "`a` owns the string.",
                     "scene": {
                       "stack": [
                         {
@@ -5905,7 +5905,7 @@
                   },
                   {
                     "title": "After `let b = a.clone();`",
-                    "note": "`clone` asks for new heap memory and copies the text into it. Now there are two texts, each with its own owner, so the rule still holds.",
+                    "note": "`clone` allocated new heap memory and copied the bytes. There are two strings now, each with its own owner.",
                     "scene": {
                       "stack": [
                         {
@@ -5944,7 +5944,7 @@
                   },
                   {
                     "title": "At the end of main",
-                    "note": "Each owner frees its own text. Nothing is freed twice.",
+                    "note": "Both variables go out of scope, and each string is freed once.",
                     "scene": {
                       "stack": [
                         {
@@ -5989,7 +5989,7 @@
             {
               "type": "callout",
               "tone": "warning",
-              "text": "When the compiler rejects the use of a moved value, adding `.clone()` where it moved often makes the error go away. Sometimes that is the right answer. Sometimes it hides a better design, so first ask yourself whether you need two copies."
+              "text": "If the compiler rejects the use of a moved value, a `.clone()` often makes the error go away. Before you add it, ask yourself whether you really need two copies."
             },
             {
               "type": "check",
@@ -6000,7 +6000,7 @@
                   {
                     "text": "`let x = 7; let y = x;`",
                     "correct": true,
-                    "why": "A whole number is `Copy`, so `x` keeps its value."
+                    "why": "An integer is `Copy`, so `x` keeps its value."
                   },
                   {
                     "text": "`let x = true; let y = x;`",
@@ -6010,18 +6010,30 @@
                   {
                     "text": "`let x = String::from(\"a\"); let y = x.clone();`",
                     "correct": true,
-                    "why": "`y` gets its own text, and `x` keeps the original."
+                    "why": "`y` gets a string of its own, and `x` keeps the original."
                   },
                   {
                     "text": "`let x = String::from(\"a\"); let y = x;`",
-                    "why": "A `String` moves. `y` is the owner now."
+                    "why": "A `String` is moved. `y` is the owner now."
                   }
                 ]
               }
-            },
+            }
+          ]
+        },
+        {
+          "id": "moving-a-vec",
+          "type": "lesson",
+          "title": "Moving a Vec",
+          "concepts": [
+            "move",
+            "vec-basic",
+            "copy"
+          ],
+          "blocks": [
             {
               "type": "prose",
-              "text": "### Lists move too\n\nA `Vec` is not `Copy` either. Its values are in a block on the heap, and the list owns them all. So `let b = a;` moves a list, and so does giving it to a function. `a.clone()` makes a second list, with a copy of every value. There is a third way to give it away. Run this:"
+              "text": "A `Vec` isn't `Copy` either, because its elements are on the heap. So `let b = a;` moves it, and so does passing it to a function. `a.clone()` creates a second `Vec` with a copy of every element.\n\nA `for` loop can move it too. Run this:"
             },
             {
               "type": "code",
@@ -6036,7 +6048,7 @@
             },
             {
               "type": "prose",
-              "text": "`for depth in depths` moves the whole list into the loop, which hands out the values one by one. Afterwards the list is gone. That is why such a loop had to be the last thing you do with a list.\n\nThe message speaks of `into_iter`. That is what the loop calls to take over the list. Its advice to write `&depths` belongs to a later module, Borrowing.\n\nNow turn the list into an array: write `[4, 7, 9]` without `vec!`. The program works, because an array of numbers is `Copy`, and the loop gets a copy."
+              "text": "`for depth in depths` moves the `Vec` into the loop, and the loop frees it at the end. That is why you couldn't use it afterwards.\n\nThe message mentions `into_iter`. This is the method that the loop calls to take ownership. It also suggests `&depths`, which *Borrowing* covers.\n\n### Arrays of numbers are copied\n\nTurn the `Vec` into an array: write `[4, 7, 9]` without `vec!`, and run it again. Now it compiles. An array of integers is `Copy`, so the loop gets a copy."
             },
             {
               "type": "check",
@@ -6047,20 +6059,20 @@
                   {
                     "text": "`for i in 0..depths.len()`, with `depths[i]` inside",
                     "correct": true,
-                    "why": "This goes through the positions, and the list is only read."
+                    "why": "This loops over a range and only reads the `Vec`."
                   },
                   {
                     "text": "`for depth in depths.clone()`",
                     "correct": true,
-                    "why": "The loop uses up the copy. It costs a second list, and Borrowing, a later module, shows a way without one."
+                    "why": "The loop takes ownership of the copy. But copying takes time and memory, and *Borrowing* shows how to do without it."
                   },
                   {
                     "text": "`for depth in depths`",
-                    "why": "The list moves into the loop."
+                    "why": "The `Vec` is moved into the loop."
                   },
                   {
                     "text": "`let list = depths;` and then `for depth in list`",
-                    "why": "The loop is not the problem here. The list has already moved from `depths` to `list`."
+                    "why": "The `Vec` was already moved from `depths` to `list`."
                   }
                 ]
               }
@@ -6083,15 +6095,15 @@
               {
                 "text": "It prints `Total: 20 becomes 40`",
                 "correct": true,
-                "why": "`price` is a number, so `double` gets a copy. `label` does move, but nobody uses it afterwards."
+                "why": "`price` is an integer, so `double` gets a copy. `label` is moved, but it isn't used afterwards."
               },
               {
-                "text": "It does not compile, because `price` was given to `double`",
-                "why": "Numbers are `Copy`. `double` gets its own copy, and `price` stays usable."
+                "text": "It does not compile, because `price` was passed to `double`",
+                "why": "An integer is `Copy`. `double` gets a copy, and `price` can still be used."
               },
               {
-                "text": "It does not compile, because `label` was given to `title`",
-                "why": "It was, but moving is not a mistake. Only *using* `label` after the move would be, and nothing does."
+                "text": "It does not compile, because `label` was moved to `title`",
+                "why": "A move alone is not an error. Only *using* `label` after the move would be one."
               }
             ]
           },
@@ -6099,7 +6111,7 @@
             "builds": true,
             "stdout": "Total: 20 becomes 40\n"
           },
-          "explain": "Two things decide whether a line is a problem: does the type move or copy, and is the old variable used again? Here one variable is copied, and the other is moved but never used again."
+          "explain": "Two questions decide whether there is an error. Is the value moved or copied? And is the old variable used again? Here `price` is copied, and `label` is moved but never used again."
         },
         {
           "id": "use-after-move",
@@ -6110,7 +6122,7 @@
             "move",
             "clone"
           ],
-          "prompt": "`receipt` should return two lines in one text: the banner for the customer, and below it who paid. For `Ada` that is:\n\n```\n*** Ada ***\nPaid by Ada\n```\n\nIt does not compile, because the name has been given away by the time the second line needs it. Change the code so that it works. There is more than one good way.\n\n- From the outside, `receipt` has to stay the same: it takes a `String` and returns a `String`. You may change everything else, including `banner`.\n- It has to work for any name, even an empty one, and the name stays exactly as it is. If it is empty, the spaces around it stay.\n- There is exactly one new line, `\\n`, between the two lines, and none after the second.\n- `format!` works like `println!`, but returns the text instead of printing it, and adds no new line at the end. `\\n` starts a new line.",
+          "prompt": "`receipt` should return a string with two lines: a banner for the customer, and below it who paid. For `Ada` that is:\n\n```\n*** Ada ***\nPaid by Ada\n```\n\nIt doesn't compile, because the name has already been moved when the second line needs it. Change the code so that it works.\n\n- Keep the signature of `receipt`. You may change everything else, including `banner`.\n- It has to work for any name, even an empty one. Don't change the name, and keep the spaces around it.\n- There is one newline between the two lines, and none at the end.",
           "files": [
             {
               "path": "src/lib.rs",
@@ -6125,14 +6137,14 @@
             }
           ],
           "hints": [
-            "Which line gives the name away? After that line, `customer` can no longer be used.",
-            "There are several ways out: make a second copy, do everything that needs the name before giving it away, or let `banner` give it back.",
-            "Writing `.clone()` after a variable makes a copy, so `banner(customer.clone())` gives away the copy and keeps the original."
+            "Which line moves the name? After that line, `customer` can't be used any more.",
+            "There are several solutions: make a second copy, do everything that needs the name before you move it, or let `banner` return it.",
+            "`banner(customer.clone())` moves a copy into `banner`, and `customer` keeps the original."
           ],
           "mustReject": [
             {
-              "title": "The answer for Ada, written out by hand",
-              "why": "It is only right for one name. The tests also use names that the task does not show.",
+              "title": "The result for Ada as a string literal",
+              "why": "This is only right for one name. The tests use other names too.",
               "caughtBy": "works_for_another_name",
               "files": [
                 {
@@ -6142,8 +6154,8 @@
               ]
             },
             {
-              "title": "Dropping the name from the second line",
-              "why": "It compiles, because the name is no longer needed after the move. But the receipt does not say who paid.",
+              "title": "Leaving the name out of the second line",
+              "why": "This compiles, because the name isn't needed after the move. But the receipt doesn't say who paid.",
               "caughtBy": "works_for_the_example",
               "files": [
                 {
@@ -6154,7 +6166,7 @@
             },
             {
               "title": "Adding & to the call only",
-              "why": "The call now lends the name, but `banner` still asks for a `String` of its own. Both sides have to agree.",
+              "why": "With `&`, the call no longer passes a `String`, but the signature of `banner` still asks for one. Both have to match.",
               "caughtBy": "E0308",
               "files": [
                 {
@@ -6166,8 +6178,8 @@
           ],
           "solutions": [
             {
-              "title": "Give away a copy",
-              "tradeoff": "The smallest change. It copies the name once more, which is fine for a name and wasteful for a large text.",
+              "title": "Clone the name",
+              "tradeoff": "This is the smallest change. It copies the name, which doesn't matter for a name but does for a very long string.",
               "files": [
                 {
                   "path": "src/lib.rs",
@@ -6176,22 +6188,12 @@
               ]
             },
             {
-              "title": "Use the name first, then give it away",
-              "tradeoff": "No new syntax, only a different order. It works because `format!` reads the name without taking it.",
+              "title": "Use the name before you move it",
+              "tradeoff": "This needs no copy, only a different order. It works because `format!` reads the name without taking ownership.",
               "files": [
                 {
                   "path": "src/lib.rs",
                   "from": "code/use-after-move/solution-reorder.rs"
-                }
-              ]
-            },
-            {
-              "title": "Have banner give the name back",
-              "tradeoff": "The name moves in and out again, without an extra copy. That is clumsy. A later module, Borrowing, shows how to lend the name instead.",
-              "files": [
-                {
-                  "path": "src/lib.rs",
-                  "from": "code/use-after-move/solution-return.rs"
                 }
               ]
             }
@@ -6199,20 +6201,20 @@
           "followUp": [
             {
               "id": "clone-cost",
-              "ask": "Suppose you fix this with `banner(customer.clone())`. What does the clone cost?",
+              "ask": "Suppose you use `banner(customer.clone())`. What does the `clone` cost?",
               "options": [
                 {
-                  "text": "A new block of heap memory with a second copy of the name",
+                  "text": "A new allocation on the heap, with a copy of the name",
                   "correct": true,
-                  "why": "`clone` on a `String` asks for memory and copies the whole text. For a short name that hardly matters."
+                  "why": "`clone` allocates memory and copies all the bytes. For a short name, this hardly matters."
                 },
                 {
                   "text": "Nothing, because only the part on the stack is copied",
-                  "why": "That describes a move. A clone copies the text itself."
+                  "why": "That describes a move. `clone` copies the bytes on the heap too."
                 },
                 {
-                  "text": "The original name, which can no longer be used",
-                  "why": "The original stays exactly as it was. That is the point of a clone."
+                  "text": "The original name can no longer be used",
+                  "why": "The original stays as it was, and `customer` still owns it."
                 }
               ]
             }
@@ -6224,12 +6226,12 @@
         {
           "id": "into-a-function",
           "type": "trace",
-          "title": "Into a function and back",
+          "title": "Moving into a function and back",
           "concepts": [
             "move",
             "functions"
           ],
-          "intro": "A call gets a frame of its own, and a variable in one frame can hand its text to a variable in another. Watch it change hands.",
+          "intro": "A `String` can move from a variable in one frame to a variable in another. Watch who owns it.",
           "code": "fn excite(text: String) -> String {\n    let mut louder = text;\n    louder.push('!');\n    louder\n}\n\nfn main() {\n    let word = String::from(\"ahoy\");\n    let result = excite(word);\n    println!(\"{result}\");\n}\n",
           "diagram": {
             "kind": "memory",
@@ -6240,8 +6242,8 @@
             "steps": [
               {
                 "line": 8,
-                "title": "word owns the text",
-                "note": "So far there is only the frame of `main`.",
+                "title": "word owns the string",
+                "note": "So far, there is only the frame of `main`.",
                 "scene": {
                   "stack": [
                     {
@@ -6268,8 +6270,8 @@
               },
               {
                 "line": 1,
-                "title": "The call moves the text into excite",
-                "note": "`excite` gets a frame of its own. Its parameter `text` is the owner now, and `word` can no longer be used.",
+                "title": "The call moves the string into excite",
+                "note": "`excite` gets a frame of its own. Its parameter `text` is the owner now, and `word` can't be used any more.",
                 "scene": {
                   "stack": [
                     {
@@ -6309,7 +6311,7 @@
               {
                 "line": 2,
                 "title": "Another move, inside the function",
-                "note": "`louder` takes over from `text`. It is marked `mut`, so it may change.",
+                "note": "`louder` is the owner now. It is mutable, so it can change the string.",
                 "scene": {
                   "stack": [
                     {
@@ -6355,8 +6357,8 @@
               },
               {
                 "line": 3,
-                "title": "The owner may change the text",
-                "note": "There was no room for one more letter, so the text needs a bigger block, drawn here as a new one. Rust asks for some spare room, to avoid doing this for every letter.",
+                "title": "The owner changes the string",
+                "note": "There was no room for another character, so the string needs a larger buffer. The diagram shows a new one. It has some spare capacity, so that not every `push` needs an allocation.",
                 "scene": {
                   "stack": [
                     {
@@ -6408,8 +6410,8 @@
               },
               {
                 "line": 9,
-                "title": "Returning moves it back out",
-                "note": "The last line of `excite` returns `louder`, so ownership moves to `result`. The frame of `excite` is gone. The text is not freed, because it has a new owner.",
+                "title": "Returning moves the string out",
+                "note": "`excite` returns `louder`, so ownership moves to `result`. The frame of `excite` is removed, but the string isn't freed, because it has a new owner.",
                 "scene": {
                   "stack": [
                     {
@@ -6443,8 +6445,8 @@
               },
               {
                 "line": 10,
-                "title": "result can be used",
-                "note": "`result` is a perfectly normal owner.",
+                "title": "result is the owner",
+                "note": "`result` can be used like any other variable.",
                 "output": "ahoy!\n",
                 "scene": {
                   "stack": [
@@ -6480,7 +6482,7 @@
               {
                 "line": 11,
                 "title": "main ends",
-                "note": "`result` goes out of scope and the text is freed, once.",
+                "note": "`result` goes out of scope, and the string is freed once.",
                 "output": "ahoy!\n",
                 "scene": {
                   "stack": [
@@ -6521,12 +6523,12 @@
           "id": "give-it-back",
           "type": "exercise",
           "mode": "write",
-          "title": "Take it, change it, give it back",
+          "title": "Take and return a String",
           "concepts": [
             "move",
             "functions"
           ],
-          "prompt": "Write `sign`. It takes a letter and a name, adds a new line and then the name to the end of the letter, and returns the letter. So `See you soon.` signed by `Ada` becomes:\n\n```\nSee you soon.\nAda\n```\n\nThree rules, and the tests check them all:\n\n- Always add exactly one new line, `\"\\n\"`, even if the letter is empty or ends with a new line already. Change nothing else in the letter, and add the name exactly as it is. Both can be any text, and the name can be empty too.\n- Add to the letter you were given, and return that one. It may need a bigger block on the way, and that is fine. Returning a new text instead, for example one made with `format!` or `.clone()`, does not count, even if it says the same.\n- Keep the types in the first line, so that the tests can call your function. You may add `mut` there.\n\nUseful to know:\n\n- `letter.push_str(\"some text\")` adds text to the end of `letter`.\n- To add a text that is in a variable, write `letter.push_str(&name)`. The `&` lets `push_str` read `name`.",
+          "prompt": "**`sign`** takes a letter and a name. It appends a newline and the name to the letter, and returns the letter. `See you soon.` signed by `Ada` becomes:\n\n```\nSee you soon.\nAda\n```\n\n- Always append exactly one newline, even if the letter is empty or already ends with one. Don't change anything else. The name can be empty too.\n- Return the `String` that you were given, not a new one. So a string made with `format!` or `clone` is not accepted here, even if it looks the same. The tests check this.",
           "files": [
             {
               "path": "src/lib.rs",
@@ -6541,14 +6543,14 @@
             }
           ],
           "hints": [
-            "You own `letter`, so you may change it. First move it into a variable that is marked `mut`.",
-            "After `let mut signed = letter;` you need two additions, the new line `\"\\n\"` and the name, and then you return `signed`.",
+            "The function owns `letter`, so it may change it. But the variable has to be mutable.",
+            "After `let mut signed = letter;`, append the newline `\"\\n\"` and then the name. `push_str(&name)` appends the name.",
             "The last line of the function is just `signed`, without a semicolon."
           ],
           "mustReject": [
             {
-              "title": "Building a new text with format!",
-              "why": "The words are right, but this copies the letter into a new text and throws the original away. The task asks for the same letter back.",
+              "title": "A new String with format!",
+              "why": "The result looks right, but it is a new `String`, and the original letter is freed. The task asks for the same one.",
               "caughtBy": "hands_back_the_same_letter",
               "files": [
                 {
@@ -6559,7 +6561,7 @@
             },
             {
               "title": "Changing a clone",
-              "why": "It signs a copy, and the letter it was given is thrown away.",
+              "why": "This signs a copy. The letter that was passed in is freed.",
               "caughtBy": "hands_back_the_same_letter",
               "files": [
                 {
@@ -6569,7 +6571,7 @@
               ]
             },
             {
-              "title": "Forgetting the new line",
+              "title": "Forgetting the newline",
               "why": "The name ends up on the same line as the letter.",
               "caughtBy": "adds_the_name_on_a_new_line",
               "files": [
@@ -6581,7 +6583,7 @@
             },
             {
               "title": "A semicolon after the last line",
-              "why": "With a semicolon, the last line is no longer the value of the function, so it returns nothing.",
+              "why": "With the semicolon, the function returns `()` instead of the letter.",
               "caughtBy": "E0308",
               "files": [
                 {
@@ -6592,7 +6594,7 @@
             },
             {
               "title": "Forgetting mut",
-              "why": "Variables cannot be changed unless they are marked `mut`.",
+              "why": "Without `mut`, the variable can't be changed.",
               "caughtBy": "E0596",
               "files": [
                 {
@@ -6604,22 +6606,22 @@
           ],
           "solutions": [
             {
-              "title": "Move it into a mut variable",
-              "tradeoff": "Every step is visible: take over the letter, change it, hand it on.",
-              "files": [
-                {
-                  "path": "src/lib.rs",
-                  "from": "code/give-it-back/solution-let-mut.rs"
-                }
-              ]
-            },
-            {
-              "title": "Mark the parameter as mut",
-              "tradeoff": "The same thing with one line less. `mut` here only concerns the inside of the function. Callers do not notice it.",
+              "title": "Make the parameter mutable",
+              "tradeoff": "This is the usual way. `mut` only matters inside the function, so callers don't notice it.",
               "files": [
                 {
                   "path": "src/lib.rs",
                   "from": "code/give-it-back/solution-mut-parameter.rs"
+                }
+              ]
+            },
+            {
+              "title": "Move it into a mutable variable",
+              "tradeoff": "This does the same with one more line, and the signature stays as it was.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/give-it-back/solution-let-mut.rs"
                 }
               ]
             }
@@ -6631,7 +6633,7 @@
         {
           "id": "cleanup",
           "type": "lesson",
-          "title": "When the owner goes out of scope",
+          "title": "Scope and drop",
           "concepts": [
             "scope",
             "drop"
@@ -6639,7 +6641,7 @@
           "blocks": [
             {
               "type": "prose",
-              "text": "A variable is in scope from the line that creates it to the closing bracket of the block around it. A block can also stand inside a function, as here. When the program leaves the block, everything its variables still own is freed. If there are several of them, the newest goes first."
+              "text": "When the program leaves a block, all values that the variables of the block still own are freed. The newest variable goes first. This is called **dropping** the values:"
             },
             {
               "type": "code",
@@ -6663,7 +6665,7 @@
                 "steps": [
                   {
                     "title": "Inside the inner block",
-                    "note": "Both variables are in scope, and each owns its text.",
+                    "note": "Both variables are in scope, and each owns a string.",
                     "scene": {
                       "stack": [
                         {
@@ -6702,7 +6704,7 @@
                   },
                   {
                     "title": "After the inner block",
-                    "note": "`inner` went out of scope at its closing bracket, so its text was freed there. `outer` is not affected.",
+                    "note": "`inner` went out of scope at the closing brace, so its string was freed there. `outer` is not affected.",
                     "scene": {
                       "stack": [
                         {
@@ -6790,7 +6792,7 @@
             },
             {
               "type": "prose",
-              "text": "You can also free something early, with `drop`. The first half of the next program makes a type that prints a line when one of its values is freed. You do not need to understand that part yet. Look at `main`. There, `Noisy { name: String::from(\"first\") }` makes one value of that type, with a name in it. If that value is in the variable `first`, then `first.name` is the text in it. The next unit uses that. A `Noisy` moves, just like a `String`."
+              "text": "### Dropping a value early\n\nTo drop a value before its scope ends, pass it to the function `drop`. The next program shows the moment when that happens. It defines a type `Noisy`, and every `Noisy` prints a line when it is dropped. You don't need to understand the first half yet.\n\n`Noisy { name: String::from(\"first\") }` creates a `Noisy` with a name. If it is in the variable `first`, then `first.name` is that name. A `Noisy` is moved, just like a `String`."
             },
             {
               "type": "code",
@@ -6805,26 +6807,26 @@
             },
             {
               "type": "prose",
-              "text": "There is no magic in the `drop` that `main` calls. It is a function that takes ownership of what you give it and then does nothing. When it ends, its parameter goes out of scope, and the value is freed. The `fn drop` in the first half is a different one. Rust calls it by itself, just before it frees a `Noisy`.\n\nGiving a `mut` variable a new value also frees the old one, right away, if the variable still owns it. If it gave its value away earlier, there is nothing to free. Once it has the new value, you can use the variable again."
+              "text": "`drop` takes ownership of the value and does nothing else. When it returns, its parameter goes out of scope, and the value is freed.\n\nThe `fn drop` in the first half is a different function. Rust calls it automatically, just before a `Noisy` is freed.\n\n### Assigning a new value\n\nAssigning a new value to a mutable variable drops the old value right away. If the old value was already moved, there is nothing to drop, and the variable can be used again."
             },
             {
               "type": "check",
               "question": {
                 "id": "what-drop-does",
-                "ask": "What does `drop(x)` do when `x` is a `String`?",
+                "ask": "What does `drop(x)` do if `x` is a `String`?",
                 "options": [
                   {
-                    "text": "It takes ownership of `x`, which is then freed when `drop` ends",
+                    "text": "It takes ownership of `x`, and the string is freed when `drop` returns",
                     "correct": true,
-                    "why": "It is an ordinary move into a function that does not give anything back."
+                    "why": "It is an ordinary move into a function that returns nothing."
                   },
                   {
-                    "text": "It marks `x`, so that it is freed when the program has time",
-                    "why": "There is no later. The text is freed before the next line runs."
+                    "text": "It marks `x`, so that the string is freed later",
+                    "why": "The string is freed before the next line runs."
                   },
                   {
-                    "text": "It empties the text, but `x` stays a usable, empty `String`",
-                    "why": "`drop` does not empty the text, it takes it away. Reading `x` afterwards is error E0382."
+                    "text": "It empties the string, and `x` can still be used",
+                    "why": "The string is moved into `drop`. Using `x` afterwards is error E0382."
                   }
                 ]
               }
@@ -6834,13 +6836,13 @@
         {
           "id": "cleanup-order",
           "type": "predict",
-          "title": "Who is freed first?",
+          "title": "The order of dropping",
           "concepts": [
             "scope",
             "drop",
             "move"
           ],
-          "intro": "This uses the same `Noisy` type as the last lesson. It prints a line whenever one of its values is freed.",
+          "intro": "This program uses the type `Noisy` from the last lesson, which prints a line whenever one of its values is freed.",
           "code": "struct Noisy {\n    name: String,\n}\n\nimpl Drop for Noisy {\n    fn drop(&mut self) {\n        println!(\"freeing {}\", self.name);\n    }\n}\n\nfn keep(item: Noisy) {\n    println!(\"keeping {}\", item.name);\n}\n\nfn main() {\n    let a = Noisy { name: String::from(\"a\") };\n    let b = Noisy { name: String::from(\"b\") };\n    let c = Noisy { name: String::from(\"c\") };\n    keep(b);\n    println!(\"still here: {} and {}\", a.name, c.name);\n}\n",
           "question": {
             "id": "which-order",
@@ -6849,19 +6851,19 @@
               {
                 "text": "b, then c, then a",
                 "correct": true,
-                "why": "`b` moved into `keep`, so it is freed when `keep` ends. The variables of `main` follow at the end, the newest first."
+                "why": "`b` was moved into `keep`, so it is freed when `keep` returns. The variables of `main` follow at the end, the newest first."
               },
               {
                 "text": "a, then b, then c",
-                "why": "`b` does not wait for the others, because `main` no longer owns it. And the variables of a function are freed newest first."
+                "why": "`b` was moved into `keep` and is freed there. And the variables of a function are freed in reverse order."
               },
               {
                 "text": "c, then b, then a",
-                "why": "That would be right if `b` still belonged to `main`. But it moved into `keep`."
+                "why": "That would be right if `main` still owned `b`. But it was moved into `keep`."
               },
               {
                 "text": "b, then a, then c",
-                "why": "`b` does come first. The other two are freed in reverse order, so `c` goes before `a`."
+                "why": "`b` does come first. But the other two are freed in reverse order, so `c` comes before `a`."
               }
             ]
           },
@@ -6869,18 +6871,18 @@
             "builds": true,
             "stdout": "keeping b\nfreeing b\nstill here: a and c\nfreeing c\nfreeing a\n"
           },
-          "explain": "Follow the owner to find the moment. `keep` owns `b` when it ends, so `b` is freed there. At the end of a function, its variables are freed in reverse order, because a newer one may depend on an older one."
+          "explain": "To find out when a value is freed, look for its owner. `keep` owns `b` when it returns, so `b` is freed there. The variables of a function are freed in reverse order, because a newer one may depend on an older one."
         },
         {
           "id": "free-in-time",
           "type": "exercise",
           "mode": "fix",
-          "title": "Free it at the right moment",
+          "title": "Free values at the right moment",
           "concepts": [
             "drop",
             "scope"
           ],
-          "prompt": "This program frees all four things at the very end. Change `main` so that it prints this:\n\n```\non board: lamp, flag, rope and sail\nfreeing rope\nit is noon\nfreeing sail\nthe day ends\nfreeing flag\nfreeing lamp\n```\n\n- Leave `struct Noisy` and `impl Drop for Noisy` as they are, and do not print any `freeing` line yourself. Those lines have to come from the values when they are freed.\n- In `main`, you may move lines and add new ones. Use both ways that you know to free something early: call `drop` for one of the things, and put an inner block around another.\n\nThe app only looks at what is printed, so it cannot tell how you did it.",
+          "prompt": "This program frees all four values at the end. Change `main` so that it prints this:\n\n```\non board: lamp, flag, rope and sail\nfreeing rope\nit is noon\nfreeing sail\nthe day ends\nfreeing flag\nfreeing lamp\n```\n\n- Leave `struct Noisy` and `impl Drop for Noisy` as they are. The `freeing` lines have to come from the values when they are freed, so don't print them yourself.\n- You may move lines in `main` and add new ones. Call `drop` for one of the values, and use an inner block for another, so that you practise both.",
           "files": [
             {
               "path": "src/main.rs",
@@ -6893,14 +6895,14 @@
             "stdout": "on board: lamp, flag, rope and sail\nfreeing rope\nit is noon\nfreeing sail\nthe day ends\nfreeing flag\nfreeing lamp\n"
           },
           "hints": [
-            "Press **Check my answer** before you change anything, and compare the order with the one in the task. Which two things are already freed at the right moment?",
-            "The rope is freed between two lines that belong to the same block. That is a job for `drop`.",
-            "The sail has to be freed after `it is noon` and before `the day ends`. So its block has to end there. A variable that only exists inside a block has to be created in it, and everything that uses the variable has to be in there too."
+            "Press **Check my answer** before you change anything, and compare the order with the one in the task. Which two values are already freed at the right moment?",
+            "The rope is freed between two lines of the same block, so use `drop`.",
+            "The sail has to be freed after `it is noon` and before `the day ends`, so its block has to end there. Create the variable inside that block. Everything that uses it has to be in the block too."
           ],
           "mustReject": [
             {
               "title": "Freeing both at the same moment",
-              "why": "The sail is still needed until noon. Here it is freed together with the rope.",
+              "why": "The sail is still needed until noon, but here it is freed together with the rope.",
               "files": [
                 {
                   "path": "src/main.rs",
@@ -6910,7 +6912,7 @@
             },
             {
               "title": "Freeing the rope before it is used",
-              "why": "`drop` takes the rope, so its name cannot be printed afterwards.",
+              "why": "`drop` takes ownership of the rope, so its name can't be printed afterwards.",
               "caughtBy": "E0382",
               "files": [
                 {
@@ -6921,7 +6923,7 @@
             },
             {
               "title": "Printing the lines yourself",
-              "why": "The lines appear at the right place, but the values are still freed at the end. So `freeing rope` and `freeing sail` appear twice.",
+              "why": "The lines appear in the right place, but the values are still freed at the end. So `freeing rope` and `freeing sail` appear twice.",
               "files": [
                 {
                   "path": "src/main.rs",
@@ -6931,7 +6933,7 @@
             },
             {
               "title": "Using the sail outside of its block",
-              "why": "`sail` only exists inside the inner block. After the block, the name is unknown.",
+              "why": "`sail` is only in scope inside the inner block. After the block, the compiler doesn't know the name.",
               "caughtBy": "E0425",
               "files": [
                 {
@@ -6942,7 +6944,7 @@
             },
             {
               "title": "Freeing the lamp before the flag",
-              "why": "Without your help, the newest variable goes first, so the flag is freed before the lamp. Here they are freed by hand, in the wrong order.",
+              "why": "The newest variable is freed first, so the flag would be freed before the lamp without your help. Here, `drop` is called in the wrong order.",
               "files": [
                 {
                   "path": "src/main.rs",
@@ -6954,7 +6956,7 @@
           "solutions": [
             {
               "title": "drop for the rope, a block for the sail",
-              "tradeoff": "The block shows at a glance how long the sail is needed. `drop` can free something in the middle of a block.",
+              "tradeoff": "The block shows clearly how long the sail is needed. `drop` can free a value in the middle of a block.",
               "files": [
                 {
                   "path": "src/main.rs",
@@ -6964,21 +6966,11 @@
             },
             {
               "title": "drop for both",
-              "tradeoff": "The smallest change: two new lines, and nothing moves.",
+              "tradeoff": "This is the smallest change: two new lines, and nothing has to be moved.",
               "files": [
                 {
                   "path": "src/main.rs",
                   "from": "code/free-in-time/solution-drop-twice.rs"
-                }
-              ]
-            },
-            {
-              "title": "A block inside a block",
-              "tradeoff": "No `drop` at all. The rope is needed for the shortest time, so its block is the innermost one.",
-              "files": [
-                {
-                  "path": "src/main.rs",
-                  "from": "code/free-in-time/solution-two-blocks.rs"
                 }
               ]
             }
@@ -6991,12 +6983,12 @@
           "id": "break-it",
           "type": "exercise",
           "mode": "break",
-          "title": "Cause the error on purpose",
+          "title": "Cause a move error on purpose",
           "concepts": [
             "move",
             "compiler-errors"
           ],
-          "prompt": "This program works. Change it so that the compiler rejects it with error **E0382**, the use of a moved value, and with no other kind of error. More than one E0382 is fine, and warnings do not matter.\n\nIf you can cause an error on purpose, you will recognise it when it happens by accident.",
+          "prompt": "This program works. Change it so that the compiler rejects it with error **E0382**, the use of a moved value.\n\nThere must be no errors of any other kind. More than one E0382 is fine, and warnings don't matter.",
           "files": [
             {
               "path": "src/main.rs",
@@ -7009,13 +7001,13 @@
             "errorCode": "E0382"
           },
           "hints": [
-            "One of the two variables has already given its value away. Which one?",
+            "The value of one of the two variables has already been moved. Which one?",
             "Print `ticket` anywhere below the line `let holder = ticket;`."
           ],
           "mustReject": [
             {
               "title": "Printing holder twice",
-              "why": "Printing only reads `holder`, so it is still the owner afterwards. The program still compiles.",
+              "why": "Printing only reads `holder`, so it is still the owner, and the program still compiles.",
               "files": [
                 {
                   "path": "src/main.rs",
@@ -7025,7 +7017,7 @@
             },
             {
               "title": "A misspelled name",
-              "why": "It fails, but for a different reason: Rust does not know the name `tiket`. That is error E0425.",
+              "why": "This is a different error, E0425: the compiler doesn't know the name `tiket`.",
               "caughtBy": "E0425",
               "files": [
                 {
@@ -7036,7 +7028,7 @@
             },
             {
               "title": "The right error plus another one",
-              "why": "E0382 is there, but the task asks for no other error. Calling `push` on a variable without `mut` adds E0596.",
+              "why": "There is an E0382, but calling `push` on a variable without `mut` adds an E0596.",
               "caughtBy": "E0596",
               "files": [
                 {
@@ -7048,8 +7040,8 @@
           ],
           "solutions": [
             {
-              "title": "Print the variable that was moved",
-              "tradeoff": "The smallest change. `ticket` gave its value away one line earlier.",
+              "title": "Print the moved variable",
+              "tradeoff": "This is the smallest change. The value of `ticket` was moved one line earlier.",
               "files": [
                 {
                   "path": "src/main.rs",
@@ -7059,21 +7051,11 @@
             },
             {
               "title": "Move it a second time",
-              "tradeoff": "A move is a use as well, so giving away the same value twice is the same error.",
+              "tradeoff": "A move also uses the variable, so moving the same value twice is the same error.",
               "files": [
                 {
                   "path": "src/main.rs",
                   "from": "code/break-it/solution-move-twice.rs"
-                }
-              ]
-            },
-            {
-              "title": "Free it first",
-              "tradeoff": "`drop` takes ownership too, so `holder` cannot be used afterwards.",
-              "files": [
-                {
-                  "path": "src/main.rs",
-                  "from": "code/break-it/solution-drop.rs"
                 }
               ]
             }
@@ -7085,7 +7067,7 @@
         {
           "id": "ownership-quiz",
           "type": "quiz",
-          "title": "Check what you know about ownership",
+          "title": "Quiz: Ownership",
           "concepts": [
             "ownership",
             "move",
@@ -7101,22 +7083,22 @@
                 {
                   "text": "Only the pointer, the length and the capacity",
                   "correct": true,
-                  "why": "The three small values on the stack go to `b`. The text on the heap is not touched."
+                  "why": "These three are on the stack. The bytes on the heap are not copied."
                 },
                 {
-                  "text": "The text on the heap",
-                  "why": "That is what `clone` does."
+                  "text": "The bytes on the heap",
+                  "why": "`clone` does that."
                 },
                 {
                   "text": "Everything, on the stack and on the heap",
-                  "why": "A move never copies the heap data, however large it is."
+                  "why": "A move never copies heap memory, however large it is."
                 }
               ]
             },
             {
               "kind": "connect",
               "id": "what-it-does",
-              "ask": "`a` is a `String`. Each of these lines stands on its own. Connect it to what it does.",
+              "ask": "`a` is a `String`. Look at each of these lines on its own, and connect it to what it does.",
               "left": [
                 "`let b = a;`",
                 "`let b = a.clone();`",
@@ -7124,71 +7106,71 @@
                 "`println!(\"{a}\");`"
               ],
               "right": [
-                "Makes `b` the owner of the same text",
-                "Makes a second text",
-                "Frees the text now",
-                "Only reads the text"
+                "Makes `b` the owner of the same string",
+                "Creates a second string",
+                "Frees the string now",
+                "Only reads the string"
               ],
               "pairs": [
                 [
                   "`let b = a;`",
-                  "Makes `b` the owner of the same text"
+                  "Makes `b` the owner of the same string"
                 ],
                 [
                   "`let b = a.clone();`",
-                  "Makes a second text"
+                  "Creates a second string"
                 ],
                 [
                   "`drop(a);`",
-                  "Frees the text now"
+                  "Frees the string now"
                 ],
                 [
                   "`println!(\"{a}\");`",
-                  "Only reads the text"
+                  "Only reads the string"
                 ]
               ],
-              "why": "Only `let b = a;` and `drop(a);` take `a` away from you. After the other two, `a` is still the owner."
+              "why": "After `let b = a;` and `drop(a);`, you can't use `a` any more. After the other two, `a` is still the owner."
             },
             {
               "id": "function-keeps-it",
               "ask": "`main` calls `show(text)`, and `text` is a `String`. When is it freed?\n\n```rust\nfn show(text: String) {\n    println!(\"{text}\");\n}\n```",
               "options": [
                 {
-                  "text": "When `show` ends",
+                  "text": "When `show` returns",
                   "correct": true,
-                  "why": "The parameter became the owner, and it goes out of scope there."
+                  "why": "The parameter is the owner, and it goes out of scope there."
                 },
                 {
-                  "text": "When `main` ends",
-                  "why": "`main` gave the text away, so its scope no longer matters."
+                  "text": "When `main` returns",
+                  "why": "The string was moved into `show`, so the scope in `main` no longer matters."
                 },
                 {
                   "text": "Only if `show` calls `drop`",
-                  "why": "That is not needed. Every owner frees its value when it goes out of scope."
+                  "why": "That isn't necessary. A value is always freed when its owner goes out of scope."
                 }
               ]
             },
             {
               "id": "which-are-copy",
-              "ask": "Which of these types are copied by `let y = x;`, so that `x` stays usable?",
+              "ask": "`x` has one of these types. For which of them can you still use `x` after `let y = x;`?",
               "options": [
                 {
-                  "text": "`i32`, a whole number",
+                  "text": "`i32`",
                   "correct": true,
-                  "why": "Numbers are `Copy`."
+                  "why": "Integers are `Copy`."
                 },
                 {
-                  "text": "`bool`, true or false",
+                  "text": "`bool`",
                   "correct": true,
                   "why": "`bool` is `Copy`."
                 },
                 {
-                  "text": "`String`, a text that can grow",
-                  "why": "It owns heap memory, so it moves."
+                  "text": "`String`",
+                  "why": "It owns heap memory, so it is moved."
                 },
                 {
-                  "text": "`Vec<i32>`, a list of whole numbers that can grow",
-                  "why": "The list keeps its items on the heap, so it moves, even though each number in it is `Copy`."
+                  "text": "`Vec<i32>`",
+                  "why": "It owns heap memory, so it is moved, although each of its elements is `Copy`."
                 }
               ]
             },
@@ -7197,17 +7179,17 @@
               "ask": "This function compiles. Why does it return `text` as well?\n\n```rust\nfn measure(text: String) -> (String, usize) {\n    let length = text.len();\n    (text, length)\n}\n```",
               "options": [
                 {
-                  "text": "So that the caller gets the text back",
+                  "text": "So that the caller can use the string again",
                   "correct": true,
-                  "why": "Calling `measure` moves the text in. Returning it moves it out again."
+                  "why": "Calling `measure` moves the string in, and returning it moves it out again."
                 },
                 {
-                  "text": "Because the text would never be freed otherwise",
-                  "why": "It would be. The text would be freed when `measure` ends, and the caller could not use it any more."
+                  "text": "Because the string would never be freed otherwise",
+                  "why": "It would be freed when `measure` returns, and the caller could no longer use it."
                 },
                 {
                   "text": "Because a function has to return everything it takes",
-                  "why": "There is no such rule. Most functions do not."
+                  "why": "There is no such rule, and most functions don't."
                 }
               ]
             },
@@ -7216,17 +7198,17 @@
               "ask": "The compiler says `borrow of moved value: token`. What do you look for first?",
               "options": [
                 {
-                  "text": "The place where `token` was given away",
+                  "text": "The place where `token` was moved",
                   "correct": true,
-                  "why": "The compiler marks it with the word “moved”, as in “value moved here”. That line, or the one that uses `token` afterwards, has to change."
+                  "why": "The compiler marks it with “value moved here”. You have to change that line, or the one that uses `token` afterwards."
                 },
                 {
                   "text": "A place where `token` was never given a value",
-                  "why": "That is a different error, about a variable that may not have been set."
+                  "why": "That is a different error, about a variable that may not have a value yet."
                 },
                 {
                   "text": "A missing `mut`",
-                  "why": "`mut` is about changing a value, not about who owns it."
+                  "why": "`mut` allows you to change a value. It has nothing to do with ownership."
                 }
               ]
             }
@@ -7241,7 +7223,7 @@
             "move",
             "clone"
           ],
-          "intro": "In a cloakroom, a coat is only ever in one place. Once you hand it in, you no longer have it. Once you get it back, the cloakroom no longer has it. In this project we go one step further: while a coat hangs in the room, the room owns it.\n\nA coat is a `String` with any text in it, even an empty one, and two coats may have the same text. The room is a `Vec<String>`: a list that owns the texts in it. It can hold any number of coats.\n\n`src/main.rs` is a small program that uses your functions. Its first line fetches your three functions at once, with their names between curly brackets. Press **Run** to see it at work. It stops with “not yet implemented” at the first function you have not written yet.\n\nTwo rules for all three functions:\n\n- Keep the types in the first line, so that the tests can call the function. You may add `mut` there.\n- The coats have to be the originals, both those in the room and the one you hand back. A copy that says the same does not count. The room itself may be the list you were given or a new one.",
+          "intro": "In a cloakroom, every coat has one owner. When you hand it in, it belongs to the room, and when you get it back, it belongs to you again.\n\nA coat is a `String`, and the room is a `Vec<String>`. The room can hold any number of coats. A coat can be an empty string, and two coats can have the same text.\n\n`src/main.rs` is a small program that uses your functions. Its first line imports all three at once, with their names between braces. Press **Run** to see it at work. It panics with “not yet implemented” at the first function that you haven't written yet.\n\nOne rule holds for all three functions: move the original coats, and don't replace them with copies. The room itself may be the `Vec` you were given or a new one.",
           "files": [
             {
               "path": "src/lib.rs",
@@ -7263,7 +7245,7 @@
             {
               "id": "hand-in",
               "title": "Hand in a coat",
-              "prompt": "Write `hand_in`. It takes the room and a coat, adds the coat at the end of the room, and returns the room. The coats that were there already stay in the same order.\n\n`room.push(coat)` adds an item to the end of a list. To change a list, you need it in a variable marked `mut`.",
+              "prompt": "**`hand_in`** takes the room and a coat, appends the coat to the room, and returns the room. The other coats stay in the same order.",
               "tests": [
                 {
                   "path": "tests/hand_in.rs",
@@ -7271,13 +7253,13 @@
                 }
               ],
               "hints": [
-                "You own both the room and the coat. Move the room into a variable you may change, then move the coat into the room.",
-                "Start with `let mut room = room;`. A new variable may have the same name as an old one."
+                "The function owns both the room and the coat. The room has to be mutable, and then you can move the coat into it.",
+                "`room.push(coat)` appends the coat. To make the room mutable, write `mut` in front of the parameter, or start with `let mut room = room;`."
               ],
               "mustReject": [
                 {
                   "title": "Copying the whole room",
-                  "why": "The new coat is the real one, but every other coat has been replaced by a copy.",
+                  "why": "The new coat is the original, but all the others were replaced by copies.",
                   "caughtBy": "the_other_coats_are_still_the_same_ones",
                   "files": [
                     {
@@ -7287,8 +7269,8 @@
                   ]
                 },
                 {
-                  "title": "Hanging up a copy",
-                  "why": "The room gets a second coat that looks the same, and the real one is thrown away.",
+                  "title": "Adding a copy of the coat",
+                  "why": "The room gets a copy, and the original coat is freed.",
                   "caughtBy": "it_is_the_coat_itself_and_not_a_copy",
                   "files": [
                     {
@@ -7299,7 +7281,7 @@
                 },
                 {
                   "title": "Putting the coat at the front",
-                  "why": "The task says at the end, and the order decides which number a coat has.",
+                  "why": "The task says that the coat is appended. The order decides which number a coat has.",
                   "caughtBy": "a_new_coat_goes_to_the_end",
                   "files": [
                     {
@@ -7315,8 +7297,8 @@
             },
             {
               "id": "inventory",
-              "title": "Make a list for the office",
-              "prompt": "Write `inventory`. The office wants a list of everything in the room, which it can keep after the coats have gone.\n\nReturn two lists: first the room with the original coats in it, and then a list of copies. Both are in the same order as the room you were given. To return two values, put them in round brackets: `(room, list)`.",
+              "title": "Copy the list for the office",
+              "prompt": "The office wants a list of all the coats, which it can keep after the coats have been handed back.\n\n**`inventory`** takes the room and returns a tuple: first the room with the original coats, then a `Vec` with copies of them. Both are in the same order as before.",
               "tests": [
                 {
                   "path": "tests/inventory.rs",
@@ -7324,14 +7306,14 @@
                 }
               ],
               "hints": [
-                "This is the one place in the project where you really do want two of everything.",
-                "A `Vec` has `.clone()` too. It clones every item in the list.",
-                "Make the copy first, in a line of its own: `let list = room.clone();`. In `(room, room.clone())`, the room has already moved by the time you want to copy it."
+                "This is the one place in the project where you need copies.",
+                "A `Vec` has the method `clone` too. It clones every element.",
+                "Create the copy first, on a line of its own: `let list = room.clone();`. In `(room, room.clone())`, the room has already been moved when you want to copy it."
               ],
               "mustReject": [
                 {
-                  "title": "Mixing up the original and the copy",
-                  "why": "The office gets the real coats, and the room is left with copies. The two lists look equal, so you only notice if you ask which is which.",
+                  "title": "Mixing up the originals and the copies",
+                  "why": "The office gets the original coats, and the room is left with copies. The two lists look the same, but only one of them has the originals.",
                   "caughtBy": "the_room_keeps_the_original_coats",
                   "files": [
                     {
@@ -7341,8 +7323,8 @@
                   ]
                 },
                 {
-                  "title": "Returning the same list twice",
-                  "why": "The first `room` in the brackets is a move, so there is nothing left for the second.",
+                  "title": "Returning the same Vec twice",
+                  "why": "The first `room` in the tuple moves it, so the second one can't use it any more.",
                   "caughtBy": "E0382",
                   "files": [
                     {
@@ -7352,8 +7334,8 @@
                   ]
                 },
                 {
-                  "title": "Giving the office an empty list",
-                  "why": "It compiles, but the office list does not name any coats.",
+                  "title": "Giving the office an empty Vec",
+                  "why": "This compiles, but the list of the office contains no coats.",
                   "caughtBy": "both_lists_name_every_coat",
                   "files": [
                     {
@@ -7370,7 +7352,7 @@
             {
               "id": "hand-back",
               "title": "Hand a coat back",
-              "prompt": "Write `hand_back`. It takes the coat with the given number out of the room, and returns the room and that coat. The other coats stay in the same order.\n\nThe first coat has number 0. You can rely on the number being valid. `room.remove(number)` takes an item out of a list and gives it to you.",
+              "prompt": "**`hand_back`** takes the room and the number of a coat. It removes that coat from the room and returns a tuple with the room and the coat. The other coats stay in the same order.\n\nThe first coat has the number 0, and the number is always valid. `room.remove(number)` removes the element at that index and returns it.",
               "tests": [
                 {
                   "path": "tests/hand_back.rs",
@@ -7378,13 +7360,13 @@
                 }
               ],
               "hints": [
-                "After this function, the room no longer owns the coat, and the caller does. So the coat has to move out of the list.",
-                "`let coat = room.remove(number);` moves it out. The list has to be `mut` for that."
+                "After this call, the room no longer owns the coat. So the coat has to be moved out of the `Vec`.",
+                "`let coat = room.remove(number);` moves it out. The room has to be mutable for that."
               ],
               "mustReject": [
                 {
-                  "title": "Pointing at the coat in the list",
-                  "why": "`room[number]` only points at the coat, which still belongs to the list. Rust does not let you leave a hole in the list like that.",
+                  "title": "Using the index instead of remove",
+                  "why": "`room[number]` only gives you access to the coat. You can't move an element out of a `Vec` like that, because it would leave a gap.",
                   "caughtBy": "E0507",
                   "files": [
                     {
@@ -7394,8 +7376,8 @@
                   ]
                 },
                 {
-                  "title": "Handing back a copy",
-                  "why": "The customer leaves with a copy, and the real coat is still in the room.",
+                  "title": "Returning a copy",
+                  "why": "The caller gets a copy, and the original coat is still in the room.",
                   "caughtBy": "the_coat_is_no_longer_in_the_room",
                   "files": [
                     {
@@ -7423,22 +7405,22 @@
           ],
           "solutions": [
             {
-              "title": "Step by step",
-              "tradeoff": "Each function takes over the room, does one thing, and passes it on.",
-              "files": [
-                {
-                  "path": "src/lib.rs",
-                  "from": "code/cloakroom/solution-steps.rs"
-                }
-              ]
-            },
-            {
-              "title": "With mut parameters",
-              "tradeoff": "Shorter. Handing the room in and out every time is still clumsy. A later module, Borrowing, shows how to lend it instead.",
+              "title": "Mutable parameters",
+              "tradeoff": "This is the shortest way with what you know so far. Passing the room in and out every time is still inconvenient, and *Borrowing* shows how to avoid it.",
               "files": [
                 {
                   "path": "src/lib.rs",
                   "from": "code/cloakroom/solution-mut-parameters.rs"
+                }
+              ]
+            },
+            {
+              "title": "Mutable variables",
+              "tradeoff": "Each function first moves the room into a mutable variable. The signatures stay as they were.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/cloakroom/solution-steps.rs"
                 }
               ]
             }
@@ -7609,7 +7591,7 @@
             },
             {
               "type": "prose",
-              "text": "### Go through a list and keep it\n\n`for depth in depths` takes the list, as you saw in *When you do get a copy*. From then on the loop owns it, and frees it when it is done. The compiler's message advised you to write `&depths` instead. That lends the list to the loop, and it stays:"
+              "text": "### Go through a list and keep it\n\n`for depth in depths` takes the list, as you saw in *Moving a Vec*. From then on the loop owns it, and frees it when it is done. The compiler's message advised you to write `&depths` instead. That lends the list to the loop, and it stays:"
             },
             {
               "type": "code",
@@ -7689,7 +7671,7 @@
             "shared-ref",
             "stack-frames"
           ],
-          "intro": "In *Into a function and back*, a text moved into a function and out again. This time it is only lent. Watch what the new frame holds, and what stays where it is.",
+          "intro": "In *Moving into a function and back*, a text moved into a function and out again. This time it is only lent. Watch what the new frame holds, and what stays where it is.",
           "code": "fn size(text: &String) -> usize {\n    let bytes = text.len();\n    bytes\n}\n\nfn main() {\n    let word = String::from(\"hey\");\n    let n = size(&word);\n    println!(\"{word}: {n} bytes\");\n}\n",
           "diagram": {
             "kind": "memory",

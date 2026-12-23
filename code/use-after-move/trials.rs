@@ -1311,6 +1311,16 @@ fn banner(name: String) -> String {
 fn main() { println!("{}", receipt(String::from("Ada"))); }
 #[cfg(test)] mod tests { #[test] fn x() { panic!() } }
 
+// === accept: an earlier solution, return
+pub fn receipt(customer: String) -> String {
+    let (top, customer) = banner(customer);
+    format!("{top}\nPaid by {customer}")
+}
+
+fn banner(name: String) -> (String, String) {
+    (format!("*** {name} ***"), name)
+}
+
 // === reject: ends every line with a new line, so there is one after the second line too
 pub fn receipt(customer: String) -> String {
     let lines = vec![banner(&customer), format!("Paid by {customer}")];
