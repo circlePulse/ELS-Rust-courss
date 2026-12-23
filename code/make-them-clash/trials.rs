@@ -140,6 +140,15 @@ fn main() {
     grow(&mut vec![4, 7]);
 }
 
+// === accept: an earlier solution, one line up
+fn main() {
+    let mut depths = vec![4, 7];
+    let first = &depths[0];
+    depths.push(9);
+    println!("The first is {first}");
+    println!("All of them: {depths:?}");
+}
+
 // === reject: changes nothing
 fn main() {
     let mut depths = vec![4, 7];
