@@ -10019,7 +10019,7 @@
             {
               "type": "callout",
               "tone": "rule",
-              "text": "If a function only reads a list, use `&[i32]` for the parameter instead of `&Vec<i32>`. The body stays the same, and the function accepts more arguments."
+              "text": "If a function only reads a list, use `&[i32]` for the parameter instead of `&Vec<i32>`. The body stays the same, and the function also works with arrays and with parts of a list."
             },
             {
               "type": "prose",
@@ -10053,7 +10053,7 @@
             },
             {
               "type": "prose",
-              "text": "As with a `&mut Vec<i32>`, the loop gives you a mutable reference to each element, so you write `*depth` to change it.\n\nThe length of a slice is fixed, so there is no `push` for slices. Only the vector itself can grow.\n\nA slice borrows the whole vector, even if it covers only a part. The borrowing rules apply as usual: while `middle` is still in use, you can't call `depths.push(5)`."
+              "text": "As with a `&mut Vec<i32>`, the loop gives you a mutable reference to each element, so you write `*depth` to change it.\n\nThe length of a slice is fixed, so there is no `push` for slices. Only the vector itself can grow.\n\nA slice borrows the whole vector, even if it covers only a part. The borrowing rules apply as usual: while a slice of `depths` is still in use, you can't call `depths.push(5)`."
             },
             {
               "type": "check",
@@ -11298,7 +11298,7 @@
             },
             {
               "type": "prose",
-              "text": "The commas are gone, but the spaces after them are still there, so `trim` is often the next step. You can also split at a string, as in `line.split(\", \")`.\n\n### `split_whitespace`\n\nTo get the words of a string, use `split_whitespace`. It treats several spaces in a row as one gap:"
+              "text": "The commas are gone, but the spaces after them are still there, so `trim` is often the next step. You can also split at a string, as in `line.split(\", \")`.\n\n### `split_whitespace`\n\nTo get the words of a string, use `split_whitespace`. It cuts at spaces, tabs and newlines, and treats several of them in a row as one gap:"
             },
             {
               "type": "code",
@@ -11614,7 +11614,7 @@
             "text-methods",
             "functions"
           ],
-          "prompt": "Write all three functions yourself, signatures included, and make them `pub`. Every string parameter is a `&str`.\n\n## `count_about`\n\n`count_about(log, word)` returns, as a `usize`, how many lines of `log` contain `word`. Lines that start with `#` are comments and don't count. For this log and the word `tide`, the result is `2`:\n\n```\nhigh tide at noon\n# tide table\nAlma is late\nlow tide, tide turns\n```\n\n- A line counts once, even if it contains the word several times.\n- The word can be part of a longer one, so `tides` contains `tide`. The search is case-sensitive.\n- `word` is never empty and contains no spaces.\n\n## `fields`\n\n`fields(line)` returns the parts between the commas as a `Vec<String>`, without the spaces around them. `fields(\"Alma, 7.5, dark blue\")` returns `Alma`, `7.5` and `dark blue`. A part can be empty: `fields(\"a,,b\")` returns three parts.\n\n## `file_name`\n\n`file_name(title)` turns a title into a file name and returns it as a `String`:\n\n1. Remove the spaces at both ends.\n2. Change all letters to lower case.\n3. Replace every remaining space with a `-`.\n4. If the result doesn't end with `.txt`, add `.txt`.\n\n`file_name(\" Harbour Map \")` is `\"harbour-map.txt\"`, and `file_name(\"Tides.TXT\")` is `\"tides.txt\"`.",
+          "prompt": "Write all three functions yourself, signatures included, and make them `pub`. Every string parameter is a `&str`.\n\n## `count_about`\n\n`count_about(log, word)` returns, as a `usize`, how many lines of `log` contain `word`. Lines that start with `#` are comments and don't count. For this log and the word `tide`, the result is `2`:\n\n```\nhigh tide at noon\n# tide table\nAlma is late\nlow tide, tide turns\n```\n\n- A line counts once, even if it contains the word several times.\n- The word can be part of a longer one, so `tides` contains `tide`. The search is case-sensitive.\n- `word` is never empty and contains no spaces.\n\n## `fields`\n\n`fields(line)` returns the parts between the commas as a `Vec<String>`, without the spaces around them. `fields(\"Alma, 7.5, dark blue\")` returns `Alma`, `7.5` and `dark blue`. A part can be empty, and there is always one part more than there are commas. So `fields(\"a,,b\")` returns three parts, and `fields(\"\")` returns one empty part.\n\n## `file_name`\n\n`file_name(title)` turns a title into a file name and returns it as a `String`:\n\n1. Remove the spaces at both ends.\n2. Change all letters to lower case.\n3. Replace every remaining space with a `-`.\n4. If the result doesn't end with `.txt`, add `.txt`.\n\n`file_name(\" Harbour Map \")` is `\"harbour-map.txt\"`, and `file_name(\"Tides.TXT\")` is `\"tides.txt\"`.",
           "files": [
             {
               "path": "src/lib.rs",
@@ -12423,7 +12423,7 @@
             },
             {
               "id": "best-first-line",
-              "ask": "A function finds the largest number in a list and doesn't change the list. Which signature accepts the most arguments?",
+              "ask": "A function finds the largest number in a list and doesn't change the list. Which signature works for the most callers?",
               "options": [
                 {
                   "text": "`fn largest(list: &[i32]) -> i32`",
