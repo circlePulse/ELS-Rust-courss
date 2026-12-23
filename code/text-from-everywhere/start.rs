@@ -3,11 +3,6 @@ pub fn shorten(text: &str, most: usize) -> &str {
 }
 
 pub fn underlined(title: &str) -> String {
-    let mut lines = format!("{title}\n");
-    for _ in 0..title.len() {
-        lines.push('=');
-    }
-    lines
+    let line = "=".repeat(title.len());
+    format!("{title}\n{line}")
 }
-
-// Write initials and is_plain here.

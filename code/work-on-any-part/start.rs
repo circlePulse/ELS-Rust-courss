@@ -11,4 +11,4 @@ pub fn rises(depths: &[i32]) -> usize {
     todo!()
 }
 
-// Write cut, best_days and raise here.
+// Write best_days here.

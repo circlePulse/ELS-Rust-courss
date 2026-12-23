@@ -1,5 +1,32 @@
 // More right and wrong answers for the course check to try. Learners never see this file.
 
+// === accept: earlier solution: steps
+pub fn first_word(text: &str) -> &str {
+    for word in text.split_whitespace() {
+        return word;
+    }
+    ""
+}
+
+pub fn longest_word(text: &str) -> &str {
+    let mut longest = "";
+    for word in text.split_whitespace() {
+        if word.len() > longest.len() {
+            longest = word;
+        }
+    }
+    longest
+}
+
+// === accept: earlier solution: chain
+pub fn first_word(text: &str) -> &str {
+    text.split_whitespace().next().unwrap_or("")
+}
+
+pub fn longest_word(text: &str) -> &str {
+    text.split_whitespace().rev().max_by_key(|word| word.len()).unwrap_or("")
+}
+
 // === accept: trims and cuts at the first space
 pub fn first_word(text: &str) -> &str {
     for word in text.trim().split(' ') {
@@ -16,32 +43,6 @@ pub fn longest_word(text: &str) -> &str {
         }
     }
     longest
-}
-
-pub fn count_about(log: &str, word: &str) -> usize {
-    let mut count = 0;
-    for line in log.lines() {
-        if line.contains(word) && !line.starts_with('#') {
-            count += 1;
-        }
-    }
-    count
-}
-
-pub fn fields(line: &str) -> Vec<String> {
-    let mut fields = Vec::new();
-    for field in line.split(',') {
-        fields.push(field.trim().to_string());
-    }
-    fields
-}
-
-pub fn file_name(title: &str) -> String {
-    let mut name = title.trim().to_lowercase().replace(' ', "-");
-    if !name.ends_with(".txt") {
-        name.push_str(".txt");
-    }
-    name
 }
 
 // === accept: skips empty pieces
@@ -64,32 +65,6 @@ pub fn longest_word(text: &str) -> &str {
     longest
 }
 
-pub fn count_about(log: &str, word: &str) -> usize {
-    let mut count = 0;
-    for line in log.lines() {
-        if line.contains(word) && !line.starts_with('#') {
-            count += 1;
-        }
-    }
-    count
-}
-
-pub fn fields(line: &str) -> Vec<String> {
-    let mut fields = Vec::new();
-    for field in line.split(',') {
-        fields.push(field.trim().to_string());
-    }
-    fields
-}
-
-pub fn file_name(title: &str) -> String {
-    let mut name = title.trim().to_lowercase().replace(' ', "-");
-    if !name.ends_with(".txt") {
-        name.push_str(".txt");
-    }
-    name
-}
-
 // === accept: collects the words first
 pub fn first_word(text: &str) -> &str {
     let mut words = Vec::new();
@@ -107,32 +82,6 @@ pub fn longest_word(text: &str) -> &str {
         }
     }
     longest
-}
-
-pub fn count_about(log: &str, word: &str) -> usize {
-    let mut count = 0;
-    for line in log.lines() {
-        if line.contains(word) && !line.starts_with('#') {
-            count += 1;
-        }
-    }
-    count
-}
-
-pub fn fields(line: &str) -> Vec<String> {
-    let mut fields = Vec::new();
-    for field in line.split(',') {
-        fields.push(field.trim().to_string());
-    }
-    fields
-}
-
-pub fn file_name(title: &str) -> String {
-    let mut name = title.trim().to_lowercase().replace(' ', "-");
-    if !name.ends_with(".txt") {
-        name.push_str(".txt");
-    }
-    name
 }
 
 // === accept: remembers whether there was a word
@@ -156,32 +105,6 @@ pub fn longest_word(text: &str) -> &str {
     longest
 }
 
-pub fn count_about(log: &str, word: &str) -> usize {
-    let mut count = 0;
-    for line in log.lines() {
-        if line.contains(word) && !line.starts_with('#') {
-            count += 1;
-        }
-    }
-    count
-}
-
-pub fn fields(line: &str) -> Vec<String> {
-    let mut fields = Vec::new();
-    for field in line.split(',') {
-        fields.push(field.trim().to_string());
-    }
-    fields
-}
-
-pub fn file_name(title: &str) -> String {
-    let mut name = title.trim().to_lowercase().replace(' ', "-");
-    if !name.ends_with(".txt") {
-        name.push_str(".txt");
-    }
-    name
-}
-
 // === accept: leaves the loop with break
 pub fn first_word(text: &str) -> &str {
     let mut found = "";
@@ -202,32 +125,6 @@ pub fn longest_word(text: &str) -> &str {
     longest
 }
 
-pub fn count_about(log: &str, word: &str) -> usize {
-    let mut count = 0;
-    for line in log.lines() {
-        if line.contains(word) && !line.starts_with('#') {
-            count += 1;
-        }
-    }
-    count
-}
-
-pub fn fields(line: &str) -> Vec<String> {
-    let mut fields = Vec::new();
-    for field in line.split(',') {
-        fields.push(field.trim().to_string());
-    }
-    fields
-}
-
-pub fn file_name(title: &str) -> String {
-    let mut name = title.trim().to_lowercase().replace(' ', "-");
-    if !name.ends_with(".txt") {
-        name.push_str(".txt");
-    }
-    name
-}
-
 // === accept: uses find
 pub fn first_word(text: &str) -> &str {
     let text = text.trim();
@@ -245,32 +142,6 @@ pub fn longest_word(text: &str) -> &str {
         }
     }
     longest
-}
-
-pub fn count_about(log: &str, word: &str) -> usize {
-    let mut count = 0;
-    for line in log.lines() {
-        if line.contains(word) && !line.starts_with('#') {
-            count += 1;
-        }
-    }
-    count
-}
-
-pub fn fields(line: &str) -> Vec<String> {
-    let mut fields = Vec::new();
-    for field in line.split(',') {
-        fields.push(field.trim().to_string());
-    }
-    fields
-}
-
-pub fn file_name(title: &str) -> String {
-    let mut name = title.trim().to_lowercase().replace(' ', "-");
-    if !name.ends_with(".txt") {
-        name.push_str(".txt");
-    }
-    name
 }
 
 // === accept: keeps the length beside the word
@@ -293,32 +164,6 @@ pub fn longest_word(text: &str) -> &str {
     return longest;
 }
 
-pub fn count_about(log: &str, word: &str) -> usize {
-    let mut count = 0;
-    for line in log.lines() {
-        if line.contains(word) && !line.starts_with('#') {
-            count += 1;
-        }
-    }
-    count
-}
-
-pub fn fields(line: &str) -> Vec<String> {
-    let mut fields = Vec::new();
-    for field in line.split(',') {
-        fields.push(field.trim().to_string());
-    }
-    fields
-}
-
-pub fn file_name(title: &str) -> String {
-    let mut name = title.trim().to_lowercase().replace(' ', "-");
-    if !name.ends_with(".txt") {
-        name.push_str(".txt");
-    }
-    name
-}
-
 // === accept: begins with the first word
 pub fn first_word(text: &str) -> &str {
     for word in text.split_whitespace() {
@@ -337,397 +182,95 @@ pub fn longest_word(text: &str) -> &str {
     longest
 }
 
-pub fn count_about(log: &str, word: &str) -> usize {
-    let mut count = 0;
-    for line in log.lines() {
-        if line.contains(word) && !line.starts_with('#') {
-            count += 1;
-        }
-    }
-    count
-}
+// === accept: first_word: as taught
+pub fn longest_word(text: &str) -> &str { let mut b = ""; for w in text.split_whitespace() { if w.len() > b.len() { b = w; } } b }
 
-pub fn fields(line: &str) -> Vec<String> {
-    let mut fields = Vec::new();
-    for field in line.split(',') {
-        fields.push(field.trim().to_string());
-    }
-    fields
-}
+pub fn first_word(text: &str) -> &str { for w in text.split_whitespace() { return w; } "" }
 
-pub fn file_name(title: &str) -> String {
-    let mut name = title.trim().to_lowercase().replace(' ', "-");
-    if !name.ends_with(".txt") {
-        name.push_str(".txt");
-    }
-    name
-}
+// === accept: first_word: next
+pub fn longest_word(text: &str) -> &str { let mut b = ""; for w in text.split_whitespace() { if w.len() > b.len() { b = w; } } b }
 
-// === accept: nests the two conditions
-pub fn first_word(text: &str) -> &str {
-    for word in text.split_whitespace() {
-        return word;
-    }
-    ""
-}
+pub fn first_word(text: &str) -> &str { text.split_whitespace().next().unwrap_or("") }
 
-pub fn longest_word(text: &str) -> &str {
-    let mut longest = "";
-    for word in text.split_whitespace() {
-        if word.len() > longest.len() {
-            longest = word;
-        }
-    }
-    longest
-}
+// === accept: first_word: split(' ') and skips empty ones
+pub fn longest_word(text: &str) -> &str { let mut b = ""; for w in text.split_whitespace() { if w.len() > b.len() { b = w; } } b }
 
-pub fn count_about(log: &str, word: &str) -> usize {
-    let mut count: usize = 0;
-    for line in log.lines() {
-        if line.contains(word) {
-            if !line.starts_with("#") {
-                count = count + 1;
-            }
-        }
-    }
-    count
-}
+pub fn first_word(text: &str) -> &str { for w in text.split(' ') { if w.len() > 0 { return w; } } "" }
 
-pub fn fields(line: &str) -> Vec<String> {
-    let mut fields = Vec::new();
-    for field in line.split(',') {
-        fields.push(field.trim().to_string());
-    }
-    fields
-}
+// === accept: first_word: trim and find
+pub fn longest_word(text: &str) -> &str { let mut b = ""; for w in text.split_whitespace() { if w.len() > b.len() { b = w; } } b }
 
-pub fn file_name(title: &str) -> String {
-    let mut name = title.trim().to_lowercase().replace(' ', "-");
-    if !name.ends_with(".txt") {
-        name.push_str(".txt");
-    }
-    name
-}
+pub fn first_word(text: &str) -> &str { let t = text.trim(); match t.find(' ') { Some(i) => &t[..i], None => t } }
 
-// === accept: cuts the log at every new line
-pub fn first_word(text: &str) -> &str {
-    for word in text.split_whitespace() {
-        return word;
-    }
-    ""
-}
+// === accept: first_word: char_indices
+pub fn longest_word(text: &str) -> &str { let mut b = ""; for w in text.split_whitespace() { if w.len() > b.len() { b = w; } } b }
 
-pub fn longest_word(text: &str) -> &str {
-    let mut longest = "";
-    for word in text.split_whitespace() {
-        if word.len() > longest.len() {
-            longest = word;
-        }
-    }
-    longest
-}
+pub fn first_word(text: &str) -> &str { let t = text.trim_start(); for (i, c) in t.char_indices() { if c == ' ' { return &t[..i]; } } t }
 
-pub fn count_about(log: &str, word: &str) -> usize {
-    let mut count = 0;
-    for line in log.split('\n') {
-        if line.starts_with('#') == false && line.contains(word) {
-            count += 1;
-        }
-    }
-    count
-}
+// === accept: first_word: bytes
+pub fn longest_word(text: &str) -> &str { let mut b = ""; for w in text.split_whitespace() { if w.len() > b.len() { b = w; } } b }
 
-pub fn fields(line: &str) -> Vec<String> {
-    let mut fields = Vec::new();
-    for field in line.split(',') {
-        fields.push(field.trim().to_string());
-    }
-    fields
-}
+pub fn first_word(text: &str) -> &str { let b = text.as_bytes(); let mut i = 0; while i < b.len() && b[i] == b' ' { i += 1; } let mut j = i; while j < b.len() && b[j] != b' ' { j += 1; } &text[i..j] }
 
-pub fn file_name(title: &str) -> String {
-    let mut name = title.trim().to_lowercase().replace(' ', "-");
-    if !name.ends_with(".txt") {
-        name.push_str(".txt");
-    }
-    name
-}
+// === accept: longest_word: as taught
+pub fn first_word(text: &str) -> &str { for w in text.split_whitespace() { return w; } "" }
 
-// === accept: counts everything and takes away the notes
-pub fn first_word(text: &str) -> &str {
-    for word in text.split_whitespace() {
-        return word;
-    }
-    ""
-}
+pub fn longest_word(text: &str) -> &str { let mut b = ""; for w in text.split_whitespace() { if w.len() > b.len() { b = w; } } b }
 
-pub fn longest_word(text: &str) -> &str {
-    let mut longest = "";
-    for word in text.split_whitespace() {
-        if word.len() > longest.len() {
-            longest = word;
-        }
-    }
-    longest
-}
+// === accept: longest_word: reversed max_by_key
+pub fn first_word(text: &str) -> &str { for w in text.split_whitespace() { return w; } "" }
 
-pub fn count_about(log: &str, word: &str) -> usize {
-    let mut all = 0;
-    let mut notes = 0;
-    for line in log.lines() {
-        if line.contains(word) {
-            all += 1;
-            if line.starts_with('#') { notes += 1; }
-        }
-    }
-    all - notes
-}
+pub fn longest_word(text: &str) -> &str { text.split_whitespace().rev().max_by_key(|w| w.len()).unwrap_or("") }
 
-pub fn fields(line: &str) -> Vec<String> {
-    let mut fields = Vec::new();
-    for field in line.split(',') {
-        fields.push(field.trim().to_string());
-    }
-    fields
-}
+// === accept: longest_word: split(' ')
+pub fn first_word(text: &str) -> &str { for w in text.split_whitespace() { return w; } "" }
 
-pub fn file_name(title: &str) -> String {
-    let mut name = title.trim().to_lowercase().replace(' ', "-");
-    if !name.ends_with(".txt") {
-        name.push_str(".txt");
-    }
-    name
-}
+pub fn longest_word(text: &str) -> &str { let mut b = ""; for w in text.split(' ') { if w.len() > b.len() { b = w; } } b }
 
-// === accept: makes a String and inserts it
-pub fn first_word(text: &str) -> &str {
-    for word in text.split_whitespace() {
-        return word;
-    }
-    ""
-}
+// === accept: longest_word: positions of the bytes
+pub fn first_word(text: &str) -> &str { for w in text.split_whitespace() { return w; } "" }
 
-pub fn longest_word(text: &str) -> &str {
-    let mut longest = "";
-    for word in text.split_whitespace() {
-        if word.len() > longest.len() {
-            longest = word;
-        }
-    }
-    longest
-}
+pub fn longest_word(text: &str) -> &str { let (mut start, mut from, mut to) = (0, 0, 0); for (i, b) in text.bytes().enumerate() { if b == b' ' { if i - start > to - from { from = start; to = i; } start = i + 1; } } if text.len() - start > to - from { from = start; to = text.len(); } &text[from..to] }
 
-pub fn count_about(log: &str, word: &str) -> usize {
-    let mut count = 0;
-    for line in log.lines() {
-        if line.contains(word) && !line.starts_with('#') {
-            count += 1;
-        }
-    }
-    count
-}
+// === accept: longest_word: a list, sorted
+pub fn first_word(text: &str) -> &str { for w in text.split_whitespace() { return w; } "" }
 
-pub fn fields(line: &str) -> Vec<String> {
-    let mut list = vec![];
-    for part in line.split(",") {
-        list.push(String::from(part.trim()));
-    }
-    list
-}
+pub fn longest_word(text: &str) -> &str { let mut v: Vec<&str> = text.split_whitespace().collect(); v.sort_by_key(|w| std::cmp::Reverse(w.len())); if v.len() == 0 { "" } else { v[0] } }
 
-pub fn file_name(title: &str) -> String {
-    let mut name = title.trim().to_lowercase().replace(' ', "-");
-    if !name.ends_with(".txt") {
-        name.push_str(".txt");
-    }
-    name
-}
+// === accept: longest_word: starts with first_word
+pub fn first_word(text: &str) -> &str { for w in text.split_whitespace() { return w; } "" }
 
-// === accept: formats each part
-pub fn first_word(text: &str) -> &str {
-    for word in text.split_whitespace() {
-        return word;
-    }
-    ""
-}
+pub fn longest_word(text: &str) -> &str { let mut best = first_word(text); for w in text.split_whitespace() { if w.len() > best.len() { best = w; } } best }
 
-pub fn longest_word(text: &str) -> &str {
-    let mut longest = "";
-    for word in text.split_whitespace() {
-        if word.len() > longest.len() {
-            longest = word;
-        }
-    }
-    longest
-}
+// === accept: first_word: first round of split_ascii_whitespace
+pub fn longest_word(text: &str) -> &str { let mut b = ""; for w in text.split_whitespace() { if w.len() > b.len() { b = w; } } b }
 
-pub fn count_about(log: &str, word: &str) -> usize {
-    let mut count = 0;
-    for line in log.lines() {
-        if line.contains(word) && !line.starts_with('#') {
-            count += 1;
-        }
-    }
-    count
-}
+pub fn first_word(text: &str) -> &str { text.split_ascii_whitespace().next().unwrap_or_default() }
 
-pub fn fields(line: &str) -> Vec<String> {
-    let mut list: Vec<String> = Vec::new();
-    for part in line.split(',') {
-        let part = part.trim();
-        list.push(format!("{part}"));
-    }
-    return list;
-}
+// === accept: first_word: cuts spaces off one by one
+pub fn longest_word(text: &str) -> &str { let mut b = ""; for w in text.split_whitespace() { if w.len() > b.len() { b = w; } } b }
 
-pub fn file_name(title: &str) -> String {
-    let mut name = title.trim().to_lowercase().replace(' ', "-");
-    if !name.ends_with(".txt") {
-        name.push_str(".txt");
-    }
-    name
-}
+pub fn first_word(text: &str) -> &str { let mut rest = text; while rest.starts_with(' ') { rest = &rest[1..]; } for (i, c) in rest.char_indices() { if c == ' ' { return &rest[..i]; } } rest }
 
-// === accept: uses to_owned and into
-pub fn first_word(text: &str) -> &str {
-    for word in text.split_whitespace() {
-        return word;
-    }
-    ""
-}
+// === accept: first_word: split_once
+pub fn longest_word(text: &str) -> &str { let mut b = ""; for w in text.split_whitespace() { if w.len() > b.len() { b = w; } } b }
 
-pub fn longest_word(text: &str) -> &str {
-    let mut longest = "";
-    for word in text.split_whitespace() {
-        if word.len() > longest.len() {
-            longest = word;
-        }
-    }
-    longest
-}
+pub fn first_word(text: &str) -> &str { let t = text.trim(); if let Some((a, _)) = t.split_once(' ') { a } else { t } }
 
-pub fn count_about(log: &str, word: &str) -> usize {
-    let mut count = 0;
-    for line in log.lines() {
-        if line.contains(word) && !line.starts_with('#') {
-            count += 1;
-        }
-    }
-    count
-}
+// === accept: longest_word: the length kept in a variable
+pub fn first_word(text: &str) -> &str { for w in text.split_whitespace() { return w; } "" }
 
-pub fn fields(line: &str) -> Vec<String> {
-    let mut list: Vec<String> = Vec::new();
-    for part in line.split(',') {
-        if list.is_empty() {
-            list.push(part.trim().to_owned());
-        } else {
-            list.push(part.trim().into());
-        }
-    }
-    list
-}
+pub fn longest_word(text: &str) -> &str { let mut best = ""; let mut most = 0; for w in text.split_whitespace() { let n = w.len(); if n > most { most = n; best = w; } } return best; }
 
-pub fn file_name(title: &str) -> String {
-    let mut name = title.trim().to_lowercase().replace(' ', "-");
-    if !name.ends_with(".txt") {
-        name.push_str(".txt");
-    }
-    name
-}
+// === accept: longest_word: two rounds
+pub fn first_word(text: &str) -> &str { for w in text.split_whitespace() { return w; } "" }
 
-// === accept: puts the name together letter by letter
-pub fn first_word(text: &str) -> &str {
-    for word in text.split_whitespace() {
-        return word;
-    }
-    ""
-}
+pub fn longest_word(text: &str) -> &str { let mut most = 0; for w in text.split_whitespace() { most = most.max(w.len()); } for w in text.split_whitespace() { if w.len() == most { return w; } } "" }
 
-pub fn longest_word(text: &str) -> &str {
-    let mut longest = "";
-    for word in text.split_whitespace() {
-        if word.len() > longest.len() {
-            longest = word;
-        }
-    }
-    longest
-}
+// === accept: longest_word: fold
+pub fn first_word(text: &str) -> &str { for w in text.split_whitespace() { return w; } "" }
 
-pub fn count_about(log: &str, word: &str) -> usize {
-    let mut count = 0;
-    for line in log.lines() {
-        if line.contains(word) && !line.starts_with('#') {
-            count += 1;
-        }
-    }
-    count
-}
-
-pub fn fields(line: &str) -> Vec<String> {
-    let mut fields = Vec::new();
-    for field in line.split(',') {
-        fields.push(field.trim().to_string());
-    }
-    fields
-}
-
-pub fn file_name(title: &str) -> String {
-    let mut name = String::new();
-    for letter in title.trim().to_lowercase().chars() {
-        if letter == ' ' { name.push('-'); } else { name.push(letter); }
-    }
-    if name.ends_with(".txt") {
-        return name;
-    }
-    name.push_str(".txt");
-    name
-}
-
-// === accept: trims after making it small
-pub fn first_word(text: &str) -> &str {
-    for word in text.split_whitespace() {
-        return word;
-    }
-    ""
-}
-
-pub fn longest_word(text: &str) -> &str {
-    let mut longest = "";
-    for word in text.split_whitespace() {
-        if word.len() > longest.len() {
-            longest = word;
-        }
-    }
-    longest
-}
-
-pub fn count_about(log: &str, word: &str) -> usize {
-    let mut count = 0;
-    for line in log.lines() {
-        if line.contains(word) && !line.starts_with('#') {
-            count += 1;
-        }
-    }
-    count
-}
-
-pub fn fields(line: &str) -> Vec<String> {
-    let mut fields = Vec::new();
-    for field in line.split(',') {
-        fields.push(field.trim().to_string());
-    }
-    fields
-}
-
-pub fn file_name(title: &str) -> String {
-    let small = title.to_lowercase();
-    let name = small.trim().replace(" ", "-");
-    if !name.ends_with(".txt") {
-        return format!("{name}.txt");
-    }
-    name
-}
+pub fn longest_word(text: &str) -> &str { text.split(' ').fold("", |a, b| if b.len() > a.len() { b } else { a }) }
 
 // === reject: gives the first character
 pub fn first_word(text: &str) -> &str {
@@ -744,32 +287,6 @@ pub fn longest_word(text: &str) -> &str {
     longest
 }
 
-pub fn count_about(log: &str, word: &str) -> usize {
-    let mut count = 0;
-    for line in log.lines() {
-        if line.contains(word) && !line.starts_with('#') {
-            count += 1;
-        }
-    }
-    count
-}
-
-pub fn fields(line: &str) -> Vec<String> {
-    let mut fields = Vec::new();
-    for field in line.split(',') {
-        fields.push(field.trim().to_string());
-    }
-    fields
-}
-
-pub fn file_name(title: &str) -> String {
-    let mut name = title.trim().to_lowercase().replace(' ', "-");
-    if !name.ends_with(".txt") {
-        name.push_str(".txt");
-    }
-    name
-}
-
 // === reject: gives the whole text
 pub fn first_word(text: &str) -> &str {
     text.trim()
@@ -783,32 +300,6 @@ pub fn longest_word(text: &str) -> &str {
         }
     }
     longest
-}
-
-pub fn count_about(log: &str, word: &str) -> usize {
-    let mut count = 0;
-    for line in log.lines() {
-        if line.contains(word) && !line.starts_with('#') {
-            count += 1;
-        }
-    }
-    count
-}
-
-pub fn fields(line: &str) -> Vec<String> {
-    let mut fields = Vec::new();
-    for field in line.split(',') {
-        fields.push(field.trim().to_string());
-    }
-    fields
-}
-
-pub fn file_name(title: &str) -> String {
-    let mut name = title.trim().to_lowercase().replace(' ', "-");
-    if !name.ends_with(".txt") {
-        name.push_str(".txt");
-    }
-    name
 }
 
 // === reject: says none if there is no word
@@ -829,32 +320,6 @@ pub fn longest_word(text: &str) -> &str {
     longest
 }
 
-pub fn count_about(log: &str, word: &str) -> usize {
-    let mut count = 0;
-    for line in log.lines() {
-        if line.contains(word) && !line.starts_with('#') {
-            count += 1;
-        }
-    }
-    count
-}
-
-pub fn fields(line: &str) -> Vec<String> {
-    let mut fields = Vec::new();
-    for field in line.split(',') {
-        fields.push(field.trim().to_string());
-    }
-    fields
-}
-
-pub fn file_name(title: &str) -> String {
-    let mut name = title.trim().to_lowercase().replace(' ', "-");
-    if !name.ends_with(".txt") {
-        name.push_str(".txt");
-    }
-    name
-}
-
 // === reject: panics if there is no word
 pub fn first_word(text: &str) -> &str {
     text.split_whitespace().next().unwrap()
@@ -868,32 +333,6 @@ pub fn longest_word(text: &str) -> &str {
         }
     }
     longest
-}
-
-pub fn count_about(log: &str, word: &str) -> usize {
-    let mut count = 0;
-    for line in log.lines() {
-        if line.contains(word) && !line.starts_with('#') {
-            count += 1;
-        }
-    }
-    count
-}
-
-pub fn fields(line: &str) -> Vec<String> {
-    let mut fields = Vec::new();
-    for field in line.split(',') {
-        fields.push(field.trim().to_string());
-    }
-    fields
-}
-
-pub fn file_name(title: &str) -> String {
-    let mut name = title.trim().to_lowercase().replace(' ', "-");
-    if !name.ends_with(".txt") {
-        name.push_str(".txt");
-    }
-    name
 }
 
 // === reject: cuts at commas too
@@ -914,32 +353,6 @@ pub fn longest_word(text: &str) -> &str {
     longest
 }
 
-pub fn count_about(log: &str, word: &str) -> usize {
-    let mut count = 0;
-    for line in log.lines() {
-        if line.contains(word) && !line.starts_with('#') {
-            count += 1;
-        }
-    }
-    count
-}
-
-pub fn fields(line: &str) -> Vec<String> {
-    let mut fields = Vec::new();
-    for field in line.split(',') {
-        fields.push(field.trim().to_string());
-    }
-    fields
-}
-
-pub fn file_name(title: &str) -> String {
-    let mut name = title.trim().to_lowercase().replace(' ', "-");
-    if !name.ends_with(".txt") {
-        name.push_str(".txt");
-    }
-    name
-}
-
 // === reject: gives the first word as a new text
 pub fn first_word(text: &str) -> String {
     for word in text.split_whitespace() {
@@ -958,32 +371,6 @@ pub fn longest_word(text: &str) -> &str {
     longest
 }
 
-pub fn count_about(log: &str, word: &str) -> usize {
-    let mut count = 0;
-    for line in log.lines() {
-        if line.contains(word) && !line.starts_with('#') {
-            count += 1;
-        }
-    }
-    count
-}
-
-pub fn fields(line: &str) -> Vec<String> {
-    let mut fields = Vec::new();
-    for field in line.split(',') {
-        fields.push(field.trim().to_string());
-    }
-    fields
-}
-
-pub fn file_name(title: &str) -> String {
-    let mut name = title.trim().to_lowercase().replace(' ', "-");
-    if !name.ends_with(".txt") {
-        name.push_str(".txt");
-    }
-    name
-}
-
 // === reject: finds the shortest word
 pub fn first_word(text: &str) -> &str {
     for word in text.split_whitespace() {
@@ -998,32 +385,6 @@ pub fn longest_word(text: &str) -> &str {
         if word.len() < found.len() { found = word; }
     }
     found
-}
-
-pub fn count_about(log: &str, word: &str) -> usize {
-    let mut count = 0;
-    for line in log.lines() {
-        if line.contains(word) && !line.starts_with('#') {
-            count += 1;
-        }
-    }
-    count
-}
-
-pub fn fields(line: &str) -> Vec<String> {
-    let mut fields = Vec::new();
-    for field in line.split(',') {
-        fields.push(field.trim().to_string());
-    }
-    fields
-}
-
-pub fn file_name(title: &str) -> String {
-    let mut name = title.trim().to_lowercase().replace(' ', "-");
-    if !name.ends_with(".txt") {
-        name.push_str(".txt");
-    }
-    name
 }
 
 // === reject: counts characters instead of bytes
@@ -1044,32 +405,6 @@ pub fn longest_word(text: &str) -> &str {
     longest
 }
 
-pub fn count_about(log: &str, word: &str) -> usize {
-    let mut count = 0;
-    for line in log.lines() {
-        if line.contains(word) && !line.starts_with('#') {
-            count += 1;
-        }
-    }
-    count
-}
-
-pub fn fields(line: &str) -> Vec<String> {
-    let mut fields = Vec::new();
-    for field in line.split(',') {
-        fields.push(field.trim().to_string());
-    }
-    fields
-}
-
-pub fn file_name(title: &str) -> String {
-    let mut name = title.trim().to_lowercase().replace(' ', "-");
-    if !name.ends_with(".txt") {
-        name.push_str(".txt");
-    }
-    name
-}
-
 // === reject: gives the length
 pub fn first_word(text: &str) -> &str {
     for word in text.split_whitespace() {
@@ -1084,32 +419,6 @@ pub fn longest_word(text: &str) -> usize {
         longest = longest.max(word.len());
     }
     longest
-}
-
-pub fn count_about(log: &str, word: &str) -> usize {
-    let mut count = 0;
-    for line in log.lines() {
-        if line.contains(word) && !line.starts_with('#') {
-            count += 1;
-        }
-    }
-    count
-}
-
-pub fn fields(line: &str) -> Vec<String> {
-    let mut fields = Vec::new();
-    for field in line.split(',') {
-        fields.push(field.trim().to_string());
-    }
-    fields
-}
-
-pub fn file_name(title: &str) -> String {
-    let mut name = title.trim().to_lowercase().replace(' ', "-");
-    if !name.ends_with(".txt") {
-        name.push_str(".txt");
-    }
-    name
 }
 
 // === reject: compares only with the word before
@@ -1130,32 +439,6 @@ pub fn longest_word(text: &str) -> &str {
     found
 }
 
-pub fn count_about(log: &str, word: &str) -> usize {
-    let mut count = 0;
-    for line in log.lines() {
-        if line.contains(word) && !line.starts_with('#') {
-            count += 1;
-        }
-    }
-    count
-}
-
-pub fn fields(line: &str) -> Vec<String> {
-    let mut fields = Vec::new();
-    for field in line.split(',') {
-        fields.push(field.trim().to_string());
-    }
-    fields
-}
-
-pub fn file_name(title: &str) -> String {
-    let mut name = title.trim().to_lowercase().replace(' ', "-");
-    if !name.ends_with(".txt") {
-        name.push_str(".txt");
-    }
-    name
-}
-
 // === reject: returns a view of its own list of texts
 pub fn first_word(text: &str) -> &str {
     for word in text.split_whitespace() {
@@ -1172,904 +455,132 @@ pub fn longest_word(text: &str) -> &str {
     &words[best]
 }
 
-pub fn count_about(log: &str, word: &str) -> usize {
-    let mut count = 0;
-    for line in log.lines() {
-        if line.contains(word) && !line.starts_with('#') {
-            count += 1;
-        }
-    }
-    count
-}
-
-pub fn fields(line: &str) -> Vec<String> {
-    let mut fields = Vec::new();
-    for field in line.split(',') {
-        fields.push(field.trim().to_string());
-    }
-    fields
-}
-
-pub fn file_name(title: &str) -> String {
-    let mut name = title.trim().to_lowercase().replace(' ', "-");
-    if !name.ends_with(".txt") {
-        name.push_str(".txt");
-    }
-    name
-}
-
-// === reject: counts the notes too
-pub fn first_word(text: &str) -> &str {
-    for word in text.split_whitespace() {
-        return word;
-    }
-    ""
-}
-
-pub fn longest_word(text: &str) -> &str {
-    let mut longest = "";
-    for word in text.split_whitespace() {
-        if word.len() > longest.len() {
-            longest = word;
-        }
-    }
-    longest
-}
-
-pub fn count_about(log: &str, word: &str) -> usize {
-    let mut count = 0;
-    for line in log.lines() {
-        if line.contains(word) {
-            count += 1;
-        }
-    }
-    count
-}
-
-pub fn fields(line: &str) -> Vec<String> {
-    let mut fields = Vec::new();
-    for field in line.split(',') {
-        fields.push(field.trim().to_string());
-    }
-    fields
-}
-
-pub fn file_name(title: &str) -> String {
-    let mut name = title.trim().to_lowercase().replace(' ', "-");
-    if !name.ends_with(".txt") {
-        name.push_str(".txt");
-    }
-    name
-}
-
-// === reject: counts only the notes
-pub fn first_word(text: &str) -> &str {
-    for word in text.split_whitespace() {
-        return word;
-    }
-    ""
-}
-
-pub fn longest_word(text: &str) -> &str {
-    let mut longest = "";
-    for word in text.split_whitespace() {
-        if word.len() > longest.len() {
-            longest = word;
-        }
-    }
-    longest
-}
-
-pub fn count_about(log: &str, word: &str) -> usize {
-    let mut count = 0;
-    for line in log.lines() {
-        if line.contains(word) && line.starts_with('#') {
-            count += 1;
-        }
-    }
-    count
-}
-
-pub fn fields(line: &str) -> Vec<String> {
-    let mut fields = Vec::new();
-    for field in line.split(',') {
-        fields.push(field.trim().to_string());
-    }
-    fields
-}
-
-pub fn file_name(title: &str) -> String {
-    let mut name = title.trim().to_lowercase().replace(' ', "-");
-    if !name.ends_with(".txt") {
-        name.push_str(".txt");
-    }
-    name
-}
-
-// === reject: ignores capital letters
-pub fn first_word(text: &str) -> &str {
-    for word in text.split_whitespace() {
-        return word;
-    }
-    ""
-}
-
-pub fn longest_word(text: &str) -> &str {
-    let mut longest = "";
-    for word in text.split_whitespace() {
-        if word.len() > longest.len() {
-            longest = word;
-        }
-    }
-    longest
-}
-
-pub fn count_about(log: &str, word: &str) -> usize {
-    let mut count = 0;
-    for line in log.lines() {
-        if line.to_lowercase().contains(&word.to_lowercase()) && !line.starts_with('#') {
-            count += 1;
-        }
-    }
-    count
-}
-
-pub fn fields(line: &str) -> Vec<String> {
-    let mut fields = Vec::new();
-    for field in line.split(',') {
-        fields.push(field.trim().to_string());
-    }
-    fields
-}
-
-pub fn file_name(title: &str) -> String {
-    let mut name = title.trim().to_lowercase().replace(' ', "-");
-    if !name.ends_with(".txt") {
-        name.push_str(".txt");
-    }
-    name
-}
-
-// === reject: compares the whole line
-pub fn first_word(text: &str) -> &str {
-    for word in text.split_whitespace() {
-        return word;
-    }
-    ""
-}
-
-pub fn longest_word(text: &str) -> &str {
-    let mut longest = "";
-    for word in text.split_whitespace() {
-        if word.len() > longest.len() {
-            longest = word;
-        }
-    }
-    longest
-}
-
-pub fn count_about(log: &str, word: &str) -> usize {
-    let mut count = 0;
-    for line in log.lines() {
-        if line == word && !line.starts_with('#') {
-            count += 1;
-        }
-    }
-    count
-}
-
-pub fn fields(line: &str) -> Vec<String> {
-    let mut fields = Vec::new();
-    for field in line.split(',') {
-        fields.push(field.trim().to_string());
-    }
-    fields
-}
-
-pub fn file_name(title: &str) -> String {
-    let mut name = title.trim().to_lowercase().replace(' ', "-");
-    if !name.ends_with(".txt") {
-        name.push_str(".txt");
-    }
-    name
-}
-
-// === reject: wants the word to stand alone
-pub fn first_word(text: &str) -> &str {
-    for word in text.split_whitespace() {
-        return word;
-    }
-    ""
-}
-
-pub fn longest_word(text: &str) -> &str {
-    let mut longest = "";
-    for word in text.split_whitespace() {
-        if word.len() > longest.len() {
-            longest = word;
-        }
-    }
-    longest
-}
-
-pub fn count_about(log: &str, word: &str) -> usize {
-    let mut count = 0;
-    for line in log.lines() {
-        if line.starts_with('#') { continue; }
-        for part in line.split_whitespace() {
-            if part == word { count += 1; break; }
-        }
-    }
-    count
-}
-
-pub fn fields(line: &str) -> Vec<String> {
-    let mut fields = Vec::new();
-    for field in line.split(',') {
-        fields.push(field.trim().to_string());
-    }
-    fields
-}
-
-pub fn file_name(title: &str) -> String {
-    let mut name = title.trim().to_lowercase().replace(' ', "-");
-    if !name.ends_with(".txt") {
-        name.push_str(".txt");
-    }
-    name
-}
-
-// === reject: trims the line before looking for the note
-pub fn first_word(text: &str) -> &str {
-    for word in text.split_whitespace() {
-        return word;
-    }
-    ""
-}
-
-pub fn longest_word(text: &str) -> &str {
-    let mut longest = "";
-    for word in text.split_whitespace() {
-        if word.len() > longest.len() {
-            longest = word;
-        }
-    }
-    longest
-}
-
-pub fn count_about(log: &str, word: &str) -> usize {
-    let mut count = 0;
-    for line in log.lines() {
-        if line.contains(word) && !line.trim().starts_with('#') {
-            count += 1;
-        }
-    }
-    count
-}
-
-pub fn fields(line: &str) -> Vec<String> {
-    let mut fields = Vec::new();
-    for field in line.split(',') {
-        fields.push(field.trim().to_string());
-    }
-    fields
-}
-
-pub fn file_name(title: &str) -> String {
-    let mut name = title.trim().to_lowercase().replace(' ', "-");
-    if !name.ends_with(".txt") {
-        name.push_str(".txt");
-    }
-    name
-}
-
-// === reject: stops at the first note
-pub fn first_word(text: &str) -> &str {
-    for word in text.split_whitespace() {
-        return word;
-    }
-    ""
-}
-
-pub fn longest_word(text: &str) -> &str {
-    let mut longest = "";
-    for word in text.split_whitespace() {
-        if word.len() > longest.len() {
-            longest = word;
-        }
-    }
-    longest
-}
-
-pub fn count_about(log: &str, word: &str) -> usize {
-    let mut count = 0;
-    for line in log.lines() {
-        if line.starts_with('#') { break; }
-        if line.contains(word) { count += 1; }
-    }
-    count
-}
-
-pub fn fields(line: &str) -> Vec<String> {
-    let mut fields = Vec::new();
-    for field in line.split(',') {
-        fields.push(field.trim().to_string());
-    }
-    fields
-}
-
-pub fn file_name(title: &str) -> String {
-    let mut name = title.trim().to_lowercase().replace(' ', "-");
-    if !name.ends_with(".txt") {
-        name.push_str(".txt");
-    }
-    name
-}
-
-// === reject: cuts at spaces
-pub fn first_word(text: &str) -> &str {
-    for word in text.split_whitespace() {
-        return word;
-    }
-    ""
-}
-
-pub fn longest_word(text: &str) -> &str {
-    let mut longest = "";
-    for word in text.split_whitespace() {
-        if word.len() > longest.len() {
-            longest = word;
-        }
-    }
-    longest
-}
-
-pub fn count_about(log: &str, word: &str) -> usize {
-    let mut count = 0;
-    for line in log.lines() {
-        if line.contains(word) && !line.starts_with('#') {
-            count += 1;
-        }
-    }
-    count
-}
-
-pub fn fields(line: &str) -> Vec<String> {
-    let mut fields = Vec::new();
-    for field in line.split(' ') {
-        fields.push(field.trim().to_string());
-    }
-    fields
-}
-
-pub fn file_name(title: &str) -> String {
-    let mut name = title.trim().to_lowercase().replace(' ', "-");
-    if !name.ends_with(".txt") {
-        name.push_str(".txt");
-    }
-    name
-}
-
-// === reject: leaves out empty parts
-pub fn first_word(text: &str) -> &str {
-    for word in text.split_whitespace() {
-        return word;
-    }
-    ""
-}
-
-pub fn longest_word(text: &str) -> &str {
-    let mut longest = "";
-    for word in text.split_whitespace() {
-        if word.len() > longest.len() {
-            longest = word;
-        }
-    }
-    longest
-}
-
-pub fn count_about(log: &str, word: &str) -> usize {
-    let mut count = 0;
-    for line in log.lines() {
-        if line.contains(word) && !line.starts_with('#') {
-            count += 1;
-        }
-    }
-    count
-}
-
-pub fn fields(line: &str) -> Vec<String> {
-    let mut fields = Vec::new();
-    for field in line.split(',') {
-        if !field.trim().is_empty() { fields.push(field.trim().to_string()); }
-    }
-    fields
-}
-
-pub fn file_name(title: &str) -> String {
-    let mut name = title.trim().to_lowercase().replace(' ', "-");
-    if !name.ends_with(".txt") {
-        name.push_str(".txt");
-    }
-    name
-}
-
-// === reject: cuts at a comma and a space
-pub fn first_word(text: &str) -> &str {
-    for word in text.split_whitespace() {
-        return word;
-    }
-    ""
-}
-
-pub fn longest_word(text: &str) -> &str {
-    let mut longest = "";
-    for word in text.split_whitespace() {
-        if word.len() > longest.len() {
-            longest = word;
-        }
-    }
-    longest
-}
-
-pub fn count_about(log: &str, word: &str) -> usize {
-    let mut count = 0;
-    for line in log.lines() {
-        if line.contains(word) && !line.starts_with('#') {
-            count += 1;
-        }
-    }
-    count
-}
-
-pub fn fields(line: &str) -> Vec<String> {
-    let mut fields = Vec::new();
-    for field in line.split(", ") {
-        fields.push(field.trim().to_string());
-    }
-    fields
-}
-
-pub fn file_name(title: &str) -> String {
-    let mut name = title.trim().to_lowercase().replace(' ', "-");
-    if !name.ends_with(".txt") {
-        name.push_str(".txt");
-    }
-    name
-}
-
-// === reject: takes away all spaces
-pub fn first_word(text: &str) -> &str {
-    for word in text.split_whitespace() {
-        return word;
-    }
-    ""
-}
-
-pub fn longest_word(text: &str) -> &str {
-    let mut longest = "";
-    for word in text.split_whitespace() {
-        if word.len() > longest.len() {
-            longest = word;
-        }
-    }
-    longest
-}
-
-pub fn count_about(log: &str, word: &str) -> usize {
-    let mut count = 0;
-    for line in log.lines() {
-        if line.contains(word) && !line.starts_with('#') {
-            count += 1;
-        }
-    }
-    count
-}
-
-pub fn fields(line: &str) -> Vec<String> {
-    let mut fields = Vec::new();
-    for field in line.split(',') {
-        fields.push(field.replace(' ', ""));
-    }
-    fields
-}
-
-pub fn file_name(title: &str) -> String {
-    let mut name = title.trim().to_lowercase().replace(' ', "-");
-    if !name.ends_with(".txt") {
-        name.push_str(".txt");
-    }
-    name
-}
-
-// === reject: trims only the line
-pub fn first_word(text: &str) -> &str {
-    for word in text.split_whitespace() {
-        return word;
-    }
-    ""
-}
-
-pub fn longest_word(text: &str) -> &str {
-    let mut longest = "";
-    for word in text.split_whitespace() {
-        if word.len() > longest.len() {
-            longest = word;
-        }
-    }
-    longest
-}
-
-pub fn count_about(log: &str, word: &str) -> usize {
-    let mut count = 0;
-    for line in log.lines() {
-        if line.contains(word) && !line.starts_with('#') {
-            count += 1;
-        }
-    }
-    count
-}
-
-pub fn fields(line: &str) -> Vec<String> {
-    let mut fields = Vec::new();
-    for field in line.trim().split(',') { fields.push(field.to_string()); }
-    fields
-}
-
-pub fn file_name(title: &str) -> String {
-    let mut name = title.trim().to_lowercase().replace(' ', "-");
-    if !name.ends_with(".txt") {
-        name.push_str(".txt");
-    }
-    name
-}
-
-// === reject: forgets the small letters
-pub fn first_word(text: &str) -> &str {
-    for word in text.split_whitespace() {
-        return word;
-    }
-    ""
-}
-
-pub fn longest_word(text: &str) -> &str {
-    let mut longest = "";
-    for word in text.split_whitespace() {
-        if word.len() > longest.len() {
-            longest = word;
-        }
-    }
-    longest
-}
-
-pub fn count_about(log: &str, word: &str) -> usize {
-    let mut count = 0;
-    for line in log.lines() {
-        if line.contains(word) && !line.starts_with('#') {
-            count += 1;
-        }
-    }
-    count
-}
-
-pub fn fields(line: &str) -> Vec<String> {
-    let mut fields = Vec::new();
-    for field in line.split(',') {
-        fields.push(field.trim().to_string());
-    }
-    fields
-}
-
-pub fn file_name(title: &str) -> String {
-    let mut name = title.trim().replace(' ', "-");
-    if !name.ends_with(".txt") {
-        name.push_str(".txt");
-    }
-    name
-}
-
-// === reject: leaves the spaces
-pub fn first_word(text: &str) -> &str {
-    for word in text.split_whitespace() {
-        return word;
-    }
-    ""
-}
-
-pub fn longest_word(text: &str) -> &str {
-    let mut longest = "";
-    for word in text.split_whitespace() {
-        if word.len() > longest.len() {
-            longest = word;
-        }
-    }
-    longest
-}
-
-pub fn count_about(log: &str, word: &str) -> usize {
-    let mut count = 0;
-    for line in log.lines() {
-        if line.contains(word) && !line.starts_with('#') {
-            count += 1;
-        }
-    }
-    count
-}
-
-pub fn fields(line: &str) -> Vec<String> {
-    let mut fields = Vec::new();
-    for field in line.split(',') {
-        fields.push(field.trim().to_string());
-    }
-    fields
-}
-
-pub fn file_name(title: &str) -> String {
-    let mut name = title.trim().to_lowercase();
-    if !name.ends_with(".txt") {
-        name.push_str(".txt");
-    }
-    name
-}
-
-// === reject: replaces before trimming
-pub fn first_word(text: &str) -> &str {
-    for word in text.split_whitespace() {
-        return word;
-    }
-    ""
-}
-
-pub fn longest_word(text: &str) -> &str {
-    let mut longest = "";
-    for word in text.split_whitespace() {
-        if word.len() > longest.len() {
-            longest = word;
-        }
-    }
-    longest
-}
-
-pub fn count_about(log: &str, word: &str) -> usize {
-    let mut count = 0;
-    for line in log.lines() {
-        if line.contains(word) && !line.starts_with('#') {
-            count += 1;
-        }
-    }
-    count
-}
-
-pub fn fields(line: &str) -> Vec<String> {
-    let mut fields = Vec::new();
-    for field in line.split(',') {
-        fields.push(field.trim().to_string());
-    }
-    fields
-}
-
-pub fn file_name(title: &str) -> String {
-    let mut name = title.to_lowercase().replace(' ', "-").trim().to_string();
-    if !name.ends_with(".txt") {
-        name.push_str(".txt");
-    }
-    name
-}
-
-// === reject: always adds the ending
-pub fn first_word(text: &str) -> &str {
-    for word in text.split_whitespace() {
-        return word;
-    }
-    ""
-}
-
-pub fn longest_word(text: &str) -> &str {
-    let mut longest = "";
-    for word in text.split_whitespace() {
-        if word.len() > longest.len() {
-            longest = word;
-        }
-    }
-    longest
-}
-
-pub fn count_about(log: &str, word: &str) -> usize {
-    let mut count = 0;
-    for line in log.lines() {
-        if line.contains(word) && !line.starts_with('#') {
-            count += 1;
-        }
-    }
-    count
-}
-
-pub fn fields(line: &str) -> Vec<String> {
-    let mut fields = Vec::new();
-    for field in line.split(',') {
-        fields.push(field.trim().to_string());
-    }
-    fields
-}
-
-pub fn file_name(title: &str) -> String {
-    title.trim().to_lowercase().replace(' ', "-") + ".txt"
-}
-
-// === reject: looks for the ending anywhere
-pub fn first_word(text: &str) -> &str {
-    for word in text.split_whitespace() {
-        return word;
-    }
-    ""
-}
-
-pub fn longest_word(text: &str) -> &str {
-    let mut longest = "";
-    for word in text.split_whitespace() {
-        if word.len() > longest.len() {
-            longest = word;
-        }
-    }
-    longest
-}
-
-pub fn count_about(log: &str, word: &str) -> usize {
-    let mut count = 0;
-    for line in log.lines() {
-        if line.contains(word) && !line.starts_with('#') {
-            count += 1;
-        }
-    }
-    count
-}
-
-pub fn fields(line: &str) -> Vec<String> {
-    let mut fields = Vec::new();
-    for field in line.split(',') {
-        fields.push(field.trim().to_string());
-    }
-    fields
-}
-
-pub fn file_name(title: &str) -> String {
-    let mut name = title.trim().to_lowercase().replace(' ', "-");
-    if !name.contains(".txt") {
-        name.push_str(".txt");
-    }
-    name
-}
-
-// === reject: joins the words, so spaces in a row become one
-pub fn first_word(text: &str) -> &str {
-    for word in text.split_whitespace() {
-        return word;
-    }
-    ""
-}
-
-pub fn longest_word(text: &str) -> &str {
-    let mut longest = "";
-    for word in text.split_whitespace() {
-        if word.len() > longest.len() {
-            longest = word;
-        }
-    }
-    longest
-}
-
-pub fn count_about(log: &str, word: &str) -> usize {
-    let mut count = 0;
-    for line in log.lines() {
-        if line.contains(word) && !line.starts_with('#') {
-            count += 1;
-        }
-    }
-    count
-}
-
-pub fn fields(line: &str) -> Vec<String> {
-    let mut fields = Vec::new();
-    for field in line.split(',') {
-        fields.push(field.trim().to_string());
-    }
-    fields
-}
-
-pub fn file_name(title: &str) -> String {
-    let mut name = String::new();
-    for word in title.split_whitespace() {
-        if !name.is_empty() { name.push('-'); }
-        name.push_str(&word.to_lowercase());
-    }
-    if !name.ends_with(".txt") { name.push_str(".txt"); }
-    name
-}
-
-// === reject: makes only plain letters small
-pub fn first_word(text: &str) -> &str {
-    for word in text.split_whitespace() {
-        return word;
-    }
-    ""
-}
-
-pub fn longest_word(text: &str) -> &str {
-    let mut longest = "";
-    for word in text.split_whitespace() {
-        if word.len() > longest.len() {
-            longest = word;
-        }
-    }
-    longest
-}
-
-pub fn count_about(log: &str, word: &str) -> usize {
-    let mut count = 0;
-    for line in log.lines() {
-        if line.contains(word) && !line.starts_with('#') {
-            count += 1;
-        }
-    }
-    count
-}
-
-pub fn fields(line: &str) -> Vec<String> {
-    let mut fields = Vec::new();
-    for field in line.split(',') {
-        fields.push(field.trim().to_string());
-    }
-    fields
-}
-
-pub fn file_name(title: &str) -> String {
-    let mut name = title.trim().to_ascii_lowercase().replace(' ', "-");
-    if !name.ends_with(".txt") {
-        name.push_str(".txt");
-    }
-    name
-}
-
-// === reject: accepts txt without the dot
-pub fn first_word(text: &str) -> &str {
-    for word in text.split_whitespace() {
-        return word;
-    }
-    ""
-}
-
-pub fn longest_word(text: &str) -> &str {
-    let mut longest = "";
-    for word in text.split_whitespace() {
-        if word.len() > longest.len() {
-            longest = word;
-        }
-    }
-    longest
-}
-
-pub fn count_about(log: &str, word: &str) -> usize {
-    let mut count = 0;
-    for line in log.lines() {
-        if line.contains(word) && !line.starts_with('#') {
-            count += 1;
-        }
-    }
-    count
-}
-
-pub fn fields(line: &str) -> Vec<String> {
-    let mut fields = Vec::new();
-    for field in line.split(',') {
-        fields.push(field.trim().to_string());
-    }
-    fields
-}
-
-pub fn file_name(title: &str) -> String {
-    let mut name = title.trim().to_lowercase().replace(' ', "-");
-    if !name.ends_with("txt") {
-        name.push_str(".txt");
-    }
-    name
-}
+// === reject: first_word: split(' ')
+pub fn longest_word(text: &str) -> &str { let mut b = ""; for w in text.split_whitespace() { if w.len() > b.len() { b = w; } } b }
+
+pub fn first_word(text: &str) -> &str { for w in text.split(' ') { return w; } "" }
+
+// === reject: first_word: only one space in front
+pub fn longest_word(text: &str) -> &str { let mut b = ""; for w in text.split_whitespace() { if w.len() > b.len() { b = w; } } b }
+
+pub fn first_word(text: &str) -> &str { let t = if text.starts_with(' ') { &text[1..] } else { text }; for w in t.split(' ') { return w; } "" }
+
+// === reject: first_word: whole text if there is no gap after it
+pub fn longest_word(text: &str) -> &str { let mut b = ""; for w in text.split_whitespace() { if w.len() > b.len() { b = w; } } b }
+
+pub fn first_word(text: &str) -> &str { let t = text.trim_start(); for (i, c) in t.char_indices() { if c == ' ' { return &t[..i]; } } "" }
+
+// === reject: first_word: counts characters as bytes
+pub fn longest_word(text: &str) -> &str { let mut b = ""; for w in text.split_whitespace() { if w.len() > b.len() { b = w; } } b }
+
+pub fn first_word(text: &str) -> &str { let t = text.trim(); let mut n = 0; for c in t.chars() { if c == ' ' { return &t[..n]; } n += 1; } t }
+
+// === reject: first_word: only letters
+pub fn longest_word(text: &str) -> &str { let mut b = ""; for w in text.split_whitespace() { if w.len() > b.len() { b = w; } } b }
+
+pub fn first_word(text: &str) -> &str { for w in text.split(|c: char| !c.is_alphanumeric()) { if w.len() > 0 { return w; } } "" }
+
+// === reject: first_word: cuts at a comma too
+pub fn longest_word(text: &str) -> &str { let mut b = ""; for w in text.split_whitespace() { if w.len() > b.len() { b = w; } } b }
+
+pub fn first_word(text: &str) -> &str { for w in text.split([' ', ',']) { if w.len() > 0 { return w; } } "" }
+
+// === reject: first_word: panics if there is none
+pub fn longest_word(text: &str) -> &str { let mut b = ""; for w in text.split_whitespace() { if w.len() > b.len() { b = w; } } b }
+
+pub fn first_word(text: &str) -> &str { text.split_whitespace().next().unwrap() }
+
+// === reject: first_word: the last word
+pub fn longest_word(text: &str) -> &str { let mut b = ""; for w in text.split_whitespace() { if w.len() > b.len() { b = w; } } b }
+
+pub fn first_word(text: &str) -> &str { let mut l = ""; for w in text.split_whitespace() { l = w; } l }
+
+// === reject: longest_word: the last of several
+pub fn first_word(text: &str) -> &str { for w in text.split_whitespace() { return w; } "" }
+
+pub fn longest_word(text: &str) -> &str { let mut b = ""; for w in text.split_whitespace() { if w.len() >= b.len() { b = w; } } b }
+
+// === reject: longest_word: counts characters
+pub fn first_word(text: &str) -> &str { for w in text.split_whitespace() { return w; } "" }
+
+pub fn longest_word(text: &str) -> &str { let mut b = ""; for w in text.split_whitespace() { if w.chars().count() > b.chars().count() { b = w; } } b }
+
+// === reject: longest_word: without signs at the end
+pub fn first_word(text: &str) -> &str { for w in text.split_whitespace() { return w; } "" }
+
+pub fn longest_word(text: &str) -> &str { let mut b = ""; for w in text.split_whitespace() { let w = w.trim_matches(|c: char| !c.is_alphanumeric()); if w.len() > b.len() { b = w; } } b }
+
+// === reject: longest_word: measures without signs
+pub fn first_word(text: &str) -> &str { for w in text.split_whitespace() { return w; } "" }
+
+pub fn longest_word(text: &str) -> &str { let mut b = ""; for w in text.split_whitespace() { if w.trim_matches(['.', ',', '!']).len() > b.trim_matches(['.', ',', '!']).len() { b = w; } } b }
+
+// === reject: longest_word: cuts at commas
+pub fn first_word(text: &str) -> &str { for w in text.split_whitespace() { return w; } "" }
+
+pub fn longest_word(text: &str) -> &str { let mut b = ""; for w in text.split([' ', ',']) { if w.len() > b.len() { b = w; } } b }
+
+// === reject: longest_word: cuts at hyphens
+pub fn first_word(text: &str) -> &str { for w in text.split_whitespace() { return w; } "" }
+
+pub fn longest_word(text: &str) -> &str { let mut b = ""; for w in text.split([' ', '-']) { if w.len() > b.len() { b = w; } } b }
+
+// === reject: longest_word: not the last word
+pub fn first_word(text: &str) -> &str { for w in text.split_whitespace() { return w; } "" }
+
+pub fn longest_word(text: &str) -> &str { let v: Vec<&str> = text.split_whitespace().collect(); let mut b = first_word(text); for i in 1..v.len() { if v[i - 1].len() > b.len() { b = v[i - 1]; } } b }
+
+// === reject: longest_word: at most 999 words
+pub fn first_word(text: &str) -> &str { for w in text.split_whitespace() { return w; } "" }
+
+pub fn longest_word(text: &str) -> &str { let mut b = ""; for w in text.split_whitespace().take(999) { if w.len() > b.len() { b = w; } } b }
+
+// === reject: longest_word: a String
+pub fn first_word(text: &str) -> &str { for w in text.split_whitespace() { return w; } "" }
+
+pub fn longest_word(text: &str) -> String { let mut b = ""; for w in text.split_whitespace() { if w.len() > b.len() { b = w; } } b.to_string() }
+
+// === reject: longest_word: takes a &String
+pub fn first_word(text: &str) -> &str { for w in text.split_whitespace() { return w; } "" }
+
+pub fn longest_word(text: &String) -> &str { let mut b = ""; for w in text.split_whitespace() { if w.len() > b.len() { b = w; } } b }
+
+// === reject: longest_word: length in a u8
+pub fn first_word(text: &str) -> &str { for w in text.split_whitespace() { return w; } "" }
+
+pub fn longest_word(text: &str) -> &str { let mut b = ""; for w in text.split_whitespace() { if w.len() as u8 > b.len() as u8 { b = w; } } b }
+
+// === reject: first_word: an apostrophe ends it
+pub fn longest_word(text: &str) -> &str { let mut b = ""; for w in text.split_whitespace() { if w.len() > b.len() { b = w; } } b }
+
+pub fn first_word(text: &str) -> &str { for w in text.split([' ', '\'']) { if w.len() > 0 { return w; } } "" }
+
+// === reject: first_word: a space if there is none
+pub fn longest_word(text: &str) -> &str { let mut b = ""; for w in text.split_whitespace() { if w.len() > b.len() { b = w; } } b }
+
+pub fn first_word(text: &str) -> &str { for w in text.split_whitespace() { return w; } text }
+
+// === reject: longest_word: max_by_key, so the last
+pub fn first_word(text: &str) -> &str { for w in text.split_whitespace() { return w; } "" }
+
+pub fn longest_word(text: &str) -> &str { text.split_whitespace().max_by_key(|w| w.len()).unwrap_or("") }
+
+// === reject: longest_word: the shortest
+pub fn first_word(text: &str) -> &str { for w in text.split_whitespace() { return w; } "" }
+
+pub fn longest_word(text: &str) -> &str { text.split_whitespace().min_by_key(|w| w.len()).unwrap_or("") }
+
+// === reject: longest_word: compares by the alphabet
+pub fn first_word(text: &str) -> &str { for w in text.split_whitespace() { return w; } "" }
+
+pub fn longest_word(text: &str) -> &str { let mut b = ""; for w in text.split_whitespace() { if w > b { b = w; } } b }
+
+// === reject: longest_word: the rest from the longest on
+pub fn first_word(text: &str) -> &str { for w in text.split_whitespace() { return w; } "" }
+
+pub fn longest_word(text: &str) -> &str { let mut b = ""; let mut at = 0; for w in text.split_whitespace() { if w.len() > b.len() { b = w; at = text.find(w).unwrap(); } } &text[at..] }
+
+// === reject: longest_word: the first place of these letters
+pub fn first_word(text: &str) -> &str { for w in text.split_whitespace() { return w; } "" }
+
+pub fn longest_word(text: &str) -> &str { let mut n = 0; for w in text.split_whitespace() { if w.len() >= n { n = w.len(); } } for w in text.split_whitespace() { if w.len() + 1 >= n { return w; } } "" }

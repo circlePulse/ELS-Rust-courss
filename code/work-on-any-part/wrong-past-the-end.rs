@@ -17,10 +17,6 @@ pub fn rises(depths: &[i32]) -> usize {
     count
 }
 
-pub fn cut(depths: &[i32], at: usize) -> (&[i32], &[i32]) {
-    (&depths[..at], &depths[at..])
-}
-
 pub fn best_days(depths: &[i32], days: usize) -> i32 {
     let mut best = total(&depths[..days]);
     for start in 0..depths.len() {
@@ -30,10 +26,4 @@ pub fn best_days(depths: &[i32], days: usize) -> i32 {
         }
     }
     best
-}
-
-pub fn raise(part: &mut [i32], by: i32) {
-    for depth in part {
-        *depth += by;
-    }
 }
