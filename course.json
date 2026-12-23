@@ -36,22 +36,22 @@
           "blocks": [
             {
               "type": "prose",
-              "text": "You already write programs, so this course does not explain what a variable or a loop is for. It spends its time on what is different in Rust, and most of that is about memory.\n\nAlmost every page lets you run code. That code goes through the real Rust compiler on this computer, so the compiler has to be here first.\n\nRust comes with several tools. These three matter now:\n\n- **`rustup`** installs Rust and keeps it up to date.\n- **`rustc`** is the compiler. It turns your code into a program.\n- **`cargo`** is the one you will use every day. It creates projects, calls `rustc` for you, runs your programs and tests, and fetches libraries."
+              "text": "You already write programs, so this course doesn't explain what a variable or a loop is for. It covers what is different in Rust, and most of that is about memory.\n\nAlmost every page lets you run code. The app compiles it with the real Rust compiler on this computer, so you need to install Rust first. It comes with these tools:\n\n- **`rustup`** installs Rust and keeps it up to date.\n- **`rustc`** is the compiler. It turns your code into a program.\n- **`cargo`** creates projects, calls `rustc` for you, runs your programs and tests, and downloads libraries. This is the one you will use every day."
             },
             {
               "type": "prose",
-              "text": "### See what you have\n\nOpen **Setup and checks** at the top of this page. If it says **Ready** three times, Rust is installed and works, and you can go on to the question below.\n\nIf something is missing, open Terminal and do this:\n\n1. Run `xcode-select --install`. On a Mac, Rust needs Apple's command line tools for the last step of building a program. If it says they are already installed, that is fine.\n2. Install Rust with the command from [rust-lang.org](https://rust-lang.org/tools/install), and accept the standard installation:\n\n   ```sh\n   curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh\n   ```\n\n3. Open a new Terminal window, so that it finds the new tools, and run `cargo --version`. It should answer with a version number.\n4. Restart this app and look at **Setup and checks** again."
+              "text": "### Check your installation\n\nOpen **Setup and checks** at the top of this page. If it says **Ready** three times, Rust is installed and works. You can skip the steps below.\n\nIf something is missing, open Terminal and do this:\n\n1. Run `xcode-select --install`. On a Mac, Rust needs Apple's command line tools to finish building a program. If it says that they are already installed, that is fine.\n2. Install Rust with the command from [rust-lang.org](https://rust-lang.org/tools/install), and accept the standard installation:\n\n   ```sh\n   curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh\n   ```\n\n3. Open a new Terminal window, so that it finds the new tools, and run `cargo --version`. It should print a version number.\n4. Restart this app and look at **Setup and checks** again."
             },
             {
               "type": "callout",
               "tone": "note",
-              "text": "A new version of Rust comes out every six weeks. `rustup update` gets it. Code that worked with an older version keeps working, apart from rare exceptions."
+              "text": "A new version of Rust comes out every six weeks. To get it, run `rustup update`. Code that worked with an older version keeps working, apart from rare exceptions."
             },
             {
               "type": "check",
               "question": {
                 "id": "which-tool",
-                "ask": "You read that a new version of Rust is out. Which tool gets it for you?",
+                "ask": "A new version of Rust is out. Which tool installs it?",
                 "options": [
                   {
                     "text": "`rustup`",
@@ -60,7 +60,7 @@
                   },
                   {
                     "text": "`cargo`",
-                    "why": "Cargo looks after your projects and the libraries they use, not after Rust itself."
+                    "why": "Cargo manages your projects and the libraries they use, not Rust itself."
                   },
                   {
                     "text": "`rustc`",
@@ -98,11 +98,11 @@
             },
             {
               "type": "prose",
-              "text": "- `fn` starts a function, and the program begins in the function called `main`.\n- Curly brackets hold what belongs together. The spaces at the start of a line are only for the reader.\n- `println!` prints a line of text. Text goes between double quotes. There is also `print!`, which does not start a new line afterwards. Inside a text, `\\n` starts a new line.\n- A semicolon ends a statement.\n\nThe `!` says that `println!` is a **macro**: code that writes other code while your program is being compiled. A later module, Macros, explains how. Until then, use it like a function and remember to write the `!`."
+              "text": "- `fn` defines a function. The program starts in the function called `main`.\n- The braces, `{` and `}`, mark the start and the end of the function's body. Indentation has no meaning for the compiler.\n- `println!` prints a string and then starts a new line. `print!` does the same without starting a new line.\n- Strings go between double quotes. Inside a string, `\\n` is a **newline**: what follows it is printed on the next line.\n- A semicolon ends a statement.\n\nThe `!` means that `println!` is a **macro** and not a function. A macro generates code while your program is being compiled. For now, use it like a function and remember the `!`."
             },
             {
               "type": "prose",
-              "text": "`let` creates a variable. To print it, write its name between curly brackets inside the text."
+              "text": "### Variables\n\n`let` creates a variable. To print it, write its name between braces inside the string:"
             },
             {
               "type": "code",
@@ -117,12 +117,12 @@
             },
             {
               "type": "prose",
-              "text": "Only a name can go between the brackets. For anything longer, such as `ships * 2`, leave the brackets empty and put it after the text. If there are several empty brackets, they are filled in order.\n\nNow make the program yours. Change the harbour and the number, add a line, and press **Run** again. You cannot break anything, and **Reset** brings the original back."
+              "text": "Only a name can go between the braces. For any other expression, such as `ships * 2`, leave the braces empty and write the expression after the string. If there are several empty pairs of braces, they are filled in order.\n\nChange the harbour and the number, add a line, and press **Run** again. You can't break anything, and **Reset** brings the original back."
             },
             {
               "type": "callout",
               "tone": "contrast",
-              "text": "You did not have to say that `ships` is a number and `harbour` a text. Rust works that out from the values. It looks like a language without types, but each variable has exactly one type, and that is settled before the program runs."
+              "text": "You did not have to write that `ships` is an integer and `harbour` a string. Rust **infers** the types from the values. Every variable still has exactly one type, and it is fixed before the program runs."
             },
             {
               "type": "check",
@@ -133,19 +133,19 @@
                   {
                     "text": "`3 + 3 = 6`",
                     "correct": true,
-                    "why": "`{a}` is replaced by the value of `a`. The empty brackets get what comes after the text, which is `a + a`."
+                    "why": "`{a}` is replaced by the value of `a`. The empty braces are filled with the expression after the string, `a + a`."
                   },
                   {
                     "text": "`6 = 6`",
-                    "why": "The `+` stands inside the text, between two pairs of brackets, so it is printed as it is."
+                    "why": "The `+` is part of the string and not between braces, so it is printed as it is."
                   },
                   {
                     "text": "`{a} + {a} = 6`",
-                    "why": "`println!` fills in every name between curly brackets, not only the empty ones."
+                    "why": "`println!` fills in every name between braces, not only the empty ones."
                   },
                   {
                     "text": "`3 + 3 = {}`",
-                    "why": "The empty brackets are filled with the value after the text."
+                    "why": "The empty braces are filled with the value after the string."
                   }
                 ]
               }
@@ -155,7 +155,7 @@
         {
           "id": "checked-first",
           "type": "lesson",
-          "title": "Checked before it runs",
+          "title": "Compiling and running",
           "concepts": [
             "compile-first",
             "main"
@@ -163,7 +163,7 @@
           "blocks": [
             {
               "type": "prose",
-              "text": "Many high-level languages work through a program line by line while it runs. A misspelled name in the last line only shows up when the program gets there.\n\nRust works in two steps. First the compiler reads the **whole** program, checks it, and translates it into instructions that your processor can carry out directly. The result is a separate file. Only then can the program run.\n\nThe last line of this program uses a name that does not exist. Before you press **Run**, decide how many lines it will print."
+              "text": "Many high-level languages run a program line by line. If a name is misspelled in the last line, you only find out when the program gets there.\n\nWith Rust there are two steps. First, the compiler checks the **whole** program and translates it into machine code, which it writes to a separate file. Only then can the program run.\n\nThe last line of this program uses a name that doesn't exist. Before you press **Run**, decide how many lines it will print."
             },
             {
               "type": "code",
@@ -178,16 +178,16 @@
             },
             {
               "type": "prose",
-              "text": "It printed nothing, not even `Step one`. The compiler found a mistake, so it did not produce a program, and there was nothing to run.\n\nReplace `{three}` with `three` and run it again."
+              "text": "It printed nothing, not even `Step one`. The compiler found an error, so it didn't produce a program, and there was nothing to run.\n\nReplace `{three}` with `three` and run it again."
             },
             {
               "type": "callout",
               "tone": "contrast",
-              "text": "In a language that checks as it goes, this mistake waits until somebody reaches that line. With Rust, it cannot leave your desk. In the next modules you will see that the compiler checks much more than names: types, and also who may use which piece of memory."
+              "text": "In a language without this step, the mistake stays hidden until a user reaches that line. In Rust, you have to fix it before the program can run at all. Later you will see that the compiler checks much more than names: it also checks types, and how your code uses memory."
             },
             {
               "type": "prose",
-              "text": "The compiler cannot know what you meant, though. If you write `+` where you needed `-`, the program compiles and gives the wrong answer.\n\n### Two ways to translate\n\n- A **debug build** is made quickly, and the program checks a few extra things while it runs. This is what you use while you work, and what this app uses.\n- A **release build** takes longer to make, because the compiler works hard to make the program fast. This is what you give to other people. It can be many times faster than the debug build."
+              "text": "The compiler can't know what you meant, though. If you write `+` where you needed `-`, the program compiles and gives the wrong result."
             },
             {
               "type": "check",
@@ -198,15 +198,15 @@
                   {
                     "text": "Only a message from the compiler",
                     "correct": true,
-                    "why": "The whole program is checked first. One mistake anywhere means that there is no program to run."
+                    "why": "The whole program is checked first. A single error anywhere means that there is no program to run."
                   },
                   {
                     "text": "`Start`, and then an error",
-                    "why": "That would need the program to start before line 900 has been checked. Rust checks everything first."
+                    "why": "The program would have to start before line 900 was checked. Rust checks everything first."
                   },
                   {
                     "text": "`Start`, and line 900 is skipped",
-                    "why": "Rust never skips a line that it does not understand."
+                    "why": "Rust never skips a line with an error."
                   }
                 ]
               }
@@ -216,7 +216,7 @@
         {
           "id": "own-project",
           "type": "lesson",
-          "title": "A project of your own",
+          "title": "Cargo projects",
           "concepts": [
             "cargo-commands",
             "toolchain"
@@ -224,15 +224,15 @@
           "blocks": [
             {
               "type": "prose",
-              "text": "In this app you can run code right away. Outside of it, Cargo does the work. Open Terminal, go to a folder where you keep your projects, and type:\n\n```sh\ncargo new tide\ncd tide\ncargo run\n```\n\n`cargo new` makes a folder with a small program that is ready to run. `cargo run` compiles it and starts it:\n\n```\n   Compiling tide v0.1.0 (/Users/you/projects/tide)\n    Finished `dev` profile [...] target(s) in 0.42s\n     Running `target/debug/tide`\nHello, world!\n```\n\nThe first three lines are from Cargo, and the second is shortened here. `dev` is its name for a debug build. Only the last line is from your program."
+              "text": "In this app you can run code right away. Outside of it, you use Cargo. Open Terminal, go to the folder where you keep your projects, and type:\n\n```sh\ncargo new tide\ncd tide\ncargo run\n```\n\n`cargo new` creates a folder with a small program in it. `cargo run` compiles the program and starts it:\n\n```\n   Compiling tide v0.1.0 (/Users/you/projects/tide)\n    Finished `dev` profile [...] target(s) in 0.42s\n     Running `target/debug/tide`\nHello, world!\n```\n\nThe first three lines come from Cargo, and the second one is shortened here. Only the last line is printed by your program."
             },
             {
               "type": "prose",
-              "text": "### What is in the folder\n\n- **`src/main.rs`** is your code. Files with Rust code end in `.rs`.\n- **`Cargo.toml`** describes the project: its name, its version, and the libraries it needs. It also names the **edition**, the version of the language rules that the project follows. New projects get the newest one, 2024.\n- **`target`** appears when you build for the first time. The finished programs are in there. You can delete it at any time, because Cargo can make it again.\n- **`Cargo.lock`** appears at the same time. Cargo uses it to remember exactly which versions of the libraries it used.\n\nCargo also sets the folder up for Git, unless it is already inside a Git project."
+              "text": "### What is in the folder\n\n- **`src/main.rs`** is your code. Files with Rust code end in `.rs`.\n- **`Cargo.toml`** describes the project: its name, its version, and the libraries it needs. It also names the **edition**, which is the version of the language rules that the project follows. New projects get the newest one, 2024.\n- **`target`** appears when you build for the first time and contains the compiled programs. You can delete it at any time, because Cargo can create it again.\n- **`Cargo.lock`** appears at the same time. It records the exact version of every library that was used.\n\nCargo also creates a Git repository in the folder, unless the folder is already inside one."
             },
             {
               "type": "prose",
-              "text": "### The commands you need\n\n- **`cargo run`** compiles if something has changed, then starts the program.\n- **`cargo check`** only checks whether the code compiles, which is quicker.\n- **`cargo build`** compiles, but does not start the program.\n- **`cargo build --release`** makes a release build. You find it in `target/release`.\n\nTry this in your own project:\n\n1. Open `src/main.rs` in your editor, change the text, and run `cargo run` again.\n2. Remove the last double quote in the file and run `cargo check`. Look at the message, then put the quote back.\n3. Run `cargo run` twice without changing anything. The second time there is no `Compiling` line."
+              "text": "### The commands you need\n\n- **`cargo run`** compiles the project if something has changed, then starts the program.\n- **`cargo check`** only checks whether the code compiles, which is faster.\n- **`cargo build`** compiles the project, but doesn't start the program.\n\nTry this in your own project:\n\n1. Open `src/main.rs` in your editor, change the string, and run `cargo run` again.\n2. Remove the last double quote in the file and run `cargo check`. Read the message, then put the quote back.\n3. Run `cargo run` twice without changing anything. The second time there is no `Compiling` line.\n\n### Debug and release builds\n\n- A **debug build** compiles quickly, and the program checks for some extra mistakes while it runs. This is what `cargo run` and `cargo build` give you, and what this app uses. Cargo calls it `dev`.\n- A **release build** takes longer to compile, because the compiler optimises the program. The program can be many times faster, so this is the one you give to other people. Create it with **`cargo build --release`**. You find it in `target/release`."
             },
             {
               "type": "check",
@@ -243,19 +243,19 @@
                   {
                     "text": "`cargo check`",
                     "correct": true,
-                    "why": "It does nearly all the checking and leaves out the slow part, which is producing the program."
+                    "why": "It checks nearly everything and leaves out the slow part, which is producing the program."
                   },
                   {
                     "text": "`cargo build`",
-                    "why": "This tells you too, but it also produces a program that you do not need yet."
+                    "why": "This tells you too, but it also produces a program that you don't need yet."
                   },
                   {
                     "text": "`cargo build --release`",
-                    "why": "This is the slowest one, because it also makes the program fast."
+                    "why": "This is the slowest one, because it also optimises the program."
                   },
                   {
                     "text": "`cargo new`",
-                    "why": "This makes a new project."
+                    "why": "This creates a new project."
                   }
                 ]
               }
@@ -264,12 +264,12 @@
               "type": "check",
               "question": {
                 "id": "delete-target",
-                "ask": "You delete the folder `target`. What have you lost?",
+                "ask": "You delete the folder `target`. What is lost?",
                 "options": [
                   {
                     "text": "Nothing that you wrote",
                     "correct": true,
-                    "why": "`target` only holds what Cargo produced. The next `cargo run` makes it again and takes a little longer."
+                    "why": "`target` only contains what Cargo produced. The next `cargo run` creates it again and takes a little longer."
                   },
                   {
                     "text": "Your code",
@@ -287,7 +287,7 @@
         {
           "id": "read-an-error",
           "type": "lesson",
-          "title": "Read a compiler error",
+          "title": "Reading compiler errors",
           "concepts": [
             "read-error",
             "compile-first"
@@ -295,7 +295,7 @@
           "blocks": [
             {
               "type": "prose",
-              "text": "You will see many messages from the Rust compiler, and so does everybody who writes Rust. They are long because they try to help. This is a real one:\n\n```\nerror[E0425]: cannot find value `color` in this scope\n --> src/main.rs:3:28\n  |\n3 |     println!(\"The crab is {color}\");\n  |                            ^^^^^ not found in this scope\n  |\nhelp: a local variable with a similar name exists\n  |\n3 |     println!(\"The crab is {colour}\");\n  |                                +\n```\n\nRead it from top to bottom:\n\n1. **What is wrong.** The first line says it in one sentence. *In this scope* means at this place in the program. Many errors also have a code, here `E0425`.\n2. **Where.** The arrow gives the file, the line and the column: line 3, character 28.\n3. **Which part.** The `^^^^^` marks underline the exact spot in your code.\n4. **A way out.** `help` suggests a change. The `+` marks what it would add.\n\nRun the program, find these four parts, and fix it."
+              "text": "You will see many messages from the Rust compiler, and so does everybody who writes Rust. They are long because they try to help. Here is one:\n\n```\nerror[E0425]: cannot find value `color` in this scope\n --> src/main.rs:3:28\n  |\n3 |     println!(\"The crab is {color}\");\n  |                            ^^^^^ not found in this scope\n  |\nhelp: a local variable with a similar name exists\n  |\n3 |     println!(\"The crab is {colour}\");\n  |                                +\n```\n\nRead it from top to bottom:\n\n1. **What is wrong.** The first line describes the error. *In this scope* means at this place in the program. Most errors also have a code, here `E0425`.\n2. **Where it is.** The arrow points to the file, the line and the column: line 3, column 28.\n3. **Which part of the line.** The `^^^^^` marks underline it.\n4. **How to fix it.** `help` suggests a change. The `+` marks what it would add.\n\nRun the program, find these four parts in the message, and fix the error."
             },
             {
               "type": "code",
@@ -310,11 +310,11 @@
             },
             {
               "type": "prose",
-              "text": "In Terminal, `rustc --explain E0425` tells you more about an error, with examples.\n\n### Four habits that save time\n\n- **Start with the first message.** One mistake can cause several messages. Fix the first, compile again, and see what is left. New ones can appear too, because some mistakes hide others.\n- **Look just before the marked spot.** The compiler marks the place where it *noticed* something. The mistake itself can be a little earlier, especially when a quote, a bracket or a semicolon is missing.\n- **Treat `help` as a guess.** It is right surprisingly often, but the compiler does not know what your program is meant to do.\n- **Trust the first arrow.** A message sometimes also shows a place in a file you have never seen, such as `macros.rs`. That is Rust's own library, and the mistake is not there."
+              "text": "In Terminal, `rustc --explain E0425` tells you more about an error, with examples.\n\n### Working through errors\n\n- **Start with the first message.** One mistake can cause several messages. Fix the first, compile again, and see what is left. New errors can appear too, because some mistakes hide others.\n- **Look just before the marked place.** The compiler marks where it *noticed* the problem. The mistake itself can be a little earlier, especially if a quote, a parenthesis or a semicolon is missing.\n- **Read `help` as a suggestion.** It is often right, but the compiler doesn't know what your program is meant to do.\n- **Use the first arrow.** Some messages also show a place in a file that isn't yours, such as `macros.rs`. That file belongs to Rust's own library, and the mistake is not there."
             },
             {
               "type": "prose",
-              "text": "A **warning** is different from an error. The program is still made, and it runs. The compiler only thinks that something looks odd, like a variable that nobody uses:"
+              "text": "### Warnings\n\nA **warning** is not an error. The program is still compiled, and it runs. The compiler only points out that something looks odd, such as a variable that is never used:"
             },
             {
               "type": "code",
@@ -344,7 +344,7 @@
                   },
                   {
                     "text": "Line 3",
-                    "why": "Nothing is wrong with line 3. It is only the place where the compiler could no longer make sense of the code."
+                    "why": "Nothing is wrong with line 3. It is only the place where the compiler noticed that something was missing."
                   }
                 ]
               }
@@ -353,16 +353,16 @@
               "type": "check",
               "question": {
                 "id": "missing-mark",
-                "ask": "What did the author of this program forget?\n\n```\nerror[E0423]: cannot find function `println` in this scope\n --> src/main.rs:3:5\n  |\n3 |     println(\"Hello, {crab}!\");\n  |     ^^^^^^^ not found in this scope\n  |\n  = note: a macro named `println` exists in another namespace\nhelp: use `!` to invoke the macro\n  |\n3 |     println!(\"Hello, {crab}!\");\n  |            +\n```",
+                "ask": "What is missing in this program?\n\n```\nerror[E0423]: cannot find function `println` in this scope\n --> src/main.rs:3:5\n  |\n3 |     println(\"Hello, {crab}!\");\n  |     ^^^^^^^ not found in this scope\n  |\n  = note: a macro named `println` exists in another namespace\nhelp: use `!` to invoke the macro\n  |\n3 |     println!(\"Hello, {crab}!\");\n  |            +\n```",
                 "options": [
                   {
                     "text": "A `!` after `println` in line 3",
                     "correct": true,
-                    "why": "`println!` is a macro. Without the `!`, Rust looks for a function with that name and does not find one."
+                    "why": "`println!` is a macro. Without the `!`, Rust looks for a function with that name and doesn't find one."
                   },
                   {
                     "text": "A function called `println`, written by you",
-                    "why": "That would make the message go away, but Rust already has what you need. The `help` shows how to write it."
+                    "why": "That would get rid of the message, but Rust already has what you need. The `help` shows how to write it."
                   },
                   {
                     "text": "A variable called `crab`",
@@ -380,15 +380,15 @@
                   {
                     "text": "In line 2",
                     "correct": true,
-                    "why": "The closing quote is missing after `six`. So the text ran on to the next quote, in line 3, and from there on the compiler took text for code and code for text."
+                    "why": "The closing quote is missing after `six`. So the string continues up to the next quote, in line 3. From there on, the compiler reads strings as code and code as strings."
                   },
                   {
                     "text": "In line 3, at the word `noon`",
-                    "why": "Line 3 is fine by itself. The compiler got confused before that. Look at the quotes in the line above."
+                    "why": "Line 3 is correct. Look at the quotes in the line above."
                   },
                   {
                     "text": "In line 4",
-                    "why": "The last bracket is right. Look for a quote that is missing."
+                    "why": "The closing brace is correct. Look for a quote that is missing."
                   }
                 ]
               }
@@ -399,12 +399,12 @@
           "id": "fix-the-build",
           "type": "exercise",
           "mode": "fix",
-          "title": "Fix what the compiler found",
+          "title": "Fix three compiler errors",
           "concepts": [
             "read-error",
             "println"
           ],
-          "prompt": "This program should print two lines:\n\n```\nThe Alma sails with a crew of 4.\nIt leaves from Vlissingen.\n```\n\nIt does not compile, because there are three separate mistakes in it. Press **Check my answer** to see what the compiler says, and work through the messages from the top.\n\nYou may change anything, as long as the program prints exactly these two lines.",
+          "prompt": "This program should print two lines:\n\n```\nThe Alma sails with a crew of 4.\nIt leaves from Vlissingen.\n```\n\nIt doesn't compile, because it contains three separate mistakes. Press **Check my answer** to see the messages, and work through them from the top.\n\nYou may change anything, as long as the program prints exactly these two lines.",
           "files": [
             {
               "path": "src/main.rs",
@@ -419,12 +419,12 @@
           "hints": [
             "The first message is about the end of line 3.",
             "The second message suggests a macro with a similar name. Is that the one you want? Compare it with the last line of the program.",
-            "In the third message, look at how the name is spelled, and at how it was spelled where it was created."
+            "For the third message, compare how the name is spelled there with how it is spelled after `let`."
           ],
           "mustReject": [
             {
               "title": "Taking the second suggestion",
-              "why": "The compiler suggests `print!`, which is one letter away. `println!` is just as close. `print!` exists, but it does not start a new line afterwards, so both sentences end up on one line. A suggestion is only a guess.",
+              "why": "The compiler suggests `print!`, which is one letter away. `println!` is just as close. `print!` exists, but it doesn't start a new line afterwards, so both sentences end up on one line.",
               "files": [
                 {
                   "path": "src/main.rs",
@@ -444,7 +444,7 @@
             },
             {
               "title": "Repairing two of the three",
-              "why": "The name `harbor` is still unknown. As long as one mistake is left, there is no program.",
+              "why": "The name `harbor` is still unknown. As long as one error is left, there is no program.",
               "caughtBy": "E0425",
               "files": [
                 {
@@ -454,8 +454,8 @@
               ]
             },
             {
-              "title": "Printing the brackets",
-              "why": "With doubled brackets, `println!` prints a bracket instead of filling in the variable.",
+              "title": "Printing the braces",
+              "why": "With doubled braces, `println!` prints a brace instead of the value of the variable.",
               "files": [
                 {
                   "path": "src/main.rs",
@@ -467,7 +467,7 @@
           "solutions": [
             {
               "title": "Repair the three places",
-              "tradeoff": "The smallest change: a semicolon, the right macro, and the right spelling.",
+              "tradeoff": "This is the usual way: add the semicolon, and correct the name of the macro and the name of the variable.",
               "files": [
                 {
                   "path": "src/main.rs",
@@ -476,22 +476,12 @@
               ]
             },
             {
-              "title": "Use print! and start the new line yourself",
-              "tradeoff": "This is how to make the compiler's suggestion work. `\\n` inside a text starts a new line. `println!` is shorter.",
+              "title": "Use print! with a newline",
+              "tradeoff": "This makes the compiler's suggestion work. `print!` doesn't start a new line, so the string has to end with `\\n`. `println!` is shorter.",
               "files": [
                 {
                   "path": "src/main.rs",
                   "from": "code/fix-the-build/solution-new-line.rs"
-                }
-              ]
-            },
-            {
-              "title": "Rename the variable",
-              "tradeoff": "Changing the name where it is created works just as well. If the name is used in many places, it is more work.",
-              "files": [
-                {
-                  "path": "src/main.rs",
-                  "from": "code/fix-the-build/solution-rename.rs"
                 }
               ]
             }
@@ -504,12 +494,12 @@
           "id": "break-a-name",
           "type": "exercise",
           "mode": "break",
-          "title": "Break it on purpose",
+          "title": "Cause an error on purpose",
           "concepts": [
             "read-error",
             "let-basic"
           ],
-          "prompt": "This program works. Change it so that the compiler rejects it with error **E0425**, a variable or a function that it does not know, and with no other kind of error. More than one E0425 is fine, and warnings do not matter.\n\nIt is easier to recognise an error when you have caused it yourself.",
+          "prompt": "This program works. Change it so that the compiler rejects it with error **E0425**, which means that it can't find a variable or a function with that name.\n\nThere must be no errors of any other kind. More than one E0425 is fine, and warnings don't matter.",
           "files": [
             {
               "path": "src/main.rs",
@@ -522,13 +512,13 @@
             "errorCode": "E0425"
           },
           "hints": [
-            "You saw this error in the unit about reading messages. What had gone wrong there?",
-            "Make the program use a name that was never created with `let`. Leave the rest of the code correct."
+            "You saw this error in *Reading compiler errors*. What was wrong there?",
+            "Use a name that was never created with `let`. Leave the rest of the code correct."
           ],
           "mustReject": [
             {
-              "title": "Changing only the text",
-              "why": "The words outside the curly brackets are up to you, so the program still compiles.",
+              "title": "Changing only the string",
+              "why": "You can put any words outside the braces, so the program still compiles.",
               "files": [
                 {
                   "path": "src/main.rs",
@@ -538,7 +528,7 @@
             },
             {
               "title": "Removing a semicolon",
-              "why": "This does not compile either, but for another reason: the code is not finished. This error has no code.",
+              "why": "This is a different error, and one without a code: the end of the statement is missing.",
               "files": [
                 {
                   "path": "src/main.rs",
@@ -559,7 +549,7 @@
             },
             {
               "title": "Misspelling println!",
-              "why": "`println!` is a macro. A macro that Rust does not know is an error without a code. The task asks for a variable or a function.",
+              "why": "`println!` is a macro. An unknown macro is an error without a code. The task asks for a variable or a function.",
               "files": [
                 {
                   "path": "src/main.rs",
@@ -579,8 +569,8 @@
               ]
             },
             {
-              "title": "Creating a variable that nobody uses",
-              "why": "That is only a warning. The program is still made, and it runs.",
+              "title": "Creating a variable that is never used",
+              "why": "That is only a warning. The program is still compiled, and it runs.",
               "files": [
                 {
                   "path": "src/main.rs",
@@ -592,7 +582,7 @@
           "solutions": [
             {
               "title": "Misspell a name",
-              "tradeoff": "The most common way to meet this error.",
+              "tradeoff": "This is the most common way to get this error.",
               "files": [
                 {
                   "path": "src/main.rs",
@@ -601,18 +591,8 @@
               ]
             },
             {
-              "title": "Remove the line that creates the variable",
-              "tradeoff": "Now the name was never created, so it cannot be found.",
-              "files": [
-                {
-                  "path": "src/main.rs",
-                  "from": "code/break-a-name/solution-removed.rs"
-                }
-              ]
-            },
-            {
-              "title": "Use it before it is created",
-              "tradeoff": "A variable exists from its `let` onwards. Above that line, the name is unknown.",
+              "title": "Use a variable before it is created",
+              "tradeoff": "A variable exists only after its `let`. Above that line, the compiler doesn't know the name.",
               "files": [
                 {
                   "path": "src/main.rs",
@@ -629,13 +609,13 @@
           "id": "write-a-program",
           "type": "exercise",
           "mode": "write",
-          "title": "Write one yourself",
+          "title": "Write a program from scratch",
           "concepts": [
             "main",
             "println",
             "let-basic"
           ],
-          "prompt": "So far you have changed programs that were already there. Now write one from an empty editor. It should print these three lines:\n\n```\nThe Meeuw carries 8 crates.\nEach crate weighs 25 kilos.\nTogether that is 200 kilos.\n```\n\nUse three variables: one for the name of the boat, one for the number of crates, and one for the weight of a crate. What you call them is up to you. Fill them into the texts, and let the program calculate the 200.\n\nThe app only looks at what is printed, so it cannot tell whether you typed a number into a text. You can: change the weight of a crate, press **Check my answer**, and look at what your program prints. If the last line has followed by itself, you have it. Then change the weight back.",
+          "prompt": "Write a program from an empty editor. It should print these three lines:\n\n```\nThe Meeuw carries 8 crates.\nEach crate weighs 25 kilos.\nTogether that is 200 kilos.\n```\n\nUse three variables: the name of the boat, the number of crates, and the weight of a crate. Let the program calculate the 200.\n\nThe app only checks what is printed, so it can't tell whether you typed a number into a string. To test that yourself, change the weight of a crate and press **Check my answer**. The last line of the output should change too. Then change the weight back.",
           "files": [
             {
               "path": "src/main.rs",
@@ -648,14 +628,14 @@
             "stdout": "The Meeuw carries 8 crates.\nEach crate weighs 25 kilos.\nTogether that is 200 kilos.\n"
           },
           "hints": [
-            "Every program begins in the function `main`. Look at *Your first program* if you are not sure how to write it. Everything else goes between its curly brackets.",
-            "First create the three variables, each in a line of its own that starts with `let` and ends with a semicolon. Then write one `println!` for each line of the output.",
-            "A name can stand between the curly brackets inside a text, but a calculation cannot. For the last line, leave the brackets empty and write the calculation after the text, with a comma before it."
+            "Every program starts in the function `main`. Look at *Your first program* to see how it is written. Everything else goes between its braces.",
+            "First create the three variables, each on a line of its own that starts with `let` and ends with a semicolon. Then write one `println!` for each line of the output.",
+            "A name can go between the braces inside a string, but a calculation can't. For the last line, leave the braces empty. After the string, write a comma and the calculation."
           ],
           "mustReject": [
             {
               "title": "println without the !",
-              "why": "Rust looks for a function called `println` and does not find one. `println!` is a macro.",
+              "why": "Rust looks for a function called `println` and doesn't find one. `println!` is a macro.",
               "caughtBy": "E0423",
               "files": [
                 {
@@ -666,7 +646,7 @@
             },
             {
               "title": "Leaving out main",
-              "why": "The lines are all right, but they stand outside of every function. A program needs a `main` where it can begin.",
+              "why": "The lines are correct, but they are not inside a function. A program needs a `main` to start in.",
               "files": [
                 {
                   "path": "src/main.rs",
@@ -675,8 +655,8 @@
               ]
             },
             {
-              "title": "A calculation between the brackets",
-              "why": "Only a name can stand there. For anything longer, leave the brackets empty and put it after the text.",
+              "title": "A calculation between the braces",
+              "why": "Only a name can go there. Leave the braces empty and write the calculation after the string.",
               "files": [
                 {
                   "path": "src/main.rs",
@@ -696,7 +676,7 @@
             },
             {
               "title": "print! instead of println!",
-              "why": "`print!` does not start a new line afterwards, so all three sentences end up on one line.",
+              "why": "`print!` doesn't start a new line, so all three sentences end up on one line.",
               "files": [
                 {
                   "path": "src/main.rs",
@@ -708,7 +688,7 @@
           "solutions": [
             {
               "title": "Calculate where it is printed",
-              "tradeoff": "Short, and the sum stands exactly where it is needed.",
+              "tradeoff": "This is the usual way for a short calculation that you need only once.",
               "files": [
                 {
                   "path": "src/main.rs",
@@ -717,22 +697,12 @@
               ]
             },
             {
-              "title": "Give the result a name",
-              "tradeoff": "One line more, but now the text is easy to read, and you could use the total again.",
+              "title": "Store the result in a variable",
+              "tradeoff": "One line longer, but the string is easier to read, and you can use the total again.",
               "files": [
                 {
                   "path": "src/main.rs",
                   "from": "code/write-a-program/solution-fourth-variable.rs"
-                }
-              ]
-            },
-            {
-              "title": "Empty brackets everywhere",
-              "tradeoff": "The values after the text are filled in from left to right. This works for names too, but in a longer text you have to count.",
-              "files": [
-                {
-                  "path": "src/main.rs",
-                  "from": "code/write-a-program/solution-empty-brackets.rs"
                 }
               ]
             }
@@ -744,7 +714,7 @@
         {
           "id": "toolchain-quiz",
           "type": "quiz",
-          "title": "Errors and their causes",
+          "title": "Quiz: Toolchain and Cargo",
           "concepts": [
             "read-error",
             "cargo-commands",
@@ -763,10 +733,10 @@
                 "warning: unused variable: `spare`"
               ],
               "right": [
-                "The line above is not finished",
-                "Nothing is broken, but a value is never used",
+                "The semicolon is missing in the line above",
+                "The program runs, but a variable is never used",
                 "A name is misspelled, or was never created",
-                "A text has a beginning and no end"
+                "The closing quote of a string is missing"
               ],
               "pairs": [
                 [
@@ -775,15 +745,15 @@
                 ],
                 [
                   "expected `;`, found `println`",
-                  "The line above is not finished"
+                  "The semicolon is missing in the line above"
                 ],
                 [
                   "unterminated double quote string",
-                  "A text has a beginning and no end"
+                  "The closing quote of a string is missing"
                 ],
                 [
                   "warning: unused variable: `spare`",
-                  "Nothing is broken, but a value is never used"
+                  "The program runs, but a variable is never used"
                 ]
               ],
               "why": "The first line of a message usually tells you which kind of mistake to look for."
@@ -799,27 +769,27 @@
                 "`cargo build --release`"
               ],
               "right": [
-                "Compiles if needed, then starts the program",
-                "Makes a folder with a small program in it",
-                "Makes a fast program, but does not start it",
-                "Says whether the code compiles, and stops there"
+                "Compiles the project if needed, then starts the program",
+                "Creates a folder with a small program in it",
+                "Creates an optimised program, but doesn't start it",
+                "Checks whether the code compiles, and doesn't create a program"
               ],
               "pairs": [
                 [
                   "`cargo new tide`",
-                  "Makes a folder with a small program in it"
+                  "Creates a folder with a small program in it"
                 ],
                 [
                   "`cargo check`",
-                  "Says whether the code compiles, and stops there"
+                  "Checks whether the code compiles, and doesn't create a program"
                 ],
                 [
                   "`cargo run`",
-                  "Compiles if needed, then starts the program"
+                  "Compiles the project if needed, then starts the program"
                 ],
                 [
                   "`cargo build --release`",
-                  "Makes a fast program, but does not start it"
+                  "Creates an optimised program, but doesn't start it"
                 ]
               ],
               "why": "While you work, `cargo check` and `cargo run` are the two you need most."
@@ -835,11 +805,11 @@
                 },
                 {
                   "text": "Fix the last one, because it is closest on the screen",
-                  "why": "Later messages are often only consequences of an earlier mistake."
+                  "why": "Later messages are often caused by an earlier mistake."
                 },
                 {
                   "text": "Read all eleven before you change anything",
-                  "why": "Sometimes useful, but usually a waste of time, because many of them may have the same cause."
+                  "why": "Many of them may have the same cause, so this usually takes longer than fixing the first one."
                 }
               ]
             },
@@ -848,16 +818,16 @@
               "ask": "The compiler adds a line that starts with `help`. What is it?",
               "options": [
                 {
-                  "text": "A guess at what you meant, which is often right",
+                  "text": "A suggestion, which is often right",
                   "correct": true,
                   "why": "The compiler knows the rules of Rust, but not your intention. Read the suggestion before you use it."
                 },
                 {
                   "text": "The correct solution",
-                  "why": "It usually makes the code compile. Whether the program then does what you want is another matter."
+                  "why": "It usually makes the code compile, but the program may not do what you want."
                 },
                 {
-                  "text": "A second error that you also have to fix",
+                  "text": "A second error, which you also have to fix",
                   "why": "It belongs to the error above it."
                 }
               ]
@@ -869,7 +839,7 @@
                 {
                   "text": "None",
                   "correct": true,
-                  "why": "An error means that no program is made. That is true wherever the mistake is."
+                  "why": "If there is an error anywhere, the compiler produces no program."
                 },
                 {
                   "text": "All except the last",
@@ -877,7 +847,7 @@
                 },
                 {
                   "text": "All of them",
-                  "why": "That is what happens with a warning. After an error there is no program to run."
+                  "why": "That is what happens with a warning. With an error, there is no program to run."
                 }
               ]
             },
@@ -892,11 +862,11 @@
                 },
                 {
                   "text": "`target`",
-                  "why": "That is where Cargo puts what it makes."
+                  "why": "That is where Cargo puts the compiled programs."
                 },
                 {
                   "text": "`Cargo.toml`",
-                  "why": "This file describes the project. It holds no Rust code."
+                  "why": "This file describes the project. It contains no Rust code."
                 }
               ]
             }

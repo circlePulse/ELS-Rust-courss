@@ -16,7 +16,7 @@ So far there are five modules, with 68 units: **Toolchain and Cargo**, **Rust sy
 
 Open the answer sheet beside the app and try its right and wrong answers. With little time, these units cover the most:
 
-- **Toolchain and Cargo, 7, Break it on purpose:** the compiler has to complain, but with the right error.
+- **Toolchain and Cargo, 7, Cause an error on purpose:** the compiler has to complain, but with the right error.
 - **Rust syntax, fast, 10, First functions:** paste one right answer and one wrong one.
 - **Stack and heap, 2, Calls stack up:** step forward and back, and watch the frames.
 - **Ownership, 14, Run a cloakroom:** the project of the module, in three steps.
