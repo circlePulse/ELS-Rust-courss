@@ -10290,8 +10290,8 @@
               },
               {
                 "line": 6,
-                "title": "The loop",
-                "note": "The length is 2, so the loop runs twice. It never reads the 4 or the 12.",
+                "title": "After the loop",
+                "note": "The length is 2, so the loop ran twice. It never read the 4 or the 12.",
                 "scene": {
                   "stack": [
                     {
@@ -12521,7 +12521,7 @@
             },
             {
               "id": "cut-greek",
-              "ask": "In UTF-8, each of the three letters of `γάλ` takes two bytes. What does `println!(\"{}\", &\"γάλ\"[..2]);` do?",
+              "ask": "In UTF-8, each of the three letters of `γάλ` takes two bytes. What does this line do?\n\n```rust\nprintln!(\"{}\", &\"γάλ\"[..2]);\n```",
               "options": [
                 {
                   "text": "It prints `γ`",
