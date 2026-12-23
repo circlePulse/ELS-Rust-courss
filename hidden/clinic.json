@@ -117,7 +117,7 @@
         },
         {
           "type": "prose",
-          "text": "### Three fixes and their cost\n\nTry each fix in the program above. Go back to the original version in between.\n\n- **Reorder.** Move the last `println!` above the call. The borrow now ends before the move.\n- **Borrow instead of moving.** Change the parameter of `send_off` to `&String`, and call it with `&ship`. Now nothing is moved.\n- **Clone.** Write `let sign = ship.clone();`. Now `sign` is a `String` of its own.\n\nReordering costs nothing. The diagram shows what borrowing, cloning and moving do in memory:"
+          "text": "### Three fixes and their cost\n\nTry each fix in the program above. Go back to the original version in between.\n\n- **Reorder.** Move the last `println!` above the call. The borrow now ends before the move.\n- **Borrow instead of moving.** Change the parameter of `send_off` to `&String`, and call it with `&ship`. Now nothing is moved.\n- **Clone.** Write `let sign = ship.clone();`. Now `sign` is a `String` of its own.\n\nReordering costs nothing. The diagram shows what the other two do in memory, and what a move does. Here `sign` borrows `ship`, `copy` is a clone of it, and `gone` is the variable it moves into:"
         },
         {
           "type": "diagram",
@@ -232,7 +232,7 @@
               },
               {
                 "title": "Move",
-                "note": "A move copies only the pointer, the length and the capacity. Nothing is allocated. In exchange, `ship` can't be used any more.",
+                "note": "`gone` owns the heap buffer now. A move copies only the pointer, the length and the capacity, and allocates nothing. In exchange, `ship` can't be used any more.",
                 "scene": {
                   "stack": [
                     {
@@ -1071,7 +1071,7 @@
         },
         {
           "type": "code",
-          "code": "fn main() {\n    let mut shelf = vec![\n        String::from(\"Emma\"),\n        String::from(\"Dune\"),\n        String::from(\"Nana\"),\n    ];\n    let book = shelf.remove(0);\n    println!(\"{book}\");\n    println!(\"{shelf:?}\");\n}\n",
+          "code": "fn main() {\n    let mut shelf = vec![\n        String::from(\"Emma\"),\n        String::from(\"Dune\"),\n        String::from(\"Nana\"),\n    ];\n    let book = shelf.remove(0);\n    println!(\"{book}\");\n    drop(book);\n    println!(\"{shelf:?}\");\n}\n",
           "actions": [
             "run"
           ],
