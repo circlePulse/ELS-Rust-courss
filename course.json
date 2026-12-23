@@ -619,16 +619,6 @@
                   "from": "code/break-a-name/solution-too-early.rs"
                 }
               ]
-            },
-            {
-              "title": "Call a function that does not exist",
-              "tradeoff": "Functions have names too, so this is the same error.",
-              "files": [
-                {
-                  "path": "src/main.rs",
-                  "from": "code/break-a-name/solution-function.rs"
-                }
-              ]
             }
           ],
           "trials": {
@@ -1077,7 +1067,7 @@
             },
             {
               "type": "prose",
-              "text": "Look at the second line of the output. Dividing two whole numbers gives a whole number, and the rest is dropped. In the third line, `%` gives you that rest, and `5 > 3` compares two numbers, which gives a `bool`.\n\nThe last line shows how far an `i32` reaches. Add a line that prints `u8::MAX`, and run the program again.\n\n### Nothing is converted for you\n\nNumbers of different types do not mix, not even in simple sums:"
+              "text": "Look at the second line of the output. Dividing two whole numbers gives a whole number, and the rest is dropped. In the third line, `%` gives you that rest, and `5 > 3` compares two numbers, which gives a `bool`. When an `f64` has nothing after the point, `println!` leaves out the `.0`, so 5.0 is printed as `5`.\n\nThe last line shows how far an `i32` reaches. Add a line that prints `u8::MAX`, and run the program again.\n\n### Nothing is converted for you\n\nNumbers of different types do not mix, not even in simple sums:"
             },
             {
               "type": "code",
@@ -2060,7 +2050,7 @@
             },
             {
               "type": "prose",
-              "text": "- `depths[0]` is the first value. A position has to be a `usize`, and the method `len()` gives you a `usize` as well.\n- `for depth in depths` goes straight through the array. In each round, `depth` is the next value. You need no positions, so you cannot miss a value or go too far.\n- If you do need the position, let a range count: `for i in 0..depths.len()`. Then `depths[i]` is the value.\n- `[0; 5]` is short for five zeros.\n- `println!` cannot print a whole array or tuple with plain brackets, because it does not know how it should look. `{depths:?}` prints it the way a programmer would write it. If the array comes after the text, write `{:?}`.\n- Whole numbers have methods as well. `a.min(b)` gives the smaller of two numbers, and `a.max(b)` the larger.\n\n### Past the end\n\nWhat if you ask for a position that is not there? This program can only find out while it runs:"
+              "text": "- `depths[0]` is the first value. A position has to be a `usize`, and the method `len()` gives you a `usize` as well.\n- `for depth in depths` goes straight through the array. In each round, `depth` is the next value. You need no positions, so you cannot miss a value or go too far.\n- If you do need the position, let a range count: `for i in 0..depths.len()`. Then `depths[i]` is the value.\n- `[0; 5]` is short for five zeros.\n\n`println!` cannot print a whole array or tuple with plain brackets, because it does not know how it should look. `{depths:?}` prints it the way a programmer would write it. If the array comes after the text, write `{:?}`.\n\nArrays are not the only ones with methods. Whole numbers have some as well: `a.min(b)` gives the smaller of two numbers, and `a.max(b)` the larger.\n\n### Past the end\n\nWhat if you ask for a position that is not there? This program can only find out while it runs:"
             },
             {
               "type": "code",
@@ -7478,7 +7468,7 @@
             "vec-basic",
             "functions"
           ],
-          "prompt": "Write five functions that work with texts and lists of texts. Any way of solving them is fine.\n\n## Already begun\n\nThese three measure texts that they do not own. Keep their first lines, because the tests call these functions.\n\n**`same_length`** says whether two texts have the same length. For `boat` and `tide` it gives `true`, and for `boat` and `ropes` it gives `false`.\n\n**`total_length`** adds up the lengths of all the texts in a list. For `boat`, `at` and `sea` it gives 9, and for an empty list 0.\n\n**`count_longer`** counts the texts that are longer than `limit`. For `boat`, `at` and `sea` with a limit of 3 it gives 1, because `sea` is not longer than 3.\n\nIn `total_length` and `count_longer`, `words` is a reference already, so `for word in words` goes through the list without using it up.\n\n## Write from scratch\n\nThese two are not there yet, so write them from their first line, and remember `pub`.\n\n**`longest`** finds the longest text in a list, and gives back a clone of it, as a `String`. For `at`, `boat` and `sea` it gives `boat`. If several are equally long, it is the first of them. The caller keeps the list, so take it by reference. Useful for this one: `&words[0]` is a reference to the first text, and you can keep it in a variable.\n\n**`report`** becomes the owner of a list of texts and gives back a new `String`. It holds each text with a space after it, and then the longest one in brackets. For `boat`, `at` and `sea` it is `boat at sea (longest: boat)`. Go through your list, and lend it to `longest`.\n\n## Good to know\n\n- The length of a text is what `len()` gives, so it is counted in bytes.\n- A list has from 0 to 1000 texts, and for `longest` and `report` at least 1. Each text has from 0 to 1000 bytes. `limit` is from 0 to 1000.\n- No test runs before all five functions are there. If you want to try some of them first, write the first line of the others and put `todo!()` inside.",
+          "prompt": "Write five functions that work with texts and lists of texts. Any way of solving them is fine.\n\n## Already begun\n\nThese three measure texts that they do not own. Keep their first lines, because the tests call these functions.\n\n**`same_length`** says whether two texts have the same length. For `boat` and `tide` it gives `true`, and for `boat` and `ropes` it gives `false`.\n\n**`total_length`** adds up the lengths of all the texts in a list. For `boat`, `at` and `sea` it gives 9, and for an empty list 0.\n\n**`count_longer`** counts the texts that are longer than `limit`. For `boat`, `at` and `sea` with a limit of 3 it gives 1, because `sea` is not longer than 3.\n\nIn `total_length` and `count_longer`, `words` is a reference already, so `for word in words` goes through the list without using it up.\n\n## Write from scratch\n\nThese two are not there yet, so write them from their first line, and remember `pub`.\n\n**`longest`** finds the longest text in a list, and gives back a clone of it, as a `String`. For `at`, `boat` and `sea` it gives `boat`. If several are equally long, it is the first of them. The caller keeps the list, so take it by reference. Useful for this one: `&words[0]` is a reference to the first text, and you can keep it in a variable. If the variable is marked `mut`, it can lead to another text later. That does not change any text.\n\n**`report`** becomes the owner of a list of texts and gives back a new `String`. It holds each text with a space after it, and then the longest one in brackets. For `boat`, `at` and `sea` it is `boat at sea (longest: boat)`. Go through your list, and lend it to `longest`.\n\n## Good to know\n\n- The length of a text is what `len()` gives, so it is counted in bytes.\n- A list has from 0 to 1000 texts, and for `longest` and `report` at least 1. Each text has from 0 to 1000 bytes. `limit` is from 0 to 1000.\n- No test runs before all five functions are there. If you want to try some of them first, write the first line of the others and put `todo!()` inside.",
           "files": [
             {
               "path": "src/lib.rs",
