@@ -10,4 +10,4 @@ pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
     todo!()
 }
 
-// Write the functions longest and report here.
+// Write longest and report here.

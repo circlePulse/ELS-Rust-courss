@@ -14,7 +14,10 @@ fn main() {
     let rope = Noisy { name: String::from("rope") };
     {
         let sail = Noisy { name: String::from("sail") };
-        println!("on board: {}, {}, {} and {}", lamp.name, flag.name, rope.name, sail.name);
+        println!(
+            "on board: {}, {}, {} and {}",
+            lamp.name, flag.name, rope.name, sail.name
+        );
         drop(rope);
         println!("it is noon");
     }
