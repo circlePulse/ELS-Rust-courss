@@ -1,4 +1,4 @@
-pub fn first_long_word(text: &str, least: usize) -> &str {
+pub fn first_long_word(text: &str, min: usize) -> &str {
     todo!()
 }
 

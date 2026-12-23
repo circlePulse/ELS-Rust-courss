@@ -11538,7 +11538,7 @@
             "text-methods",
             "functions"
           ],
-          "prompt": "Both functions find a word in a string and return it as a slice, without copying it. A word is everything between two spaces, including commas and other punctuation. There can be several spaces in a row, and spaces at the start and the end. Lengths are measured with `len()`.\n\n## `first_long_word`\n\n`first_long_word(text, least)` returns the first word with a length of at least `least`. `first_long_word(\"the tide is high\", 4)` is `\"tide\"`. If there is no such word, it returns an empty string.\n\n## `longest_word`\n\n`longest_word(text)` returns the longest word. `longest_word(\"the harbour is calm\")` is `\"harbour\"`. If several words have the same length, it returns the first of them. If there is no word, it returns an empty string. Write the whole function yourself, signature included, and make it `pub`.",
+          "prompt": "Both functions find a word in a string and return it as a slice, without copying it. A word is everything between two spaces, including commas and other punctuation. There can be several spaces in a row, and spaces at the start and the end. Lengths are measured with `len()`.\n\n## `first_long_word`\n\n`first_long_word(text, min)` returns the first word with a length of at least `min`. `first_long_word(\"the tide is high\", 4)` is `\"tide\"`. If there is no such word, it returns an empty string.\n\n## `longest_word`\n\n`longest_word(text)` returns the longest word. `longest_word(\"the harbour is calm\")` is `\"harbour\"`. If several words have the same length, it returns the first of them. If there is no word, it returns an empty string. Write the whole function yourself, signature included, and make it `pub`.",
           "files": [
             {
               "path": "src/lib.rs",
@@ -11570,7 +11570,7 @@
             },
             {
               "title": "Asking for a longer word",
-              "why": "`>` leaves out a word with exactly `least` bytes. The task says *at least*.",
+              "why": "`>` leaves out a word with exactly `min` bytes. The task says *at least*.",
               "caughtBy": "first_long_word_finds_the_first_match",
               "files": [
                 {
@@ -11888,7 +11888,7 @@
           "followUp": [
             {
               "id": "why-no-view",
-              "ask": "In the previous exercises, you returned a `&str`. Why does `file_name` have to return a `String`?",
+              "ask": "`longest_word` returns a `&str`. Why does `file_name` have to return a `String`?",
               "options": [
                 {
                   "text": "The file name is a new string that the function owns",

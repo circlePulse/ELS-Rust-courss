@@ -77,14 +77,14 @@ fn first_long_word_counts_bytes() {
 
 #[test]
 fn first_long_word_works_for_every_length() {
-    for least in (0..=320).chain([500, 999, 1000]) {
-        let long = "x".repeat(least.max(1));
-        let short = "y".repeat(least.saturating_sub(1));
+    for min in (0..=320).chain([500, 999, 1000]) {
+        let long = "x".repeat(min.max(1));
+        let short = "y".repeat(min.saturating_sub(1));
         // the match comes last, and then first
-        assert_eq!(first_long_word(&format!("{short} {short} {long}"), least), long, "first_long_word with the match at the end, {least}");
-        assert_eq!(first_long_word(&format!("{long} {long}z {short}"), least), long, "first_long_word with the match at the start, {least}");
-        if least > 0 {
-            assert_eq!(first_long_word(&short, least), "", "first_long_word without a match, {least}");
+        assert_eq!(first_long_word(&format!("{short} {short} {long}"), min), long, "first_long_word with the match at the end, {min}");
+        assert_eq!(first_long_word(&format!("{long} {long}z {short}"), min), long, "first_long_word with the match at the start, {min}");
+        if min > 0 {
+            assert_eq!(first_long_word(&short, min), "", "first_long_word without a match, {min}");
         }
     }
 }
