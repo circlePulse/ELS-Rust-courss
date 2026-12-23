@@ -14,6 +14,9 @@ fn check(articles: &[&str], expected: &str) {
 fn finds_the_longest_headline() {
     check(&["Tide_table\nHigh at_noon", "Storm_at_sea\nAll ships_are safe"], "Storm at sea");
     check(&["Storm_at_sea\nAll ships_are safe", "Tide_table\nHigh at_noon"], "Storm at sea");
+    check(&["High_tide", "a", "At_sea"], "High tide");
+    check(&["a", "At_sea", "High_tide"], "High tide");
+    check(&["At_sea", "High_tide", "a", "Storm_at_sea", "Ebb"], "Storm at sea");
 }
 
 #[test]
@@ -56,7 +59,7 @@ fn length_is_counted_in_bytes() {
 
 #[test]
 fn keeps_everything_else_as_it_is() {
-    for line in [" edges ", "a\ttab", "{line}", r"C:\new", "a\0b", "UPPER lower", "two  spaces", "- # * !", "ends with a dash -", "ß"] {
+    for line in [" edges ", "a\ttab", "{line}", r"C:\new", "a\0b", "UPPER lower", "two  spaces", "- # * !", "St. Ives, 7:30; (late)", "ends with a dash -", "ß"] {
         check(&["", line, ""], line);
         check(&[line], line);
     }

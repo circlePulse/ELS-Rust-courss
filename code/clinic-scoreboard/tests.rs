@@ -41,7 +41,7 @@ fn the_new_points_go_to_the_end() {
 #[test]
 fn works_for_all_points() {
     for new in 0..=1000 {
-        for before in [vec![0], vec![1000], vec![500, 499], vec![3, 254, 255], vec![256, 100, 256]] {
+        for before in [vec![0], vec![1000], vec![500, 499], vec![3, 254, 255], vec![256, 100, 256], vec![900, 3, 500]] {
             check(&before, new);
         }
     }

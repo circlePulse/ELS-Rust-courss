@@ -280,7 +280,18 @@
         },
         {
           "type": "prose",
-          "text": "There are two more repairs for lists:\n\n- **Copy the number.** `let first = depths[0];` instead of `&depths[0]`. For numbers and everything else that is `Copy`, this costs nothing worth mentioning. But your copy stays as it is when the list changes.\n- **Remember the position.** Keep `0` and write `depths[0]` each time. This costs nothing either. But if the list changes, another value may be at that position, and the compiler won't notice."
+          "text": "There are three more repairs for lists:\n\n- **Copy the number.** `let first = depths[0];` instead of `&depths[0]`. For numbers and everything else that is `Copy`, this costs nothing worth mentioning. But your copy stays as it is when the list changes.\n- **Remember the position.** Keep `0` and write `depths[0]` each time. This costs nothing either. But if the list changes, another value may be at that position, and the compiler won't notice.\n- **Let the list do it.** A list can exchange two of its values by itself, as in `depths.swap(0, 2)`. You need no reference of your own for that, so there is nothing to clash. For texts, only the pointer, the length and the capacity change places, and the letters stay where they are:"
+        },
+        {
+          "type": "code",
+          "code": "fn main() {\n    let mut depths = vec![4, 7, 9];\n    depths.swap(0, 2);\n    println!(\"{depths:?}\");\n}\n",
+          "actions": [
+            "run"
+          ],
+          "outcome": {
+            "builds": true,
+            "stdout": "[9, 7, 4]\n"
+          }
         },
         {
           "type": "callout",
@@ -504,7 +515,7 @@
         "copy",
         "loop-ref"
       ],
-      "prompt": "`add_score` puts new points at the end of a list and says what that means for the record. The record is the highest number that was in the list **before**.\n\n- If the new points are higher: `50 beats the record of 41`\n- If not: `30, the record stays 41`\n\nIf the points are equal to the record, the record stays. In both cases, the new points are in the list afterwards, and the other numbers stay as they are.\n\nThe function `best` finds the record, and it does that correctly. In `score > highest`, both sides are references. Rust then compares the numbers behind them, so no star is needed.\n\nBut together, the two functions don't compile. Repair them. There are several good ways.\n\n- Keep the first line of `add_score`, because the tests call it. You may change everything else, including `best`.\n- The list has from 1 to 1000 numbers. They and the new points are from 0 to 1000.",
+      "prompt": "`add_score` puts new points at the end of a list and says what that means for the record. The record is the highest number that was in the list **before**.\n\n- If the new points are higher: `50 beats the record of 41`\n- If not: `30, the record stays 41`\n\nIf the points are equal to the record, the record stays. In both cases, the new points are in the list afterwards, and the other numbers stay as they are.\n\nThe function `best` finds the record, and it does that correctly. In `score > highest`, both sides are references. Rust then compares the numbers behind them, so no star is needed. `let mut highest = &scores[0];` is a reference that can be pointed at another number later, as in `highest = score;`. It can't change the number itself. Only a `&mut` could.\n\nBut together, the two functions don't compile. Repair them. There are several good ways.\n\n- Keep the first line of `add_score`, because the tests call it. You may change everything else, including `best`.\n- The list has from 1 to 1000 numbers. They and the new points are from 0 to 1000.",
       "files": [
         {
           "path": "src/lib.rs",
@@ -670,7 +681,7 @@
         "Each of the two references lasts until its last use. Do you really need both at the same time?",
         "You don't need references at all. You can read a place in the list and change it directly, as in `bags[0] = 5;` or `bags[0] += 5;`. Each of these lines borrows the list only for a moment.",
         "For `move_bags`: how many bags are there to move? Keep that number in a variable of its own first. Then think through what happens if both seats are the same.",
-        "A list can exchange two of its values by itself: `names.swap(a, b);`."
+        "In *Three questions for an error* you have seen how a list exchanges two of its values by itself."
       ],
       "mustReject": [
         {
@@ -787,7 +798,7 @@
         },
         {
           "id": "clinic-swap-cost",
-          "ask": "What does `names.swap(a, b)` do in memory?",
+          "ask": "A list can exchange two of its values by itself, with `names.swap(a, b)`. What does that do in memory?",
           "options": [
             {
               "text": "It exchanges what the list holds at the two places: a pointer, a length and a capacity each",
@@ -823,7 +834,7 @@
         "str",
         "string"
       ],
-      "prompt": "The first line of an article is its headline. The authors type `_` where they mean a space, so each article is tidied up before it is printed.\n\n`longest_headline` gives back the longest headline of all articles, tidied up. For these two articles it is `Storm at sea`:\n\n```\nTide_table\nHigh at_noon\n```\n\n```\nStorm_at_sea\nAll ships_are safe\n```\n\n`tidy` and `first_line` do what they should. But the headline that `longest_headline` keeps is a view into a text that is gone too early. Repair it. There are several good ways.\n\n- Keep the first line of `longest_headline`, because the tests call it. You may change everything else.\n- Length is what `len()` gives, in bytes. `_` and a space are one byte each. If several headlines are equally long, the first of them wins.\n- There are from 0 to 1000 articles. An article can be any text. An empty one has the headline `\"\"`, and if there are no articles, the result is `\"\"` too.",
+      "prompt": "The first line of an article is its headline. The authors type `_` where they mean a space, so each article is tidied up before it is printed.\n\n`longest_headline` gives back the longest headline of all articles, tidied up. For these two articles it is `Storm at sea`:\n\n```\nTide_table\nHigh at_noon\n```\n\n```\nStorm_at_sea\nAll ships_are safe\n```\n\n`tidy` and `first_line` do what they should. `longest` is a view that is pointed at another headline whenever a longer one comes along. But the headline that `longest_headline` keeps is a view into a text that is gone too early. Repair it. There are several good ways.\n\n- Keep the first line of `longest_headline`, because the tests call it. You may change everything else.\n- Length is what `len()` gives, in bytes. `_` and a space are one byte each. If several headlines are equally long, the first of them wins.\n- There are from 0 to 1000 articles. An article can be any text. An empty one has the headline `\"\"`, and if there are no articles, the result is `\"\"` too.",
       "files": [
         {
           "path": "src/lib.rs",
@@ -1176,7 +1187,7 @@
         },
         {
           "type": "prose",
-          "text": "Two things to keep in mind:\n\n- After `remove`, every value behind the gap has a new position. In a long list, moving them all up also takes time.\n- `remove` panics if there is nothing at that position, just like `shelf[7]` does.\n\nIf two values only have to change places, nothing needs to come out. The list can do that by itself with `swap`:"
+          "text": "Two things to keep in mind:\n\n- After `remove`, every value behind the gap has a new position. In a long list, moving them all up also takes time.\n- `remove` panics if there is nothing at that position, just like `shelf[7]` does.\n\nIf two values only have to change places, nothing needs to come out. `swap` does that, as you have seen in *Three questions for an error*:"
         },
         {
           "type": "code",
@@ -1378,7 +1389,7 @@
         },
         {
           "title": "Move it to the end, then take it",
-          "tradeoff": "The book changes places with its neighbour until it is the last one. Then nothing behind it has to move up. The result is the same as with `remove`, which does all of this in one call.",
+          "tradeoff": "The book changes places with its neighbour until it is the last one. Each swap moves one book up, so nothing is saved. `remove` does all of this in one call.",
           "files": [
             {
               "path": "src/lib.rs",
@@ -1618,7 +1629,7 @@
         "In `arrive`, the name belongs to the list after `push`. So write the sentence before that, or read the name where it is now.",
         "In `call_next`, `next` is only a look into the list. `remove` hands you something better.",
         "In `door_sign`, the text is new, and the function owns it. So the function can only hand it over, not lend it.",
-        "`let_ahead` changes the list that it is lent, so its first line looks like the one of `call_next`, with one more parameter and without a result. *Out of a list* shows how two values change places. Think about position 0 first: `place - 1` would panic there."
+        "`let_ahead` changes the list that it is lent, so its first line looks like the one of `call_next`, with one more parameter and without a result. You know how a list lets two values change places. Think about position 0 first: `place - 1` would panic there."
       ],
       "mustReject": [
         {

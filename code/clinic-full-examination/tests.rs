@@ -118,6 +118,14 @@ fn let_ahead_works_at_every_position() {
             assert!(room == expected, "A room with {size} people is wrong after let_ahead with position {place}. Only two people who stand next to each other may change places.");
         }
     }
+    let again = ["Ada", "Bo", "Bo", "", "", "Cy", "", "Bo"]; // the same name side by side, and empty ones
+    for place in 1..again.len() {
+        let mut room = texts(&again);
+        let mut expected = room.clone();
+        expected.swap(place, place - 1);
+        let_ahead(&mut room, place);
+        assert_eq!(room, expected, "{again:?} after let_ahead with position {place}");
+    }
     for place in 1..ODD.len() {
         let mut room = texts(&ODD);
         let mut expected = room.clone();

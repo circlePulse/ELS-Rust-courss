@@ -377,3 +377,144 @@ pub fn print_labels(name: String, copies: usize) -> String {
     }
     sheet
 }
+
+// === accept: print_labels: lends a &str
+fn label(name: &str, number: usize) -> String { format!("{number}. {name}\n") }
+pub fn print_labels(name: String, copies: usize) -> String {let mut sheet = String::new(); for number in 1..=copies { sheet.push_str(&label(&name, number)); } sheet.push_str(&format!("{copies} times {name}")); sheet }
+
+// === accept: print_labels: lends a &String
+fn label(name: &String, number: usize) -> String { format!("{number}. {name}\n") }
+pub fn print_labels(name: String, copies: usize) -> String {let mut sheet = String::new(); for number in 1..=copies { sheet.push_str(&label(&name, number)); } sheet.push_str(&format!("{copies} times {name}")); sheet }
+
+// === accept: print_labels: clones each time
+fn label(name: String, number: usize) -> String { format!("{number}. {name}\n") }
+pub fn print_labels(name: String, copies: usize) -> String {let mut sheet = String::new(); for number in 1..=copies { sheet.push_str(&label(name.clone(), number)); } sheet.push_str(&format!("{copies} times {name}")); sheet }
+
+// === accept: print_labels: gives it back in a tuple
+fn label(name: String, number: usize) -> (String, String) { (format!("{number}. {name}\n"), name) }
+pub fn print_labels(mut name: String, copies: usize) -> String {let mut sheet = String::new(); for number in 1..=copies { let (l, n) = label(name, number); name = n; sheet.push_str(&l); } sheet.push_str(&format!("{copies} times {name}")); sheet }
+
+// === accept: print_labels: without label
+pub fn print_labels(name: String, copies: usize) -> String {let mut sheet = String::new(); for n in 1..=copies { sheet += &format!("{n}. {name}\n"); } sheet + &format!("{copies} times {name}") }
+
+// === accept: print_labels: label writes into the sheet
+fn label(sheet: &mut String, name: &str, number: usize) { sheet.push_str(&number.to_string()); sheet.push_str(". "); sheet.push_str(name); sheet.push('\n'); }
+pub fn print_labels(name: String, copies: usize) -> String {let mut sheet = String::new(); for n in 1..=copies { label(&mut sheet, &name, n); } sheet.push_str(&format!("{copies} times {name}")); sheet }
+
+// === accept: print_labels: map and collect
+pub fn print_labels(name: String, copies: usize) -> String {let s: String = (1..=copies).map(|n| format!("{n}. {name}\n")).collect(); format!("{s}{copies} times {name}") }
+
+// === accept: print_labels: the last line made first
+fn label(name: String, number: usize) -> String { format!("{number}. {name}\n") }
+pub fn print_labels(name: String, copies: usize) -> String {let last = format!("{copies} times {name}"); let mut sheet = String::new(); for number in 1..=copies { sheet.push_str(&label(name.clone(), number)); } sheet + &last }
+
+// === accept: print_labels: while
+fn label(name: &str, number: usize) -> String { format!("{number}. {name}\n") }
+pub fn print_labels(name: String, copies: usize) -> String {let mut sheet = String::new(); let mut number = 1; while number <= copies { let line = label(&name, number); sheet.push_str(&line); number += 1; } sheet.push_str(&format!("{copies} times {name}")); sheet }
+
+// === accept: print_labels: mut name shadowed
+fn label(name: String, number: usize) -> String { format!("{number}. {name}\n") }
+pub fn print_labels(name: String, copies: usize) -> String {let text = name.as_str(); let mut sheet = String::new(); for number in 1..=copies { sheet.push_str(&label(text.to_string(), number)); } sheet.push_str(&format!("{copies} times {text}")); sheet }
+
+// === reject: print_labels: unchanged
+fn label(name: String, number: usize) -> String { format!("{number}. {name}\n") }
+pub fn print_labels(name: String, copies: usize) -> String {let mut sheet = String::new(); for number in 1..=copies { sheet.push_str(&label(name, number)); } sheet.push_str(&format!("{copies} times {name}")); sheet }
+
+// === reject: print_labels: begins at 0
+fn label(name: &str, number: usize) -> String { format!("{number}. {name}\n") }
+pub fn print_labels(name: String, copies: usize) -> String {let mut sheet = String::new(); for number in 0..copies { sheet.push_str(&label(&name, number)); } sheet.push_str(&format!("{copies} times {name}")); sheet }
+
+// === reject: print_labels: one too few
+fn label(name: &str, number: usize) -> String { format!("{number}. {name}\n") }
+pub fn print_labels(name: String, copies: usize) -> String {let mut sheet = String::new(); for number in 1..copies { sheet.push_str(&label(&name, number)); } sheet.push_str(&format!("{copies} times {name}")); sheet }
+
+// === reject: print_labels: one too many
+fn label(name: &str, number: usize) -> String { format!("{number}. {name}\n") }
+pub fn print_labels(name: String, copies: usize) -> String {let mut sheet = String::new(); for number in 1..=copies + 1 { sheet.push_str(&label(&name, number)); } sheet.push_str(&format!("{copies} times {name}")); sheet }
+
+// === reject: print_labels: only one label
+fn label(name: &str, number: usize) -> String { format!("{number}. {name}\n") }
+pub fn print_labels(name: String, copies: usize) -> String {let mut sheet = String::new(); if copies > 0 { sheet.push_str(&label(&name, 1)); } sheet.push_str(&format!("{copies} times {name}")); sheet }
+
+// === reject: print_labels: a new line at the end
+fn label(name: &str, number: usize) -> String { format!("{number}. {name}\n") }
+pub fn print_labels(name: String, copies: usize) -> String {let mut sheet = String::new(); for number in 1..=copies { sheet.push_str(&label(&name, number)); } sheet.push_str(&format!("{copies} times {name}\n")); sheet }
+
+// === reject: print_labels: no new lines
+fn label(name: &str, number: usize) -> String { format!("{number}. {name}") }
+pub fn print_labels(name: String, copies: usize) -> String {let mut sheet = String::new(); for number in 1..=copies { sheet.push_str(&label(&name, number)); } sheet.push_str(&format!("{copies} times {name}")); sheet }
+
+// === reject: print_labels: the last line missing
+fn label(name: &str, number: usize) -> String { format!("{number}. {name}\n") }
+pub fn print_labels(name: String, copies: usize) -> String {let mut sheet = String::new(); for number in 1..=copies { sheet.push_str(&label(&name, number)); } sheet }
+
+// === reject: print_labels: nothing for 0 copies
+fn label(name: &str, number: usize) -> String { format!("{number}. {name}\n") }
+pub fn print_labels(name: String, copies: usize) -> String {if copies == 0 { return String::new(); } let mut sheet = String::new(); for number in 1..=copies { sheet.push_str(&label(&name, number)); } sheet.push_str(&format!("{copies} times {name}")); sheet }
+
+// === reject: print_labels: at least one label
+fn label(name: &str, number: usize) -> String { format!("{number}. {name}\n") }
+pub fn print_labels(name: String, copies: usize) -> String {let mut sheet = String::new(); for number in 1..=copies.max(1) { sheet.push_str(&label(&name, number)); } sheet.push_str(&format!("{copies} times {name}")); sheet }
+
+// === reject: print_labels: takes the name once and loses it
+fn label(name: String, number: usize) -> String { format!("{number}. {name}\n") }
+pub fn print_labels(mut name: String, copies: usize) -> String {let mut sheet = String::new(); for number in 1..=copies { sheet.push_str(&label(std::mem::take(&mut name), number)); } sheet.push_str(&format!("{copies} times {name}")); sheet }
+
+// === reject: print_labels: trimmed
+fn label(name: &str, number: usize) -> String { format!("{number}. {name}\n") }
+pub fn print_labels(name: String, copies: usize) -> String {let name = name.trim(); let mut sheet = String::new(); for number in 1..=copies { sheet.push_str(&label(name, number)); } sheet.push_str(&format!("{copies} times {name}")); sheet }
+
+// === reject: print_labels: takes a &str from outside
+fn label(name: &str, number: usize) -> String { format!("{number}. {name}\n") }
+pub fn print_labels(name: &str, copies: usize) -> String {let mut sheet = String::new(); for number in 1..=copies { sheet.push_str(&label(name, number)); } sheet.push_str(&format!("{copies} times {name}")); sheet }
+
+// === reject: print_labels: numbers in a u8
+fn label(name: &str, number: usize) -> String { format!("{number}. {name}\n") }
+pub fn print_labels(name: String, copies: usize) -> String {let mut sheet = String::new(); for number in 1..=copies { sheet.push_str(&label(&name, number % 256)); } sheet.push_str(&format!("{copies} times {name}")); sheet }
+
+// === reject: print_labels: at most 999
+fn label(name: &str, number: usize) -> String { format!("{number}. {name}\n") }
+pub fn print_labels(name: String, copies: usize) -> String {let mut sheet = String::new(); for number in 1..=copies.min(999) { sheet.push_str(&label(&name, number)); } sheet.push_str(&format!("{copies} times {name}")); sheet }
+
+// === reject: print_labels: nothing for an empty name
+fn label(name: &str, number: usize) -> String { format!("{number}. {name}\n") }
+pub fn print_labels(name: String, copies: usize) -> String {if name.is_empty() { return String::new(); } let mut sheet = String::new(); for number in 1..=copies { sheet.push_str(&label(&name, number)); } sheet.push_str(&format!("{copies} times {name}")); sheet }
+
+// === reject: print_labels: without a name no label
+fn label(name: &str, number: usize) -> String { format!("{number}. {name}\n") }
+pub fn print_labels(name: String, copies: usize) -> String {let mut sheet = String::new(); for number in 1..=copies { if !name.is_empty() { sheet.push_str(&label(&name, number)); } } sheet.push_str(&format!("{copies} times {name}")); sheet }
+
+// === reject: print_labels: the number used as width
+fn label(name: &str, number: usize) -> String { format!("{number:>2}. {name}\n") }
+pub fn print_labels(name: String, copies: usize) -> String {let mut sheet = String::new(); for number in 1..=copies { sheet.push_str(&label(&name, number)); } sheet.push_str(&format!("{copies} times {name}")); sheet }
+
+// === reject: print_labels: replaces {name} in the name
+fn label(name: &str, number: usize) -> String { "{number}. {name}\n".replace("{name}", name).replace("{number}", &number.to_string()) }
+pub fn print_labels(name: String, copies: usize) -> String {let mut sheet = String::new(); for number in 1..=copies { sheet.push_str(&label(&name, number)); } sheet.push_str(&format!("{copies} times {name}")); sheet }
+
+// === accept: print_labels: recursion
+fn lines(name: &str, n: usize) -> String { if n == 0 { String::new() } else { lines(name, n - 1) + &format!("{n}. {name}\n") } }
+pub fn print_labels(name: String, copies: usize) -> String {lines(&name, copies) + &format!("{copies} times {name}") }
+
+// === accept: print_labels: joined lines
+pub fn print_labels(name: String, copies: usize) -> String {let mut v: Vec<String> = Vec::new(); for n in 1..=copies { v.push(format!("{n}. {name}")); } v.push(format!("{copies} times {name}")); v.join("\n") }
+
+// === accept: print_labels: label borrows with a lifetime
+fn label<'a>(name: &'a str, number: usize) -> String { let mut t = number.to_string(); t += ". "; t += name; t + "\n" }
+pub fn print_labels(name: String, copies: usize) -> String {let mut sheet = String::new(); for number in 1..=copies { sheet.push_str(&label(name.as_str(), number)); } sheet.push_str(&format!("{copies} times {name}")); sheet }
+
+// === accept: print_labels: one clone kept for the end
+fn label(name: String, number: usize) -> String { format!("{number}. {name}\n") }
+pub fn print_labels(name: String, copies: usize) -> String {let last = name.clone(); let mut sheet = String::new(); for number in 1..=copies { sheet.push_str(&label(last.clone(), number)); } sheet.push_str(&format!("{copies} times {name}")); sheet }
+
+// === reject: print_labels: a time for one copy
+fn label(name: &str, number: usize) -> String { format!("{number}. {name}\n") }
+pub fn print_labels(name: String, copies: usize) -> String {let mut sheet = String::new(); for number in 1..=copies { sheet.push_str(&label(&name, number)); } let t = if copies == 1 { "time" } else { "times" }; sheet.push_str(&format!("{copies} {t} {name}")); sheet }
+
+// === reject: print_labels: counts down
+fn label(name: &str, number: usize) -> String { format!("{number}. {name}\n") }
+pub fn print_labels(name: String, copies: usize) -> String {let mut sheet = String::new(); for number in (1..=copies).rev() { sheet.push_str(&label(&name, number)); } sheet.push_str(&format!("{copies} times {name}")); sheet }
+
+// === reject: print_labels: starts with the total
+fn label(name: &str, number: usize) -> String { format!("{number}. {name}\n") }
+pub fn print_labels(name: String, copies: usize) -> String {let mut sheet = format!("{copies} times {name}\n"); for number in 1..=copies { sheet.push_str(&label(&name, number)); } sheet }
