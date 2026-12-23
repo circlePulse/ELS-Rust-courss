@@ -1,5 +1,5 @@
 pub fn swap_seats(
-    names: &mut Vec<String>,
+    names: &mut [String],
     a: usize,
     b: usize,
 ) {
@@ -11,7 +11,7 @@ pub fn swap_seats(
 }
 
 pub fn move_bags(
-    bags: &mut Vec<i32>,
+    bags: &mut [i32],
     from: usize,
     to: usize,
 ) {

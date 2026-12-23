@@ -683,11 +683,6 @@ fn tidy(article: &str) -> String { article.replace("_", " ") }
 fn first_line(text: &str) -> &str { for line in text.lines() { return line; } "" }
 pub fn longest_headline(articles: &Vec<String>) -> String { let mut longest = String::new(); for a in articles { let line = tidy(first_line(a)); let line = line.split_whitespace().collect::<Vec<_>>().join(" "); if line.len() > longest.len() { longest = line; } } longest }
 
-// === reject: longest_headline: the first line that is not empty
-fn tidy(article: &str) -> String { article.replace("_", " ") }
-fn first_line(text: &str) -> &str { for line in text.lines() { if line.len() > 0 { return line; } } "" }
-pub fn longest_headline(articles: &Vec<String>) -> String { let mut longest = String::new(); for a in articles { let line = tidy(first_line(a)); if line.len() > longest.len() { longest = line; } } longest }
-
 // === reject: longest_headline: panics without articles
 fn tidy(article: &str) -> String { article.replace("_", " ") }
 fn first_line(text: &str) -> &str { for line in text.lines() { return line; } "" }
@@ -780,12 +775,14 @@ fn tidy(article: &str) -> String {
 
 fn first_line(text: &str) -> &str {
     for line in text.lines() {
-        return line;
+        if line != "" {
+            return line;
+        }
     }
     ""
 }
 
-pub fn longest_headline(articles: &Vec<String>) -> String {
+pub fn longest_headline(articles: &[String]) -> String {
     let mut clean: Vec<String> = Vec::new();
     for article in articles {
         clean.push(tidy(article));

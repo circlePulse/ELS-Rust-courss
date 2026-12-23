@@ -4,12 +4,14 @@ fn tidy(article: &str) -> String {
 
 fn first_line(text: &str) -> &str {
     for line in text.lines() {
-        return line;
+        if line != "" {
+            return line;
+        }
     }
     ""
 }
 
-pub fn longest_headline(articles: &Vec<String>) -> String {
+pub fn longest_headline(articles: &[String]) -> String {
     let mut longest = "";
     for article in articles {
         let line = first_line(article);

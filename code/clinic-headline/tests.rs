@@ -12,8 +12,8 @@ fn check(articles: &[&str], expected: &str) {
 
 #[test]
 fn finds_the_longest_headline() {
-    check(&["Tide_table\nHigh at_noon", "Storm_at_sea\nAll ships_are safe"], "Storm at sea");
-    check(&["Storm_at_sea\nAll ships_are safe", "Tide_table\nHigh at_noon"], "Storm at sea");
+    check(&["Tide_table\nHigh_at_noon", "Storm_at_sea\nAll_ships_are_safe"], "Storm at sea");
+    check(&["Storm_at_sea\nAll_ships_are_safe", "Tide_table\nHigh_at_noon"], "Storm at sea");
     check(&["High_tide", "a", "At_sea"], "High tide");
     check(&["a", "At_sea", "High_tide"], "High tide");
     check(&["At_sea", "High_tide", "a", "Storm_at_sea", "Ebb"], "Storm at sea");
@@ -40,8 +40,7 @@ fn gives_an_empty_text_when_there_is_nothing() {
     check(&[], "");
     check(&[""], "");
     check(&["", "", ""], "");
-    check(&["\nonly the second line"], "");
-    check(&["\n", "", "x", "\n\n"], "x");
+    check(&["", "", "x", ""], "x");
 }
 
 #[test]

@@ -1,5 +1,5 @@
 pub fn announce(
-    shelf: &Vec<String>,
+    shelf: &[String],
     index: usize,
 ) -> String {
     let title = shelf[index];

@@ -506,7 +506,7 @@ pub fn announce(shelf: &Vec<String>, place: usize) -> String { let title = &shel
 pub fn hand_out(shelf: &mut Vec<String>, place: usize) -> String { let t = shelf.remove(place); shelf.retain(|x| !x.is_empty()); t }
 
 // === accept: clone and remove, whole answer
-pub fn announce(shelf: &Vec<String>, index: usize) -> String {
+pub fn announce(shelf: &[String], index: usize) -> String {
     let title = shelf[index].clone();
     format!("Today we read {title}.")
 }
@@ -518,7 +518,7 @@ pub fn hand_out(shelf: &mut Vec<String>, index: usize) -> String {
 }
 
 // === accept: swap to the end, whole answer
-pub fn announce(shelf: &Vec<String>, index: usize) -> String {
+pub fn announce(shelf: &[String], index: usize) -> String {
     format!("Today we read {}.", shelf[index])
 }
 

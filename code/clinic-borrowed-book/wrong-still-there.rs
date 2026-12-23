@@ -1,4 +1,4 @@
-pub fn announce(shelf: &Vec<String>, index: usize) -> String {
+pub fn announce(shelf: &[String], index: usize) -> String {
     let title = &shelf[index];
     format!("Today we read {title}.")
 }

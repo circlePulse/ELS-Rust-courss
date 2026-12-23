@@ -2,7 +2,7 @@
   "id": "borrow-clinic",
   "part": "memory",
   "title": "Borrow checker clinic",
-  "goal": "Read a borrow error as a question about who owns what, and choose a repair whose cost you know.",
+  "goal": "Find the cause of a borrow error, and choose a fix knowing what it costs.",
   "units": [
     {
       "id": "clinic-three-questions",
@@ -32,7 +32,7 @@
         },
         {
           "type": "prose",
-          "text": "Before you change anything, answer three questions:\n\n1. **Who owns the value?** `ship` owns the `String`, until the call moves it into `send_off`.\n2. **Who borrows it, and until which line?** `sign` borrows it. The last line that uses `sign` is the final `println!`, so the borrow lasts until there.\n3. **What does each part of the program need?** `send_off` only prints the name, so it doesn't need to own it. `sign` could be printed earlier, or it could be a `String` of its own.\n\nThe error message answers the first two questions. The third one is yours, because the compiler doesn't know what the program is for."
+          "text": "Before you change anything, answer three questions:\n\n1. **Who owns the value?** `ship` owns the `String`, until the call moves it into `send_off`.\n2. **Who else uses it, and until which line?** `sign` borrows it, and the last line that uses `sign` is the final `println!`.\n3. **What does each part of the program need?** `send_off` only prints the name, so it doesn't need to own it. `sign` could be printed earlier, or it could be a `String` of its own.\n\nThe error message answers the first two questions. The third one is yours, because the compiler doesn't know what the program is for."
         },
         {
           "type": "diagram",
@@ -117,190 +117,12 @@
         },
         {
           "type": "prose",
-          "text": "### Three fixes and their cost\n\nTry each fix in the program above. Go back to the original version in between.\n\n- **Reorder.** Move the last `println!` above the call. The borrow now ends before the move.\n- **Borrow instead of moving.** Change the parameter of `send_off` to `&String`, and call it with `&ship`. Now nothing is moved.\n- **Clone.** Write `let sign = ship.clone();`. Now `sign` is a `String` of its own.\n\nReordering costs nothing. The diagram shows what the other two do in memory, and what a move does. Here `sign` borrows `ship`, `copy` is a clone of it, and `gone` is the variable it moves into:"
-        },
-        {
-          "type": "diagram",
-          "diagram": {
-            "kind": "memory",
-            "program": {
-              "path": "src/main.rs",
-              "from": "code/clinic-three-questions/program.rs"
-            },
-            "steps": [
-              {
-                "title": "The start",
-                "note": "`ship` owns one `String` with one heap buffer.",
-                "scene": {
-                  "stack": [
-                    {
-                      "frame": "main",
-                      "slots": [
-                        {
-                          "id": "ship",
-                          "name": "ship",
-                          "type": "String",
-                          "value": "len 4, cap 4",
-                          "pointsTo": "h"
-                        }
-                      ]
-                    }
-                  ],
-                  "heap": [
-                    {
-                      "id": "h",
-                      "label": "4 bytes",
-                      "value": "Vega"
-                    }
-                  ]
-                }
-              },
-              {
-                "title": "Borrow",
-                "note": "A reference is one address on the stack. There is still one heap buffer. In exchange, `ship` can't be changed or moved while `sign` is in use.",
-                "scene": {
-                  "stack": [
-                    {
-                      "frame": "main",
-                      "slots": [
-                        {
-                          "id": "ship",
-                          "name": "ship",
-                          "type": "String",
-                          "value": "len 4, cap 4",
-                          "pointsTo": "h"
-                        },
-                        {
-                          "id": "sign",
-                          "name": "sign",
-                          "type": "&String",
-                          "pointsTo": {
-                            "to": "ship",
-                            "kind": "shared"
-                          }
-                        }
-                      ]
-                    }
-                  ],
-                  "heap": [
-                    {
-                      "id": "h",
-                      "label": "4 bytes",
-                      "value": "Vega"
-                    }
-                  ]
-                }
-              },
-              {
-                "title": "Clone",
-                "note": "`copy` gets its own heap buffer, and every byte is copied into it. The two strings are independent: changing one doesn't affect the other.",
-                "scene": {
-                  "stack": [
-                    {
-                      "frame": "main",
-                      "slots": [
-                        {
-                          "id": "ship",
-                          "name": "ship",
-                          "type": "String",
-                          "value": "len 4, cap 4",
-                          "pointsTo": "h"
-                        },
-                        {
-                          "id": "copy",
-                          "name": "copy",
-                          "type": "String",
-                          "value": "len 4, cap 4",
-                          "pointsTo": "c"
-                        }
-                      ]
-                    }
-                  ],
-                  "heap": [
-                    {
-                      "id": "h",
-                      "label": "4 bytes",
-                      "value": "Vega"
-                    },
-                    {
-                      "id": "c",
-                      "label": "4 bytes",
-                      "value": "Vega"
-                    }
-                  ]
-                }
-              },
-              {
-                "title": "Move",
-                "note": "`gone` owns the heap buffer now. A move copies only the pointer, the length and the capacity, and allocates nothing. In exchange, `ship` can't be used any more.",
-                "scene": {
-                  "stack": [
-                    {
-                      "frame": "main",
-                      "slots": [
-                        {
-                          "id": "ship",
-                          "name": "ship",
-                          "type": "String",
-                          "state": "moved"
-                        },
-                        {
-                          "id": "copy",
-                          "name": "copy",
-                          "type": "String",
-                          "value": "len 4, cap 4",
-                          "pointsTo": "c"
-                        },
-                        {
-                          "id": "gone",
-                          "name": "gone",
-                          "type": "String",
-                          "value": "len 4, cap 4",
-                          "pointsTo": "h"
-                        }
-                      ]
-                    }
-                  ],
-                  "heap": [
-                    {
-                      "id": "h",
-                      "label": "4 bytes",
-                      "value": "Vega"
-                    },
-                    {
-                      "id": "c",
-                      "label": "4 bytes",
-                      "value": "Vega"
-                    }
-                  ]
-                }
-              }
-            ]
-          }
+          "text": "### Three fixes and their cost\n\nTry each fix in the program above. Go back to the original version in between.\n\n- **Reorder.** Move the last `println!` above the call. This costs nothing, but it changes the order of the output, so check that this is fine.\n- **Borrow instead of moving.** Change the parameter of `send_off` to `&String`, and call it with `&ship`. Only an address is passed. This works when the function only reads the value.\n- **Clone.** Write `let sign = ship.clone();`. This allocates a second heap buffer and copies the characters."
         },
         {
           "type": "callout",
           "tone": "rule",
           "text": "Clone when two owners each need their own value, not just to make an error go away."
-        },
-        {
-          "type": "prose",
-          "text": "### Three more fixes for a Vec\n\n**Copy the number.** Write `let first = depths[0];` instead of `&depths[0]`. This works for integers and every other `Copy` type, and it costs almost nothing. If the `Vec` changes later, your copy stays the same.\n\n**Keep the index instead of a reference.** Store the `0`, and write `depths[0]` whenever you need the element. This costs nothing either. But if the `Vec` changes, a different element may be at that index, and the compiler can't warn you.\n\n**Use a method of the Vec.** For example, `swap` exchanges the elements at two indexes. You don't create a reference yourself, so there is no borrow that could overlap with another one:"
-        },
-        {
-          "type": "code",
-          "code": "fn main() {\n    let mut depths = vec![4, 7, 9];\n    depths.swap(0, 2);\n    println!(\"{depths:?}\");\n}\n",
-          "actions": [
-            "run"
-          ],
-          "outcome": {
-            "builds": true,
-            "stdout": "[9, 7, 4]\n"
-          }
-        },
-        {
-          "type": "prose",
-          "text": "In a `Vec<String>`, `swap` exchanges only the pointer, the length and the capacity of the two strings. The heap buffers stay where they are."
         },
         {
           "type": "callout",
@@ -489,7 +311,7 @@
             },
             {
               "text": "99, because the last iteration can move the original",
-              "why": "You could write it that way, but not with this call. And the last line of the sheet would still need `name`."
+              "why": "You could write it that way, but not with this call, and the last line of the sheet still needs `name`."
             }
           ]
         }
@@ -499,141 +321,254 @@
       }
     },
     {
-      "id": "clinic-scoreboard",
+      "id": "clinic-vec-errors",
+      "type": "lesson",
+      "title": "Borrow errors with a Vec",
+      "concepts": [
+        "one-writer",
+        "vec-basic",
+        "read-error"
+      ],
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "A reference to one element borrows the whole `Vec`. Run this program and read the error:"
+        },
+        {
+          "type": "code",
+          "code": "fn main() {\n    let mut depths = vec![4, 7, 9];\n    let first = &depths[0];\n    depths.push(5);\n    println!(\"{first}\");\n}\n",
+          "actions": [
+            "run"
+          ],
+          "outcome": {
+            "builds": false,
+            "errorCode": "E0502"
+          }
+        },
+        {
+          "type": "prose",
+          "text": "`first` refers to an element in the heap buffer of `depths`, and the last `println!` still uses it. But `push` may need a larger heap buffer. Then the elements move there, the old buffer is freed, and `first` would be a dangling reference.\n\nPrinting `first` before the `push` fixes the error. If you need the value after the `push`, there are two more fixes. Try both in the program above.\n\n### Copy the element\n\nWrite `let first = depths[0];`. Now `first` is an integer of its own, and `depths` isn't borrowed. This works for every `Copy` type and costs almost nothing. For a `Vec<String>`, you would need a clone.\n\n### Keep the index\n\nWrite `let first = 0;`, and use `depths[first]` after the `push`. An index is just an integer, so it borrows nothing. But the compiler can't check that it still belongs to the same element. After `depths.remove(0);`, for example, a different element is at index 0.\n\n### Two elements at once\n\nTwo mutable references into the same `Vec` cause an error too, because each of them borrows the whole `Vec`. To exchange two elements, use the method `swap`. It takes two indexes:"
+        },
+        {
+          "type": "code",
+          "code": "fn main() {\n    let mut depths = vec![4, 7, 9];\n    depths.swap(0, 2);\n    println!(\"{depths:?}\");\n}\n",
+          "actions": [
+            "run"
+          ],
+          "outcome": {
+            "builds": true,
+            "stdout": "[9, 7, 4]\n"
+          }
+        },
+        {
+          "type": "prose",
+          "text": "In a `Vec<String>`, `swap` exchanges only the pointer, the length and the capacity of the two strings. The heap buffers stay where they are. `swap` works on slices as well.\n\n### Find an element without copying it\n\nThis program looks for the greatest depth and keeps a reference to it:"
+        },
+        {
+          "type": "code",
+          "code": "fn main() {\n    let depths = vec![4, 9, 7];\n    let mut deepest = &depths[0];\n    for depth in &depths {\n        if depth > deepest {\n            deepest = depth;\n        }\n    }\n    println!(\"{deepest}\");\n}\n",
+          "actions": [
+            "run"
+          ],
+          "outcome": {
+            "builds": true,
+            "stdout": "9\n"
+          }
+        },
+        {
+          "type": "prose",
+          "text": "`let mut` means that `deepest` can refer to another element later. It can't change the element itself, because it is a `&i32` and not a `&mut i32`. `depth > deepest` compares two references, and Rust then compares the numbers they refer to."
+        },
+        {
+          "type": "check",
+          "question": {
+            "id": "clinic-stale-index",
+            "ask": "`depths` is `[4, 7, 9]`, and `first` is the index 0. What is `depths[first]` after `depths.remove(0);`?",
+            "options": [
+              {
+                "text": "`7`",
+                "correct": true,
+                "why": "The other elements moved to lower indexes, so `7` is at index 0 now. The program compiles, but `first` no longer belongs to the `4`."
+              },
+              {
+                "text": "`4`",
+                "why": "The `4` has been removed. An index doesn't keep an element in the `Vec`."
+              },
+              {
+                "text": "Nothing, because the compiler rejects it",
+                "why": "An index borrows nothing, so the compiler has no reason to reject it."
+              },
+              {
+                "text": "Nothing, because the program panics",
+                "why": "Two elements are left, so index 0 is in bounds."
+              }
+            ]
+          }
+        },
+        {
+          "type": "check",
+          "question": {
+            "id": "clinic-vec-strings",
+            "ask": "`names` is a `Vec<String>`. You print the first name after a `names.push(...)`, and the `Vec` keeps all its names. Which line compiles?",
+            "options": [
+              {
+                "text": "`let first = names[0].clone();`",
+                "correct": true,
+                "why": "`first` owns a string of its own, so `names` isn't borrowed during the `push`."
+              },
+              {
+                "text": "`let first = &names[0];`",
+                "why": "`first` borrows `names`, and it is still used after the `push`."
+              },
+              {
+                "text": "`let first = names[0];`",
+                "why": "A `String` isn't `Copy`, so this would move it out of the `Vec`."
+              },
+              {
+                "text": "`let first = &names[0][..];`",
+                "why": "This is a string slice, and it borrows from `names` too."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "clinic-longest-name",
       "type": "exercise",
       "mode": "fix",
       "title": "Fix a push during a borrow",
       "concepts": [
         "one-writer",
         "borrow-end",
-        "copy",
-        "loop-ref"
+        "clone",
+        "vec-basic"
       ],
-      "prompt": "`add_score` pushes a new score to a `Vec` and returns a message about the record. The record is the highest score that was in the `Vec` before the push.\n\n- If the new score is higher, the message is `50 beats the record of 41`.\n- If it is lower or equal, the message is `30, the record stays 41`.\n\n`best` returns a reference to the highest score, and it is correct. In `best`, `let mut highest` means that `highest` can be changed to refer to another score later. It can't change the score itself, because it is a `&i32` and not a `&mut i32`. `score > highest` compares two references, and Rust then compares the numbers they refer to.\n\nThe compiler rejects `add_score`. Fix it. You can change everything except the signature of `add_score`.\n\n- `scores` has from 1 to 1000 elements. They and `new` are from 0 to 1000.",
+      "prompt": "`add_name` pushes a new name to a `Vec`. It returns a message that compares the new name with the longest name that was in the `Vec` before the push. If `names` is `[\"Ada\", \"Martha\"]`:\n\n- `add_name(&mut names, \"Josephine\")` returns `Josephine is longer than Martha.`\n- `add_name(&mut names, \"Bo\")` returns `Bo isn't longer than Martha.`\n\n`longest` is correct. If several names are equally long, it returns the first of them.\n\nThe compiler rejects `add_name`. Fix it, and keep its signature.\n\n- `names` has from 1 to 1000 elements. A name can be any string, even an empty one.\n- The length is what `len()` returns, in bytes.",
       "files": [
         {
           "path": "src/lib.rs",
-          "from": "code/clinic-scoreboard/start.rs",
+          "from": "code/clinic-longest-name/start.rs",
           "editable": true
         }
       ],
       "tests": [
         {
           "path": "tests/clinic.rs",
-          "from": "code/clinic-scoreboard/tests.rs"
+          "from": "code/clinic-longest-name/tests.rs"
         }
       ],
       "hints": [
-        "`best` returns a reference into `scores`. Which line uses `record` for the last time?",
-        "While `record` is in use, `scores` is borrowed. So either the `push` comes later, or `record` must not be a reference.",
-        "`*` in front of a reference to an integer copies the integer, as in `let old = *level;`. If you use that, remove the `*` further down as well."
+        "`longest` returns a reference to an element of `names`. Which line uses `old` for the last time?",
+        "While `old` is in use, `names` is borrowed. So either the `push` comes later, or `old` must be a `String` of its own.",
+        "`new` is only borrowed too, so you can still use it after the `push` and before it."
       ],
       "mustReject": [
         {
-          "title": "Looking for the record after the push",
-          "why": "It compiles, but the new score is in the `Vec` by then. It is compared with itself, so no record is ever beaten.",
-          "caughtBy": "says_when_the_record_is_beaten",
+          "title": "Looking for the longest name after the push",
+          "why": "It compiles, but the new name is in the `Vec` by then. A long new name is compared with itself, so it is never longer.",
+          "caughtBy": "a_longer_name",
           "files": [
             {
               "path": "src/lib.rs",
-              "from": "code/clinic-scoreboard/wrong-push-first.rs"
+              "from": "code/clinic-longest-name/wrong-push-first.rs"
             }
           ]
         },
         {
-          "title": "Copying the reference",
-          "why": "`kept` and `record` refer to the same element, so `scores` is still borrowed. Copying a reference doesn't copy the integer.",
-          "caughtBy": "E0502",
+          "title": "Copying with *",
+          "why": "`*` would copy an integer. A `String` isn't `Copy`, so this line would move it out of the `Vec`.",
+          "caughtBy": "E0507",
           "files": [
             {
               "path": "src/lib.rs",
-              "from": "code/clinic-scoreboard/wrong-name-it-again.rs"
+              "from": "code/clinic-longest-name/wrong-copied-out.rs"
             }
           ]
         },
         {
           "title": "Pushing to a clone",
-          "why": "The clone gets the new score and is then freed. The caller's `Vec` stays the same.",
-          "caughtBy": "the_new_points_go_to_the_end",
+          "why": "The clone gets the new name and is then freed. The caller's `Vec` stays the same.",
+          "caughtBy": "a_longer_name",
           "files": [
             {
               "path": "src/lib.rs",
-              "from": "code/clinic-scoreboard/wrong-push-to-a-clone.rs"
+              "from": "code/clinic-longest-name/wrong-push-to-a-clone.rs"
             }
           ]
         },
         {
-          "title": "Pushing in one branch only",
-          "why": "The new score belongs in the `Vec` even when the record stays.",
-          "caughtBy": "the_new_points_go_to_the_end",
+          "title": "Pushing only a longer name",
+          "why": "The new name belongs in the `Vec` in both cases.",
+          "caughtBy": "a_shorter_name",
           "files": [
             {
               "path": "src/lib.rs",
-              "from": "code/clinic-scoreboard/wrong-too-early.rs"
+              "from": "code/clinic-longest-name/wrong-one-branch.rs"
             }
           ]
         },
         {
-          "title": "Taking the first score as the record",
-          "why": "The `Vec` isn't sorted. The highest score can be at any index.",
-          "caughtBy": "says_when_the_record_stays",
+          "title": "Taking the first name as the longest",
+          "why": "The names aren't sorted by length. The longest one can be at any index.",
+          "caughtBy": "a_longer_name",
           "files": [
             {
               "path": "src/lib.rs",
-              "from": "code/clinic-scoreboard/wrong-first-is-best.rs"
+              "from": "code/clinic-longest-name/wrong-first-is-longest.rs"
             }
           ]
         }
       ],
       "solutions": [
         {
-          "title": "The usual way: copy the integer",
-          "tradeoff": "With `*`, `record` is an `i32` and not a reference, so the borrow ends on the same line. This works for every `Copy` type.",
+          "title": "The usual way: build the message before the push",
+          "tradeoff": "The last use of `old` is now above the `push`, so the borrow ends in time. Nothing is cloned.",
           "files": [
             {
               "path": "src/lib.rs",
-              "from": "code/clinic-scoreboard/solution-copy.rs"
+              "from": "code/clinic-longest-name/solution-order.rs"
             }
           ]
         },
         {
-          "title": "Build the message before the push",
-          "tradeoff": "`record` stays a reference, but its last use is now above the `push`. This also works for types that are expensive to copy, such as a long `String`.",
+          "title": "Clone the longest name",
+          "tradeoff": "`old` is a `String` of its own, so the order of the lines doesn't matter. The cost is one more heap buffer in every call.",
           "files": [
             {
               "path": "src/lib.rs",
-              "from": "code/clinic-scoreboard/solution-order.rs"
+              "from": "code/clinic-longest-name/solution-clone.rs"
             }
           ]
         }
       ],
       "followUp": [
         {
-          "id": "clinic-scoreboard-texts",
-          "ask": "Suppose `scores` were a `Vec<String>` called `names`, and `best` returned a `&String`. Which fix would work without cloning a string?",
+          "id": "clinic-longest-numbers",
+          "ask": "Suppose `names` were a `Vec<i32>` and `longest` returned a `&i32`. Which fix would be new?",
           "options": [
             {
-              "text": "Build the message first, then `push`",
+              "text": "Copying the element with `*`",
               "correct": true,
-              "why": "The borrow ends before the `Vec` changes, and nothing has to be copied out of it."
+              "why": "An `i32` is `Copy`, so `let old = *longest(names);` copies it, and the borrow ends on the same line. With a `String`, that would be a move, and the compiler rejects it."
             },
             {
-              "text": "`let record = *best(names);`",
-              "why": "This copies an integer, because an `i32` is `Copy`. A `String` isn't, so this would be a move out of a reference, and the compiler rejects it."
+              "text": "Building the message before the `push`",
+              "why": "This works for integers too, but it also works for strings."
             },
             {
-              "text": "`let record = best(names).clone();`",
-              "why": "This compiles, but it clones the whole string."
+              "text": "No fix would be needed",
+              "why": "`longest` would still return a reference into the `Vec`, and `push` could still move the elements."
             },
             {
-              "text": "Make sure that the `Vec` has enough capacity before the `push`",
-              "why": "The compiler doesn't look at the capacity. It rejects any change while a shared reference is in use."
+              "text": "Calling `clone` on the reference",
+              "why": "This works for integers and for strings."
             }
           ]
         }
       ],
       "trials": {
-        "from": "code/clinic-scoreboard/trials.rs"
+        "from": "code/clinic-longest-name/trials.rs"
       }
     },
     {
@@ -647,7 +582,7 @@
         "mut-ref",
         "vec-basic"
       ],
-      "prompt": "`names[2]` is the name of the person on seat 2 of a train, and `bags[2]` is the number of bags there.\n\n**`swap_seats`** exchanges the names on two seats. `[\"Ada\", \"Bo\", \"Cy\"]` with 0 and 2 becomes `[\"Cy\", \"Bo\", \"Ada\"]`.\n\n**`move_bags`** adds all bags from one seat to the bags on another. `[3, 1, 2]` from 0 to 2 becomes `[0, 1, 5]`.\n\nBoth functions create two mutable references into the same `Vec`, and the compiler rejects that. Fix both, but keep their signatures.\n\n- Both indexes are in bounds. **They can be equal.** Then nothing changes, in either function.\n- The compiler's `help` suggests `split_at_mut`. You don't need it here.",
+      "prompt": "`names[2]` is the name of the person in seat 2 of a train, and `bags[2]` is the number of bags there.\n\n**`swap_seats`** exchanges the names in two seats. `[\"Ada\", \"Bo\", \"Cy\"]` with 0 and 2 becomes `[\"Cy\", \"Bo\", \"Ada\"]`.\n\n**`move_bags`** moves all bags from one seat to another. They are added to the bags that are already there. `[3, 1, 2]` from 0 to 2 becomes `[0, 1, 5]`.\n\nBoth functions create two mutable references into the same slice, and the compiler rejects that. Fix both, but keep their signatures.\n\n- Both indexes are in bounds. **They can be equal.** Then nothing changes, in either function.\n- The compiler's `help` suggests `split_at_mut`. You don't need it here.",
       "files": [
         {
           "path": "src/lib.rs",
@@ -663,14 +598,14 @@
       ],
       "hints": [
         "Each mutable reference is in use until its last line. Do you need both at the same time?",
-        "You can read and change an element without a reference of your own: `bags[0] = 5;` or `bags[0] += 5;`. Each of these lines borrows the `Vec` only while it runs.",
+        "You can read and change an element without a reference of your own: `bags[0] = 5;` or `bags[0] += 5;`. Each of these lines borrows the slice only while it runs.",
         "For `move_bags`: store the number of bags in a variable first. Then check what happens if both indexes are equal.",
-        "For `swap_seats`: *How to fix a borrow error* shows a method that exchanges two elements."
+        "For `swap_seats`: *Borrow errors with a Vec* shows a method that exchanges two elements."
       ],
       "mustReject": [
         {
           "title": "Making one of them a shared reference",
-          "why": "A shared and a mutable reference into the same `Vec` can't be in use at the same time either.",
+          "why": "A shared and a mutable reference into the same slice can't be in use at the same time either.",
           "caughtBy": "E0502",
           "files": [
             {
@@ -737,7 +672,7 @@
         },
         {
           "title": "Clone the names, and check for equal indexes",
-          "tradeoff": "This needs no method of the `Vec`, but it allocates two strings. In `move_bags`, the `if` handles equal indexes. If you forget it, the bags disappear.",
+          "tradeoff": "This needs no new method, but it allocates two strings. In `move_bags`, the `if` handles equal indexes. If you forget it, the bags disappear.",
           "files": [
             {
               "path": "src/lib.rs",
@@ -752,21 +687,21 @@
           "ask": "`&mut names[a]` and `&mut names[b]` refer to different elements if `a` and `b` differ. Why does the compiler still reject them?",
           "options": [
             {
-              "text": "The compiler doesn't check whether `a` and `b` are equal, so it treats each line as a borrow of the whole `Vec`",
+              "text": "The compiler doesn't check whether `a` and `b` are equal, so it treats each line as a borrow of the whole slice",
               "correct": true,
               "why": "If they were equal, there would be two mutable references to the same string."
             },
             {
-              "text": "An element of a `Vec` can't be changed through a reference",
+              "text": "An element can't be changed through a reference",
               "why": "It can. One mutable reference at a time is fine."
             },
             {
-              "text": "A `Vec` can only be changed with `push`",
-              "why": "You can also assign to an element: `names[a] = ...`."
+              "text": "Only a `Vec` can be changed, and `names` is a slice",
+              "why": "A `&mut [String]` lets you change the elements, for example with `names[a] = ...`."
             },
             {
-              "text": "The `Vec` could grow and move its elements",
-              "why": "That can happen with `push`. Here, the length stays the same."
+              "text": "The elements could move to a larger heap buffer",
+              "why": "That can happen when you `push` to a `Vec`. The length of a slice can't change."
             }
           ]
         },
@@ -789,685 +724,13 @@
             },
             {
               "text": "It creates a new `Vec` with the names in the new order",
-              "why": "It changes the existing `Vec`."
+              "why": "It changes the existing elements."
             }
           ]
         }
       ],
       "trials": {
         "from": "code/clinic-seat-swap/trials.rs"
-      }
-    },
-    {
-      "id": "clinic-let-ahead",
-      "type": "exercise",
-      "mode": "write",
-      "title": "Write a swap",
-      "concepts": [
-        "mut-ref",
-        "vec-basic",
-        "functions"
-      ],
-      "prompt": "`room` holds the names of the people in a waiting room, in the order in which they will be called.\n\n**`let_ahead`** lets one person go ahead of the person directly in front of them. It takes a mutable reference to the `Vec<String>` and the index of that person, a `usize`, and it returns nothing. If `room` is `[\"Ada\", \"Bo\", \"Cy\"]`, then `let_ahead(&mut room, 2)` changes it to `[\"Ada\", \"Cy\", \"Bo\"]`.\n\nAt index 0, nobody is in front, so nothing changes. The index is always in bounds.\n\nWrite the whole function yourself, signature included, and make it `pub`.",
-      "files": [
-        {
-          "path": "src/lib.rs",
-          "from": "code/clinic-let-ahead/start.rs",
-          "editable": true
-        }
-      ],
-      "tests": [
-        {
-          "path": "tests/clinic.rs",
-          "from": "code/clinic-let-ahead/tests.rs"
-        }
-      ],
-      "hints": [
-        "The function changes a `Vec` that the caller owns, so the first parameter is a `&mut Vec<String>`. The module Borrowing has functions with the same kind of parameter.",
-        "*How to fix a borrow error* shows a method that exchanges the elements at two indexes. Which two indexes do you need?",
-        "What is `index - 1` when `index` is 0? A `usize` can't be negative, so that subtraction panics. Handle this case separately."
-      ],
-      "mustReject": [
-        {
-          "title": "Forgetting index 0",
-          "why": "`index - 1` overflows when `index` is 0, so the program panics.",
-          "caughtBy": "let_ahead_changes_nothing_for_the_first",
-          "files": [
-            {
-              "path": "src/lib.rs",
-              "from": "code/clinic-let-ahead/wrong-no-check.rs"
-            }
-          ]
-        },
-        {
-          "title": "Moving the person to the very front",
-          "why": "The person trades places with the one directly in front, not with the one at index 0.",
-          "caughtBy": "let_ahead_changes_places_with_the_one_in_front",
-          "files": [
-            {
-              "path": "src/lib.rs",
-              "from": "code/clinic-let-ahead/wrong-to-the-front.rs"
-            }
-          ]
-        },
-        {
-          "title": "Moving the person back",
-          "why": "The person in front has the index `index - 1`. `index + 1` is the person behind.",
-          "caughtBy": "let_ahead_changes_places_with_the_one_in_front",
-          "files": [
-            {
-              "path": "src/lib.rs",
-              "from": "code/clinic-let-ahead/wrong-wrong-way.rs"
-            }
-          ]
-        },
-        {
-          "title": "Using two mutable references",
-          "why": "Both borrow the same `Vec`, and both are in use at the same time.",
-          "caughtBy": "E0499",
-          "files": [
-            {
-              "path": "src/lib.rs",
-              "from": "code/clinic-let-ahead/wrong-two-references.rs"
-            }
-          ]
-        },
-        {
-          "title": "Changing a clone",
-          "why": "The clone is freed at the end of the function. The caller's `Vec` stays the same.",
-          "caughtBy": "let_ahead_changes_places_with_the_one_in_front",
-          "files": [
-            {
-              "path": "src/lib.rs",
-              "from": "code/clinic-let-ahead/wrong-on-a-clone.rs"
-            }
-          ]
-        }
-      ],
-      "solutions": [
-        {
-          "title": "The usual way: check the index, then swap",
-          "tradeoff": "`swap` exchanges the two strings without cloning them.",
-          "files": [
-            {
-              "path": "src/lib.rs",
-              "from": "code/clinic-let-ahead/solution-swap.rs"
-            }
-          ]
-        }
-      ],
-      "followUp": [],
-      "trials": {
-        "from": "code/clinic-let-ahead/trials.rs"
-      }
-    },
-    {
-      "id": "clinic-headline",
-      "type": "exercise",
-      "mode": "fix",
-      "title": "Fix a dangling string slice",
-      "concepts": [
-        "dangling",
-        "str",
-        "string"
-      ],
-      "prompt": "The first line of an article is its headline. Authors type `_` instead of a space, and `tidy` replaces each `_` with a space.\n\n`longest_headline` returns the longest tidied headline of all articles. For these two articles it returns `Storm at sea`:\n\n```\nTide_table\nHigh at_noon\n```\n\n```\nStorm_at_sea\nAll ships_are safe\n```\n\n`tidy` and `first_line` are correct. But `longest` is a string slice that refers to a `String` that is freed too early. Fix `longest_headline`, and keep its signature.\n\n- The length is what `len()` returns, in bytes. If several headlines are equally long, return the first one.\n- There are from 0 to 1000 articles, and an article can be any string, even an empty one. If there are no articles, return an empty string.",
-      "files": [
-        {
-          "path": "src/lib.rs",
-          "from": "code/clinic-headline/start.rs",
-          "editable": true
-        }
-      ],
-      "tests": [
-        {
-          "path": "tests/clinic.rs",
-          "from": "code/clinic-headline/tests.rs"
-        }
-      ],
-      "hints": [
-        "Which variable owns the string that `line` refers to? When is it freed?",
-        "`clean` is a new `String` in every iteration, and it is freed at the end of that iteration. `longest` is used after the loop.",
-        "One fix: `longest` could own a string instead of borrowing one. What type does it have then?",
-        "Another fix: `articles` still exists after the loop, so a slice of an article stays valid."
-      ],
-      "mustReject": [
-        {
-          "title": "Declaring clean before the loop",
-          "why": "The variable now lives long enough, but its value doesn't. Each iteration assigns a new `String` to `clean` while `longest` may still borrow the old one.",
-          "caughtBy": "E0506",
-          "files": [
-            {
-              "path": "src/lib.rs",
-              "from": "code/clinic-headline/wrong-declared-outside.rs"
-            }
-          ]
-        },
-        {
-          "title": "Taking a slice of the slice",
-          "why": "`&line[..]` still refers to the string that `clean` owns.",
-          "caughtBy": "E0597",
-          "files": [
-            {
-              "path": "src/lib.rs",
-              "from": "code/clinic-headline/wrong-another-view.rs"
-            }
-          ]
-        },
-        {
-          "title": "Never tidying the headline",
-          "why": "Slices of the articles live long enough, but the result still contains `_`.",
-          "caughtBy": "finds_the_longest_headline",
-          "files": [
-            {
-              "path": "src/lib.rs",
-              "from": "code/clinic-headline/wrong-not-tidied.rs"
-            }
-          ]
-        },
-        {
-          "title": "Returning the last of several",
-          "why": "With `>=`, a headline of the same length replaces the earlier one.",
-          "caughtBy": "takes_the_first_of_several",
-          "files": [
-            {
-              "path": "src/lib.rs",
-              "from": "code/clinic-headline/wrong-the-last.rs"
-            }
-          ]
-        },
-        {
-          "title": "Comparing whole articles",
-          "why": "A long article can have a short headline. Only the first lines count.",
-          "caughtBy": "only_the_first_line_counts",
-          "files": [
-            {
-              "path": "src/lib.rs",
-              "from": "code/clinic-headline/wrong-whole-article.rs"
-            }
-          ]
-        }
-      ],
-      "solutions": [
-        {
-          "title": "The usual way: borrow from the articles",
-          "tradeoff": "The caller owns the articles, so slices of them are valid during the whole function. Only the winner is tidied, once, at the end. This works because `tidy` changes neither the length nor the lines.",
-          "files": [
-            {
-              "path": "src/lib.rs",
-              "from": "code/clinic-headline/solution-view-the-articles.rs"
-            }
-          ]
-        },
-        {
-          "title": "Store a String in longest",
-          "tradeoff": "`to_string` copies the headline before `clean` is freed. It allocates more, but it also works if tidying changes the length.",
-          "files": [
-            {
-              "path": "src/lib.rs",
-              "from": "code/clinic-headline/solution-own-it.rs"
-            }
-          ]
-        }
-      ],
-      "followUp": [
-        {
-          "id": "clinic-headline-cost",
-          "ask": "There are 1000 long articles. Which version creates the fewest new strings?",
-          "options": [
-            {
-              "text": "Compare slices of the original articles, and tidy only the longest headline",
-              "correct": true,
-              "why": "It creates one short string at the end. Everything before that only reads."
-            },
-            {
-              "text": "Make `longest` a `String`, and tidy every article first",
-              "why": "It copies few headlines, but it creates a tidied `String` for each of the 1000 articles."
-            },
-            {
-              "text": "Store all tidied articles in a `Vec` until the end",
-              "why": "It creates 1000 tidied strings, and all of them stay in memory at the same time."
-            },
-            {
-              "text": "They all create the same number, because they return the same result",
-              "why": "The result is the same, but the number of strings created on the way isn't."
-            }
-          ]
-        }
-      ],
-      "trials": {
-        "from": "code/clinic-headline/trials.rs"
-      }
-    },
-    {
-      "id": "clinic-out-of-a-list",
-      "type": "lesson",
-      "title": "Moving a value out of a Vec",
-      "concepts": [
-        "move-out",
-        "vec-basic",
-        "ownership",
-        "read-error"
-      ],
-      "blocks": [
-        {
-          "type": "prose",
-          "text": "This program tries to move one string out of a `Vec`. Run it and read the error:"
-        },
-        {
-          "type": "code",
-          "code": "fn main() {\n    let shelf = vec![String::from(\"Emma\"), String::from(\"Dune\")];\n    let book = shelf[1];\n    println!(\"{book}\");\n}\n",
-          "actions": [
-            "run"
-          ],
-          "outcome": {
-            "builds": false,
-            "errorCode": "E0507"
-          }
-        },
-        {
-          "type": "prose",
-          "text": "The error says *cannot move out of index of `Vec<String>`*. The `Vec` owns its elements, and `let book = shelf[1];` would make `book` the owner of one of them. The `Vec` would still have that element, so the string would have two owners and would be freed twice.\n\nWith a `Vec<i32>`, the same line works, because an integer is copied and not moved.\n\n### Borrow it or clone it\n\nIf you only read the element, borrow it: `let book = &shelf[1];`. If you need a string of your own and the `Vec` should keep its element, clone it: `let book = shelf[1].clone();`. Try both in the program above.\n\n### Remove it\n\nIf the element should leave the `Vec`, use `remove`. It takes an index, removes that element and returns it. `remove` changes the `Vec`, so the `Vec` has to be `mut`:"
-        },
-        {
-          "type": "code",
-          "code": "fn main() {\n    let mut shelf = vec![\n        String::from(\"Emma\"),\n        String::from(\"Dune\"),\n        String::from(\"Nana\"),\n    ];\n    let book = shelf.remove(0);\n    println!(\"{book}\");\n    drop(book);\n    println!(\"{shelf:?}\");\n}\n",
-          "actions": [
-            "run"
-          ],
-          "outcome": {
-            "builds": true,
-            "stdout": "Emma\n[\"Dune\", \"Nana\"]\n"
-          }
-        },
-        {
-          "type": "diagram",
-          "diagram": {
-            "kind": "memory",
-            "program": {
-              "path": "src/main.rs",
-              "from": "code/clinic-out-of-a-list/program.rs"
-            },
-            "steps": [
-              {
-                "title": "Three strings",
-                "note": "`shelf` owns the heap buffer with three elements. Each element is a `String` and owns a heap buffer of its own.",
-                "scene": {
-                  "stack": [
-                    {
-                      "frame": "main",
-                      "slots": [
-                        {
-                          "id": "shelf",
-                          "name": "shelf",
-                          "type": "Vec<String>",
-                          "value": "len 3, cap 3",
-                          "pointsTo": "s"
-                        }
-                      ]
-                    }
-                  ],
-                  "heap": [
-                    {
-                      "id": "s",
-                      "label": "3 strings",
-                      "cells": [
-                        {
-                          "id": "s-0",
-                          "pointsTo": "e"
-                        },
-                        {
-                          "id": "s-1",
-                          "pointsTo": "d"
-                        },
-                        {
-                          "id": "s-2",
-                          "pointsTo": "n"
-                        }
-                      ]
-                    },
-                    {
-                      "id": "e",
-                      "label": "4 bytes",
-                      "value": "Emma"
-                    },
-                    {
-                      "id": "d",
-                      "label": "4 bytes",
-                      "value": "Dune"
-                    },
-                    {
-                      "id": "n",
-                      "label": "4 bytes",
-                      "value": "Nana"
-                    }
-                  ]
-                }
-              },
-              {
-                "title": "After `let book = shelf.remove(0);`",
-                "note": "`book` owns the first string now. No characters were copied. The other two elements moved up by one, and the length of the `Vec` is 2.",
-                "scene": {
-                  "stack": [
-                    {
-                      "frame": "main",
-                      "slots": [
-                        {
-                          "id": "shelf",
-                          "name": "shelf",
-                          "type": "Vec<String>",
-                          "value": "len 2, cap 3",
-                          "pointsTo": "s"
-                        },
-                        {
-                          "id": "book",
-                          "name": "book",
-                          "type": "String",
-                          "value": "len 4, cap 4",
-                          "pointsTo": "e"
-                        }
-                      ]
-                    }
-                  ],
-                  "heap": [
-                    {
-                      "id": "s",
-                      "label": "2 strings",
-                      "cells": [
-                        {
-                          "id": "s-0",
-                          "pointsTo": "d"
-                        },
-                        {
-                          "id": "s-1",
-                          "pointsTo": "n"
-                        }
-                      ]
-                    },
-                    {
-                      "id": "e",
-                      "label": "4 bytes",
-                      "value": "Emma"
-                    },
-                    {
-                      "id": "d",
-                      "label": "4 bytes",
-                      "value": "Dune"
-                    },
-                    {
-                      "id": "n",
-                      "label": "4 bytes",
-                      "value": "Nana"
-                    }
-                  ]
-                }
-              },
-              {
-                "title": "After `drop(book);`",
-                "note": "This frees the string that `book` owned. The `Vec` isn't affected.",
-                "scene": {
-                  "stack": [
-                    {
-                      "frame": "main",
-                      "slots": [
-                        {
-                          "id": "shelf",
-                          "name": "shelf",
-                          "type": "Vec<String>",
-                          "value": "len 2, cap 3",
-                          "pointsTo": "s"
-                        },
-                        {
-                          "id": "book",
-                          "name": "book",
-                          "type": "String",
-                          "state": "moved"
-                        }
-                      ]
-                    }
-                  ],
-                  "heap": [
-                    {
-                      "id": "s",
-                      "label": "2 strings",
-                      "cells": [
-                        {
-                          "id": "s-0",
-                          "pointsTo": "d"
-                        },
-                        {
-                          "id": "s-1",
-                          "pointsTo": "n"
-                        }
-                      ]
-                    },
-                    {
-                      "id": "e",
-                      "label": "4 bytes",
-                      "value": "Emma",
-                      "state": "freed"
-                    },
-                    {
-                      "id": "d",
-                      "label": "4 bytes",
-                      "value": "Dune"
-                    },
-                    {
-                      "id": "n",
-                      "label": "4 bytes",
-                      "value": "Nana"
-                    }
-                  ]
-                }
-              }
-            ]
-          }
-        },
-        {
-          "type": "prose",
-          "text": "All elements after the removed one move up, so their indexes change. In a long `Vec`, that takes time. If the index is out of bounds, `remove` panics, just as `shelf[7]` does.\n\n### The same error with a reference\n\nYou also get E0507 when you try to move a value out of a reference:"
-        },
-        {
-          "type": "code",
-          "code": "fn main() {\n    let name = String::from(\"Ada\");\n    let guest = &name;\n    let mine = *guest;\n    println!(\"{mine}\");\n}\n",
-          "actions": [
-            "run"
-          ],
-          "outcome": {
-            "builds": false,
-            "errorCode": "E0507"
-          }
-        },
-        {
-          "type": "prose",
-          "text": "`*guest` is the `String` that `name` owns, and `let mine =` would move it. A reference only borrows, so you can't move the value out through it. Fix it in two ways: once by borrowing, and once with a clone."
-        },
-        {
-          "type": "callout",
-          "tone": "rule",
-          "text": "You can't move a value out through an index or a reference. Borrow it, clone it, or call a method such as `remove` that hands over ownership."
-        },
-        {
-          "type": "check",
-          "question": {
-            "id": "clinic-after-remove",
-            "ask": "`shelf` is `[\"Emma\", \"Dune\", \"Nana\"]`. What is `shelf[1]` after `shelf.remove(0);`?",
-            "options": [
-              {
-                "text": "`Nana`",
-                "correct": true,
-                "why": "The two elements after the removed one moved up. `Dune` is at index 0 now, and `Nana` is at index 1."
-              },
-              {
-                "text": "`Dune`",
-                "why": "`Dune` was at index 1 before. It moved up to index 0."
-              },
-              {
-                "text": "Nothing, because index 1 is empty now",
-                "why": "A `Vec` has no empty elements. The ones after the removed element move up."
-              },
-              {
-                "text": "The program panics",
-                "why": "Two elements are left, so index 1 exists. Index 2 would panic."
-              }
-            ]
-          }
-        },
-        {
-          "type": "check",
-          "question": {
-            "id": "clinic-numbers-too",
-            "ask": "Which of these lines cause error E0507? `names` is a `Vec<String>`, and `depths` is a `Vec<i32>`.",
-            "options": [
-              {
-                "text": "`let name = names[0];`",
-                "correct": true,
-                "why": "This would move a `String` out of the `Vec`."
-              },
-              {
-                "text": "`let depth = depths[0];`",
-                "why": "An `i32` is `Copy`, so it is copied. The `Vec` keeps its element."
-              },
-              {
-                "text": "`let name = &names[0];`",
-                "why": "This only borrows the element."
-              },
-              {
-                "text": "`let length = names[0].len();`",
-                "why": "`len` only borrows the string, and returns an integer."
-              }
-            ]
-          }
-        }
-      ]
-    },
-    {
-      "id": "clinic-borrowed-book",
-      "type": "exercise",
-      "mode": "fix",
-      "title": "Fix a move out of a Vec",
-      "concepts": [
-        "move-out",
-        "ownership",
-        "clone",
-        "shared-ref",
-        "vec-basic"
-      ],
-      "prompt": "`shelf` holds the titles of the books in a library. Both functions cause the same error, but they need different fixes.\n\n**`announce`** returns a sentence about the book at an index: `Today we read Dune.` The book stays on the shelf.\n\n**`hand_out`** removes the book at an index from the shelf and returns it. The other books keep their order. If `shelf` is `[\"Emma\", \"Dune\", \"Nana\"]`, then `hand_out(&mut shelf, 0)` returns `Emma` and leaves `[\"Dune\", \"Nana\"]`.\n\nFix both, and keep their signatures. The index is always in bounds. A title can be any string, and several books can have the same title.",
-      "files": [
-        {
-          "path": "src/lib.rs",
-          "from": "code/clinic-borrowed-book/start.rs",
-          "editable": true
-        }
-      ],
-      "tests": [
-        {
-          "path": "tests/clinic.rs",
-          "from": "code/clinic-borrowed-book/tests.rs"
-        }
-      ],
-      "hints": [
-        "For each function, decide whether it only reads the title or needs to own it.",
-        "`announce` only reads the title to build a sentence. A reference is enough.",
-        "`hand_out` returns the `String` itself, and the `Vec` must not have it any more. *Moving a value out of a Vec* shows a method for that."
-      ],
-      "mustReject": [
-        {
-          "title": "Returning a clone",
-          "why": "The function returns the right title, but the book is still on the shelf.",
-          "caughtBy": "hand_out_takes_the_book_off_the_shelf",
-          "files": [
-            {
-              "path": "src/lib.rs",
-              "from": "code/clinic-borrowed-book/wrong-still-there.rs"
-            }
-          ]
-        },
-        {
-          "title": "Borrowing in both functions",
-          "why": "This is right for `announce`. But `hand_out` returns a `String`, and a reference isn't one.",
-          "caughtBy": "E0308",
-          "files": [
-            {
-              "path": "src/lib.rs",
-              "from": "code/clinic-borrowed-book/wrong-lent-out.rs"
-            }
-          ]
-        },
-        {
-          "title": "Removing in both functions",
-          "why": "`announce` has only a shared reference to the `Vec`, so it can't remove anything. It doesn't have to.",
-          "caughtBy": "E0596",
-          "files": [
-            {
-              "path": "src/lib.rs",
-              "from": "code/clinic-borrowed-book/wrong-removed-twice.rs"
-            }
-          ]
-        },
-        {
-          "title": "Reading the title after removing the book",
-          "why": "After `remove`, the next book is at that index. So the function returns the wrong title.",
-          "caughtBy": "hand_out_gives_the_book",
-          "files": [
-            {
-              "path": "src/lib.rs",
-              "from": "code/clinic-borrowed-book/wrong-remove-first.rs"
-            }
-          ]
-        },
-        {
-          "title": "Leaving an empty string on the shelf",
-          "why": "The title is returned, but the shelf still has an empty string at that index.",
-          "caughtBy": "hand_out_takes_the_book_off_the_shelf",
-          "files": [
-            {
-              "path": "src/lib.rs",
-              "from": "code/clinic-borrowed-book/wrong-hole.rs"
-            }
-          ]
-        }
-      ],
-      "solutions": [
-        {
-          "title": "The usual way: borrow in one, remove in the other",
-          "tradeoff": "`announce` reads through a reference. `hand_out` returns the original `String`. Neither function clones a title.",
-          "files": [
-            {
-              "path": "src/lib.rs",
-              "from": "code/clinic-borrowed-book/solution-lend-and-remove.rs"
-            }
-          ]
-        }
-      ],
-      "followUp": [
-        {
-          "id": "clinic-book-cost",
-          "ask": "`hand_out` could also be written as `let title = shelf[index].clone(); shelf.remove(index); title`. What does this do that `shelf.remove(index)` alone doesn't?",
-          "options": [
-            {
-              "text": "It clones the title and then frees the original",
-              "correct": true,
-              "why": "`remove` returns the original `String`. Here the result isn't used, so the original is freed right away."
-            },
-            {
-              "text": "It keeps the title on the shelf",
-              "why": "Both versions remove the book from the shelf."
-            },
-            {
-              "text": "It moves the later books up twice",
-              "why": "Both versions call `remove` once, so the later books move up once."
-            },
-            {
-              "text": "Nothing, both do the same work",
-              "why": "The result is the same, but this version allocates a heap buffer and copies the title."
-            }
-          ]
-        }
-      ],
-      "trials": {
-        "from": "code/clinic-borrowed-book/trials.rs"
       }
     },
     {
@@ -1632,6 +895,703 @@
       }
     },
     {
+      "id": "clinic-out-of-a-list",
+      "type": "lesson",
+      "title": "Moving a value out of a Vec",
+      "concepts": [
+        "move-out",
+        "vec-basic",
+        "ownership",
+        "read-error"
+      ],
+      "blocks": [
+        {
+          "type": "prose",
+          "text": "This program tries to move one string out of a `Vec`. Run it and read the error:"
+        },
+        {
+          "type": "code",
+          "code": "fn main() {\n    let shelf = vec![String::from(\"Emma\"), String::from(\"Dune\")];\n    let book = shelf[1];\n    println!(\"{book}\");\n}\n",
+          "actions": [
+            "run"
+          ],
+          "outcome": {
+            "builds": false,
+            "errorCode": "E0507"
+          }
+        },
+        {
+          "type": "prose",
+          "text": "The error E0507 says *cannot move out of index of `Vec<String>`*. The `Vec` owns its elements, and `let book = shelf[1];` would make `book` the owner of one of them. The `Vec` would still have that element, so the string would have two owners and would be freed twice.\n\nWith a `Vec<i32>`, the same line works, because an integer is copied and not moved.\n\n### Borrow it or clone it\n\nIf you only read the element, borrow it: `let book = &shelf[1];`. If you need a string of your own and the `Vec` should keep its element, clone it: `let book = shelf[1].clone();`. Try both in the program above.\n\n### Remove it\n\nIf the element should leave the `Vec`, use `remove`, which you know from the cloakroom in Ownership. It removes the element at an index and returns it:"
+        },
+        {
+          "type": "code",
+          "code": "fn main() {\n    let mut shelf = vec![\n        String::from(\"Emma\"),\n        String::from(\"Dune\"),\n        String::from(\"Nana\"),\n    ];\n    let book = shelf.remove(0);\n    println!(\"{book}\");\n    drop(book);\n    println!(\"{shelf:?}\");\n}\n",
+          "actions": [
+            "run"
+          ],
+          "outcome": {
+            "builds": true,
+            "stdout": "Emma\n[\"Dune\", \"Nana\"]\n"
+          }
+        },
+        {
+          "type": "diagram",
+          "diagram": {
+            "kind": "memory",
+            "program": {
+              "path": "src/main.rs",
+              "from": "code/clinic-out-of-a-list/program.rs"
+            },
+            "steps": [
+              {
+                "title": "Three strings",
+                "note": "`shelf` owns the heap buffer with three elements. Each element is a `String` and owns a heap buffer of its own.",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": [
+                        {
+                          "id": "shelf",
+                          "name": "shelf",
+                          "type": "Vec<String>",
+                          "value": "len 3, cap 3",
+                          "pointsTo": "s"
+                        }
+                      ]
+                    }
+                  ],
+                  "heap": [
+                    {
+                      "id": "s",
+                      "label": "3 strings",
+                      "cells": [
+                        {
+                          "id": "s-0",
+                          "pointsTo": "e"
+                        },
+                        {
+                          "id": "s-1",
+                          "pointsTo": "d"
+                        },
+                        {
+                          "id": "s-2",
+                          "pointsTo": "n"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "e",
+                      "label": "4 bytes",
+                      "value": "Emma"
+                    },
+                    {
+                      "id": "d",
+                      "label": "4 bytes",
+                      "value": "Dune"
+                    },
+                    {
+                      "id": "n",
+                      "label": "4 bytes",
+                      "value": "Nana"
+                    }
+                  ]
+                }
+              },
+              {
+                "title": "After `let book = shelf.remove(0);`",
+                "note": "`book` owns the first string now. No characters were copied. The other two elements shifted one place toward the start, and the length of the `Vec` is 2.",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": [
+                        {
+                          "id": "shelf",
+                          "name": "shelf",
+                          "type": "Vec<String>",
+                          "value": "len 2, cap 3",
+                          "pointsTo": "s"
+                        },
+                        {
+                          "id": "book",
+                          "name": "book",
+                          "type": "String",
+                          "value": "len 4, cap 4",
+                          "pointsTo": "e"
+                        }
+                      ]
+                    }
+                  ],
+                  "heap": [
+                    {
+                      "id": "s",
+                      "label": "2 strings",
+                      "cells": [
+                        {
+                          "id": "s-0",
+                          "pointsTo": "d"
+                        },
+                        {
+                          "id": "s-1",
+                          "pointsTo": "n"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "e",
+                      "label": "4 bytes",
+                      "value": "Emma"
+                    },
+                    {
+                      "id": "d",
+                      "label": "4 bytes",
+                      "value": "Dune"
+                    },
+                    {
+                      "id": "n",
+                      "label": "4 bytes",
+                      "value": "Nana"
+                    }
+                  ]
+                }
+              },
+              {
+                "title": "After `drop(book);`",
+                "note": "This frees the string that `book` owned. The `Vec` isn't affected.",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": [
+                        {
+                          "id": "shelf",
+                          "name": "shelf",
+                          "type": "Vec<String>",
+                          "value": "len 2, cap 3",
+                          "pointsTo": "s"
+                        },
+                        {
+                          "id": "book",
+                          "name": "book",
+                          "type": "String",
+                          "state": "moved"
+                        }
+                      ]
+                    }
+                  ],
+                  "heap": [
+                    {
+                      "id": "s",
+                      "label": "2 strings",
+                      "cells": [
+                        {
+                          "id": "s-0",
+                          "pointsTo": "d"
+                        },
+                        {
+                          "id": "s-1",
+                          "pointsTo": "n"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "e",
+                      "label": "4 bytes",
+                      "value": "Emma",
+                      "state": "freed"
+                    },
+                    {
+                      "id": "d",
+                      "label": "4 bytes",
+                      "value": "Dune"
+                    },
+                    {
+                      "id": "n",
+                      "label": "4 bytes",
+                      "value": "Nana"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "type": "prose",
+          "text": "All elements after the removed one shift one place toward the start, so their indexes change. In a long `Vec`, that takes time. If the index is out of bounds, `remove` panics, just as `shelf[7]` does.\n\n### The same error with a reference\n\nYou get the same error when you try to move a value out of a reference:"
+        },
+        {
+          "type": "code",
+          "code": "fn main() {\n    let name = String::from(\"Ada\");\n    let guest = &name;\n    let mine = *guest;\n    println!(\"{mine}\");\n}\n",
+          "actions": [
+            "run"
+          ],
+          "outcome": {
+            "builds": false,
+            "errorCode": "E0507"
+          }
+        },
+        {
+          "type": "prose",
+          "text": "`*guest` is the `String` that `name` owns, and `let mine =` would move it. A reference only borrows, so you can't move the value out through it. Fix it in two ways: once by borrowing, and once with a clone."
+        },
+        {
+          "type": "callout",
+          "tone": "rule",
+          "text": "You can't move a value out through an index or a reference. Borrow it, clone it, or call a method such as `remove` that hands over ownership."
+        },
+        {
+          "type": "check",
+          "question": {
+            "id": "clinic-after-remove",
+            "ask": "`shelf` is `[\"Emma\", \"Dune\", \"Nana\"]`. What is `shelf[1]` after `shelf.remove(0);`?",
+            "options": [
+              {
+                "text": "`Nana`",
+                "correct": true,
+                "why": "The two elements after the removed one shifted one place toward the start. `Dune` is at index 0 now, and `Nana` is at index 1."
+              },
+              {
+                "text": "`Dune`",
+                "why": "`Dune` was at index 1 before. Now it is at index 0."
+              },
+              {
+                "text": "Nothing, because index 1 is empty now",
+                "why": "A `Vec` has no empty elements. The ones after the removed element shift toward the start."
+              },
+              {
+                "text": "The program panics",
+                "why": "Two elements are left, so index 1 exists. Index 2 would panic."
+              }
+            ]
+          }
+        },
+        {
+          "type": "check",
+          "question": {
+            "id": "clinic-numbers-too",
+            "ask": "Which of these lines cause error E0507? `names` is a `Vec<String>`, and `depths` is a `Vec<i32>`.",
+            "options": [
+              {
+                "text": "`let name = names[0];`",
+                "correct": true,
+                "why": "This would move a `String` out of the `Vec`."
+              },
+              {
+                "text": "`let depth = depths[0];`",
+                "why": "An `i32` is `Copy`, so it is copied. The `Vec` keeps its element."
+              },
+              {
+                "text": "`let name = &names[0];`",
+                "why": "This only borrows the element."
+              },
+              {
+                "text": "`let length = names[0].len();`",
+                "why": "`len` only borrows the string, and returns an integer."
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "clinic-borrowed-book",
+      "type": "exercise",
+      "mode": "fix",
+      "title": "Fix a move out of a Vec",
+      "concepts": [
+        "move-out",
+        "ownership",
+        "clone",
+        "shared-ref",
+        "vec-basic"
+      ],
+      "prompt": "`shelf` holds the titles of the books in a library. Both functions cause the same error, but they need different fixes.\n\n**`announce`** returns a sentence about the book at an index: `Today we read Dune.` The book stays on the shelf.\n\n**`hand_out`** removes the book at an index from the shelf and returns it. The other books keep their order. If `shelf` is `[\"Emma\", \"Dune\", \"Nana\"]`, then `hand_out(&mut shelf, 0)` returns `Emma` and leaves `[\"Dune\", \"Nana\"]`.\n\nFix both, and keep their signatures. The index is always in bounds. A title can be any string, and several books can have the same title.",
+      "files": [
+        {
+          "path": "src/lib.rs",
+          "from": "code/clinic-borrowed-book/start.rs",
+          "editable": true
+        }
+      ],
+      "tests": [
+        {
+          "path": "tests/clinic.rs",
+          "from": "code/clinic-borrowed-book/tests.rs"
+        }
+      ],
+      "hints": [
+        "For each function, decide whether it only reads the title or needs to own it.",
+        "`announce` only reads the title to build a sentence. A reference is enough.",
+        "`hand_out` returns the `String` itself, and the `Vec` must not have it any more. *Moving a value out of a Vec* shows a method for that."
+      ],
+      "mustReject": [
+        {
+          "title": "Returning a clone",
+          "why": "The function returns the right title, but the book is still on the shelf.",
+          "caughtBy": "hand_out_takes_the_book_off_the_shelf",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/clinic-borrowed-book/wrong-still-there.rs"
+            }
+          ]
+        },
+        {
+          "title": "Borrowing in both functions",
+          "why": "This is right for `announce`. But `hand_out` returns a `String`, and a reference isn't one.",
+          "caughtBy": "E0308",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/clinic-borrowed-book/wrong-lent-out.rs"
+            }
+          ]
+        },
+        {
+          "title": "Removing in both functions",
+          "why": "`announce` only gets a slice, and a slice has no method `remove`. It doesn't need one, because the book stays on the shelf.",
+          "caughtBy": "E0599",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/clinic-borrowed-book/wrong-removed-twice.rs"
+            }
+          ]
+        },
+        {
+          "title": "Reading the title after removing the book",
+          "why": "After `remove`, the next book is at that index. So the function returns the wrong title.",
+          "caughtBy": "hand_out_gives_the_book",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/clinic-borrowed-book/wrong-remove-first.rs"
+            }
+          ]
+        },
+        {
+          "title": "Leaving an empty string on the shelf",
+          "why": "The title is returned, but the shelf still has an empty string at that index.",
+          "caughtBy": "hand_out_takes_the_book_off_the_shelf",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/clinic-borrowed-book/wrong-hole.rs"
+            }
+          ]
+        }
+      ],
+      "solutions": [
+        {
+          "title": "The usual way: borrow in one, remove in the other",
+          "tradeoff": "`announce` reads through a reference. `hand_out` returns the original `String`. Neither function clones a title.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/clinic-borrowed-book/solution-lend-and-remove.rs"
+            }
+          ]
+        }
+      ],
+      "followUp": [
+        {
+          "id": "clinic-book-cost",
+          "ask": "`hand_out` could also be written as `let title = shelf[index].clone(); shelf.remove(index); title`. What does this do that `shelf.remove(index)` alone doesn't?",
+          "options": [
+            {
+              "text": "It clones the title and then frees the original",
+              "correct": true,
+              "why": "`remove` returns the original `String`. Here the result isn't used, so the original is freed right away."
+            },
+            {
+              "text": "It keeps the title on the shelf",
+              "why": "Both versions remove the book from the shelf."
+            },
+            {
+              "text": "It shifts the later books twice",
+              "why": "Both versions call `remove` once, so the later books shift once."
+            },
+            {
+              "text": "Nothing, both do the same work",
+              "why": "The result is the same, but this version allocates a heap buffer and copies the title."
+            }
+          ]
+        }
+      ],
+      "trials": {
+        "from": "code/clinic-borrowed-book/trials.rs"
+      }
+    },
+    {
+      "id": "clinic-change-queue",
+      "type": "exercise",
+      "mode": "write",
+      "title": "Move an element to another Vec",
+      "concepts": [
+        "mut-ref",
+        "move-out",
+        "vec-basic",
+        "functions"
+      ],
+      "prompt": "Two queues of people are stored in two `Vec<String>`.\n\n**`change_queue`** moves one person to the end of the other queue. It takes three parameters and returns nothing:\n\n1. a mutable reference to the queue that the person leaves\n2. a mutable reference to the queue that the person joins\n3. the index of the person in the first queue, a `usize`\n\nIf `left` is `[\"Ada\", \"Bo\", \"Cy\"]` and `right` is `[\"Dee\"]`, then `change_queue(&mut left, &mut right, 1)` changes `left` to `[\"Ada\", \"Cy\"]` and `right` to `[\"Dee\", \"Bo\"]`.\n\n- If the index is out of bounds, nothing changes.\n- A name can be any string, and a queue can be empty.\n\nWrite the whole function yourself, signature included, and make it `pub`.",
+      "files": [
+        {
+          "path": "src/lib.rs",
+          "from": "code/clinic-change-queue/start.rs",
+          "editable": true
+        }
+      ],
+      "tests": [
+        {
+          "path": "tests/clinic.rs",
+          "from": "code/clinic-change-queue/tests.rs"
+        }
+      ],
+      "hints": [
+        "Both queues change, so the first two parameters have the same type. The two references refer to different `Vec`s, so they can be in use at the same time.",
+        "*Moving a value out of a Vec* shows a method that removes an element and returns it. What does the other `Vec` need?",
+        "That method panics if the index is out of bounds. Compare the index with `len()` first."
+      ],
+      "mustReject": [
+        {
+          "title": "Pushing a clone",
+          "why": "The person joins the second queue, but is still in the first one.",
+          "caughtBy": "moves_one_person",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/clinic-change-queue/wrong-clone.rs"
+            }
+          ]
+        },
+        {
+          "title": "Not checking the index",
+          "why": "`remove` panics if the index is out of bounds.",
+          "caughtBy": "an_index_out_of_bounds_changes_nothing",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/clinic-change-queue/wrong-no-check.rs"
+            }
+          ]
+        },
+        {
+          "title": "Allowing an index that equals the length",
+          "why": "The last element is at index `from.len() - 1`, so `from.len()` is already out of bounds.",
+          "caughtBy": "an_index_out_of_bounds_changes_nothing",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/clinic-change-queue/wrong-one-too-far.rs"
+            }
+          ]
+        },
+        {
+          "title": "Moving the element with an index",
+          "why": "`from[index]` would move the string out of the `Vec` and leave a gap. The compiler rejects that.",
+          "caughtBy": "E0507",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/clinic-change-queue/wrong-moved-by-index.rs"
+            }
+          ]
+        },
+        {
+          "title": "Putting the person at the front",
+          "why": "The person joins the second queue at the end.",
+          "caughtBy": "moves_one_person",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/clinic-change-queue/wrong-to-the-front.rs"
+            }
+          ]
+        }
+      ],
+      "solutions": [
+        {
+          "title": "The usual way: remove, then push",
+          "tradeoff": "The `String` moves from one `Vec` to the other. Its characters stay in the same heap buffer, so nothing is cloned.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/clinic-change-queue/solution-remove-and-push.rs"
+            }
+          ]
+        }
+      ],
+      "followUp": [
+        {
+          "id": "clinic-same-queue",
+          "ask": "What happens if you call `change_queue(&mut queue, &mut queue, 0);`, with the same `Vec` twice?",
+          "options": [
+            {
+              "text": "The compiler rejects the call",
+              "correct": true,
+              "why": "These would be two mutable references to the same `Vec` at the same time. Two different `Vec`s are fine, because each has only one."
+            },
+            {
+              "text": "The first person moves to the end of the queue",
+              "why": "That is what the function body would do, but the call doesn't compile."
+            },
+            {
+              "text": "The program panics",
+              "why": "The borrow rules are checked by the compiler, before the program runs."
+            },
+            {
+              "text": "Nothing changes",
+              "why": "The program doesn't run at all, because the call doesn't compile."
+            }
+          ]
+        }
+      ],
+      "trials": {
+        "from": "code/clinic-change-queue/trials.rs"
+      }
+    },
+    {
+      "id": "clinic-headline",
+      "type": "exercise",
+      "mode": "fix",
+      "title": "Fix a dangling string slice",
+      "concepts": [
+        "dangling",
+        "str",
+        "string"
+      ],
+      "prompt": "The articles of a newspaper come from an old system that stores every space as `_`. `tidy` turns each `_` back into a space. The first line of an article is its headline.\n\n`longest_headline` returns the longest tidied headline of all articles. For these two articles it returns `Storm at sea`:\n\n```\nTide_table\nHigh_at_noon\n```\n\n```\nStorm_at_sea\nAll_ships_are_safe\n```\n\n`tidy` and `first_line` are correct. But `longest` borrows from a `String` that is freed too early. Fix `longest_headline`, and keep its signature.\n\n- The length is what `len()` returns, in bytes. If several headlines are equally long, return the first one.\n- There are from 0 to 1000 articles. An article can be empty. If it isn't, it starts with its headline, never with an empty line.\n- If there is no headline at all, return an empty string.",
+      "files": [
+        {
+          "path": "src/lib.rs",
+          "from": "code/clinic-headline/start.rs",
+          "editable": true
+        }
+      ],
+      "tests": [
+        {
+          "path": "tests/clinic.rs",
+          "from": "code/clinic-headline/tests.rs"
+        }
+      ],
+      "hints": [
+        "Which variable owns the string that `line` refers to? When is it freed?",
+        "`clean` is a new `String` in every iteration, and it is freed at the end of that iteration. `longest` is used after the loop.",
+        "One fix: `longest` could own a string instead of borrowing one. What type does it have then?",
+        "Another fix: `articles` still exists after the loop, so a slice of an article stays valid."
+      ],
+      "mustReject": [
+        {
+          "title": "Declaring clean before the loop",
+          "why": "The variable now lives long enough, but its value doesn't. Each iteration assigns a new `String` to `clean` while `longest` may still borrow the old one.",
+          "caughtBy": "E0506",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/clinic-headline/wrong-declared-outside.rs"
+            }
+          ]
+        },
+        {
+          "title": "Taking a slice of the slice",
+          "why": "`&line[..]` still refers to the string that `clean` owns.",
+          "caughtBy": "E0597",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/clinic-headline/wrong-another-view.rs"
+            }
+          ]
+        },
+        {
+          "title": "Never tidying the headline",
+          "why": "Slices of the articles live long enough, but the result still contains `_`.",
+          "caughtBy": "finds_the_longest_headline",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/clinic-headline/wrong-not-tidied.rs"
+            }
+          ]
+        },
+        {
+          "title": "Returning the last of several",
+          "why": "With `>=`, a headline of the same length replaces the earlier one.",
+          "caughtBy": "takes_the_first_of_several",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/clinic-headline/wrong-the-last.rs"
+            }
+          ]
+        },
+        {
+          "title": "Comparing whole articles",
+          "why": "A long article can have a short headline. Only the first lines count.",
+          "caughtBy": "only_the_first_line_counts",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/clinic-headline/wrong-whole-article.rs"
+            }
+          ]
+        }
+      ],
+      "solutions": [
+        {
+          "title": "The usual way: borrow from the articles",
+          "tradeoff": "The caller owns the articles, so slices of them are valid during the whole function. Only the winner is tidied, once, at the end. This works because `tidy` changes neither the length nor the lines.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/clinic-headline/solution-view-the-articles.rs"
+            }
+          ]
+        },
+        {
+          "title": "Store a String in longest",
+          "tradeoff": "`to_string` copies the headline before `clean` is freed. It allocates more, but it also works if tidying changes the length.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/clinic-headline/solution-own-it.rs"
+            }
+          ]
+        }
+      ],
+      "followUp": [
+        {
+          "id": "clinic-headline-cost",
+          "ask": "There are 1000 long articles. Which version creates the fewest new strings?",
+          "options": [
+            {
+              "text": "Compare slices of the original articles, and tidy only the longest headline",
+              "correct": true,
+              "why": "It creates one short string at the end. Everything before that only reads."
+            },
+            {
+              "text": "Make `longest` a `String`, and tidy every article first",
+              "why": "It copies few headlines, but it creates a tidied `String` for each of the 1000 articles."
+            },
+            {
+              "text": "Store all tidied articles in a `Vec` until the end",
+              "why": "It creates 1000 tidied strings, and all of them stay in memory at the same time."
+            },
+            {
+              "text": "They all create the same number, because they return the same result",
+              "why": "The result is the same, but the number of strings created on the way isn't."
+            }
+          ]
+        }
+      ],
+      "trials": {
+        "from": "code/clinic-headline/trials.rs"
+      }
+    },
+    {
       "id": "clinic-full-examination",
       "type": "exercise",
       "mode": "fix",
@@ -1722,7 +1682,7 @@
           ],
           "right": [
             "A new heap buffer with a copy of the name",
-            "No allocation, but all later elements move up",
+            "No allocation, but all later elements shift one place",
             "One address, and `room` can't change while it is in use"
           ],
           "pairs": [
@@ -1732,7 +1692,7 @@
             ],
             [
               "`let next = room.remove(0);`",
-              "No allocation, but all later elements move up"
+              "No allocation, but all later elements shift one place"
             ],
             [
               "`let next = &room[0];`",

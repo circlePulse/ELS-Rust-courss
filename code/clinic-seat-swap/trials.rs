@@ -581,7 +581,7 @@ pub fn swap_seats(names: &mut Vec<String>, a: usize, b: usize) { names.swap(a, b
 pub fn move_bags(bags: &mut Vec<i32>, from: usize, to: usize) { let n = bags[from]; bags[from] = 0; bags[to] += n; bags.retain(|b| *b > 0); }
 
 // === accept: one loan at a time, whole answer
-pub fn swap_seats(names: &mut Vec<String>, a: usize, b: usize) {
+pub fn swap_seats(names: &mut [String], a: usize, b: usize) {
     let kept = names[a].clone();
     let other = names[b].clone();
     let first = &mut names[a];
@@ -590,7 +590,7 @@ pub fn swap_seats(names: &mut Vec<String>, a: usize, b: usize) {
     *second = kept;
 }
 
-pub fn move_bags(bags: &mut Vec<i32>, from: usize, to: usize) {
+pub fn move_bags(bags: &mut [i32], from: usize, to: usize) {
     let source = &mut bags[from];
     let count = *source;
     *source = 0;
