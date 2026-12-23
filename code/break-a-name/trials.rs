@@ -576,6 +576,13 @@ fn main() {
     println!("The water is {depth} metres deep.");
 }
 
+// === accept: an earlier solution, solution-removed.rs
+fn main() {
+    let depth = 7;
+    println!("The tide is {tide}.");
+    println!("The water is {depth} metres deep.");
+}
+
 // === reject: unchanged apart from a comment
 fn main() {
     let tide = "high";
@@ -1222,4 +1229,13 @@ fn main() {
     let water = Water { depth: 7 };
     println!("The tide is {tide}.");
     println!("The water is {} metres deep.", water.depth);
+}
+
+// === accept: calls a function that was never written
+fn main() {
+    let tide = "high";
+    let depth = 7;
+    println!("The tide is {tide}.");
+    println!("The water is {depth} metres deep.");
+    sail();
 }

@@ -705,6 +705,15 @@ fn main() {
     println!("It leaves from {harbor}.")
 }
 
+// === accept: an earlier solution, solution-rename.rs
+fn main() {
+    let boat = "Alma";
+    let crew = 4;
+    let harbor = "Vlissingen";
+    println!("The {boat} sails with a crew of {crew}.");
+    println!("It leaves from {harbor}.");
+}
+
 // === reject: only the semicolon
 fn main() {
     let boat = "Alma";
