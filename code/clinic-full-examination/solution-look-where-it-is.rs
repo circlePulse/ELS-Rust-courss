@@ -23,8 +23,7 @@ pub fn door_sign(doctor: &str, free: bool) -> String {
 }
 
 pub fn let_ahead(room: &mut Vec<String>, place: usize) {
-    if place == 0 {
-        return;
+    if place != 0 {
+        room.swap(place, place - 1);
     }
-    room.swap(place, place - 1);
 }

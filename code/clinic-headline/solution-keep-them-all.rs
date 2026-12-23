@@ -10,7 +10,7 @@ fn first_line(text: &str) -> &str {
 }
 
 pub fn longest_headline(articles: &Vec<String>) -> String {
-    let mut clean = Vec::new();
+    let mut clean: Vec<String> = Vec::new();
     for article in articles {
         clean.push(tidy(article));
     }

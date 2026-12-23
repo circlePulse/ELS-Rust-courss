@@ -504,7 +504,7 @@
         "copy",
         "loop-ref"
       ],
-      "prompt": "`add_score` puts new points at the end of a list and says what that means for the record. The record is the highest number that was in the list **before**.\n\n- If the new points are higher: `50 beats the record of 41`\n- If not: `30, the record stays 41`\n\nIf the points are equal to the record, the record stays. In both cases, the new points are in the list afterwards, and the other numbers stay as they are.\n\nThe function `best` finds the record, and it does that correctly. But together, the two functions don't compile. Repair them. There are several good ways.\n\n- Keep the first line of `add_score`, because the tests call it. You may change everything else, including `best`.\n- The list has from 1 to 1000 numbers. They and the new points are from 0 to 1000.",
+      "prompt": "`add_score` puts new points at the end of a list and says what that means for the record. The record is the highest number that was in the list **before**.\n\n- If the new points are higher: `50 beats the record of 41`\n- If not: `30, the record stays 41`\n\nIf the points are equal to the record, the record stays. In both cases, the new points are in the list afterwards, and the other numbers stay as they are.\n\nThe function `best` finds the record, and it does that correctly. In `score > highest`, both sides are references. Rust then compares the numbers behind them, so no star is needed.\n\nBut together, the two functions don't compile. Repair them. There are several good ways.\n\n- Keep the first line of `add_score`, because the tests call it. You may change everything else, including `best`.\n- The list has from 1 to 1000 numbers. They and the new points are from 0 to 1000.",
       "files": [
         {
           "path": "src/lib.rs",
@@ -652,7 +652,7 @@
         "mut-ref",
         "vec-basic"
       ],
-      "prompt": "Two people in a train want to change seats. `names[2]` is the name of the person on seat 2, and `bags[2]` is the number of bags there.\n\n**`swap_seats`** exchanges the names on two seats. `[\"Ada\", \"Bo\", \"Cy\"]` with 0 and 2 becomes `[\"Cy\", \"Bo\", \"Ada\"]`.\n\n**`move_bags`** puts all bags from one seat on top of the bags at another. `[3, 1, 2]` from 0 to 2 becomes `[0, 1, 5]`.\n\nBoth functions need two places in one list, and the compiler refuses both. Repair them. Any way of solving it is fine.\n\n- Keep the first lines, because the tests call the functions. You may change everything else.\n- Both numbers are always seats that exist. **They can also be the same seat.** Then nothing changes, in both functions.\n- A list has from 1 to 1000 seats. A name can be any text, and a seat has from 0 to 1000 bags.\n- The compiler's `help` speaks of `split_at_mut`. That is a tool for harder cases, and you don't need it here.",
+      "prompt": "Two people in a train want to change seats. `names[2]` is the name of the person on seat 2, and `bags[2]` is the number of bags there.\n\n**`swap_seats`** exchanges the names on two seats. `[\"Ada\", \"Bo\", \"Cy\"]` with 0 and 2 becomes `[\"Cy\", \"Bo\", \"Ada\"]`.\n\n**`move_bags`** puts all bags from one seat on top of the bags at another. `[3, 1, 2]` from 0 to 2 becomes `[0, 1, 5]`.\n\nBoth functions need two places in one list, and the compiler refuses both. Repair them. Any way of solving it is fine.\n\n- Keep the first lines, because the tests call the functions. You may change everything else.\n- Both numbers are always seats that exist. **They can also be the same seat.** Then nothing changes, in both functions.\n- A list has from 1 to 1000 seats. A name can be any text, and a seat has from 0 to 1000 bags.\n- `&mut names[a]` is a mutable reference to one value in the list, just as `&names[0]` is a shared one.\n- The compiler's `help` speaks of `split_at_mut`. That is a tool for harder cases, and you don't need it here.",
       "files": [
         {
           "path": "src/lib.rs",
@@ -668,7 +668,7 @@
       ],
       "hints": [
         "Each of the two references lasts until its last use. Do you really need both at the same time?",
-        "You don't need references at all. `names[a]` borrows the list only for a moment, and so does `bags[from]`.",
+        "You don't need references at all. You can read a place in the list and change it directly, as in `bags[0] = 5;` or `bags[0] += 5;`. Each of these lines borrows the list only for a moment.",
         "For `move_bags`: how many bags are there to move? Keep that number in a variable of its own first. Then think through what happens if both seats are the same.",
         "A list can exchange two of its values by itself: `names.swap(a, b);`."
       ],
@@ -1427,7 +1427,7 @@
         "mut-ref",
         "vec-basic"
       ],
-      "prompt": "`split_heavy` goes through a list of parcels and splits the ones that are too heavy. Each number is the weight of one parcel.\n\n- A parcel of more than 20 is split in two. Half of it, rounded down, becomes a new parcel at the end of the list. The rest stays where it was.\n- The new parcels are in the same order as the ones they came from.\n- **Each parcel is split only once, and the new ones are never split**, even if they still weigh more than 20.\n\nSo `[41, 5, 100]` becomes `[21, 5, 50, 20, 50]`.\n\nThe loop changes the list and adds to it at the same time, and the compiler refuses that. Repair it. There are several good ways.\n\n- Keep the first line, because the tests call the function. You may change everything else.\n- The list has from 0 to 1000 parcels, and each of them weighs from 0 to 1000.",
+      "prompt": "`split_heavy` goes through a list of parcels and splits the ones that are too heavy. Each number is the weight of one parcel.\n\n- A parcel of more than 20 is split in two. Half of it, rounded down, becomes a new parcel at the end of the list. The rest stays where it was.\n- The new parcels are in the same order as the ones they came from.\n- **Each parcel is split only once, and the new ones are never split**, even if they still weigh more than 20.\n\nSo `[41, 5, 100]` becomes `[21, 5, 50, 20, 50]`.\n\nThe loop changes the list and adds to it at the same time, and the compiler refuses that. Repair it. There are several good ways.\n\n- Keep the first line, because the tests call the function. You may change everything else. `mut parcels` means that the function may change the list, which belongs to it now.\n- The list has from 0 to 1000 parcels, and each of them weighs from 0 to 1000.",
       "files": [
         {
           "path": "src/lib.rs",
