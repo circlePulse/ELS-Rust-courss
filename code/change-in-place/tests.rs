@@ -98,7 +98,7 @@ fn limit_all_works_for_every_size() {
 #[test]
 fn pour_moves_everything() {
     let (mut a, mut b) = (3, 8);
-    pour(&mut a, &mut b);
+    let () = pour(&mut a, &mut b); // it gives nothing back
     assert_eq!((a, b), (0, 11), "a and b after a = 3, b = 8 and pour(&mut a, &mut b)");
     pour(&mut b, &mut a);
     assert_eq!((a, b), (11, 0), "a and b after pouring everything back with pour(&mut b, &mut a)");
@@ -135,5 +135,6 @@ fn corrected_works_for_every_size() {
         let before: Vec<i32> = mixed(size).iter().map(|depth| depth * 2 / 5).collect(); // from -400 to 400
         let expected: Vec<i32> = before.iter().map(|&depth| if depth > 48 { 100 } else { depth + depth + 3 }).collect();
         assert_eq!(corrected(before), expected, "corrected for a list of {size} numbers");
+        assert_eq!(corrected(vec![-7; size as usize]), vec![-11; size as usize], "corrected for a list of {size} times -7");
     }
 }

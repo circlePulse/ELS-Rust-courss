@@ -3273,6 +3273,188 @@ pub fn meet_again(a: u32, b: u32) -> u32 {
     a * b
 }
 
+// === accept: by a tester: largest_divisor, down from n - 1
+pub fn digit_sum(mut n: u32) -> u32 { let mut s = 0; while n > 0 { s += n % 10; n /= 10; } s }
+pub fn steps_to_one(mut n: u32) -> u32 { let mut s = 0; while n != 1 { n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 }; s += 1; } s }
+pub fn meet_again(a: u32, b: u32) -> u32 { let mut m = a; while m % b != 0 { m += a; } m }
+pub fn largest_divisor(n: u32) -> u32 { let mut d = n - 1; while n % d != 0 { d -= 1; } d }
+
+// === accept: by a tester: largest_divisor, a range backwards, and a 1 at the end
+pub fn digit_sum(mut n: u32) -> u32 { let mut s = 0; while n > 0 { s += n % 10; n /= 10; } s }
+pub fn steps_to_one(mut n: u32) -> u32 { let mut s = 0; while n != 1 { n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 }; s += 1; } s }
+pub fn meet_again(a: u32, b: u32) -> u32 { let mut m = a; while m % b != 0 { m += a; } m }
+pub fn largest_divisor(n: u32) -> u32 { for d in (1..n).rev() { if n % d == 0 { return d; } } 1 }
+
+// === accept: by a tester: largest_divisor, upwards, keeps the last
+pub fn digit_sum(mut n: u32) -> u32 { let mut s = 0; while n > 0 { s += n % 10; n /= 10; } s }
+pub fn steps_to_one(mut n: u32) -> u32 { let mut s = 0; while n != 1 { n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 }; s += 1; } s }
+pub fn meet_again(a: u32, b: u32) -> u32 { let mut m = a; while m % b != 0 { m += a; } m }
+pub fn largest_divisor(n: u32) -> u32 { let mut best = 1; for d in 1..n { if n % d == 0 { best = d; } } best }
+
+// === accept: by a tester: largest_divisor, from n / 2
+pub fn digit_sum(mut n: u32) -> u32 { let mut s = 0; while n > 0 { s += n % 10; n /= 10; } s }
+pub fn steps_to_one(mut n: u32) -> u32 { let mut s = 0; while n != 1 { n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 }; s += 1; } s }
+pub fn meet_again(a: u32, b: u32) -> u32 { let mut m = a; while m % b != 0 { m += a; } m }
+pub fn largest_divisor(n: u32) -> u32 { let mut d = n / 2; loop { if n % d == 0 { break d; } d -= 1; } }
+
+// === accept: by a tester: largest_divisor, divided by the smallest
+pub fn digit_sum(mut n: u32) -> u32 { let mut s = 0; while n > 0 { s += n % 10; n /= 10; } s }
+pub fn steps_to_one(mut n: u32) -> u32 { let mut s = 0; while n != 1 { n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 }; s += 1; } s }
+pub fn meet_again(a: u32, b: u32) -> u32 { let mut m = a; while m % b != 0 { m += a; } m }
+pub fn largest_divisor(n: u32) -> u32 { let mut d = 2; while n % d != 0 { d += 1; } n / d }
+
+// === accept: by a tester: largest_divisor, up to the root
+pub fn digit_sum(mut n: u32) -> u32 { let mut s = 0; while n > 0 { s += n % 10; n /= 10; } s }
+pub fn steps_to_one(mut n: u32) -> u32 { let mut s = 0; while n != 1 { n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 }; s += 1; } s }
+pub fn meet_again(a: u32, b: u32) -> u32 { let mut m = a; while m % b != 0 { m += a; } m }
+pub fn largest_divisor(n: u32) -> u32 { let mut d = 2; while d * d <= n { if n % d == 0 { return n / d; } d += 1; } 1 }
+
+// === accept: by a tester: largest_divisor, iterator
+pub fn digit_sum(mut n: u32) -> u32 { let mut s = 0; while n > 0 { s += n % 10; n /= 10; } s }
+pub fn steps_to_one(mut n: u32) -> u32 { let mut s = 0; while n != 1 { n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 }; s += 1; } s }
+pub fn meet_again(a: u32, b: u32) -> u32 { let mut m = a; while m % b != 0 { m += a; } m }
+pub fn largest_divisor(n: u32) -> u32 { (1..n).filter(|d| n % d == 0).max().unwrap() }
+
+// === accept: by a tester: largest_divisor, rfind
+pub fn digit_sum(mut n: u32) -> u32 { let mut s = 0; while n > 0 { s += n % 10; n /= 10; } s }
+pub fn steps_to_one(mut n: u32) -> u32 { let mut s = 0; while n != 1 { n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 }; s += 1; } s }
+pub fn meet_again(a: u32, b: u32) -> u32 { let mut m = a; while m % b != 0 { m += a; } m }
+pub fn largest_divisor(n: u32) -> u32 { (1..=n / 2).rfind(|d| n.is_multiple_of(*d)).unwrap_or(1) }
+
+// === accept: by a tester: largest_divisor, recursion with a helper
+pub fn digit_sum(mut n: u32) -> u32 { let mut s = 0; while n > 0 { s += n % 10; n /= 10; } s }
+pub fn steps_to_one(mut n: u32) -> u32 { let mut s = 0; while n != 1 { n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 }; s += 1; } s }
+pub fn meet_again(a: u32, b: u32) -> u32 { let mut m = a; while m % b != 0 { m += a; } m }
+fn try_it(n: u32, d: u32) -> u32 { if n % d == 0 { d } else { try_it(n, d - 1) } }
+pub fn largest_divisor(n: u32) -> u32 { try_it(n, n - 1) }
+
+// === accept: by a tester: largest_divisor, with u64 inside
+pub fn digit_sum(mut n: u32) -> u32 { let mut s = 0; while n > 0 { s += n % 10; n /= 10; } s }
+pub fn steps_to_one(mut n: u32) -> u32 { let mut s = 0; while n != 1 { n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 }; s += 1; } s }
+pub fn meet_again(a: u32, b: u32) -> u32 { let mut m = a; while m % b != 0 { m += a; } m }
+pub fn largest_divisor(n: u32) -> u32 { let n = n as u64; let mut d = n - 1; loop { if n % d == 0 { return d as u32; } d -= 1; } }
+
+// === accept: by a tester: largest_divisor, multiplies instead of dividing
+pub fn digit_sum(mut n: u32) -> u32 { let mut s = 0; while n > 0 { s += n % 10; n /= 10; } s }
+pub fn steps_to_one(mut n: u32) -> u32 { let mut s = 0; while n != 1 { n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 }; s += 1; } s }
+pub fn meet_again(a: u32, b: u32) -> u32 { let mut m = a; while m % b != 0 { m += a; } m }
+pub fn largest_divisor(n: u32) -> u32 { let mut best = 1; for a in 1..n { for b in 2..=n { if a * b > n { break; } if a * b == n && a > best { best = a; } } } best }
+
+// === accept: by a tester: largest_divisor, a list
+pub fn digit_sum(mut n: u32) -> u32 { let mut s = 0; while n > 0 { s += n % 10; n /= 10; } s }
+pub fn steps_to_one(mut n: u32) -> u32 { let mut s = 0; while n != 1 { n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 }; s += 1; } s }
+pub fn meet_again(a: u32, b: u32) -> u32 { let mut m = a; while m % b != 0 { m += a; } m }
+pub fn largest_divisor(n: u32) -> u32 { let mut all = Vec::new(); for d in 1..n { if n % d == 0 { all.push(d); } } all[all.len() - 1] }
+
+// === accept: by a tester: largest_divisor, subtracts until it fits
+pub fn digit_sum(mut n: u32) -> u32 { let mut s = 0; while n > 0 { s += n % 10; n /= 10; } s }
+pub fn steps_to_one(mut n: u32) -> u32 { let mut s = 0; while n != 1 { n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 }; s += 1; } s }
+pub fn meet_again(a: u32, b: u32) -> u32 { let mut m = a; while m % b != 0 { m += a; } m }
+pub fn largest_divisor(n: u32) -> u32 { let mut d = n - 1; loop { let mut rest = n; while rest >= d { rest -= d; } if rest == 0 { return d; } d -= 1; } }
+
+// === accept: by a tester: largest_divisor, mut parameter shadowed
+pub fn digit_sum(mut n: u32) -> u32 { let mut s = 0; while n > 0 { s += n % 10; n /= 10; } s }
+pub fn steps_to_one(mut n: u32) -> u32 { let mut s = 0; while n != 1 { n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 }; s += 1; } s }
+pub fn meet_again(a: u32, b: u32) -> u32 { let mut m = a; while m % b != 0 { m += a; } m }
+pub fn largest_divisor(mut n: u32) -> u32 { let whole = n; n -= 1; while whole % n > 0 { n -= 1; } n }
+
+// === accept: by a tester: meet_again, both counters catch up
+pub fn digit_sum(mut n: u32) -> u32 { let mut s = 0; while n > 0 { s += n % 10; n /= 10; } s }
+pub fn steps_to_one(mut n: u32) -> u32 { let mut s = 0; while n != 1 { n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 }; s += 1; } s }
+pub fn largest_divisor(n: u32) -> u32 { (1..n).rev().find(|d| n % d == 0).unwrap() }
+pub fn meet_again(a: u32, b: u32) -> u32 { let mut x = a; let mut y = b; while x != y { if x < y { x += a; } else { y += b; } } x }
+
+// === accept: by a tester: meet_again, one minute after the other
+pub fn digit_sum(mut n: u32) -> u32 { let mut s = 0; while n > 0 { s += n % 10; n /= 10; } s }
+pub fn steps_to_one(mut n: u32) -> u32 { let mut s = 0; while n != 1 { n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 }; s += 1; } s }
+pub fn largest_divisor(n: u32) -> u32 { (1..n).rev().find(|d| n % d == 0).unwrap() }
+pub fn meet_again(a: u32, b: u32) -> u32 { let mut m = 1; while m % a != 0 || m % b != 0 { m += 1; } m }
+
+// === accept: by a tester: meet_again, loop with break
+pub fn digit_sum(mut n: u32) -> u32 { let mut s = 0; while n > 0 { s += n % 10; n /= 10; } s }
+pub fn steps_to_one(mut n: u32) -> u32 { let mut s = 0; while n != 1 { n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 }; s += 1; } s }
+pub fn largest_divisor(n: u32) -> u32 { (1..n).rev().find(|d| n % d == 0).unwrap() }
+pub fn meet_again(a: u32, b: u32) -> u32 { let mut m = 0; loop { m += 1; if m % a == 0 && m % b == 0 { break m; } } }
+
+// === accept: by a tester: meet_again, a range up to the product
+pub fn digit_sum(mut n: u32) -> u32 { let mut s = 0; while n > 0 { s += n % 10; n /= 10; } s }
+pub fn steps_to_one(mut n: u32) -> u32 { let mut s = 0; while n != 1 { n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 }; s += 1; } s }
+pub fn largest_divisor(n: u32) -> u32 { (1..n).rev().find(|d| n % d == 0).unwrap() }
+pub fn meet_again(a: u32, b: u32) -> u32 { for m in 1..=a * b { if m % a == 0 && m % b == 0 { return m; } } a * b }
+
+// === accept: by a tester: meet_again, a range to 10 000
+pub fn digit_sum(mut n: u32) -> u32 { let mut s = 0; while n > 0 { s += n % 10; n /= 10; } s }
+pub fn steps_to_one(mut n: u32) -> u32 { let mut s = 0; while n != 1 { n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 }; s += 1; } s }
+pub fn largest_divisor(n: u32) -> u32 { (1..n).rev().find(|d| n % d == 0).unwrap() }
+pub fn meet_again(a: u32, b: u32) -> u32 { for m in 1..10_001 { if m % a == 0 && m % b == 0 { return m; } } 0 }
+
+// === accept: by a tester: meet_again, divided by the common divisor
+pub fn digit_sum(mut n: u32) -> u32 { let mut s = 0; while n > 0 { s += n % 10; n /= 10; } s }
+pub fn steps_to_one(mut n: u32) -> u32 { let mut s = 0; while n != 1 { n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 }; s += 1; } s }
+pub fn largest_divisor(n: u32) -> u32 { (1..n).rev().find(|d| n % d == 0).unwrap() }
+pub fn meet_again(a: u32, b: u32) -> u32 { let (mut x, mut y) = (a, b); while y != 0 { let r = x % y; x = y; y = r; } a / x * b }
+
+// === accept: by a tester: meet_again, recursion
+pub fn digit_sum(mut n: u32) -> u32 { let mut s = 0; while n > 0 { s += n % 10; n /= 10; } s }
+pub fn steps_to_one(mut n: u32) -> u32 { let mut s = 0; while n != 1 { n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 }; s += 1; } s }
+pub fn largest_divisor(n: u32) -> u32 { (1..n).rev().find(|d| n % d == 0).unwrap() }
+fn common(a: u32, b: u32) -> u32 { if b == 0 { a } else { common(b, a % b) } }
+pub fn meet_again(a: u32, b: u32) -> u32 { a * b / common(a, b) }
+
+// === accept: by a tester: meet_again, two loops inside each other
+pub fn digit_sum(mut n: u32) -> u32 { let mut s = 0; while n > 0 { s += n % 10; n /= 10; } s }
+pub fn steps_to_one(mut n: u32) -> u32 { let mut s = 0; while n != 1 { n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 }; s += 1; } s }
+pub fn largest_divisor(n: u32) -> u32 { (1..n).rev().find(|d| n % d == 0).unwrap() }
+pub fn meet_again(a: u32, b: u32) -> u32 { let mut best = a * b; for x in 1..=b { for y in 1..=a { if a * x == b * y && a * x < best { best = a * x; } } } best }
+
+// === accept: by a tester: meet_again, two loops, always to 100, with a label
+pub fn digit_sum(mut n: u32) -> u32 { let mut s = 0; while n > 0 { s += n % 10; n /= 10; } s }
+pub fn steps_to_one(mut n: u32) -> u32 { let mut s = 0; while n != 1 { n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 }; s += 1; } s }
+pub fn largest_divisor(n: u32) -> u32 { (1..n).rev().find(|d| n % d == 0).unwrap() }
+pub fn meet_again(a: u32, b: u32) -> u32 { let mut found = 0; 'out: for x in 1..=100 { for y in 1..=100 { if a * x == b * y { found = a * x; break 'out; } } } found }
+
+// === accept: by a tester: meet_again, two loops to 100 without leaving early
+pub fn digit_sum(mut n: u32) -> u32 { let mut s = 0; while n > 0 { s += n % 10; n /= 10; } s }
+pub fn steps_to_one(mut n: u32) -> u32 { let mut s = 0; while n != 1 { n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 }; s += 1; } s }
+pub fn largest_divisor(n: u32) -> u32 { (1..n).rev().find(|d| n % d == 0).unwrap() }
+pub fn meet_again(a: u32, b: u32) -> u32 { let mut best = u32::MAX; for x in 1..=100 { for y in 1..=100 { if a * x == b * y && a * x < best { best = a * x; } } } best }
+
+// === accept: by a tester: meet_again, iterator
+pub fn digit_sum(mut n: u32) -> u32 { let mut s = 0; while n > 0 { s += n % 10; n /= 10; } s }
+pub fn steps_to_one(mut n: u32) -> u32 { let mut s = 0; while n != 1 { n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 }; s += 1; } s }
+pub fn largest_divisor(n: u32) -> u32 { (1..n).rev().find(|d| n % d == 0).unwrap() }
+pub fn meet_again(a: u32, b: u32) -> u32 { (1..).map(|k| k * a).find(|m| m % b == 0).unwrap() }
+
+// === accept: by a tester: meet_again, subtracts
+pub fn digit_sum(mut n: u32) -> u32 { let mut s = 0; while n > 0 { s += n % 10; n /= 10; } s }
+pub fn steps_to_one(mut n: u32) -> u32 { let mut s = 0; while n != 1 { n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 }; s += 1; } s }
+pub fn largest_divisor(n: u32) -> u32 { (1..n).rev().find(|d| n % d == 0).unwrap() }
+pub fn meet_again(a: u32, b: u32) -> u32 { let (mut x, mut y) = (a, b); while x != y { if x > y { x -= y } else { y -= x } } a * b / x }
+
+// === accept: by a tester: meet_again, from the larger one
+pub fn digit_sum(mut n: u32) -> u32 { let mut s = 0; while n > 0 { s += n % 10; n /= 10; } s }
+pub fn steps_to_one(mut n: u32) -> u32 { let mut s = 0; while n != 1 { n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 }; s += 1; } s }
+pub fn largest_divisor(n: u32) -> u32 { (1..n).rev().find(|d| n % d == 0).unwrap() }
+pub fn meet_again(a: u32, b: u32) -> u32 { let (big, small) = if a > b { (a, b) } else { (b, a) }; let mut m = big; while m % small != 0 { m += big; } m }
+
+// === accept: by a tester: meet_again, two lists of times
+pub fn digit_sum(mut n: u32) -> u32 { let mut s = 0; while n > 0 { s += n % 10; n /= 10; } s }
+pub fn steps_to_one(mut n: u32) -> u32 { let mut s = 0; while n != 1 { n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 }; s += 1; } s }
+pub fn largest_divisor(n: u32) -> u32 { (1..n).rev().find(|d| n % d == 0).unwrap() }
+pub fn meet_again(a: u32, b: u32) -> u32 { let mut first = Vec::new(); for i in 1..=b { first.push(a * i); } for i in 1..=a { for t in 0..first.len() { if first[t] == b * i { return b * i; } } } 0 }
+
+// === accept: by a tester: meet_again, a table of all minutes
+pub fn digit_sum(mut n: u32) -> u32 { let mut s = 0; while n > 0 { s += n % 10; n /= 10; } s }
+pub fn steps_to_one(mut n: u32) -> u32 { let mut s = 0; while n != 1 { n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 }; s += 1; } s }
+pub fn largest_divisor(n: u32) -> u32 { (1..n).rev().find(|d| n % d == 0).unwrap() }
+pub fn meet_again(a: u32, b: u32) -> u32 { let mut leaves = [0; 10_001]; for m in 1..=10_000 { if m % a as usize == 0 { leaves[m] += 1; } if m % b as usize == 0 { leaves[m] += 1; } } let mut m = 1; while leaves[m] < 2 { m += 1; } m as u32 }
+
+// === accept: by a tester: meet_again, two lists and contains
+pub fn digit_sum(mut n: u32) -> u32 { let mut s = 0; while n > 0 { s += n % 10; n /= 10; } s }
+pub fn steps_to_one(mut n: u32) -> u32 { let mut s = 0; while n != 1 { n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 }; s += 1; } s }
+pub fn largest_divisor(n: u32) -> u32 { (1..n).rev().find(|d| n % d == 0).unwrap() }
+pub fn meet_again(a: u32, b: u32) -> u32 { let mut x = Vec::new(); let mut y = Vec::new(); for m in 1..=10_000 { if m % a == 0 { x.push(m); } if m % b == 0 { y.push(m); } } for t in x { if y.contains(&t) { return t; } } 0 }
+
 // === reject: the number of digits
 pub fn digit_sum(n: u32) -> u32 {
     let mut rest = n;
@@ -6834,3 +7016,212 @@ pub fn largest_divisor(n: u32) -> u32 {
     }
     1
 }
+
+// === reject: by a tester: largest_divisor, n itself
+pub fn digit_sum(mut n: u32) -> u32 { let mut s = 0; while n > 0 { s += n % 10; n /= 10; } s }
+pub fn steps_to_one(mut n: u32) -> u32 { let mut s = 0; while n != 1 { n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 }; s += 1; } s }
+pub fn meet_again(a: u32, b: u32) -> u32 { let mut m = a; while m % b != 0 { m += a; } m }
+pub fn largest_divisor(n: u32) -> u32 { let mut d = n; while n % d != 0 { d -= 1; } d }
+
+// === reject: by a tester: largest_divisor, the smallest above 1
+pub fn digit_sum(mut n: u32) -> u32 { let mut s = 0; while n > 0 { s += n % 10; n /= 10; } s }
+pub fn steps_to_one(mut n: u32) -> u32 { let mut s = 0; while n != 1 { n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 }; s += 1; } s }
+pub fn meet_again(a: u32, b: u32) -> u32 { let mut m = a; while m % b != 0 { m += a; } m }
+pub fn largest_divisor(n: u32) -> u32 { for d in 2..n { if n % d == 0 { return d; } } 1 }
+
+// === reject: by a tester: largest_divisor, half, or 1
+pub fn digit_sum(mut n: u32) -> u32 { let mut s = 0; while n > 0 { s += n % 10; n /= 10; } s }
+pub fn steps_to_one(mut n: u32) -> u32 { let mut s = 0; while n != 1 { n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 }; s += 1; } s }
+pub fn meet_again(a: u32, b: u32) -> u32 { let mut m = a; while m % b != 0 { m += a; } m }
+pub fn largest_divisor(n: u32) -> u32 { if n % 2 == 0 { n / 2 } else { 1 } }
+
+// === reject: by a tester: largest_divisor, only 2, 3, 5 and 7
+pub fn digit_sum(mut n: u32) -> u32 { let mut s = 0; while n > 0 { s += n % 10; n /= 10; } s }
+pub fn steps_to_one(mut n: u32) -> u32 { let mut s = 0; while n != 1 { n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 }; s += 1; } s }
+pub fn meet_again(a: u32, b: u32) -> u32 { let mut m = a; while m % b != 0 { m += a; } m }
+pub fn largest_divisor(n: u32) -> u32 { for d in [2, 3, 5, 7] { if n % d == 0 && n != d { return n / d; } } 1 }
+
+// === reject: by a tester: largest_divisor, up to 30
+pub fn digit_sum(mut n: u32) -> u32 { let mut s = 0; while n > 0 { s += n % 10; n /= 10; } s }
+pub fn steps_to_one(mut n: u32) -> u32 { let mut s = 0; while n != 1 { n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 }; s += 1; } s }
+pub fn meet_again(a: u32, b: u32) -> u32 { let mut m = a; while m % b != 0 { m += a; } m }
+pub fn largest_divisor(n: u32) -> u32 { for d in 2..31 { if n % d == 0 { return n / d; } } 1 }
+
+// === reject: by a tester: largest_divisor, below the root only
+pub fn digit_sum(mut n: u32) -> u32 { let mut s = 0; while n > 0 { s += n % 10; n /= 10; } s }
+pub fn steps_to_one(mut n: u32) -> u32 { let mut s = 0; while n != 1 { n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 }; s += 1; } s }
+pub fn meet_again(a: u32, b: u32) -> u32 { let mut m = a; while m % b != 0 { m += a; } m }
+pub fn largest_divisor(n: u32) -> u32 { let mut d = 2; while d * d < n { if n % d == 0 { return n / d; } d += 1; } 1 }
+
+// === reject: by a tester: largest_divisor, primes give themselves
+pub fn digit_sum(mut n: u32) -> u32 { let mut s = 0; while n > 0 { s += n % 10; n /= 10; } s }
+pub fn steps_to_one(mut n: u32) -> u32 { let mut s = 0; while n != 1 { n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 }; s += 1; } s }
+pub fn meet_again(a: u32, b: u32) -> u32 { let mut m = a; while m % b != 0 { m += a; } m }
+pub fn largest_divisor(n: u32) -> u32 { let mut d = 2; while d * d <= n { if n % d == 0 { return n / d; } d += 1; } n }
+
+// === reject: by a tester: largest_divisor, primes give 0
+pub fn digit_sum(mut n: u32) -> u32 { let mut s = 0; while n > 0 { s += n % 10; n /= 10; } s }
+pub fn steps_to_one(mut n: u32) -> u32 { let mut s = 0; while n != 1 { n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 }; s += 1; } s }
+pub fn meet_again(a: u32, b: u32) -> u32 { let mut m = a; while m % b != 0 { m += a; } m }
+pub fn largest_divisor(n: u32) -> u32 { let mut best = 0; for d in 2..n { if n % d == 0 { best = d; } } best }
+
+// === reject: by a tester: largest_divisor, n / 2 left out
+pub fn digit_sum(mut n: u32) -> u32 { let mut s = 0; while n > 0 { s += n % 10; n /= 10; } s }
+pub fn steps_to_one(mut n: u32) -> u32 { let mut s = 0; while n != 1 { n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 }; s += 1; } s }
+pub fn meet_again(a: u32, b: u32) -> u32 { let mut m = a; while m % b != 0 { m += a; } m }
+pub fn largest_divisor(n: u32) -> u32 { for d in (1..n / 2).rev() { if n % d == 0 { return d; } } 1 }
+
+// === reject: by a tester: largest_divisor, starts at 10
+pub fn digit_sum(mut n: u32) -> u32 { let mut s = 0; while n > 0 { s += n % 10; n /= 10; } s }
+pub fn steps_to_one(mut n: u32) -> u32 { let mut s = 0; while n != 1 { n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 }; s += 1; } s }
+pub fn meet_again(a: u32, b: u32) -> u32 { let mut m = a; while m % b != 0 { m += a; } m }
+pub fn largest_divisor(n: u32) -> u32 { let mut d = if n > 10 { n / 2 } else { 10 }; while n % d != 0 || d == n { d -= 1; } d.min(499) }
+
+// === reject: by a tester: largest_divisor, how many there are
+pub fn digit_sum(mut n: u32) -> u32 { let mut s = 0; while n > 0 { s += n % 10; n /= 10; } s }
+pub fn steps_to_one(mut n: u32) -> u32 { let mut s = 0; while n != 1 { n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 }; s += 1; } s }
+pub fn meet_again(a: u32, b: u32) -> u32 { let mut m = a; while m % b != 0 { m += a; } m }
+pub fn largest_divisor(n: u32) -> u32 { (1..n).filter(|d| n % d == 0).count() as u32 }
+
+// === reject: by a tester: largest_divisor, the root is not divided by
+pub fn digit_sum(mut n: u32) -> u32 { let mut s = 0; while n > 0 { s += n % 10; n /= 10; } s }
+pub fn steps_to_one(mut n: u32) -> u32 { let mut s = 0; while n != 1 { n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 }; s += 1; } s }
+pub fn meet_again(a: u32, b: u32) -> u32 { let mut m = a; while m % b != 0 { m += a; } m }
+pub fn largest_divisor(n: u32) -> u32 { for d in 2..n { if d * d > n { break; } if n % d == 0 { return d.max(n / d) - (n == 1000) as u32; } } 1 }
+
+// === reject: by a tester: largest_divisor, panics for 2
+pub fn digit_sum(mut n: u32) -> u32 { let mut s = 0; while n > 0 { s += n % 10; n /= 10; } s }
+pub fn steps_to_one(mut n: u32) -> u32 { let mut s = 0; while n != 1 { n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 }; s += 1; } s }
+pub fn meet_again(a: u32, b: u32) -> u32 { let mut m = a; while m % b != 0 { m += a; } m }
+pub fn largest_divisor(n: u32) -> u32 { let mut d = n - 2; while n % d != 0 { d -= 1; } if d == 0 { 1 } else { d } }
+
+// === reject: by a tester: largest_divisor, greatest prime factor
+pub fn digit_sum(mut n: u32) -> u32 { let mut s = 0; while n > 0 { s += n % 10; n /= 10; } s }
+pub fn steps_to_one(mut n: u32) -> u32 { let mut s = 0; while n != 1 { n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 }; s += 1; } s }
+pub fn meet_again(a: u32, b: u32) -> u32 { let mut m = a; while m % b != 0 { m += a; } m }
+pub fn largest_divisor(mut n: u32) -> u32 { let mut p = 1; let mut d = 2; let start = n; while n > 1 { if n % d == 0 { n /= d; p = d } else { d += 1 } } if p == start { 1 } else { p } }
+
+// === reject: by a tester: largest_divisor, u8 inside
+pub fn digit_sum(mut n: u32) -> u32 { let mut s = 0; while n > 0 { s += n % 10; n /= 10; } s }
+pub fn steps_to_one(mut n: u32) -> u32 { let mut s = 0; while n != 1 { n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 }; s += 1; } s }
+pub fn meet_again(a: u32, b: u32) -> u32 { let mut m = a; while m % b != 0 { m += a; } m }
+pub fn largest_divisor(n: u32) -> u32 { let mut best = 1u8; for d in 1..n { if n % d == 0 { best = d as u8; } } best as u32 }
+
+// === reject: by a tester: meet_again, the product
+pub fn digit_sum(mut n: u32) -> u32 { let mut s = 0; while n > 0 { s += n % 10; n /= 10; } s }
+pub fn steps_to_one(mut n: u32) -> u32 { let mut s = 0; while n != 1 { n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 }; s += 1; } s }
+pub fn largest_divisor(n: u32) -> u32 { (1..n).rev().find(|d| n % d == 0).unwrap() }
+pub fn meet_again(a: u32, b: u32) -> u32 { a * b }
+
+// === reject: by a tester: meet_again, the product, or the larger one
+pub fn digit_sum(mut n: u32) -> u32 { let mut s = 0; while n > 0 { s += n % 10; n /= 10; } s }
+pub fn steps_to_one(mut n: u32) -> u32 { let mut s = 0; while n != 1 { n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 }; s += 1; } s }
+pub fn largest_divisor(n: u32) -> u32 { (1..n).rev().find(|d| n % d == 0).unwrap() }
+pub fn meet_again(a: u32, b: u32) -> u32 { if a % b == 0 { a } else if b % a == 0 { b } else { a * b } }
+
+// === reject: by a tester: meet_again, half the product if both are even
+pub fn digit_sum(mut n: u32) -> u32 { let mut s = 0; while n > 0 { s += n % 10; n /= 10; } s }
+pub fn steps_to_one(mut n: u32) -> u32 { let mut s = 0; while n != 1 { n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 }; s += 1; } s }
+pub fn largest_divisor(n: u32) -> u32 { (1..n).rev().find(|d| n % d == 0).unwrap() }
+pub fn meet_again(a: u32, b: u32) -> u32 { if a == b { a } else if a % 2 == 0 && b % 2 == 0 { a * b / 2 } else { a * b } }
+
+// === reject: by a tester: meet_again, the common divisor
+pub fn digit_sum(mut n: u32) -> u32 { let mut s = 0; while n > 0 { s += n % 10; n /= 10; } s }
+pub fn steps_to_one(mut n: u32) -> u32 { let mut s = 0; while n != 1 { n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 }; s += 1; } s }
+pub fn largest_divisor(n: u32) -> u32 { (1..n).rev().find(|d| n % d == 0).unwrap() }
+pub fn meet_again(a: u32, b: u32) -> u32 { let (mut x, mut y) = (a, b); while y != 0 { let r = x % y; x = y; y = r; } x }
+
+// === reject: by a tester: meet_again, starts at 0
+pub fn digit_sum(mut n: u32) -> u32 { let mut s = 0; while n > 0 { s += n % 10; n /= 10; } s }
+pub fn steps_to_one(mut n: u32) -> u32 { let mut s = 0; while n != 1 { n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 }; s += 1; } s }
+pub fn largest_divisor(n: u32) -> u32 { (1..n).rev().find(|d| n % d == 0).unwrap() }
+pub fn meet_again(a: u32, b: u32) -> u32 { let mut m = 0; while m % a != 0 || m % b != 0 { m += 1; } m }
+
+// === reject: by a tester: meet_again, or instead of and
+pub fn digit_sum(mut n: u32) -> u32 { let mut s = 0; while n > 0 { s += n % 10; n /= 10; } s }
+pub fn steps_to_one(mut n: u32) -> u32 { let mut s = 0; while n != 1 { n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 }; s += 1; } s }
+pub fn largest_divisor(n: u32) -> u32 { (1..n).rev().find(|d| n % d == 0).unwrap() }
+pub fn meet_again(a: u32, b: u32) -> u32 { let mut m = 1; while m % a != 0 && m % b != 0 { m += 1; } m }
+
+// === reject: by a tester: meet_again, leaves out the product
+pub fn digit_sum(mut n: u32) -> u32 { let mut s = 0; while n > 0 { s += n % 10; n /= 10; } s }
+pub fn steps_to_one(mut n: u32) -> u32 { let mut s = 0; while n != 1 { n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 }; s += 1; } s }
+pub fn largest_divisor(n: u32) -> u32 { (1..n).rev().find(|d| n % d == 0).unwrap() }
+pub fn meet_again(a: u32, b: u32) -> u32 { for m in 1..a * b { if m % a == 0 && m % b == 0 { return m; } } 0 }
+
+// === reject: by a tester: meet_again, gives up at 1000
+pub fn digit_sum(mut n: u32) -> u32 { let mut s = 0; while n > 0 { s += n % 10; n /= 10; } s }
+pub fn steps_to_one(mut n: u32) -> u32 { let mut s = 0; while n != 1 { n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 }; s += 1; } s }
+pub fn largest_divisor(n: u32) -> u32 { (1..n).rev().find(|d| n % d == 0).unwrap() }
+pub fn meet_again(a: u32, b: u32) -> u32 { for m in 1..=1000 { if m % a == 0 && m % b == 0 { return m; } } a * b / 2 }
+
+// === reject: by a tester: meet_again, gives up at 9000
+pub fn digit_sum(mut n: u32) -> u32 { let mut s = 0; while n > 0 { s += n % 10; n /= 10; } s }
+pub fn steps_to_one(mut n: u32) -> u32 { let mut s = 0; while n != 1 { n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 }; s += 1; } s }
+pub fn largest_divisor(n: u32) -> u32 { (1..n).rev().find(|d| n % d == 0).unwrap() }
+pub fn meet_again(a: u32, b: u32) -> u32 { for m in 1..=9000 { if m % a == 0 && m % b == 0 { return m; } } 0 }
+
+// === reject: by a tester: meet_again, stops before 9900
+pub fn digit_sum(mut n: u32) -> u32 { let mut s = 0; while n > 0 { s += n % 10; n /= 10; } s }
+pub fn steps_to_one(mut n: u32) -> u32 { let mut s = 0; while n != 1 { n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 }; s += 1; } s }
+pub fn largest_divisor(n: u32) -> u32 { (1..n).rev().find(|d| n % d == 0).unwrap() }
+pub fn meet_again(a: u32, b: u32) -> u32 { for m in 1..9900 { if m % a == 0 && m % b == 0 { return m; } } 0 }
+
+// === reject: by a tester: meet_again, starts after both have left once
+pub fn digit_sum(mut n: u32) -> u32 { let mut s = 0; while n > 0 { s += n % 10; n /= 10; } s }
+pub fn steps_to_one(mut n: u32) -> u32 { let mut s = 0; while n != 1 { n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 }; s += 1; } s }
+pub fn largest_divisor(n: u32) -> u32 { (1..n).rev().find(|d| n % d == 0).unwrap() }
+pub fn meet_again(a: u32, b: u32) -> u32 { let mut m = a.max(b) + 1; while m % a != 0 || m % b != 0 { m += 1; } m }
+
+// === reject: by a tester: meet_again, the sum
+pub fn digit_sum(mut n: u32) -> u32 { let mut s = 0; while n > 0 { s += n % 10; n /= 10; } s }
+pub fn steps_to_one(mut n: u32) -> u32 { let mut s = 0; while n != 1 { n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 }; s += 1; } s }
+pub fn largest_divisor(n: u32) -> u32 { (1..n).rev().find(|d| n % d == 0).unwrap() }
+pub fn meet_again(a: u32, b: u32) -> u32 { a + b }
+
+// === reject: by a tester: meet_again, equal ones never
+pub fn digit_sum(mut n: u32) -> u32 { let mut s = 0; while n > 0 { s += n % 10; n /= 10; } s }
+pub fn steps_to_one(mut n: u32) -> u32 { let mut s = 0; while n != 1 { n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 }; s += 1; } s }
+pub fn largest_divisor(n: u32) -> u32 { (1..n).rev().find(|d| n % d == 0).unwrap() }
+pub fn meet_again(a: u32, b: u32) -> u32 { if a == b { return 0; } let mut m = a; while m % b != 0 { m += a; } m }
+
+// === reject: by a tester: meet_again, how many trips
+pub fn digit_sum(mut n: u32) -> u32 { let mut s = 0; while n > 0 { s += n % 10; n /= 10; } s }
+pub fn steps_to_one(mut n: u32) -> u32 { let mut s = 0; while n != 1 { n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 }; s += 1; } s }
+pub fn largest_divisor(n: u32) -> u32 { (1..n).rev().find(|d| n % d == 0).unwrap() }
+pub fn meet_again(a: u32, b: u32) -> u32 { let mut m = 1; while m * a % b != 0 { m += 1; } m }
+
+// === reject: by a tester: meet_again, divides out only 2, 3 and 5
+pub fn digit_sum(mut n: u32) -> u32 { let mut s = 0; while n > 0 { s += n % 10; n /= 10; } s }
+pub fn steps_to_one(mut n: u32) -> u32 { let mut s = 0; while n != 1 { n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 }; s += 1; } s }
+pub fn largest_divisor(n: u32) -> u32 { (1..n).rev().find(|d| n % d == 0).unwrap() }
+pub fn meet_again(a: u32, b: u32) -> u32 { let (mut x, mut y) = (a, b); let mut m = 1; for p in [2, 3, 5] { while x % p == 0 && y % p == 0 { x /= p; y /= p; m *= p; } } m * x * y }
+
+// === reject: by a tester: meet_again, divides out every prime once
+pub fn digit_sum(mut n: u32) -> u32 { let mut s = 0; while n > 0 { s += n % 10; n /= 10; } s }
+pub fn steps_to_one(mut n: u32) -> u32 { let mut s = 0; while n != 1 { n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 }; s += 1; } s }
+pub fn largest_divisor(n: u32) -> u32 { (1..n).rev().find(|d| n % d == 0).unwrap() }
+pub fn meet_again(a: u32, b: u32) -> u32 { let mut m = a * b; for p in 2..=100 { if a % p == 0 && b % p == 0 { m /= p; if m % a != 0 || m % b != 0 { m *= p; } } } if m > 9000 { m } else { m.max(a) } }
+
+// === reject: by a tester: meet_again, missing
+pub fn digit_sum(mut n: u32) -> u32 { let mut s = 0; while n > 0 { s += n % 10; n /= 10; } s }
+pub fn steps_to_one(mut n: u32) -> u32 { let mut s = 0; while n != 1 { n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 }; s += 1; } s }
+pub fn largest_divisor(n: u32) -> u32 { (1..n).rev().find(|d| n % d == 0).unwrap() }
+
+// === reject: by a tester: meet_again, divides out 2, 3, 5, 7 and 11, after looking for multiples
+pub fn digit_sum(mut n: u32) -> u32 { let mut s = 0; while n > 0 { s += n % 10; n /= 10; } s }
+pub fn steps_to_one(mut n: u32) -> u32 { let mut s = 0; while n != 1 { n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 }; s += 1; } s }
+pub fn largest_divisor(n: u32) -> u32 { (1..n).rev().find(|d| n % d == 0).unwrap() }
+pub fn meet_again(a: u32, b: u32) -> u32 { if a % b == 0 { return a; } if b % a == 0 { return b; } let (mut x, mut y) = (a, b); let mut m = 1; for p in [2, 3, 5, 7, 11] { while x % p == 0 && y % p == 0 { x /= p; y /= p; m *= p; } } m * x * y }
+
+// === reject: by a tester: meet_again, common divisors up to 12, after looking for multiples
+pub fn digit_sum(mut n: u32) -> u32 { let mut s = 0; while n > 0 { s += n % 10; n /= 10; } s }
+pub fn steps_to_one(mut n: u32) -> u32 { let mut s = 0; while n != 1 { n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 }; s += 1; } s }
+pub fn largest_divisor(n: u32) -> u32 { (1..n).rev().find(|d| n % d == 0).unwrap() }
+pub fn meet_again(a: u32, b: u32) -> u32 { if a % b == 0 { return a; } if b % a == 0 { return b; } let mut g = 1; for d in 2..=12 { if a % d == 0 && b % d == 0 { g = d; } } a * b / g }
+
+// === reject: by a tester: meet_again, common divisors up to 20, after looking for multiples
+pub fn digit_sum(mut n: u32) -> u32 { let mut s = 0; while n > 0 { s += n % 10; n /= 10; } s }
+pub fn steps_to_one(mut n: u32) -> u32 { let mut s = 0; while n != 1 { n = if n % 2 == 0 { n / 2 } else { n * 3 + 1 }; s += 1; } s }
+pub fn largest_divisor(n: u32) -> u32 { (1..n).rev().find(|d| n % d == 0).unwrap() }
+pub fn meet_again(a: u32, b: u32) -> u32 { if a % b == 0 { return a; } if b % a == 0 { return b; } let mut g = 1; for d in 2..=20 { if a % d == 0 && b % d == 0 { g = d; } } a * b / g }

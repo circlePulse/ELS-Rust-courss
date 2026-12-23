@@ -130,11 +130,11 @@ fn meet_again_works_for_long_waits() {
     assert_eq!(meet_again(97, 89), 8633, "meet_again(97, 89)");
     let mut all = 0;
     for a in 1..=100 {
-        for b in [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 25, 36, 48, 50, 64, 75, 90, 96, 97, 98, 99, 100] {
+        for b in [1, 2, 3, 4, 6, 9, 12, 25, 26, 36, 39, 48, 50, 51, 57, 64, 75, 90, 91, 96, 97, 98, 99, 100] {
             let time = meet_again(a, b);
             assert!(time > 0 && time % a == 0 && time % b == 0, "after meet_again({a}, {b}) minutes both ferries should leave, but the function gives back {time}");
             all += time;
         }
     }
-    assert_eq!(all, 3_112_362, "the waits for 2 400 pairs of ferries, added up");
+    assert_eq!(all, 3_963_902, "the waits for 2 400 pairs of ferries, added up");
 }

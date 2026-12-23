@@ -667,6 +667,47 @@ fn main() {
     println!("Average: {average}");
 }
 
+// === accept: by a tester: as asked
+const SEATS: i32 = 50;
+fn count(trips: [i32; 5]) -> (i32, i32) { let mut busy = 0; let mut quiet = 0; for t in trips { if t >= 30 { busy += 1; } else { quiet += 1; } } (busy, quiet) }
+fn main() {
+    let trips = [31, 18, 44, 27, 12];
+    let mut empty = [0; 5];
+    for i in 0..5 { empty[i] = SEATS - trips[i]; }
+    println!("Passengers: {trips:?}");
+    println!("Empty seats: {empty:?}");
+    let (busy, quiet) = count(trips);
+    println!("{busy} busy trips, {quiet} quiet trips");
+    let mut average = 0;
+    for t in trips { average += t; }
+    let average: f64 = average as f64 / 5.0;
+    println!("Average: {average}");
+}
+
+// === accept: by a tester: len(), usize seats, and as f64 for the length
+const SEATS: usize = 50;
+fn busy_and_quiet(p: [usize; 5]) -> (usize, usize) { let mut b = 0; for i in 0..p.len() { if p[i] >= 30 { b += 1; } } (b, p.len() - b) }
+fn main() {
+    let p = [31, 18, 44, 27, 12]; let mut e = [0; 5];
+    for i in 0..p.len() { e[i] = SEATS - p[i]; }
+    let (b, q) = busy_and_quiet(p);
+    let mut sum = 0; for x in p { sum += x; }
+    let sum: f64 = sum as f64 / p.len() as f64;
+    println!("Passengers: {:?}\nEmpty seats: {:?}\n{} busy trips, {} quiet trips\nAverage: {}", p, e, b, q, sum);
+}
+
+// === accept: by a tester: f32
+fn main() { let p = [31, 18, 44, 27, 12]; let mut e = [0; 5]; for i in 0..5 { e[i] = 50 - p[i]; } println!("Passengers: {p:?}"); println!("Empty seats: {e:?}"); println!("2 busy trips, 3 quiet trips"); let mut s = 0; for x in p { s += x; } let s: f32 = s as f32 / 5.0; println!("Average: {s}"); }
+
+// === accept: by a tester: a total with a point from the start
+fn main() { let p = [31, 18, 44, 27, 12]; let mut e = [0; 5]; for i in 0..5 { e[i] = 50 - p[i]; } println!("Passengers: {p:?}"); println!("Empty seats: {e:?}"); println!("2 busy trips, 3 quiet trips"); let mut s = 0.0; for x in p { s += x as f64; } let s: f64 = s / 5.0; println!("Average: {s:.1}"); }
+
+// === accept: by a tester: divides every trip first
+fn main() { let p = [31.0, 18.0, 44.0, 27.0, 12.0]; let mut s = 0.0; for x in p { s += x; } println!("Passengers: [31, 18, 44, 27, 12]"); println!("Empty seats: [19, 32, 6, 23, 38]"); println!("2 busy trips, 3 quiet trips"); println!("Average: {}", s / 5.0); }
+
+// === accept: by a tester: lists and iterators
+fn main() { let p = vec![31, 18, 44, 27, 12]; let e: Vec<i32> = p.iter().map(|x| 50 - x).collect(); let b = p.iter().filter(|&&x| x >= 30).count(); println!("Passengers: {p:?}\nEmpty seats: {e:?}\n{b} busy trips, {} quiet trips\nAverage: {}", p.len() - b, p.iter().sum::<i32>() as f64 / 5.0); }
+
 // === reject: a comma instead of a point
 const SEATS: i32 = 50;
 
@@ -1479,3 +1520,21 @@ fn main() {
     let average: i32 = average as f64 / 5.0;
     println!("Average: {average}");
 }
+
+// === reject: by a tester: whole numbers
+fn main() { let p = [31, 18, 44, 27, 12]; let mut e = [0; 5]; for i in 0..5 { e[i] = 50 - p[i]; } println!("Passengers: {p:?}"); println!("Empty seats: {e:?}"); println!("2 busy trips, 3 quiet trips"); let mut s = 0; for x in p { s += x; } let s = s / 5; println!("Average: {s}"); }
+
+// === reject: by a tester: 26.40
+fn main() { println!("Passengers: [31, 18, 44, 27, 12]"); println!("Empty seats: [19, 32, 6, 23, 38]"); println!("2 busy trips, 3 quiet trips"); println!("Average: 26.40"); }
+
+// === reject: by a tester: busy from 31
+fn main() { println!("Passengers: [31, 18, 44, 27, 12]"); println!("Empty seats: [19, 32, 6, 23, 38]"); println!("3 busy trips, 2 quiet trips"); println!("Average: 26.4"); }
+
+// === reject: by a tester: {:#?}
+fn main() { let p = [31, 18, 44, 27, 12]; println!("Passengers: {p:#?}"); println!("Empty seats: [19, 32, 6, 23, 38]"); println!("2 busy trips, 3 quiet trips"); println!("Average: 26.4"); }
+
+// === reject: by a tester: the zeros are printed
+fn main() { let p = [31, 18, 44, 27, 12]; let e = [0; 5]; println!("Passengers: {p:?}"); println!("Empty seats: {e:?}"); println!("2 busy trips, 3 quiet trips"); println!("Average: 26.4"); }
+
+// === reject: by a tester: an average that is a little off
+fn main() { let mut s: f32 = 0.0; for x in [31.0, 18.0, 44.0, 27.0, 12.0f32] { s += x / 5.0; } println!("Passengers: [31, 18, 44, 27, 12]"); println!("Empty seats: [19, 32, 6, 23, 38]"); println!("2 busy trips, 3 quiet trips"); println!("Average: {}", s as f64); }

@@ -166,9 +166,11 @@ fn longest_counts_bytes_and_every_sign() {
 #[test]
 fn longest_works_for_every_position() {
     for size in (1..=130).chain([255, 256, 257, 500, 1000]) {
-        let mut words = vec![String::from("net"); size];
-        words[size * 7 / 10] = String::from("harbour");
-        assert_eq!(longest(&words), "harbour", "longest of {size} texts, where \"harbour\" is at position {}", size * 7 / 10);
+        for position in [0, size * 7 / 10, size - 1] {
+            let mut words = vec![String::from("net"); size];
+            words[position] = String::from("harbour");
+            assert_eq!(longest(&words), "harbour", "longest of {size} texts, where \"harbour\" is at position {position}");
+        }
     }
     let words = mixed(1000)[..1000].to_vec();
     assert_eq!(longest(&words).len(), words.iter().map(|word| word.len()).max().unwrap(), "the length of the longest of 1000 texts with up to 1000 bytes");

@@ -4264,6 +4264,195 @@ pub fn report(words: Vec<String>) -> String {
     format!("{text} (longest: {})", longest(&words))
 }
 
+// === accept: by a tester: longest, a reference in a variable
+pub fn same_length(a: &String, b: &String) -> bool { a.len() == b.len() }
+pub fn total_length(words: &Vec<String>) -> usize { let mut n = 0; for w in words { n += w.len(); } n }
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize { let mut n = 0; for w in words { if w.len() > limit { n += 1; } } n }
+pub fn report(words: Vec<String>) -> String { let mut out = String::new(); for w in &words { out.push_str(w); out.push(' '); } let best = longest(&words); out.push_str("(longest: "); out.push_str(&best); out.push(')'); out }
+pub fn longest(words: &Vec<String>) -> String { let mut best = &words[0]; for word in words { if word.len() > best.len() { best = word; } } best.clone() }
+
+// === accept: by a tester: longest, a position
+pub fn same_length(a: &String, b: &String) -> bool { a.len() == b.len() }
+pub fn total_length(words: &Vec<String>) -> usize { let mut n = 0; for w in words { n += w.len(); } n }
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize { let mut n = 0; for w in words { if w.len() > limit { n += 1; } } n }
+pub fn report(words: Vec<String>) -> String { let mut out = String::new(); for w in &words { out.push_str(w); out.push(' '); } let best = longest(&words); out.push_str("(longest: "); out.push_str(&best); out.push(')'); out }
+pub fn longest(words: &Vec<String>) -> String { let mut at = 0; for i in 1..words.len() { if words[i].len() > words[at].len() { at = i; } } words[at].clone() }
+
+// === accept: by a tester: longest, a clone each time
+pub fn same_length(a: &String, b: &String) -> bool { a.len() == b.len() }
+pub fn total_length(words: &Vec<String>) -> usize { let mut n = 0; for w in words { n += w.len(); } n }
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize { let mut n = 0; for w in words { if w.len() > limit { n += 1; } } n }
+pub fn report(words: Vec<String>) -> String { let mut out = String::new(); for w in &words { out.push_str(w); out.push(' '); } let best = longest(&words); out.push_str("(longest: "); out.push_str(&best); out.push(')'); out }
+pub fn longest(words: &Vec<String>) -> String { let mut best = words[0].clone(); for word in words { if word.len() > best.len() { best = word.clone(); } } best }
+
+// === accept: by a tester: longest, starts empty
+pub fn same_length(a: &String, b: &String) -> bool { a.len() == b.len() }
+pub fn total_length(words: &Vec<String>) -> usize { let mut n = 0; for w in words { n += w.len(); } n }
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize { let mut n = 0; for w in words { if w.len() > limit { n += 1; } } n }
+pub fn report(words: Vec<String>) -> String { let mut out = String::new(); for w in &words { out.push_str(w); out.push(' '); } let best = longest(&words); out.push_str("(longest: "); out.push_str(&best); out.push(')'); out }
+pub fn longest(words: &Vec<String>) -> String { let mut best = String::new(); for word in words { if word.len() > best.len() { best = word.clone(); } } best }
+
+// === accept: by a tester: longest, a slice as parameter
+pub fn same_length(a: &String, b: &String) -> bool { a.len() == b.len() }
+pub fn total_length(words: &Vec<String>) -> usize { let mut n = 0; for w in words { n += w.len(); } n }
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize { let mut n = 0; for w in words { if w.len() > limit { n += 1; } } n }
+pub fn report(words: Vec<String>) -> String { let mut out = String::new(); for w in &words { out.push_str(w); out.push(' '); } let best = longest(&words); out.push_str("(longest: "); out.push_str(&best); out.push(')'); out }
+pub fn longest(words: &[String]) -> String { let mut best = &words[0]; for w in words { if w.len() > best.len() { best = w; } } best.to_string() }
+
+// === accept: by a tester: longest, first the length, then the text
+pub fn same_length(a: &String, b: &String) -> bool { a.len() == b.len() }
+pub fn total_length(words: &Vec<String>) -> usize { let mut n = 0; for w in words { n += w.len(); } n }
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize { let mut n = 0; for w in words { if w.len() > limit { n += 1; } } n }
+pub fn report(words: Vec<String>) -> String { let mut out = String::new(); for w in &words { out.push_str(w); out.push(' '); } let best = longest(&words); out.push_str("(longest: "); out.push_str(&best); out.push(')'); out }
+pub fn longest(words: &Vec<String>) -> String { let mut n = 0; for w in words { if w.len() > n { n = w.len(); } } for w in words { if w.len() == n { return w.clone(); } } String::new() }
+
+// === accept: by a tester: longest, backwards with >=
+pub fn same_length(a: &String, b: &String) -> bool { a.len() == b.len() }
+pub fn total_length(words: &Vec<String>) -> usize { let mut n = 0; for w in words { n += w.len(); } n }
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize { let mut n = 0; for w in words { if w.len() > limit { n += 1; } } n }
+pub fn report(words: Vec<String>) -> String { let mut out = String::new(); for w in &words { out.push_str(w); out.push(' '); } let best = longest(&words); out.push_str("(longest: "); out.push_str(&best); out.push(')'); out }
+pub fn longest(words: &Vec<String>) -> String { let mut best = &words[words.len() - 1]; for i in (0..words.len()).rev() { if words[i].len() >= best.len() { best = &words[i]; } } best.clone() }
+
+// === accept: by a tester: longest, max_by_key backwards
+pub fn same_length(a: &String, b: &String) -> bool { a.len() == b.len() }
+pub fn total_length(words: &Vec<String>) -> usize { let mut n = 0; for w in words { n += w.len(); } n }
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize { let mut n = 0; for w in words { if w.len() > limit { n += 1; } } n }
+pub fn report(words: Vec<String>) -> String { let mut out = String::new(); for w in &words { out.push_str(w); out.push(' '); } let best = longest(&words); out.push_str("(longest: "); out.push_str(&best); out.push(')'); out }
+pub fn longest(words: &Vec<String>) -> String { words.iter().rev().max_by_key(|w| w.len()).unwrap().clone() }
+
+// === accept: by a tester: longest, sorted by length, stable
+pub fn same_length(a: &String, b: &String) -> bool { a.len() == b.len() }
+pub fn total_length(words: &Vec<String>) -> usize { let mut n = 0; for w in words { n += w.len(); } n }
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize { let mut n = 0; for w in words { if w.len() > limit { n += 1; } } n }
+pub fn report(words: Vec<String>) -> String { let mut out = String::new(); for w in &words { out.push_str(w); out.push(' '); } let best = longest(&words); out.push_str("(longest: "); out.push_str(&best); out.push(')'); out }
+pub fn longest(words: &Vec<String>) -> String { let mut all = words.clone(); all.sort_by(|a, b| b.len().cmp(&a.len())); all[0].clone() }
+
+// === accept: by a tester: longest, String::from and format!
+pub fn same_length(a: &String, b: &String) -> bool { a.len() == b.len() }
+pub fn total_length(words: &Vec<String>) -> usize { let mut n = 0; for w in words { n += w.len(); } n }
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize { let mut n = 0; for w in words { if w.len() > limit { n += 1; } } n }
+pub fn report(words: Vec<String>) -> String { let mut out = String::new(); for w in &words { out.push_str(w); out.push(' '); } let best = longest(&words); out.push_str("(longest: "); out.push_str(&best); out.push(')'); out }
+pub fn longest(words: &Vec<String>) -> String { let mut best = 0; for i in 0..words.len() { if words[i].len() > words[best].len() { best = i } } format!("{}", words[best]) }
+
+// === accept: by a tester: longest, recursion on slices
+pub fn same_length(a: &String, b: &String) -> bool { a.len() == b.len() }
+pub fn total_length(words: &Vec<String>) -> usize { let mut n = 0; for w in words { n += w.len(); } n }
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize { let mut n = 0; for w in words { if w.len() > limit { n += 1; } } n }
+pub fn report(words: Vec<String>) -> String { let mut out = String::new(); for w in &words { out.push_str(w); out.push(' '); } let best = longest(&words); out.push_str("(longest: "); out.push_str(&best); out.push(')'); out }
+pub fn longest(words: &Vec<String>) -> String { fn go(w: &[String]) -> &String { if w.len() == 1 { return &w[0]; } let m = go(&w[1..]); if m.len() > w[0].len() { m } else { &w[0] } } go(words).clone() }
+
+// === accept: by a tester: longest, reduce
+pub fn same_length(a: &String, b: &String) -> bool { a.len() == b.len() }
+pub fn total_length(words: &Vec<String>) -> usize { let mut n = 0; for w in words { n += w.len(); } n }
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize { let mut n = 0; for w in words { if w.len() > limit { n += 1; } } n }
+pub fn report(words: Vec<String>) -> String { let mut out = String::new(); for w in &words { out.push_str(w); out.push(' '); } let best = longest(&words); out.push_str("(longest: "); out.push_str(&best); out.push(')'); out }
+pub fn longest(words: &Vec<String>) -> String { words.iter().reduce(|a, b| if b.len() > a.len() { b } else { a }).cloned().unwrap_or_default() }
+
+// === accept: by a tester: longest, a tuple of length and position, in one loop with while
+pub fn same_length(a: &String, b: &String) -> bool { a.len() == b.len() }
+pub fn total_length(words: &Vec<String>) -> usize { let mut n = 0; for w in words { n += w.len(); } n }
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize { let mut n = 0; for w in words { if w.len() > limit { n += 1; } } n }
+pub fn report(words: Vec<String>) -> String { let mut out = String::new(); for w in &words { out.push_str(w); out.push(' '); } let best = longest(&words); out.push_str("(longest: "); out.push_str(&best); out.push(')'); out }
+pub fn longest(words: &Vec<String>) -> String { let mut i = 0; let mut best = (words[0].len(), 0); while i < words.len() { let n = words[i].len(); if n > best.0 { best = (n, i); } i += 1; } let mut out = String::new(); out.push_str(&words[best.1]); out }
+
+// === accept: by a tester: longest, clones the whole list first
+pub fn same_length(a: &String, b: &String) -> bool { a.len() == b.len() }
+pub fn total_length(words: &Vec<String>) -> usize { let mut n = 0; for w in words { n += w.len(); } n }
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize { let mut n = 0; for w in words { if w.len() > limit { n += 1; } } n }
+pub fn report(words: Vec<String>) -> String { let mut out = String::new(); for w in &words { out.push_str(w); out.push(' '); } let best = longest(&words); out.push_str("(longest: "); out.push_str(&best); out.push(')'); out }
+pub fn longest(words: &Vec<String>) -> String { let mine = words.clone(); let mut best = String::from(""); for w in mine { if w.len() > best.len() { best = w; } } best }
+
+// === accept: by a tester: report, push_str and push
+pub fn same_length(a: &String, b: &String) -> bool { a.len() == b.len() }
+pub fn total_length(words: &Vec<String>) -> usize { let mut n = 0; for w in words { n += w.len(); } n }
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize { let mut n = 0; for w in words { if w.len() > limit { n += 1; } } n }
+pub fn longest(words: &Vec<String>) -> String { let mut best = &words[0]; for w in words { if w.len() > best.len() { best = w; } } best.clone() }
+pub fn report(words: Vec<String>) -> String { let mut line = String::new(); for word in &words { line.push_str(word); line.push(' '); } line.push_str("(longest: "); line.push_str(&longest(&words)); line.push_str(")"); line }
+
+// === accept: by a tester: report, format! at the end
+pub fn same_length(a: &String, b: &String) -> bool { a.len() == b.len() }
+pub fn total_length(words: &Vec<String>) -> usize { let mut n = 0; for w in words { n += w.len(); } n }
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize { let mut n = 0; for w in words { if w.len() > limit { n += 1; } } n }
+pub fn longest(words: &Vec<String>) -> String { let mut best = &words[0]; for w in words { if w.len() > best.len() { best = w; } } best.clone() }
+pub fn report(words: Vec<String>) -> String { let mut line = String::new(); for word in &words { line.push_str(&word); line.push_str(" "); } let best = longest(&words); format!("{line}(longest: {best})") }
+
+// === accept: by a tester: report, longest first, then the list is used up
+pub fn same_length(a: &String, b: &String) -> bool { a.len() == b.len() }
+pub fn total_length(words: &Vec<String>) -> usize { let mut n = 0; for w in words { n += w.len(); } n }
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize { let mut n = 0; for w in words { if w.len() > limit { n += 1; } } n }
+pub fn longest(words: &Vec<String>) -> String { let mut best = &words[0]; for w in words { if w.len() > best.len() { best = w; } } best.clone() }
+pub fn report(words: Vec<String>) -> String { let best = longest(&words); let mut line = String::new(); for word in words { line.push_str(&word); line.push(' '); } line.push_str(&format!("(longest: {best})")); line }
+
+// === accept: by a tester: report, format! in every round
+pub fn same_length(a: &String, b: &String) -> bool { a.len() == b.len() }
+pub fn total_length(words: &Vec<String>) -> usize { let mut n = 0; for w in words { n += w.len(); } n }
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize { let mut n = 0; for w in words { if w.len() > limit { n += 1; } } n }
+pub fn longest(words: &Vec<String>) -> String { let mut best = &words[0]; for w in words { if w.len() > best.len() { best = w; } } best.clone() }
+pub fn report(words: Vec<String>) -> String { let mut line = String::new(); for w in &words { line = format!("{line}{w} "); } format!("{}(longest: {})", line, longest(&words)) }
+
+// === accept: by a tester: report, positions
+pub fn same_length(a: &String, b: &String) -> bool { a.len() == b.len() }
+pub fn total_length(words: &Vec<String>) -> usize { let mut n = 0; for w in words { n += w.len(); } n }
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize { let mut n = 0; for w in words { if w.len() > limit { n += 1; } } n }
+pub fn longest(words: &Vec<String>) -> String { let mut best = &words[0]; for w in words { if w.len() > best.len() { best = w; } } best.clone() }
+pub fn report(words: Vec<String>) -> String { let mut s = String::from(""); for i in 0..words.len() { s.push_str(&words[i]); s.push(' '); } s + "(longest: " + &longest(&words) + ")" }
+
+// === accept: by a tester: report, join
+pub fn same_length(a: &String, b: &String) -> bool { a.len() == b.len() }
+pub fn total_length(words: &Vec<String>) -> usize { let mut n = 0; for w in words { n += w.len(); } n }
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize { let mut n = 0; for w in words { if w.len() > limit { n += 1; } } n }
+pub fn longest(words: &Vec<String>) -> String { let mut best = &words[0]; for w in words { if w.len() > best.len() { best = w; } } best.clone() }
+pub fn report(words: Vec<String>) -> String { format!("{} (longest: {})", words.join(" "), longest(&words)) }
+
+// === accept: by a tester: report, a variable called longest
+pub fn same_length(a: &String, b: &String) -> bool { a.len() == b.len() }
+pub fn total_length(words: &Vec<String>) -> usize { let mut n = 0; for w in words { n += w.len(); } n }
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize { let mut n = 0; for w in words { if w.len() > limit { n += 1; } } n }
+pub fn longest(words: &Vec<String>) -> String { let mut best = &words[0]; for w in words { if w.len() > best.len() { best = w; } } best.clone() }
+pub fn report(words: Vec<String>) -> String { let longest = longest(&words); let mut out = String::new(); for w in words { out += &w; out += " "; } out.push_str("(longest: "); out.push_str(&longest); out.push(')'); out }
+
+// === accept: by a tester: report, a mut parameter that grows
+pub fn same_length(a: &String, b: &String) -> bool { a.len() == b.len() }
+pub fn total_length(words: &Vec<String>) -> usize { let mut n = 0; for w in words { n += w.len(); } n }
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize { let mut n = 0; for w in words { if w.len() > limit { n += 1; } } n }
+pub fn longest(words: &Vec<String>) -> String { let mut best = &words[0]; for w in words { if w.len() > best.len() { best = w; } } best.clone() }
+pub fn report(mut words: Vec<String>) -> String { let last = format!("(longest: {})", longest(&words)); words.push(last); words.join(" ") }
+
+// === accept: by a tester: report, changes the texts that it owns
+pub fn same_length(a: &String, b: &String) -> bool { a.len() == b.len() }
+pub fn total_length(words: &Vec<String>) -> usize { let mut n = 0; for w in words { n += w.len(); } n }
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize { let mut n = 0; for w in words { if w.len() > limit { n += 1; } } n }
+pub fn longest(words: &Vec<String>) -> String { let mut best = &words[0]; for w in words { if w.len() > best.len() { best = w; } } best.clone() }
+pub fn report(mut words: Vec<String>) -> String { let best = longest(&words); let mut out = String::new(); for w in &mut words { w.push(' '); out.push_str(w); } out + &format!("(longest: {best})") }
+
+// === accept: by a tester: report, collects
+pub fn same_length(a: &String, b: &String) -> bool { a.len() == b.len() }
+pub fn total_length(words: &Vec<String>) -> usize { let mut n = 0; for w in words { n += w.len(); } n }
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize { let mut n = 0; for w in words { if w.len() > limit { n += 1; } } n }
+pub fn longest(words: &Vec<String>) -> String { let mut best = &words[0]; for w in words { if w.len() > best.len() { best = w; } } best.clone() }
+pub fn report(words: Vec<String>) -> String { words.iter().map(|w| format!("{w} ")).collect::<String>() + &format!("(longest: {})", longest(&words)) }
+
+// === accept: by a tester: report, finds the longest by itself in the same loop
+pub fn same_length(a: &String, b: &String) -> bool { a.len() == b.len() }
+pub fn total_length(words: &Vec<String>) -> usize { let mut n = 0; for w in words { n += w.len(); } n }
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize { let mut n = 0; for w in words { if w.len() > limit { n += 1; } } n }
+pub fn longest(words: &Vec<String>) -> String { let mut best = &words[0]; for w in words { if w.len() > best.len() { best = w; } } best.clone() }
+pub fn report(words: Vec<String>) -> String { let mut line = String::new(); let mut best = 0; for i in 0..words.len() { line.push_str(&words[i]); line.push(' '); if words[i].len() > words[best].len() { best = i; } } line.push_str("(longest: "); line.push_str(&words[best]); line.push(')'); line }
+
+// === accept: by a tester: report, write!
+pub fn same_length(a: &String, b: &String) -> bool { a.len() == b.len() }
+pub fn total_length(words: &Vec<String>) -> usize { let mut n = 0; for w in words { n += w.len(); } n }
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize { let mut n = 0; for w in words { if w.len() > limit { n += 1; } } n }
+pub fn longest(words: &Vec<String>) -> String { let mut best = &words[0]; for w in words { if w.len() > best.len() { best = w; } } best.clone() }
+pub fn report(words: Vec<String>) -> String { use std::fmt::Write; let mut s = String::new(); for w in &words { write!(s, "{w} ").unwrap(); } write!(s, "(longest: {})", longest(&words)).unwrap(); s }
+
+// === accept: by a tester: report, calls longest in every round
+pub fn same_length(a: &String, b: &String) -> bool { a.len() == b.len() }
+pub fn total_length(words: &Vec<String>) -> usize { let mut n = 0; for w in words { n += w.len(); } n }
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize { let mut n = 0; for w in words { if w.len() > limit { n += 1; } } n }
+pub fn longest(words: &Vec<String>) -> String { let mut best = &words[0]; for w in words { if w.len() > best.len() { best = w; } } best.clone() }
+pub fn report(words: Vec<String>) -> String { let mut s = String::new(); let mut last = String::new(); for w in &words { s.push_str(w); s.push(' '); last = longest(&words); } s.push_str("(longest: "); s.push_str(&last); s.push(')'); s }
+
 // === reject: count_longer also counts texts that are exactly as long as the limit
 pub fn same_length(a: &String, b: &String) -> bool {
     a.len() == b.len()
@@ -7200,3 +7389,304 @@ pub fn longest(words: &Vec<String>) -> String {
     }
     found.clone()
 }
+
+// === reject: by a tester: longest, the last of several
+pub fn same_length(a: &String, b: &String) -> bool { a.len() == b.len() }
+pub fn total_length(words: &Vec<String>) -> usize { let mut n = 0; for w in words { n += w.len(); } n }
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize { let mut n = 0; for w in words { if w.len() > limit { n += 1; } } n }
+pub fn report(words: Vec<String>) -> String { let mut out = String::new(); for w in &words { out.push_str(w); out.push(' '); } let best = longest(&words); out.push_str("(longest: "); out.push_str(&best); out.push(')'); out }
+pub fn longest(words: &Vec<String>) -> String { let mut best = &words[0]; for w in words { if w.len() >= best.len() { best = w; } } best.clone() }
+
+// === reject: by a tester: longest, max_by_key
+pub fn same_length(a: &String, b: &String) -> bool { a.len() == b.len() }
+pub fn total_length(words: &Vec<String>) -> usize { let mut n = 0; for w in words { n += w.len(); } n }
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize { let mut n = 0; for w in words { if w.len() > limit { n += 1; } } n }
+pub fn report(words: Vec<String>) -> String { let mut out = String::new(); for w in &words { out.push_str(w); out.push(' '); } let best = longest(&words); out.push_str("(longest: "); out.push_str(&best); out.push(')'); out }
+pub fn longest(words: &Vec<String>) -> String { words.iter().max_by_key(|w| w.len()).unwrap().clone() }
+
+// === reject: by a tester: longest, the last in the alphabet
+pub fn same_length(a: &String, b: &String) -> bool { a.len() == b.len() }
+pub fn total_length(words: &Vec<String>) -> usize { let mut n = 0; for w in words { n += w.len(); } n }
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize { let mut n = 0; for w in words { if w.len() > limit { n += 1; } } n }
+pub fn report(words: Vec<String>) -> String { let mut out = String::new(); for w in &words { out.push_str(w); out.push(' '); } let best = longest(&words); out.push_str("(longest: "); out.push_str(&best); out.push(')'); out }
+pub fn longest(words: &Vec<String>) -> String { words.iter().max().unwrap().clone() }
+
+// === reject: by a tester: longest, counts letters, not bytes
+pub fn same_length(a: &String, b: &String) -> bool { a.len() == b.len() }
+pub fn total_length(words: &Vec<String>) -> usize { let mut n = 0; for w in words { n += w.len(); } n }
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize { let mut n = 0; for w in words { if w.len() > limit { n += 1; } } n }
+pub fn report(words: Vec<String>) -> String { let mut out = String::new(); for w in &words { out.push_str(w); out.push(' '); } let best = longest(&words); out.push_str("(longest: "); out.push_str(&best); out.push(')'); out }
+pub fn longest(words: &Vec<String>) -> String { let mut best = &words[0]; for w in words { if w.chars().count() > best.chars().count() { best = w; } } best.clone() }
+
+// === reject: by a tester: longest, the shortest
+pub fn same_length(a: &String, b: &String) -> bool { a.len() == b.len() }
+pub fn total_length(words: &Vec<String>) -> usize { let mut n = 0; for w in words { n += w.len(); } n }
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize { let mut n = 0; for w in words { if w.len() > limit { n += 1; } } n }
+pub fn report(words: Vec<String>) -> String { let mut out = String::new(); for w in &words { out.push_str(w); out.push(' '); } let best = longest(&words); out.push_str("(longest: "); out.push_str(&best); out.push(')'); out }
+pub fn longest(words: &Vec<String>) -> String { let mut best = &words[0]; for w in words { if w.len() < best.len() { best = w; } } best.clone() }
+
+// === reject: by a tester: longest, compares with the first only
+pub fn same_length(a: &String, b: &String) -> bool { a.len() == b.len() }
+pub fn total_length(words: &Vec<String>) -> usize { let mut n = 0; for w in words { n += w.len(); } n }
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize { let mut n = 0; for w in words { if w.len() > limit { n += 1; } } n }
+pub fn report(words: Vec<String>) -> String { let mut out = String::new(); for w in &words { out.push_str(w); out.push(' '); } let best = longest(&words); out.push_str("(longest: "); out.push_str(&best); out.push(')'); out }
+pub fn longest(words: &Vec<String>) -> String { let mut best = &words[0]; for w in words { if w.len() > words[0].len() { best = w; } } best.clone() }
+
+// === reject: by a tester: longest, compares with the one before
+pub fn same_length(a: &String, b: &String) -> bool { a.len() == b.len() }
+pub fn total_length(words: &Vec<String>) -> usize { let mut n = 0; for w in words { n += w.len(); } n }
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize { let mut n = 0; for w in words { if w.len() > limit { n += 1; } } n }
+pub fn report(words: Vec<String>) -> String { let mut out = String::new(); for w in &words { out.push_str(w); out.push(' '); } let best = longest(&words); out.push_str("(longest: "); out.push_str(&best); out.push(')'); out }
+pub fn longest(words: &Vec<String>) -> String { let mut best = 0; for i in 1..words.len() { if words[i].len() > words[i - 1].len() { best = i; } } words[best].clone() }
+
+// === reject: by a tester: longest, skips the last
+pub fn same_length(a: &String, b: &String) -> bool { a.len() == b.len() }
+pub fn total_length(words: &Vec<String>) -> usize { let mut n = 0; for w in words { n += w.len(); } n }
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize { let mut n = 0; for w in words { if w.len() > limit { n += 1; } } n }
+pub fn report(words: Vec<String>) -> String { let mut out = String::new(); for w in &words { out.push_str(w); out.push(' '); } let best = longest(&words); out.push_str("(longest: "); out.push_str(&best); out.push(')'); out }
+pub fn longest(words: &Vec<String>) -> String { let mut best = &words[0]; for i in 0..words.len() - 1 { if words[i].len() > best.len() { best = &words[i]; } } best.clone() }
+
+// === reject: by a tester: longest, skips the first
+pub fn same_length(a: &String, b: &String) -> bool { a.len() == b.len() }
+pub fn total_length(words: &Vec<String>) -> usize { let mut n = 0; for w in words { n += w.len(); } n }
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize { let mut n = 0; for w in words { if w.len() > limit { n += 1; } } n }
+pub fn report(words: Vec<String>) -> String { let mut out = String::new(); for w in &words { out.push_str(w); out.push(' '); } let best = longest(&words); out.push_str("(longest: "); out.push_str(&best); out.push(')'); out }
+pub fn longest(words: &Vec<String>) -> String { if words.len() == 1 { return words[0].clone(); } let mut best = &words[1]; for i in 1..words.len() { if words[i].len() > best.len() { best = &words[i]; } } best.clone() }
+
+// === reject: by a tester: longest, without the spaces at the edges
+pub fn same_length(a: &String, b: &String) -> bool { a.len() == b.len() }
+pub fn total_length(words: &Vec<String>) -> usize { let mut n = 0; for w in words { n += w.len(); } n }
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize { let mut n = 0; for w in words { if w.len() > limit { n += 1; } } n }
+pub fn report(words: Vec<String>) -> String { let mut out = String::new(); for w in &words { out.push_str(w); out.push(' '); } let best = longest(&words); out.push_str("(longest: "); out.push_str(&best); out.push(')'); out }
+pub fn longest(words: &Vec<String>) -> String { let mut best = &words[0]; for w in words { if w.trim().len() > best.trim().len() { best = w; } } best.clone() }
+
+// === reject: by a tester: longest, trims what it gives back
+pub fn same_length(a: &String, b: &String) -> bool { a.len() == b.len() }
+pub fn total_length(words: &Vec<String>) -> usize { let mut n = 0; for w in words { n += w.len(); } n }
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize { let mut n = 0; for w in words { if w.len() > limit { n += 1; } } n }
+pub fn report(words: Vec<String>) -> String { let mut out = String::new(); for w in &words { out.push_str(w); out.push(' '); } let best = longest(&words); out.push_str("(longest: "); out.push_str(&best); out.push(')'); out }
+pub fn longest(words: &Vec<String>) -> String { let mut best = &words[0]; for w in words { if w.len() > best.len() { best = w; } } best.trim().to_string() }
+
+// === reject: by a tester: longest, length as u8
+pub fn same_length(a: &String, b: &String) -> bool { a.len() == b.len() }
+pub fn total_length(words: &Vec<String>) -> usize { let mut n = 0; for w in words { n += w.len(); } n }
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize { let mut n = 0; for w in words { if w.len() > limit { n += 1; } } n }
+pub fn report(words: Vec<String>) -> String { let mut out = String::new(); for w in &words { out.push_str(w); out.push(' '); } let best = longest(&words); out.push_str("(longest: "); out.push_str(&best); out.push(')'); out }
+pub fn longest(words: &Vec<String>) -> String { let mut best = &words[0]; for w in words { if (w.len() as u8) > (best.len() as u8) { best = w; } } best.clone() }
+
+// === reject: by a tester: longest, at most 255 bytes are looked at
+pub fn same_length(a: &String, b: &String) -> bool { a.len() == b.len() }
+pub fn total_length(words: &Vec<String>) -> usize { let mut n = 0; for w in words { n += w.len(); } n }
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize { let mut n = 0; for w in words { if w.len() > limit { n += 1; } } n }
+pub fn report(words: Vec<String>) -> String { let mut out = String::new(); for w in &words { out.push_str(w); out.push(' '); } let best = longest(&words); out.push_str("(longest: "); out.push_str(&best); out.push(')'); out }
+pub fn longest(words: &Vec<String>) -> String { let mut best = &words[0]; for w in words { if w.len().min(255) > best.len().min(255) { best = w; } } best.clone() }
+
+// === reject: by a tester: longest, at most 999 texts
+pub fn same_length(a: &String, b: &String) -> bool { a.len() == b.len() }
+pub fn total_length(words: &Vec<String>) -> usize { let mut n = 0; for w in words { n += w.len(); } n }
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize { let mut n = 0; for w in words { if w.len() > limit { n += 1; } } n }
+pub fn report(words: Vec<String>) -> String { let mut out = String::new(); for w in &words { out.push_str(w); out.push(' '); } let best = longest(&words); out.push_str("(longest: "); out.push_str(&best); out.push(')'); out }
+pub fn longest(words: &Vec<String>) -> String { let mut best = &words[0]; for w in words.iter().take(999) { if w.len() > best.len() { best = w; } } best.clone() }
+
+// === reject: by a tester: longest, at most 100 texts
+pub fn same_length(a: &String, b: &String) -> bool { a.len() == b.len() }
+pub fn total_length(words: &Vec<String>) -> usize { let mut n = 0; for w in words { n += w.len(); } n }
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize { let mut n = 0; for w in words { if w.len() > limit { n += 1; } } n }
+pub fn report(words: Vec<String>) -> String { let mut out = String::new(); for w in &words { out.push_str(w); out.push(' '); } let best = longest(&words); out.push_str("(longest: "); out.push_str(&best); out.push(')'); out }
+pub fn longest(words: &Vec<String>) -> String { let mut best = &words[0]; for w in words.iter().take(100) { if w.len() > best.len() { best = w; } } best.clone() }
+
+// === reject: by a tester: longest, capacity instead of length
+pub fn same_length(a: &String, b: &String) -> bool { a.len() == b.len() }
+pub fn total_length(words: &Vec<String>) -> usize { let mut n = 0; for w in words { n += w.len(); } n }
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize { let mut n = 0; for w in words { if w.len() > limit { n += 1; } } n }
+pub fn report(words: Vec<String>) -> String { let mut out = String::new(); for w in &words { out.push_str(w); out.push(' '); } let best = longest(&words); out.push_str("(longest: "); out.push_str(&best); out.push(')'); out }
+pub fn longest(words: &Vec<String>) -> String { let mut best = &words[0]; for w in words { if w.capacity() > best.capacity() { best = w; } } best.clone() }
+
+// === reject: by a tester: longest, starts with a text of its own
+pub fn same_length(a: &String, b: &String) -> bool { a.len() == b.len() }
+pub fn total_length(words: &Vec<String>) -> usize { let mut n = 0; for w in words { n += w.len(); } n }
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize { let mut n = 0; for w in words { if w.len() > limit { n += 1; } } n }
+pub fn report(words: Vec<String>) -> String { let mut out = String::new(); for w in &words { out.push_str(w); out.push(' '); } let best = longest(&words); out.push_str("(longest: "); out.push_str(&best); out.push(')'); out }
+pub fn longest(words: &Vec<String>) -> String { let mut best = String::from("?"); for w in words { if w.len() > best.len() { best = w.clone(); } } best }
+
+// === reject: by a tester: longest, takes the list
+pub fn same_length(a: &String, b: &String) -> bool { a.len() == b.len() }
+pub fn total_length(words: &Vec<String>) -> usize { let mut n = 0; for w in words { n += w.len(); } n }
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize { let mut n = 0; for w in words { if w.len() > limit { n += 1; } } n }
+pub fn report(words: Vec<String>) -> String { let mut out = String::new(); for w in &words { out.push_str(w); out.push(' '); } let best = longest(&words); out.push_str("(longest: "); out.push_str(&best); out.push(')'); out }
+pub fn longest(words: Vec<String>) -> String { let mut best = words[0].clone(); for w in words { if w.len() > best.len() { best = w; } } best }
+
+// === reject: by a tester: longest, gives back a reference
+pub fn same_length(a: &String, b: &String) -> bool { a.len() == b.len() }
+pub fn total_length(words: &Vec<String>) -> usize { let mut n = 0; for w in words { n += w.len(); } n }
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize { let mut n = 0; for w in words { if w.len() > limit { n += 1; } } n }
+pub fn report(words: Vec<String>) -> String { let mut out = String::new(); for w in &words { out.push_str(w); out.push(' '); } let best = longest(&words); out.push_str("(longest: "); out.push_str(&best); out.push(')'); out }
+pub fn longest(words: &Vec<String>) -> &String { let mut best = &words[0]; for w in words { if w.len() > best.len() { best = w; } } best }
+
+// === reject: by a tester: report, no space before the brackets
+pub fn same_length(a: &String, b: &String) -> bool { a.len() == b.len() }
+pub fn total_length(words: &Vec<String>) -> usize { let mut n = 0; for w in words { n += w.len(); } n }
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize { let mut n = 0; for w in words { if w.len() > limit { n += 1; } } n }
+pub fn longest(words: &Vec<String>) -> String { let mut best = &words[0]; for w in words { if w.len() > best.len() { best = w; } } best.clone() }
+pub fn report(words: Vec<String>) -> String { format!("{}(longest: {})", words.join(" "), longest(&words)) }
+
+// === reject: by a tester: report, two spaces before the brackets
+pub fn same_length(a: &String, b: &String) -> bool { a.len() == b.len() }
+pub fn total_length(words: &Vec<String>) -> usize { let mut n = 0; for w in words { n += w.len(); } n }
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize { let mut n = 0; for w in words { if w.len() > limit { n += 1; } } n }
+pub fn longest(words: &Vec<String>) -> String { let mut best = &words[0]; for w in words { if w.len() > best.len() { best = w; } } best.clone() }
+pub fn report(words: Vec<String>) -> String { let mut s = String::new(); for w in &words { s.push_str(w); s.push(' '); } format!("{s} (longest: {})", longest(&words)) }
+
+// === reject: by a tester: report, a space in front
+pub fn same_length(a: &String, b: &String) -> bool { a.len() == b.len() }
+pub fn total_length(words: &Vec<String>) -> usize { let mut n = 0; for w in words { n += w.len(); } n }
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize { let mut n = 0; for w in words { if w.len() > limit { n += 1; } } n }
+pub fn longest(words: &Vec<String>) -> String { let mut best = &words[0]; for w in words { if w.len() > best.len() { best = w; } } best.clone() }
+pub fn report(words: Vec<String>) -> String { let mut s = String::new(); for w in &words { s.push(' '); s.push_str(w); } format!("{s} (longest: {})", longest(&words)) }
+
+// === reject: by a tester: report, only the brackets
+pub fn same_length(a: &String, b: &String) -> bool { a.len() == b.len() }
+pub fn total_length(words: &Vec<String>) -> usize { let mut n = 0; for w in words { n += w.len(); } n }
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize { let mut n = 0; for w in words { if w.len() > limit { n += 1; } } n }
+pub fn longest(words: &Vec<String>) -> String { let mut best = &words[0]; for w in words { if w.len() > best.len() { best = w; } } best.clone() }
+pub fn report(words: Vec<String>) -> String { format!("(longest: {})", longest(&words)) }
+
+// === reject: by a tester: report, the length instead of the text
+pub fn same_length(a: &String, b: &String) -> bool { a.len() == b.len() }
+pub fn total_length(words: &Vec<String>) -> usize { let mut n = 0; for w in words { n += w.len(); } n }
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize { let mut n = 0; for w in words { if w.len() > limit { n += 1; } } n }
+pub fn longest(words: &Vec<String>) -> String { let mut best = &words[0]; for w in words { if w.len() > best.len() { best = w; } } best.clone() }
+pub fn report(words: Vec<String>) -> String { format!("{} (longest: {})", words.join(" "), longest(&words).len()) }
+
+// === reject: by a tester: report, a colon without a space
+pub fn same_length(a: &String, b: &String) -> bool { a.len() == b.len() }
+pub fn total_length(words: &Vec<String>) -> usize { let mut n = 0; for w in words { n += w.len(); } n }
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize { let mut n = 0; for w in words { if w.len() > limit { n += 1; } } n }
+pub fn longest(words: &Vec<String>) -> String { let mut best = &words[0]; for w in words { if w.len() > best.len() { best = w; } } best.clone() }
+pub fn report(words: Vec<String>) -> String { format!("{} (longest:{})", words.join(" "), longest(&words)) }
+
+// === reject: by a tester: report, a line break at the end
+pub fn same_length(a: &String, b: &String) -> bool { a.len() == b.len() }
+pub fn total_length(words: &Vec<String>) -> usize { let mut n = 0; for w in words { n += w.len(); } n }
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize { let mut n = 0; for w in words { if w.len() > limit { n += 1; } } n }
+pub fn longest(words: &Vec<String>) -> String { let mut best = &words[0]; for w in words { if w.len() > best.len() { best = w; } } best.clone() }
+pub fn report(words: Vec<String>) -> String { format!("{} (longest: {})\n", words.join(" "), longest(&words)) }
+
+// === reject: by a tester: report, leaves out empty texts
+pub fn same_length(a: &String, b: &String) -> bool { a.len() == b.len() }
+pub fn total_length(words: &Vec<String>) -> usize { let mut n = 0; for w in words { n += w.len(); } n }
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize { let mut n = 0; for w in words { if w.len() > limit { n += 1; } } n }
+pub fn longest(words: &Vec<String>) -> String { let mut best = &words[0]; for w in words { if w.len() > best.len() { best = w; } } best.clone() }
+pub fn report(words: Vec<String>) -> String { let mut s = String::new(); for w in &words { if w.len() > 0 { s.push_str(w); s.push(' '); } } format!("{s}(longest: {})", longest(&words)) }
+
+// === reject: by a tester: report, cleans up spaces
+pub fn same_length(a: &String, b: &String) -> bool { a.len() == b.len() }
+pub fn total_length(words: &Vec<String>) -> usize { let mut n = 0; for w in words { n += w.len(); } n }
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize { let mut n = 0; for w in words { if w.len() > limit { n += 1; } } n }
+pub fn longest(words: &Vec<String>) -> String { let mut best = &words[0]; for w in words { if w.len() > best.len() { best = w; } } best.clone() }
+pub fn report(words: Vec<String>) -> String { format!("{} (longest: {})", words.join(" "), longest(&words)).replace("  ", " ") }
+
+// === reject: by a tester: report, trims every text
+pub fn same_length(a: &String, b: &String) -> bool { a.len() == b.len() }
+pub fn total_length(words: &Vec<String>) -> usize { let mut n = 0; for w in words { n += w.len(); } n }
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize { let mut n = 0; for w in words { if w.len() > limit { n += 1; } } n }
+pub fn longest(words: &Vec<String>) -> String { let mut best = &words[0]; for w in words { if w.len() > best.len() { best = w; } } best.clone() }
+pub fn report(words: Vec<String>) -> String { let mut s = String::new(); for w in &words { s.push_str(w.trim()); s.push(' '); } format!("{s}(longest: {})", longest(&words)) }
+
+// === reject: by a tester: report, trims the result
+pub fn same_length(a: &String, b: &String) -> bool { a.len() == b.len() }
+pub fn total_length(words: &Vec<String>) -> usize { let mut n = 0; for w in words { n += w.len(); } n }
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize { let mut n = 0; for w in words { if w.len() > limit { n += 1; } } n }
+pub fn longest(words: &Vec<String>) -> String { let mut best = &words[0]; for w in words { if w.len() > best.len() { best = w; } } best.clone() }
+pub fn report(words: Vec<String>) -> String { format!("{} (longest: {})", words.join(" "), longest(&words)).trim().to_string() }
+
+// === reject: by a tester: report, brackets after every text
+pub fn same_length(a: &String, b: &String) -> bool { a.len() == b.len() }
+pub fn total_length(words: &Vec<String>) -> usize { let mut n = 0; for w in words { n += w.len(); } n }
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize { let mut n = 0; for w in words { if w.len() > limit { n += 1; } } n }
+pub fn longest(words: &Vec<String>) -> String { let mut best = &words[0]; for w in words { if w.len() > best.len() { best = w; } } best.clone() }
+pub fn report(words: Vec<String>) -> String { let mut s = String::new(); for w in &words { s = format!("{s}{w} (longest: {}) ", longest(&words)); } s.trim_end().to_string() }
+
+// === reject: by a tester: report, the last text as the longest
+pub fn same_length(a: &String, b: &String) -> bool { a.len() == b.len() }
+pub fn total_length(words: &Vec<String>) -> usize { let mut n = 0; for w in words { n += w.len(); } n }
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize { let mut n = 0; for w in words { if w.len() > limit { n += 1; } } n }
+pub fn longest(words: &Vec<String>) -> String { let mut best = &words[0]; for w in words { if w.len() > best.len() { best = w; } } best.clone() }
+pub fn report(words: Vec<String>) -> String { format!("{} (longest: {})", words.join(" "), words[words.len() - 1]) }
+
+// === reject: by a tester: report, the last of several longest
+pub fn same_length(a: &String, b: &String) -> bool { a.len() == b.len() }
+pub fn total_length(words: &Vec<String>) -> usize { let mut n = 0; for w in words { n += w.len(); } n }
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize { let mut n = 0; for w in words { if w.len() > limit { n += 1; } } n }
+pub fn longest(words: &Vec<String>) -> String { let mut best = &words[0]; for w in words { if w.len() > best.len() { best = w; } } best.clone() }
+pub fn report(words: Vec<String>) -> String { let mut b = 0; for i in 0..words.len() { if words[i].len() >= words[b].len() { b = i; } } format!("{} (longest: {})", words.join(" "), words[b]) }
+
+// === reject: by a tester: report, at most 100 texts
+pub fn same_length(a: &String, b: &String) -> bool { a.len() == b.len() }
+pub fn total_length(words: &Vec<String>) -> usize { let mut n = 0; for w in words { n += w.len(); } n }
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize { let mut n = 0; for w in words { if w.len() > limit { n += 1; } } n }
+pub fn longest(words: &Vec<String>) -> String { let mut best = &words[0]; for w in words { if w.len() > best.len() { best = w; } } best.clone() }
+pub fn report(words: Vec<String>) -> String { let best = longest(&words); let few: Vec<String> = words.into_iter().take(100).collect(); format!("{} (longest: {best})", few.join(" ")) }
+
+// === reject: by a tester: report, at most 999 texts
+pub fn same_length(a: &String, b: &String) -> bool { a.len() == b.len() }
+pub fn total_length(words: &Vec<String>) -> usize { let mut n = 0; for w in words { n += w.len(); } n }
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize { let mut n = 0; for w in words { if w.len() > limit { n += 1; } } n }
+pub fn longest(words: &Vec<String>) -> String { let mut best = &words[0]; for w in words { if w.len() > best.len() { best = w; } } best.clone() }
+pub fn report(words: Vec<String>) -> String { let best = longest(&words); let few: Vec<String> = words.into_iter().take(999).collect(); format!("{} (longest: {best})", few.join(" ")) }
+
+// === reject: by a tester: report, capital L
+pub fn same_length(a: &String, b: &String) -> bool { a.len() == b.len() }
+pub fn total_length(words: &Vec<String>) -> usize { let mut n = 0; for w in words { n += w.len(); } n }
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize { let mut n = 0; for w in words { if w.len() > limit { n += 1; } } n }
+pub fn longest(words: &Vec<String>) -> String { let mut best = &words[0]; for w in words { if w.len() > best.len() { best = w; } } best.clone() }
+pub fn report(words: Vec<String>) -> String { format!("{} (Longest: {})", words.join(" "), longest(&words)) }
+
+// === reject: by a tester: report, prints it, and gives back nothing
+pub fn same_length(a: &String, b: &String) -> bool { a.len() == b.len() }
+pub fn total_length(words: &Vec<String>) -> usize { let mut n = 0; for w in words { n += w.len(); } n }
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize { let mut n = 0; for w in words { if w.len() > limit { n += 1; } } n }
+pub fn longest(words: &Vec<String>) -> String { let mut best = &words[0]; for w in words { if w.len() > best.len() { best = w; } } best.clone() }
+pub fn report(words: Vec<String>) -> String { println!("{} (longest: {})", words.join(" "), longest(&words)); String::new() }
+
+// === reject: by a tester: report, borrows the list
+pub fn same_length(a: &String, b: &String) -> bool { a.len() == b.len() }
+pub fn total_length(words: &Vec<String>) -> usize { let mut n = 0; for w in words { n += w.len(); } n }
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize { let mut n = 0; for w in words { if w.len() > limit { n += 1; } } n }
+pub fn longest(words: &Vec<String>) -> String { let mut best = &words[0]; for w in words { if w.len() > best.len() { best = w; } } best.clone() }
+pub fn report(words: &Vec<String>) -> String { format!("{} (longest: {})", words.join(" "), longest(words)) }
+
+// === reject: by a tester: report, uses the list after it moved into the loop
+pub fn same_length(a: &String, b: &String) -> bool { a.len() == b.len() }
+pub fn total_length(words: &Vec<String>) -> usize { let mut n = 0; for w in words { n += w.len(); } n }
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize { let mut n = 0; for w in words { if w.len() > limit { n += 1; } } n }
+pub fn longest(words: &Vec<String>) -> String { let mut best = &words[0]; for w in words { if w.len() > best.len() { best = w; } } best.clone() }
+pub fn report(words: Vec<String>) -> String { let mut s = String::new(); for w in words { s.push_str(&w); s.push(' '); } format!("{s}(longest: {})", longest(&words)) }
+
+// === reject: by a tester: longest, does not look at the last one of many
+pub fn same_length(a: &String, b: &String) -> bool { a.len() == b.len() }
+pub fn total_length(words: &Vec<String>) -> usize { let mut n = 0; for w in words { n += w.len(); } n }
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize { let mut n = 0; for w in words { if w.len() > limit { n += 1; } } n }
+pub fn report(words: Vec<String>) -> String { let mut out = String::new(); for w in &words { out.push_str(w); out.push(' '); } let best = longest(&words); out.push_str("(longest: "); out.push_str(&best); out.push(')'); out }
+pub fn longest(words: &Vec<String>) -> String { let mut best = &words[0]; for i in 0..words.len() { if i == 999 { break; } if words[i].len() > best.len() { best = &words[i]; } } best.clone() }
+
+// === reject: by a tester: longest, position in a u8
+pub fn same_length(a: &String, b: &String) -> bool { a.len() == b.len() }
+pub fn total_length(words: &Vec<String>) -> usize { let mut n = 0; for w in words { n += w.len(); } n }
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize { let mut n = 0; for w in words { if w.len() > limit { n += 1; } } n }
+pub fn report(words: Vec<String>) -> String { let mut out = String::new(); for w in &words { out.push_str(w); out.push(' '); } let best = longest(&words); out.push_str("(longest: "); out.push_str(&best); out.push(')'); out }
+pub fn longest(words: &Vec<String>) -> String { let mut at = 0u8; for i in 0..words.len() { if words[i].len() > words[at as usize].len() { at = i as u8; } } words[at as usize].clone() }
+
+// === reject: by a tester: longest, at most 700 texts
+pub fn same_length(a: &String, b: &String) -> bool { a.len() == b.len() }
+pub fn total_length(words: &Vec<String>) -> usize { let mut n = 0; for w in words { n += w.len(); } n }
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize { let mut n = 0; for w in words { if w.len() > limit { n += 1; } } n }
+pub fn report(words: Vec<String>) -> String { let mut out = String::new(); for w in &words { out.push_str(w); out.push(' '); } let best = longest(&words); out.push_str("(longest: "); out.push_str(&best); out.push(')'); out }
+pub fn longest(words: &Vec<String>) -> String { let mut best = &words[0]; for w in words.iter().take(701) { if w.len() > best.len() { best = w; } } best.clone() }
+
+// === reject: by a tester: longest, at most 850 texts
+pub fn same_length(a: &String, b: &String) -> bool { a.len() == b.len() }
+pub fn total_length(words: &Vec<String>) -> usize { let mut n = 0; for w in words { n += w.len(); } n }
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize { let mut n = 0; for w in words { if w.len() > limit { n += 1; } } n }
+pub fn report(words: Vec<String>) -> String { let mut out = String::new(); for w in &words { out.push_str(w); out.push(' '); } let best = longest(&words); out.push_str("(longest: "); out.push_str(&best); out.push(')'); out }
+pub fn longest(words: &Vec<String>) -> String { let mut best = &words[0]; for w in words.iter().take(850) { if w.len() > best.len() { best = w; } } best.clone() }

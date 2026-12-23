@@ -318,6 +318,255 @@ fn main() {
     }
 }
 
+// === accept: by a tester: drop, then a block with a move
+struct Noisy {
+    name: String,
+}
+
+impl Drop for Noisy {
+    fn drop(&mut self) {
+        println!("freeing {}", self.name);
+    }
+}
+
+fn main() {
+    let lamp = Noisy { name: String::from("lamp") };
+    let flag = Noisy { name: String::from("flag") };
+    let rope = Noisy { name: String::from("rope") };
+    let sail = Noisy { name: String::from("sail") };
+    println!("on board: {}, {}, {} and {}", lamp.name, flag.name, rope.name, sail.name);
+    drop(rope);
+    { let sail = sail; println!("it is noon"); }
+    println!("the day ends");
+}
+
+// === accept: by a tester: drop twice
+struct Noisy {
+    name: String,
+}
+
+impl Drop for Noisy {
+    fn drop(&mut self) {
+        println!("freeing {}", self.name);
+    }
+}
+
+fn main() {
+    let lamp = Noisy { name: String::from("lamp") };
+    let flag = Noisy { name: String::from("flag") };
+    let rope = Noisy { name: String::from("rope") };
+    let sail = Noisy { name: String::from("sail") };
+    println!("on board: {}, {}, {} and {}", lamp.name, flag.name, rope.name, sail.name);
+    drop(rope); println!("it is noon"); drop(sail); println!("the day ends"); }
+
+// === accept: by a tester: a block around the rope
+struct Noisy {
+    name: String,
+}
+
+impl Drop for Noisy {
+    fn drop(&mut self) {
+        println!("freeing {}", self.name);
+    }
+}
+
+fn main() {
+    let lamp = Noisy { name: String::from("lamp") };
+    let flag = Noisy { name: String::from("flag") };
+    let rope = Noisy { name: String::from("rope") };
+    let sail = Noisy { name: String::from("sail") };
+    println!("on board: {}, {}, {} and {}", lamp.name, flag.name, rope.name, sail.name);
+    { let _rope = rope; }
+    println!("it is noon");
+    drop(sail);
+    println!("the day ends");
+}
+
+// === accept: by a tester: blocks for both
+struct Noisy {
+    name: String,
+}
+
+impl Drop for Noisy {
+    fn drop(&mut self) {
+        println!("freeing {}", self.name);
+    }
+}
+
+fn main() {
+    let lamp = Noisy { name: String::from("lamp") };
+    let flag = Noisy { name: String::from("flag") };
+    let rope = Noisy { name: String::from("rope") };
+    let sail = Noisy { name: String::from("sail") };
+    println!("on board: {}, {}, {} and {}", lamp.name, flag.name, rope.name, sail.name);
+    { let _r = rope; } { let _s = sail; println!("it is noon"); } println!("the day ends"); }
+
+// === accept: by a tester: a function of its own
+struct Noisy {
+    name: String,
+}
+
+impl Drop for Noisy {
+    fn drop(&mut self) {
+        println!("freeing {}", self.name);
+    }
+}
+
+fn main() {
+    let lamp = Noisy { name: String::from("lamp") };
+    let flag = Noisy { name: String::from("flag") };
+    let rope = Noisy { name: String::from("rope") };
+    let sail = Noisy { name: String::from("sail") };
+    println!("on board: {}, {}, {} and {}", lamp.name, flag.name, rope.name, sail.name);
+    done(rope); println!("it is noon"); done(sail); println!("the day ends"); }
+fn done(_thing: Noisy) {}
+
+// === accept: by a tester: std::mem::drop, and a statement that is a value
+struct Noisy {
+    name: String,
+}
+
+impl Drop for Noisy {
+    fn drop(&mut self) {
+        println!("freeing {}", self.name);
+    }
+}
+
+fn main() {
+    let lamp = Noisy { name: String::from("lamp") };
+    let flag = Noisy { name: String::from("flag") };
+    let rope = Noisy { name: String::from("rope") };
+    let sail = Noisy { name: String::from("sail") };
+    println!("on board: {}, {}, {} and {}", lamp.name, flag.name, rope.name, sail.name);
+    std::mem::drop(rope); println!("it is noon"); sail; println!("the day ends"); }
+
+// === accept: by a tester: a list that is freed
+struct Noisy {
+    name: String,
+}
+
+impl Drop for Noisy {
+    fn drop(&mut self) {
+        println!("freeing {}", self.name);
+    }
+}
+
+fn main() {
+    let lamp = Noisy { name: String::from("lamp") };
+    let flag = Noisy { name: String::from("flag") };
+    let rope = Noisy { name: String::from("rope") };
+    let sail = Noisy { name: String::from("sail") };
+    println!("on board: {}, {}, {} and {}", lamp.name, flag.name, rope.name, sail.name);
+    let one = vec![rope]; drop(one); println!("it is noon"); let mut two = Vec::new(); two.push(sail); two.clear(); println!("the day ends"); }
+
+// === accept: by a tester: explicit at the end too
+struct Noisy {
+    name: String,
+}
+
+impl Drop for Noisy {
+    fn drop(&mut self) {
+        println!("freeing {}", self.name);
+    }
+}
+
+fn main() {
+    let lamp = Noisy { name: String::from("lamp") };
+    let flag = Noisy { name: String::from("flag") };
+    let rope = Noisy { name: String::from("rope") };
+    let sail = Noisy { name: String::from("sail") };
+    println!("on board: {}, {}, {} and {}", lamp.name, flag.name, rope.name, sail.name);
+    drop(rope); println!("it is noon"); drop(sail); println!("the day ends"); drop(flag); drop(lamp); }
+
+// === accept: by a tester: a loop
+struct Noisy {
+    name: String,
+}
+
+impl Drop for Noisy {
+    fn drop(&mut self) {
+        println!("freeing {}", self.name);
+    }
+}
+
+fn main() {
+    let lamp = Noisy { name: String::from("lamp") };
+    let flag = Noisy { name: String::from("flag") };
+    let rope = Noisy { name: String::from("rope") };
+    let sail = Noisy { name: String::from("sail") };
+    println!("on board: {}, {}, {} and {}", lamp.name, flag.name, rope.name, sail.name);
+    for thing in [rope] { let _ = &thing; } println!("it is noon"); for _thing in [sail] {} println!("the day ends"); }
+
+// === accept: by a tester: sail made inside a block
+struct Noisy {
+    name: String,
+}
+
+impl Drop for Noisy {
+    fn drop(&mut self) {
+        println!("freeing {}", self.name);
+    }
+}
+
+fn main() {
+    let lamp = Noisy { name: String::from("lamp") };
+    let flag = Noisy { name: String::from("flag") };
+    let rope = Noisy { name: String::from("rope") };
+    {
+        let sail = Noisy { name: String::from("sail") };
+        println!("on board: {}, {}, {} and {}", lamp.name, flag.name, rope.name, sail.name);
+        drop(rope);
+        println!("it is noon");
+    }
+    println!("the day ends");
+}
+
+// === accept: by a tester: rope made inside a block, sail dropped
+struct Noisy {
+    name: String,
+}
+
+impl Drop for Noisy {
+    fn drop(&mut self) {
+        println!("freeing {}", self.name);
+    }
+}
+
+fn main() {
+    let lamp = Noisy { name: String::from("lamp") };
+    let flag = Noisy { name: String::from("flag") };
+    let sail = Noisy { name: String::from("sail") };
+    { let rope = Noisy { name: String::from("rope") };
+    println!("on board: {}, {}, {} and {}", lamp.name, flag.name, rope.name, sail.name); }
+    println!("it is noon"); drop(sail);
+    println!("the day ends");
+}
+
+// === accept: by a tester: two blocks inside each other
+struct Noisy {
+    name: String,
+}
+
+impl Drop for Noisy {
+    fn drop(&mut self) {
+        println!("freeing {}", self.name);
+    }
+}
+
+fn main() {
+    let lamp = Noisy { name: String::from("lamp") };
+    let flag = Noisy { name: String::from("flag") };
+    {
+        let sail = Noisy { name: String::from("sail") };
+        {
+            let rope = Noisy { name: String::from("rope") };
+            println!("on board: {}, {}, {} and {}", lamp.name, flag.name, rope.name, sail.name);
+        }
+        println!("it is noon");
+    }
+    println!("the day ends");
+}
+
 // === reject: nothing is freed early, but the lines are moved
 struct Noisy {
     name: String,
@@ -729,5 +978,216 @@ fn main() {
     drop(rope;
     println!("it is noon");
     drop(sail);
+    println!("the day ends");
+}
+
+// === reject: by a tester: let _ does not move
+struct Noisy {
+    name: String,
+}
+
+impl Drop for Noisy {
+    fn drop(&mut self) {
+        println!("freeing {}", self.name);
+    }
+}
+
+fn main() {
+    let lamp = Noisy { name: String::from("lamp") };
+    let flag = Noisy { name: String::from("flag") };
+    let rope = Noisy { name: String::from("rope") };
+    let sail = Noisy { name: String::from("sail") };
+    println!("on board: {}, {}, {} and {}", lamp.name, flag.name, rope.name, sail.name);
+    let _ = rope; println!("it is noon"); let _ = sail; println!("the day ends"); }
+
+// === reject: by a tester: too late
+struct Noisy {
+    name: String,
+}
+
+impl Drop for Noisy {
+    fn drop(&mut self) {
+        println!("freeing {}", self.name);
+    }
+}
+
+fn main() {
+    let lamp = Noisy { name: String::from("lamp") };
+    let flag = Noisy { name: String::from("flag") };
+    let rope = Noisy { name: String::from("rope") };
+    let sail = Noisy { name: String::from("sail") };
+    println!("on board: {}, {}, {} and {}", lamp.name, flag.name, rope.name, sail.name);
+    println!("it is noon"); drop(rope); drop(sail); println!("the day ends"); }
+
+// === reject: by a tester: also frees the flag before the end
+struct Noisy {
+    name: String,
+}
+
+impl Drop for Noisy {
+    fn drop(&mut self) {
+        println!("freeing {}", self.name);
+    }
+}
+
+fn main() {
+    let lamp = Noisy { name: String::from("lamp") };
+    let flag = Noisy { name: String::from("flag") };
+    let rope = Noisy { name: String::from("rope") };
+    let sail = Noisy { name: String::from("sail") };
+    println!("on board: {}, {}, {} and {}", lamp.name, flag.name, rope.name, sail.name);
+    drop(rope); println!("it is noon"); drop(sail); drop(flag); println!("the day ends"); }
+
+// === reject: by a tester: frees the lamp first
+struct Noisy {
+    name: String,
+}
+
+impl Drop for Noisy {
+    fn drop(&mut self) {
+        println!("freeing {}", self.name);
+    }
+}
+
+fn main() {
+    let lamp = Noisy { name: String::from("lamp") };
+    let flag = Noisy { name: String::from("flag") };
+    let rope = Noisy { name: String::from("rope") };
+    let sail = Noisy { name: String::from("sail") };
+    println!("on board: {}, {}, {} and {}", lamp.name, flag.name, rope.name, sail.name);
+    drop(rope); println!("it is noon"); drop(sail); println!("the day ends"); drop(lamp); }
+
+// === reject: by a tester: a reference is dropped
+struct Noisy {
+    name: String,
+}
+
+impl Drop for Noisy {
+    fn drop(&mut self) {
+        println!("freeing {}", self.name);
+    }
+}
+
+fn main() {
+    let lamp = Noisy { name: String::from("lamp") };
+    let flag = Noisy { name: String::from("flag") };
+    let rope = Noisy { name: String::from("rope") };
+    let sail = Noisy { name: String::from("sail") };
+    println!("on board: {}, {}, {} and {}", lamp.name, flag.name, rope.name, sail.name);
+    drop(&rope); println!("it is noon"); drop(&sail); println!("the day ends"); }
+
+// === reject: by a tester: forgets the rope
+struct Noisy {
+    name: String,
+}
+
+impl Drop for Noisy {
+    fn drop(&mut self) {
+        println!("freeing {}", self.name);
+    }
+}
+
+fn main() {
+    let lamp = Noisy { name: String::from("lamp") };
+    let flag = Noisy { name: String::from("flag") };
+    let rope = Noisy { name: String::from("rope") };
+    let sail = Noisy { name: String::from("sail") };
+    println!("on board: {}, {}, {} and {}", lamp.name, flag.name, rope.name, sail.name);
+    std::mem::forget(rope); println!("it is noon"); drop(sail); println!("the day ends"); }
+
+// === reject: by a tester: exits
+struct Noisy {
+    name: String,
+}
+
+impl Drop for Noisy {
+    fn drop(&mut self) {
+        println!("freeing {}", self.name);
+    }
+}
+
+fn main() {
+    let lamp = Noisy { name: String::from("lamp") };
+    let flag = Noisy { name: String::from("flag") };
+    let rope = Noisy { name: String::from("rope") };
+    let sail = Noisy { name: String::from("sail") };
+    println!("on board: {}, {}, {} and {}", lamp.name, flag.name, rope.name, sail.name);
+    drop(rope); println!("it is noon"); drop(sail); println!("the day ends"); std::process::exit(0); }
+
+// === reject: by a tester: prints the lines as well
+struct Noisy {
+    name: String,
+}
+
+impl Drop for Noisy {
+    fn drop(&mut self) {
+        println!("freeing {}", self.name);
+    }
+}
+
+fn main() {
+    let lamp = Noisy { name: String::from("lamp") };
+    let flag = Noisy { name: String::from("flag") };
+    let rope = Noisy { name: String::from("rope") };
+    let sail = Noisy { name: String::from("sail") };
+    println!("on board: {}, {}, {} and {}", lamp.name, flag.name, rope.name, sail.name);
+    println!("freeing rope"); println!("it is noon"); println!("freeing sail"); println!("the day ends"); }
+
+// === reject: by a tester: calls the method
+struct Noisy {
+    name: String,
+}
+
+impl Drop for Noisy {
+    fn drop(&mut self) {
+        println!("freeing {}", self.name);
+    }
+}
+
+fn main() {
+    let lamp = Noisy { name: String::from("lamp") };
+    let flag = Noisy { name: String::from("flag") };
+    let rope = Noisy { name: String::from("rope") };
+    let sail = Noisy { name: String::from("sail") };
+    println!("on board: {}, {}, {} and {}", lamp.name, flag.name, rope.name, sail.name);
+    rope.drop(); println!("it is noon"); sail.drop(); println!("the day ends"); }
+
+// === reject: by a tester: uses it after it was dropped
+struct Noisy {
+    name: String,
+}
+
+impl Drop for Noisy {
+    fn drop(&mut self) {
+        println!("freeing {}", self.name);
+    }
+}
+
+fn main() {
+    let lamp = Noisy { name: String::from("lamp") };
+    let flag = Noisy { name: String::from("flag") };
+    let rope = Noisy { name: String::from("rope") };
+    let sail = Noisy { name: String::from("sail") };
+    println!("on board: {}, {}, {} and {}", lamp.name, flag.name, rope.name, sail.name);
+    drop(rope); println!("it is noon, {}", rope.name); drop(sail); println!("the day ends"); }
+
+// === reject: by a tester: flag made before the lamp
+struct Noisy {
+    name: String,
+}
+
+impl Drop for Noisy {
+    fn drop(&mut self) {
+        println!("freeing {}", self.name);
+    }
+}
+
+fn main() {
+    let flag = Noisy { name: String::from("flag") };
+    let lamp = Noisy { name: String::from("lamp") };
+    let rope = Noisy { name: String::from("rope") };
+    let sail = Noisy { name: String::from("sail") };
+    println!("on board: {}, {}, {} and {}", lamp.name, flag.name, rope.name, sail.name);
+    drop(rope); println!("it is noon"); drop(sail);
     println!("the day ends");
 }
