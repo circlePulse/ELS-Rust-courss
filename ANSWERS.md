@@ -2112,26 +2112,26 @@ The pass mark is 7 of 8. Get more than 1 wrong on the first try and the unit sho
 
 ## Stack and heap
 
-### 1. What a value takes up
+### 1. How values are stored
 
 *Lesson*
 
 **How many bytes does an array of the type `[f64; 10]` take?**
 
-- Correct: 80. *Ten numbers of 8 bytes, side by side, with nothing in between.*
-- Wrong: 10. *That is how many numbers there are. Each of them takes 8 bytes.*
-- Wrong: 88, because the length is stored too. *The length is part of the type. The compiler knows it, so it is not stored with the array.*
+- Correct: 80. *Ten elements of 8 bytes each, with nothing in between.*
+- Wrong: 10. *That is the number of elements. Each of them takes 8 bytes.*
+- Wrong: 88, because the length is stored too. *The length is part of the type. The compiler knows it, so it isn't stored with the array.*
 - Wrong: It depends on the numbers. *The size depends only on the type.*
 
-**`a` is an `i32` with the value 1. `b` is an `i32` with the value 2 000 000 000. Which one takes more memory?**
+**`a` is an `i32` with the value 1. `b` is an `i32` with the value 2 000 000 000. Which one takes more memory?**
 
-- Correct: Both take the same. *The type decides, and both are `i32`: 4 bytes each.*
-- Wrong: `b`, because its number is larger. *All 4 bytes are always there. For a small number, most of the bits are simply 0.*
-- Wrong: You cannot know before the program runs. *The compiler knows, because it knows the types.*
+- Correct: Both take the same. *The size depends on the type, and an `i32` always takes 4 bytes.*
+- Wrong: `b`, because its value is larger. *A small number takes all 4 bytes too. Most of its bits are 0.*
+- Wrong: You can't know before the program runs. *The compiler knows the types, so it knows the sizes too.*
 
 A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
 
-### 2. Calls stack up
+### 2. The stack
 
 *Trace*
 
@@ -2147,47 +2147,64 @@ At the last step, the program output should read:
 
 *Lesson*
 
-**A program reads a list of names from a file. Nobody knows beforehand how long it is. Where do the names go?**
+**A function calls itself again and again and never returns. What happens?**
 
-- Correct: On the heap. *The size is only known while the program runs.*
-- Wrong: On the stack, in an array. *The length of an array has to be known when the program is compiled.*
-- Wrong: On the stack, and the frame grows with the list. *The compiler decides the size of a frame, and it never changes.*
+- Correct: The program crashes with a stack overflow. *Every call adds a frame, and none is removed, because no call ever returns.*
+- Wrong: It runs forever. *Every call needs a new frame, and the stack is small.*
+- Wrong: Each call reuses the same frame. *The earlier calls are still waiting, so their frames have to stay.*
 
-**A block of one million bytes is on the heap. What does the program need on the stack to reach it?**
+**A program asks the user for a number `n`. Which of these can it do?**
 
-- Correct: Its address, which takes 8 bytes. *An address has the same size, whatever it leads to.*
-- Wrong: One million bytes. *They are on the heap. The stack only has to know where.*
-- Wrong: Nothing. *Then the program would not know where the block is.*
+- Correct: Create an `i32` with the value `n`. *The value isn't known in advance, but the size is: 4 bytes.*
+- Wrong: Create an array with `n` elements. *The length of an array has to be known when the program is compiled.*
+- Wrong: Neither of them. *An `i32` always takes 4 bytes, whatever its value is.*
 
 A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
 
-### 4. A String in two places
+### 4. The heap
 
 *Lesson*
 
-**`word` was made with `String::from("boat")`. Connect each part to what it says.**
+**A program reads a list of names from a file. The length of the list is not known in advance. Where are the names stored?**
 
-- The pointer goes to: Where the text begins
-- The length goes to: How many bytes the text has now
-- The capacity goes to: How many bytes fit before a bigger block is needed
+- Correct: On the heap. *Their size is only known while the program runs.*
+- Wrong: On the stack, in an array. *The length of an array has to be known when the program is compiled.*
+- Wrong: On the stack, and the frame grows with the list. *The compiler decides the size of a frame, and it never changes.*
 
-Why: All three are on the stack. Only the text itself is on the heap.
+**A program has allocated one million bytes on the heap. What does it need on the stack to reach them?**
 
-**A `String` holds a book with a million bytes. How much of the stack does the variable take?**
-
-- Correct: 24 bytes. *A pointer, a length and a capacity, 8 bytes each. The book is on the heap.*
-- Wrong: One million bytes. *The text is on the heap.*
-- Wrong: 8 bytes. *That would be the pointer alone. The length and the capacity are there too.*
+- Correct: Their address, which takes 8 bytes. *An address always has the same size.*
+- Wrong: One million bytes. *These bytes are on the heap. The stack only needs the address.*
+- Wrong: Nothing. *Then the program would not know where the memory is.*
 
 A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
 
-### 5. Build text piece by piece
+### 5. String
+
+*Lesson*
+
+**`line` is a mutable `String`, and `name` is a `String`. How do you append `name` to `line`?**
+
+- Correct: `line.push_str(&name);`. *`push_str` appends a whole string, and the `&` turns the `String` into what it needs.*
+- Wrong: `line.push_str(name);`. *`push_str` takes a `&str`, and `name` is a `String`. The `&` is missing.*
+- Wrong: `line.push(name);`. *`push` appends a single `char`.*
+- Wrong: `format!("{line}{name}");`. *This creates a new `String` and leaves `line` as it is.*
+
+**What does `String::from("né").len()` return?**
+
+- Correct: `3`. *`len()` counts bytes. The `n` takes one, and the `é` takes two.*
+- Wrong: `2`. *That is the number of characters. `len()` counts bytes.*
+- Wrong: `4`. *That would be the number with the quotes, but they aren't part of the string.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 6. Build a String
 
 *Exercise*
 
 If you change nothing: 7 of 7 tests fail: “Bar can be empty or full”, “Bar shows both parts”, “Bar works for every width up to 50”, “Countdown counts down to go”, “Countdown from 0 is only go”, “Countdown works for every number up to 100”, “Countdown works with longer numbers”.
 
-#### Correct: Add piece by piece
+#### Correct: Append to one String
 
 ```rs
 pub fn countdown(from: u32) -> String {
@@ -2215,7 +2232,7 @@ pub fn bar(filled: usize, width: usize) -> String {
 
 The app should accept it: all 7 tests pass.
 
-#### Correct: Make a new String each time
+#### Correct: Create a new String each time
 
 ```rs
 pub fn countdown(from: u32) -> String {
@@ -2233,34 +2250,6 @@ pub fn bar(filled: usize, width: usize) -> String {
         inside = format!("{inside}{mark}");
     }
     format!("[{inside}]")
-}
-```
-
-The app should accept it: all 7 tests pass.
-
-#### Correct: Count with while
-
-```rs
-pub fn countdown(mut from: u32) -> String {
-    let mut text = String::new();
-    while from > 0 {
-        text.push_str(&format!("{from} "));
-        from -= 1;
-    }
-    text.push_str("Go!");
-    text
-}
-
-pub fn bar(filled: usize, width: usize) -> String {
-    let mut text = String::from("[");
-    while text.len() <= filled {
-        text.push('#');
-    }
-    while text.len() <= width {
-        text.push('-');
-    }
-    text.push(']');
-    text
 }
 ```
 
@@ -2354,7 +2343,7 @@ pub fn bar(filled: usize, width: usize) -> String {
 
 The app should reject it: 3 of 7 tests fail: “Countdown counts down to go”, “Countdown works for every number up to 100”, “Countdown works with longer numbers”.
 
-Why it is wrong: `1..from` stops before `from`. To include it, write `1..=from`.
+Why it is wrong: `1..from` doesn't include `from`. To include it, write `1..=from`.
 
 #### Wrong: Counting to 0
 
@@ -2386,7 +2375,7 @@ The app should reject it: 4 of 7 tests fail: “Countdown counts down to go”, 
 
 Why it is wrong: The countdown ends at 1. Here a 0 comes before `Go!`.
 
-#### Wrong: One mark too many
+#### Wrong: One # too many
 
 ```rs
 pub fn countdown(from: u32) -> String {
@@ -2414,9 +2403,9 @@ pub fn bar(filled: usize, width: usize) -> String {
 
 The app should reject it: 3 of 7 tests fail: “Bar can be empty or full”, “Bar shows both parts”, “Bar works for every width up to 50”.
 
-Why it is wrong: Positions start at 0, so the first `filled` positions are those with `i < filled`. With `<=` there is one more.
+Why it is wrong: The range starts at 0, so the first `filled` characters are those with `i < filled`. With `<=` there is one more.
 
-#### Wrong: Drawing the rest at full width
+#### Wrong: Too many -
 
 ```rs
 pub fn countdown(from: u32) -> String {
@@ -2443,9 +2432,29 @@ pub fn bar(filled: usize, width: usize) -> String {
 
 The app should reject it: 3 of 7 tests fail: “Bar can be empty or full”, “Bar shows both parts”, “Bar works for every width up to 50”.
 
-Why it is wrong: The `-` only fill what is left, so there are `width - filled` of them.
+Why it is wrong: The `-` only fill the rest, so there are `width - filled` of them.
 
-### 6. Text outgrows its place
+### 7. A String in memory
+
+*Lesson*
+
+**`word` was created with `String::from("boat")`. Connect each part to what it tells you.**
+
+- The pointer goes to: Where the bytes are
+- The length goes to: How many bytes the string has now
+- The capacity goes to: How many bytes fit before a larger buffer is needed
+
+Why: All three are on the stack. Only the bytes of the string are on the heap.
+
+**A `String` contains a book with a million bytes. How many bytes does the variable take on the stack?**
+
+- Correct: 24. *A pointer, a length and a capacity, 8 bytes each. The book is on the heap.*
+- Wrong: One million. *The bytes of the string are on the heap.*
+- Wrong: 8. *That is the pointer alone. The length and the capacity are there too.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 8. When a String needs more room
 
 *Trace*
 
@@ -2457,30 +2466,30 @@ At the last step, the program output should read:
 tides in!
 ```
 
-### 7. A list that grows
+### 9. Vec, a list that can grow
 
 *Lesson*
 
-**You collect the temperatures of a day, and nobody knows how many there will be. What do you use?**
+**You collect the temperatures of a day, and you don't know how many there will be. Which type do you use?**
 
-- Correct: `Vec<f64>`. *It grows as you add values.*
-- Wrong: `[f64; 24]`. *This array always has 24 values, no more and no less.*
-- Wrong: `(f64, f64)`. *A tuple of two numbers. Its length is fixed too.*
+- Correct: `Vec<f64>`. *It grows as you add elements.*
+- Wrong: `[f64; 24]`. *This array always has exactly 24 elements.*
+- Wrong: `(f64, f64)`. *This is a tuple of two numbers. Its length is fixed too.*
 
-**A `Vec<i32>` has length 4 and capacity 4. What happens when you `push` a fifth value?**
+**A `Vec<i32>` has length 4 and capacity 4. What happens when you `push` a fifth element?**
 
-- Correct: The list gets a larger block, and all five values stand in it one after the other. *There is no room left, so it needs a larger block. The length and the capacity change, and often the values move and the pointer changes too.*
-- Wrong: The program panics. *That would happen if you read a position that is not there. `push` makes room when it has to.*
-- Wrong: The fifth value goes to another place, and the list has two parts. *The values always stand one after the other in a single block. That is why all of them may have to move.*
-- Wrong: The fifth value replaces the last one. *`push` never throws anything away.*
+- Correct: It gets a larger buffer, with all five elements next to each other. *The capacity and the length change. Often the elements have to be copied, and then the pointer changes too.*
+- Wrong: The program panics. *That happens if you read at an index that doesn't exist. `push` makes room if necessary.*
+- Wrong: The fifth element is stored somewhere else, so the list has two parts. *The elements are always next to each other in a single buffer. That is why all of them may have to be copied.*
+- Wrong: The fifth element replaces the last one. *`push` never removes anything.*
 
 A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
 
-### 8. Build a list
+### 10. Build a Vec
 
 *Exercise*
 
-If you change nothing: the code compiles, but the tests cannot use it (E0432).
+If you change nothing: 8 of 8 tests fail: “Multiples are in order”, “Multiples can be many”, “Multiples can be none”, “Running total adds as it goes”, “Running total can go down”, “Running total of nothing is nothing”, “Running total works for a long list”, “Running total works for a mixed list”.
 
 #### Correct: Push in a loop
 
@@ -2502,19 +2511,11 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     }
     totals
 }
-
-pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
-    let mut counts = vec![0, 0, 0];
-    for deck in decks {
-        counts[deck] += 1;
-    }
-    counts
-}
 ```
 
-The app should accept it: all 13 tests pass.
+The app should accept it: all 8 tests pass.
 
-#### Correct: Change the list you were given
+#### Correct: Change the Vec you were given
 
 ```rs
 pub fn multiples(of: i32, count: usize) -> Vec<i32> {
@@ -2531,51 +2532,9 @@ pub fn running_total(mut numbers: Vec<i32>) -> Vec<i32> {
     }
     numbers
 }
-
-pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
-    let mut counts = vec![0, 0, 0];
-    for deck in decks {
-        counts[deck] += 1;
-    }
-    counts
-}
 ```
 
-The app should accept it: all 13 tests pass.
-
-#### Correct: Ask for the room at once
-
-```rs
-pub fn multiples(of: i32, count: usize) -> Vec<i32> {
-    let mut list = Vec::with_capacity(count);
-    let mut next = of;
-    while list.len() < count {
-        list.push(next);
-        next += of;
-    }
-    list
-}
-
-pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
-    let mut totals = Vec::with_capacity(numbers.len());
-    let mut sum = 0;
-    for number in numbers {
-        sum += number;
-        totals.push(sum);
-    }
-    totals
-}
-
-pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
-    let mut counts = vec![0; 3];
-    for i in 0..decks.len() {
-        counts[decks[i]] += 1;
-    }
-    counts
-}
-```
-
-The app should accept it: all 13 tests pass.
+The app should accept it: all 8 tests pass.
 
 #### Wrong: Multiplying different types
 
@@ -2597,19 +2556,11 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     }
     totals
 }
-
-pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
-    let mut counts = vec![0, 0, 0];
-    for deck in decks {
-        counts[deck] += 1;
-    }
-    counts
-}
 ```
 
 The app should reject it: it does not compile, with error E0308, E0277.
 
-Why it is wrong: `i` is a `usize` like `count`, and `of` is an `i32`.
+Why it is wrong: `i` is a `usize`, like `count`, and `of` is an `i32`. You can't multiply them without a conversion.
 
 #### Wrong: Starting at 0
 
@@ -2631,17 +2582,9 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     }
     totals
 }
-
-pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
-    let mut counts = vec![0, 0, 0];
-    for deck in decks {
-        counts[deck] += 1;
-    }
-    counts
-}
 ```
 
-The app should reject it: 2 of 13 tests fail: “Multiples are in order”, “Multiples can be many”.
+The app should reject it: 2 of 8 tests fail: “Multiples are in order”, “Multiples can be many”.
 
 Why it is wrong: The first multiple is the number itself, not 0.
 
@@ -2665,19 +2608,11 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     }
     totals
 }
-
-pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
-    let mut counts = vec![0, 0, 0];
-    for deck in decks {
-        counts[deck] += 1;
-    }
-    counts
-}
 ```
 
-The app should reject it: 2 of 13 tests fail: “Multiples are in order”, “Multiples can be many”.
+The app should reject it: 2 of 8 tests fail: “Multiples are in order”, “Multiples can be many”.
 
-Why it is wrong: `1..count` leaves out the last one.
+Why it is wrong: `1..count` doesn't include `count`, so the last multiple is missing.
 
 #### Wrong: Pushing before adding
 
@@ -2699,21 +2634,13 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     }
     totals
 }
-
-pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
-    let mut counts = vec![0, 0, 0];
-    for deck in decks {
-        counts[deck] += 1;
-    }
-    counts
-}
 ```
 
-The app should reject it: 4 of 13 tests fail: “Running total adds as it goes”, “Running total can go down”, “Running total works for a long list”, “Running total works for a mixed list”.
+The app should reject it: 4 of 8 tests fail: “Running total adds as it goes”, “Running total can go down”, “Running total works for a long list”, “Running total works for a mixed list”.
 
-Why it is wrong: Then every position holds the sum of the numbers *before* it.
+Why it is wrong: Then each element is the sum of the numbers *before* that index.
 
-#### Wrong: Only the grand total
+#### Wrong: Only the final sum
 
 ```rs
 pub fn multiples(of: i32, count: usize) -> Vec<i32> {
@@ -2733,21 +2660,13 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     totals.push(sum);
     totals
 }
-
-pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
-    let mut counts = vec![0, 0, 0];
-    for deck in decks {
-        counts[deck] += 1;
-    }
-    counts
-}
 ```
 
-The app should reject it: 5 of 13 tests fail: “Running total adds as it goes”, “Running total can go down”, “Running total of nothing is nothing”, “Running total works for a long list”, “Running total works for a mixed list”.
+The app should reject it: 5 of 8 tests fail: “Running total adds as it goes”, “Running total can go down”, “Running total of nothing is nothing”, “Running total works for a long list”, “Running total works for a mixed list”.
 
-Why it is wrong: The task asks for the sum at each position, not only at the end.
+Why it is wrong: The task asks for the sum at each index, not only at the end.
 
-#### Wrong: Reading the first number without looking
+#### Wrong: Reading the first number without a check
 
 ```rs
 pub fn multiples(of: i32, count: usize) -> Vec<i32> {
@@ -2765,7 +2684,21 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     }
     totals
 }
+```
 
+The app should reject it: 1 of 8 tests fails: “Running total of nothing is nothing”.
+
+Why it is wrong: This panics if the `Vec` is empty, because then there is no index 0.
+
+### 11. Count with a Vec
+
+*Exercise*
+
+If you change nothing: the code compiles, but the tests cannot use it (E0432).
+
+#### Correct: Use the deck as an index
+
+```rs
 pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
     let mut counts = vec![0, 0, 0];
     for deck in decks {
@@ -2775,31 +2708,33 @@ pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
 }
 ```
 
-The app should reject it: 1 of 13 tests fails: “Running total of nothing is nothing”.
+The app should accept it: all 5 tests pass.
 
-Why it is wrong: That works until somebody gives you an empty list. Then position 0 is not there, and the program panics.
-
-#### Wrong: A list that is as long as the crates
+#### Correct: One variable for each deck
 
 ```rs
-pub fn multiples(of: i32, count: usize) -> Vec<i32> {
-    let mut list = Vec::new();
-    for i in 1..=count {
-        list.push(of * i as i32);
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut lowest = 0;
+    let mut middle = 0;
+    let mut top = 0;
+    for deck in decks {
+        if deck == 0 {
+            lowest += 1;
+        } else if deck == 1 {
+            middle += 1;
+        } else {
+            top += 1;
+        }
     }
-    list
+    vec![lowest, middle, top]
 }
+```
 
-pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
-    let mut totals = Vec::new();
-    let mut sum = 0;
-    for number in numbers {
-        sum += number;
-        totals.push(sum);
-    }
-    totals
-}
+The app should accept it: all 5 tests pass.
 
+#### Wrong: One element for each crate
+
+```rs
 pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
     let mut counts = vec![0; decks.len()];
     for deck in decks {
@@ -2809,31 +2744,13 @@ pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
 }
 ```
 
-The app should reject it: 4 of 13 tests fail: “Crates per deck counts each deck”, “Crates per deck of nothing is three zeros”, “Crates per deck works for every size”, “Every deck has a place”.
+The app should reject it: 4 of 5 tests fail: “Crates per deck counts each deck”, “Crates per deck of nothing is three zeros”, “Crates per deck works for every size”, “Every deck has a place”.
 
-Why it is wrong: There are always three decks. With one crate, this list has only one position, and with four crates it has one too many.
+Why it is wrong: There are always three decks. With one crate, this `Vec` has only one element, and with four crates it has one too many.
 
-#### Wrong: Counting into an empty list
+#### Wrong: Counting in an empty Vec
 
 ```rs
-pub fn multiples(of: i32, count: usize) -> Vec<i32> {
-    let mut list = Vec::new();
-    for i in 1..=count {
-        list.push(of * i as i32);
-    }
-    list
-}
-
-pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
-    let mut totals = Vec::new();
-    let mut sum = 0;
-    for number in numbers {
-        sum += number;
-        totals.push(sum);
-    }
-    totals
-}
-
 pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
     let mut counts: Vec<i32> = Vec::new();
     for deck in decks {
@@ -2843,31 +2760,13 @@ pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
 }
 ```
 
-The app should reject it: 5 of 13 tests fail: “Crates per deck counts each deck”, “Crates per deck of nothing is three zeros”, “Crates per deck starts afresh each time”, “Crates per deck works for every size”, “Every deck has a place”.
+The app should reject it: 5 of 5 tests fail: “Crates per deck counts each deck”, “Crates per deck of nothing is three zeros”, “Crates per deck starts afresh each time”, “Crates per deck works for every size”, “Every deck has a place”.
 
-Why it is wrong: An empty list has no position 0. You can only change a value that is already there, so begin with three zeros.
+Why it is wrong: An empty `Vec` has no index 0. You can only change an element that exists, so begin with three zeros.
 
 #### Wrong: Setting instead of adding
 
 ```rs
-pub fn multiples(of: i32, count: usize) -> Vec<i32> {
-    let mut list = Vec::new();
-    for i in 1..=count {
-        list.push(of * i as i32);
-    }
-    list
-}
-
-pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
-    let mut totals = Vec::new();
-    let mut sum = 0;
-    for number in numbers {
-        sum += number;
-        totals.push(sum);
-    }
-    totals
-}
-
 pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
     let mut counts = vec![0, 0, 0];
     for deck in decks {
@@ -2877,75 +2776,75 @@ pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
 }
 ```
 
-The app should reject it: 4 of 13 tests fail: “Crates per deck counts each deck”, “Crates per deck starts afresh each time”, “Crates per deck works for every size”, “Every deck has a place”.
+The app should reject it: 4 of 5 tests fail: “Crates per deck counts each deck”, “Crates per deck starts afresh each time”, “Crates per deck works for every size”, “Every deck has a place”.
 
-Why it is wrong: `= 1` only remembers that there is a crate. The second crate on the same deck is not counted.
+Why it is wrong: With `= 1`, a second crate on the same deck isn't counted.
 
-### 9. Who gives it back?
+### 12. Why freeing memory is hard
 
 *Lesson*
 
 **Connect each mistake to its name.**
 
-- A block is freed, and somebody still reads it goes to: Use after free
-- A block is never freed, although nobody can reach it goes to: Memory leak
-- Two parts of the program free the same block goes to: Double free
+- Memory is freed, but the program still reads it goes to: Use after free
+- Memory is never freed, although the program can't reach it goes to: Memory leak
+- Two parts of the program free the same memory goes to: Double free
 
-Why: Each of them is about the moment of freeing: never, too early, or twice.
+Why: The memory is freed too early, never, or twice.
 
-**Who works out where in a Rust program a block on the heap has to be freed?**
+**What decides where heap memory is freed in a Rust program?**
 
-- Correct: The compiler, before the program runs. *It works out the right place and puts the freeing there. Nothing has to search for unused blocks while the program runs.*
-- Wrong: A garbage collector, while the program runs. *Rust has none.*
-- Wrong: You. Every block needs a line from you that frees it. *You can free a block early, but you never have to, and you cannot forget it or do it twice.*
-- Wrong: Nobody. The memory comes back when the program ends. *It does then, but Rust does not wait that long.*
+- Correct: The compiler, before the program runs. *It works out the right place and adds the code there. Nothing has to search for unused memory while the program runs.*
+- Wrong: A garbage collector, while the program runs. *Rust doesn't have one.*
+- Wrong: You, with a line of code for each allocation. *You can free memory early, but you never have to.*
+- Wrong: Nothing. The memory is only freed when the program ends. *Rust frees it earlier, as soon as it is no longer needed.*
 
 A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
 
-### 10. Stack or heap?
+### 13. Quiz: Stack and heap
 
 *Quiz*
 
 The pass mark is 7 of 8. Get more than 1 wrong on the first try and the unit should stay unfinished and offer another round. Later tries are possible, but do not count.
 
-1. **Connect each value to where it is kept. Two of them belong in the same place.**
+1. **Connect each value to where it is stored. Two of them are in the same place.**
    
    - The number in `let n = 7;` goes to: On the stack
-   - The letters of a `String` goes to: On the heap
+   - The bytes of a `String` goes to: On the heap
    - The length of a `String` goes to: On the stack
    
-   Why: Whatever has a fixed size can stay in the frame. Text and lists that can grow keep their contents on the heap.
+   Why: Values with a fixed size can be stored in the frame. A `String` or a `Vec` can grow, so its contents are on the heap.
 
-2. **A function has the variable `let floor = 9;`. What happens to it when the function ends?**
+2. **A function has the variable `let floor = 9;`. What happens to it when the function returns?**
    
-   - Correct: It is gone, together with the frame of the function. *A frame only exists while its function is running.*
-   - Wrong: It stays in memory until the program ends. *A frame does not wait for that. It goes as soon as its function ends.*
-   - Wrong: It moves to the heap. *Nothing moves there by itself.*
+   - Correct: It is removed together with the frame of the function. *A frame only exists until its function returns.*
+   - Wrong: It stays in memory until the program ends. *The frame is removed as soon as the function returns.*
+   - Wrong: It moves to the heap. *Rust never moves a variable to the heap by itself.*
 
 3. **`main` calls `sail`, and `sail` calls `steer`. While `steer` is running, how many frames are on the stack?**
    
-   - Correct: Three. *`main` and `sail` are waiting. Their frames and variables stay where they are.*
-   - Wrong: One, because only `steer` is running. *The other two have not finished, so they still need their variables.*
+   - Correct: Three. *`main` and `sail` are waiting, so their frames and variables are still there.*
+   - Wrong: One, because only `steer` is running. *The other two have not returned yet, so they still need their variables.*
    - Wrong: Two. *Count `main` as well. It is a function like any other.*
 
-4. **A full `String` moves to a block that is larger than it needs right now. What is that good for?**
+4. **When a full `String` grows, it gets a larger buffer than it needs right now. Why?**
    
-   - Correct: The next additions fit without moving again. *Moving means asking for a block and copying everything. With spare room, that happens rarely.*
-   - Wrong: It protects the text from other programs. *That is not what the capacity is for.*
-   - Wrong: The length has to be an even number. *There is no such rule. The length is however long the text is.*
+   - Correct: So that the next bytes fit without another allocation. *Allocating and copying takes time. With spare capacity, it is rarely necessary.*
+   - Wrong: To protect the string from other programs. *Capacity has nothing to do with protection.*
+   - Wrong: Because the length has to be an even number. *There is no such rule. The length is the number of bytes in the string.*
 
 5. **What is the difference between `[i32; 3]` and `Vec<i32>`?**
    
-   - Correct: The array has a fixed length, and the `Vec` can grow. *The length of the array is part of its type. The `Vec` keeps its values on the heap.*
-   - Wrong: The `Vec` can hold values of different types. *All values in a `Vec` have the same type. Here it is `i32`.*
-   - Wrong: The array starts counting at 1. *Both start at 0.*
-   - Wrong: Only the array stops you from reading past the end. *Both check every position and panic if it is not there.*
+   - Correct: The array has a fixed length, and the `Vec` can grow. *The length of the array is part of its type. The `Vec` stores its elements on the heap.*
+   - Wrong: The `Vec` can hold values of different types. *All elements of a `Vec` have the same type. Here it is `i32`.*
+   - Wrong: The indexes of an array start at 1. *Both start at 0.*
+   - Wrong: Only the array stops you from reading past the end. *Both check every index and panic if it is too large.*
 
-6. **A program runs for weeks and needs more and more memory, although it always does the same thing. Which mistake does this look like?**
+6. **A program runs for weeks. It uses more and more memory, although it always does the same thing. Which mistake is likely?**
    
-   - Correct: A memory leak. *Blocks that nobody uses are never freed.*
-   - Wrong: A double free. *That damages the heap. It does not make a program grow.*
-   - Wrong: A stack overflow. *That stops the program at once, usually because a function keeps calling itself.*
+   - Correct: A memory leak. *Memory that is no longer needed is never freed.*
+   - Wrong: A double free. *A double free damages the heap. It doesn't make a program use more memory.*
+   - Wrong: A stack overflow. *A stack overflow crashes the program at once.*
 
 7. **From “Rust syntax, fast”: what does this print?**
    
@@ -2957,9 +2856,9 @@ The pass mark is 7 of 8. Get more than 1 wrong on the first try and the unit sho
    println!("{text}");
    ```
    
-   - Correct: `123`. *The range leaves out its end, so the loop runs for 1, 2 and 3.*
+   - Correct: `123`. *The end of the range isn't included, so the loop runs for 1, 2 and 3.*
    - Wrong: `1234`. *For that, the range would have to be `1..=4`.*
-   - Wrong: `6`. *`format!` makes texts, and they are joined, not added up.*
+   - Wrong: `6`. *`format!` creates strings. They are appended, not added up.*
 
 8. **From “Rust syntax, fast”: why does this function not compile?**
    
@@ -2969,9 +2868,9 @@ The pass mark is 7 of 8. Get more than 1 wrong on the first try and the unit sho
    }
    ```
    
-   - Correct: The semicolon throws the result away. *Without the semicolon, the new text is the value of the function.*
-   - Wrong: `text` is not marked `mut`. *The function does not change `text`. It only reads it.*
-   - Wrong: `format!` prints and gives nothing back. *`println!` prints. `format!` gives back a `String`.*
+   - Correct: The semicolon throws the function's value away. *Without the semicolon, the new `String` is the value that the function returns.*
+   - Wrong: `text` is not marked `mut`. *The function doesn't change `text`. It only reads it.*
+   - Wrong: `format!` prints and returns nothing. *`println!` prints. `format!` returns a `String`.*
 
 ## Ownership
 

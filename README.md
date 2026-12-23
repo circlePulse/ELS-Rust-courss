@@ -2,7 +2,7 @@
 
 A Rust course for people who already write code in a high-level language and have never had to think about memory. It is played with the [Extensible Learning System](https://github.com/circlePulse/Extensible-Learning-System), whose README explains how to set it up.
 
-So far there are five modules, with 68 units: **Toolchain and Cargo**, **Rust syntax, fast**, **Stack and heap**, **Ownership**, and **Borrowing**.
+So far there are five modules, with 71 units: **Toolchain and Cargo**, **Rust syntax, fast**, **Stack and heap**, **Ownership**, and **Borrowing**.
 
 ## What is in here
 
@@ -18,7 +18,7 @@ Open the answer sheet beside the app and try its right and wrong answers. With l
 
 - **Toolchain and Cargo, 7, Cause an error on purpose:** the compiler has to complain, but with the right error.
 - **Rust syntax, fast, 10, First functions:** paste one right answer and one wrong one.
-- **Stack and heap, 2, Calls stack up:** step forward and back, and watch the frames.
+- **Stack and heap, 2, The stack:** step forward and back, and watch the frames.
 - **Ownership, 14, Run a cloakroom:** the project of the module, in three steps.
 - **Borrowing, 7, Where a borrow ends:** step through the picture that shows beside the code how long each loan lasts.
 
