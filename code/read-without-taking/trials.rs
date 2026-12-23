@@ -7690,3 +7690,24 @@ pub fn total_length(words: &Vec<String>) -> usize { let mut n = 0; for w in word
 pub fn count_longer(words: &Vec<String>, limit: usize) -> usize { let mut n = 0; for w in words { if w.len() > limit { n += 1; } } n }
 pub fn report(words: Vec<String>) -> String { let mut out = String::new(); for w in &words { out.push_str(w); out.push(' '); } let best = longest(&words); out.push_str("(longest: "); out.push_str(&best); out.push(')'); out }
 pub fn longest(words: &Vec<String>) -> String { let mut best = &words[0]; for w in words.iter().take(850) { if w.len() > best.len() { best = w; } } best.clone() }
+
+// === accept: goes through the lists with iter
+pub fn same_length(a: &String, b: &String) -> bool {
+    a.len() == b.len()
+}
+
+pub fn total_length(words: &Vec<String>) -> usize {
+    words.iter().map(|word| word.len()).sum()
+}
+
+pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
+    words.iter().filter(|word| word.len() > limit).count()
+}
+
+pub fn longest(words: &Vec<String>) -> String {
+    words.iter().rev().max_by_key(|word| word.len()).unwrap().clone()
+}
+
+pub fn report(words: Vec<String>) -> String {
+    format!("{} (longest: {})", words.join(" "), longest(&words))
+}

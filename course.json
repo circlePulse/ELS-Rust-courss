@@ -98,7 +98,7 @@
             },
             {
               "type": "prose",
-              "text": "- `fn` starts a function, and the program begins in the function called `main`.\n- Curly brackets hold what belongs together. The spaces at the start of a line are only for the reader.\n- `println!` prints a line of text. Text goes between double quotes.\n- A semicolon ends a statement.\n\nThe `!` says that `println!` is a **macro**: code that writes other code while your program is being compiled. A later module, Macros, explains how. Until then, use it like a function and remember to write the `!`."
+              "text": "- `fn` starts a function, and the program begins in the function called `main`.\n- Curly brackets hold what belongs together. The spaces at the start of a line are only for the reader.\n- `println!` prints a line of text. Text goes between double quotes. There is also `print!`, which does not start a new line afterwards. Inside a text, `\\n` starts a new line.\n- A semicolon ends a statement.\n\nThe `!` says that `println!` is a **macro**: code that writes other code while your program is being compiled. A later module, Macros, explains how. Until then, use it like a function and remember to write the `!`."
             },
             {
               "type": "prose",
@@ -1062,22 +1062,22 @@
           "blocks": [
             {
               "type": "prose",
-              "text": "Many high-level languages have one kind of number, or two. Rust has more than a dozen, because it wants to know exactly how much memory each value takes. These are the types you will meet most:\n\n- **`i32`** is a whole number, positive or negative. It takes 32 bits, which is 4 bytes, and reaches from about minus 2.1 billion to plus 2.1 billion. If nothing else is said, a whole number is an `i32`.\n- **`u8`** is a whole number from 0 to 255, in a single byte.\n- **`usize`** is a whole number from 0 up, used for counting and for positions in a list. It is as large as a memory address, which is 8 bytes on today's computers.\n- **`f64`** is a number with a decimal point, in 8 bytes. If nothing else is said, `2.5` is an `f64`.\n- **`bool`** is `true` or `false`.\n- **`char`** is a single character, written between single quotes, like `'x'`.\n\nThe names of the whole numbers are easy to read. `i` can be negative and `u` cannot, and the number says how many bits there are. So there are also `i64`, `u32`, `u64` and so on.\n\nYou can write the type after a colon. Usually you do not have to, because Rust sees it from the value and from how you use it."
+              "text": "Many high-level languages have one kind of number, or two. Rust has more than a dozen, because it wants to know exactly how much memory each value takes. These are the types you will meet most:\n\n- **`i32`** is a whole number, positive or negative. It takes 32 bits, which is 4 bytes, and reaches from about minus 2.1 billion to plus 2.1 billion. If nothing else is said, a whole number is an `i32`.\n- **`u8`** is a whole number from 0 to 255, in a single byte.\n- **`usize`** is a whole number from 0 up, used for counting and for positions in a list. On today's computers it takes 8 bytes.\n- **`f64`** is a number with a decimal point, in 8 bytes. If nothing else is said, `2.5` is an `f64`.\n- **`bool`** is `true` or `false`.\n- **`char`** is a single character, written between single quotes, like `'x'`.\n\nThe names of the whole numbers are easy to read. `i` can be negative and `u` cannot, and the number says how many bits there are. So there are also `i64`, `u32`, `u64` and so on.\n\nThe limits have names too: `i32::MAX` is the largest `i32` there is, and `i32::MIN` the smallest. The `::` reaches something that belongs to a type. In long numbers you may write underscores, so `1_000_000` is a million.\n\nYou can write the type after a colon. Usually you do not have to, because Rust sees it from the value and from how you use it."
             },
             {
               "type": "code",
-              "code": "fn main() {\n    let level: u8 = 200;\n    let depth = 7;\n    println!(\"{level} {depth}\");\n    println!(\"{} {}\", 7 / 2, 7.0 / 2.0);\n    println!(\"{} {}\", 7 % 2, 5 > 3);\n}\n",
+              "code": "fn main() {\n    let level: u8 = 200;\n    let depth = 7;\n    println!(\"{level} {depth}\");\n    println!(\"{} {}\", 7 / 2, 7.0 / 2.0);\n    println!(\"{} {}\", 7 % 2, 5 > 3);\n    println!(\"{} {}\", i32::MIN, i32::MAX);\n}\n",
               "actions": [
                 "run"
               ],
               "outcome": {
                 "builds": true,
-                "stdout": "200 7\n3 3.5\n1 true\n"
+                "stdout": "200 7\n3 3.5\n1 true\n-2147483648 2147483647\n"
               }
             },
             {
               "type": "prose",
-              "text": "Look at the second line of the output. Dividing two whole numbers gives a whole number, and the rest is dropped. `%` gives you that rest.\n\n### Nothing is converted for you\n\nNumbers of different types do not mix, not even in simple sums:"
+              "text": "Look at the second line of the output. Dividing two whole numbers gives a whole number, and the rest is dropped. In the third line, `%` gives you that rest, and `5 > 3` compares two numbers, which gives a `bool`.\n\nThe last line shows how far an `i32` reaches. Add a line that prints `u8::MAX`, and run the program again.\n\n### Nothing is converted for you\n\nNumbers of different types do not mix, not even in simple sums:"
             },
             {
               "type": "code",
@@ -1420,7 +1420,7 @@
             "stdout": "255\n",
             "stderrIncludes": "attempt to add with overflow"
           },
-          "explain": "When a result does not fit into its type, that is called **overflow**. The crash is called a **panic**: the program notices that something is wrong and stops with a message, instead of going on with a wrong value.\n\nThis is one of the extra checks in a debug build. A release build leaves it out to be faster, and there the result would start again at 0.\n\nIf you *want* one of these results, say so, and it is the same in every build: `n.wrapping_add(1)` starts again at 0, and `n.saturating_add(1)` stays at 255."
+          "explain": "When a result does not fit into its type, that is called **overflow**. The crash is called a **panic**: the program notices that something is wrong and stops with a message, instead of going on with a wrong value.\n\nThis is one of the extra checks in a debug build. A release build leaves it out to be faster, and there the result would start again at 0.\n\nIf you *want* one of these results, say so, and it is the same in every build: `n.wrapping_add(1)` starts again at 0, and `n.saturating_add(1)` stays at 255. These functions belong to the number, so you write the number first, and then a dot. A function that is called like this is a **method**."
         },
         {
           "id": "everything-has-a-value",
@@ -1526,7 +1526,7 @@
           "blocks": [
             {
               "type": "prose",
-              "text": "From here on you write functions, and small programs called **tests** check them. A test calls your function and compares the result with the right one. How you got there does not matter.\n\nYou can always read the tests. They are in a second tab, next to your code. This is one:\n\n```rust\nuse exercise::double;\n\n#[test]\nfn doubles_a_negative_number() {\n    assert_eq!(double(-3), -6, \"double(-3)\");\n}\n```\n\n- `use exercise::double;` fetches your function. The tests are in a file of their own.\n- `#[test]` marks the function below it as a test.\n- `assert_eq!` compares two values. If they are equal, nothing happens. If not, it panics, and the test has failed. The text at the end says what was called."
+              "text": "From here on you write functions, and small programs called **tests** check them. A test calls your function and compares the result with the right one. How you got there does not matter.\n\nYou can always read the tests. They are in a second tab, next to your code. This is one:\n\n```rust\nuse exercise::double;\n\n#[test]\nfn doubles_a_negative_number() {\n    assert_eq!(double(-3), -6, \"double(-3)\");\n}\n```\n\n- `use exercise::double;` fetches your function. The tests are in a file of their own.\n- `#[test]` marks the function below it as a test.\n- `assert_eq!` compares two values. If they are equal, nothing happens. If not, it panics, and the test has failed. The text at the end says what was called.\n- `assert!` is similar. It panics if a condition is false.\n\nSome tests use parts of Rust that come later in the course. You never need those to solve the task."
             },
             {
               "type": "prose",
@@ -1723,16 +1723,6 @@
                 {
                   "path": "src/lib.rs",
                   "from": "code/first-functions/solution-return.rs"
-                }
-              ]
-            },
-            {
-              "title": "Let the standard library help",
-              "tradeoff": "Whole numbers already have a method that finds the larger one. `a.max(b)` is what you would write in practice.",
-              "files": [
-                {
-                  "path": "src/lib.rs",
-                  "from": "code/first-functions/solution-library.rs"
                 }
               ]
             }
@@ -2070,7 +2060,7 @@
             },
             {
               "type": "prose",
-              "text": "- `depths[0]` is the first value. A position has to be a `usize`, and `len()` gives you a `usize` as well.\n- `[0; 5]` is short for five zeros.\n- `println!` cannot print a whole array or tuple with plain brackets, because it does not know how it should look. `{depths:?}` prints it the way a programmer would write it.\n\n### Past the end\n\nWhat if you ask for a position that is not there? This program can only find out while it runs:"
+              "text": "- `depths[0]` is the first value. A position has to be a `usize`, and the method `len()` gives you a `usize` as well.\n- `for depth in depths` goes straight through the array. In each round, `depth` is the next value. You need no positions, so you cannot miss a value or go too far.\n- If you do need the position, let a range count: `for i in 0..depths.len()`. Then `depths[i]` is the value.\n- `[0; 5]` is short for five zeros.\n- `println!` cannot print a whole array or tuple with plain brackets, because it does not know how it should look. `{depths:?}` prints it the way a programmer would write it. If the array comes after the text, write `{:?}`.\n- Whole numbers have methods as well. `a.min(b)` gives the smaller of two numbers, and `a.max(b)` the larger.\n\n### Past the end\n\nWhat if you ask for a position that is not there? This program can only find out while it runs:"
             },
             {
               "type": "code",
@@ -2230,7 +2220,7 @@
           "solutions": [
             {
               "title": "Go through the numbers, not the positions",
-              "tradeoff": "`for number in numbers` cannot miss a number or go too far. If you do not need the position, this is the better loop.",
+              "tradeoff": "This is the loop from *Tuples and arrays* that goes straight through an array. It cannot miss a number or go too far. If you do not need the position, it is the better one.",
               "files": [
                 {
                   "path": "src/lib.rs",
@@ -2250,7 +2240,7 @@
             },
             {
               "title": "Start with the extreme values of the type",
-              "tradeoff": "`i32::MAX` is the largest `i32` there is, so the first number replaces it, whatever that number is. `i32::MIN` does the same for `largest`.",
+              "tradeoff": "These are the limits from *Numbers have sizes*. No number is larger than `i32::MAX`, so the first number replaces it, whatever that number is. `i32::MIN` does the same for `largest`.",
               "files": [
                 {
                   "path": "src/lib.rs",
@@ -2260,7 +2250,7 @@
             },
             {
               "title": "Use min and max",
-              "tradeoff": "Whole numbers have methods for this, so the two `if`s disappear.",
+              "tradeoff": "The methods from *Tuples and arrays* pick the smaller and the larger number, so the two `if`s disappear.",
               "files": [
                 {
                   "path": "src/lib.rs",
@@ -2287,7 +2277,7 @@
             "loops",
             "convert"
           ],
-          "prompt": "Write a small program from an empty editor. A ferry with 50 seats has made five trips, with 31, 18, 44, 27 and 12 passengers. Print this:\n\n```\nPassengers: [31, 18, 44, 27, 12]\nEmpty seats: [19, 32, 6, 23, 38]\n2 busy trips, 3 quiet trips\nAverage: 26.4\n```\n\nBuild it from these parts. What you call them is up to you.\n\n- **A constant** for the number of seats, outside of every function.\n- **An array** with the passengers, and a second one for the empty seats. Let the second one begin with five zeros, and fill it in a loop, position by position. `{:?}` prints a whole array.\n- **A function** that takes the passengers and gives back two numbers in **a tuple**: how many trips were busy, with 30 passengers or more, and how many were quiet. Take the tuple apart where you call the function.\n- **The average.** First add up the passengers in a variable. Then use the same name again, with a second `let`, for the average, and write its type after the name.\n\nThe app only looks at what is printed, so it cannot tell which parts you used. Any other way to print the same lines is accepted too, but these are the parts you will need later.",
+          "prompt": "Write a small program from an empty editor. A ferry with 50 seats has made five trips, with 31, 18, 44, 27 and 12 passengers. Print this:\n\n```\nPassengers: [31, 18, 44, 27, 12]\nEmpty seats: [19, 32, 6, 23, 38]\n2 busy trips, 3 quiet trips\nAverage: 26.4\n```\n\nBuild it from these parts. What you call them is up to you.\n\n- **A constant** for the number of seats, outside of every function.\n- **An array** with the passengers, and a second one for the empty seats. Let the second one begin with five zeros, and fill it in a loop, position by position. `{:?}` prints a whole array.\n- **A function** that takes the passengers and gives back two numbers in **a tuple**: how many trips were busy, with 30 passengers or more, and how many were quiet. It needs the values and not the positions, so let `for` go straight through the array. Take the tuple apart where you call the function.\n- **The average.** First add up the passengers in a variable. Then use the same name again, with a second `let`, for the average, and write its type after the name.\n\nThe app only looks at what is printed, so it cannot tell which parts you used. Any other way to print the same lines is accepted too, but these are the parts you will need later.",
           "files": [
             {
               "path": "src/main.rs",
@@ -3337,7 +3327,7 @@
           "blocks": [
             {
               "type": "prose",
-              "text": "So far, every text in this course was written between quotes. Such a text is part of the program itself. Its length is fixed, and it cannot grow. If a text should change while the program runs, you need a **`String`**:"
+              "text": "So far, every text in this course was written between quotes. Such a text is part of the program itself. Its length is fixed, and it cannot grow. The compiler's messages call its type `&str`, and a later module, Slices and strings, explains that name. If a text should change while the program runs, you need a **`String`**:"
             },
             {
               "type": "code",
@@ -3352,7 +3342,7 @@
             },
             {
               "type": "prose",
-              "text": "- `String::from(\"tide\")` makes a `String` out of a fixed text. The `::` reaches something that belongs to a type, here the function `from` that belongs to `String`.\n- `String::new()` makes an empty one.\n- `word.push_str(\" is high\")` adds a text at the end, and `word.push('!')` adds a single character. Both change `word`, so it needs `mut`.\n- `format!` works like `println!`, but it gives you a new `String` instead of printing.\n- `len()` counts bytes, not letters. An `é` takes two. A later module, Slices and strings, explains why.\n\n### Where is it?\n\nThe text can grow, so it lives on the heap. In the stack frame, `word` itself always has the same three parts:\n\n- a **pointer** to the text,\n- its **length**: how many bytes the text has,\n- its **capacity**: how many bytes the block on the heap has room for."
+              "text": "- `String::from(\"tide\")` makes a `String` out of a fixed text. As in `i32::MAX`, the `::` reaches something that belongs to a type. Here it is the function `from`, which belongs to `String`.\n- `String::new()` makes an empty one.\n- `word.push_str(\" is high\")` adds a text at the end, and `word.push('!')` adds a single character. Both change `word`, so it needs `mut`.\n- `format!` works like `println!`, but it gives you a new `String` instead of printing.\n- `len()` counts bytes, not letters. An `é` takes two. A later module, Slices and strings, explains why.\n\n### Where is it?\n\nThe text can grow, so it lives on the heap. In the stack frame, `word` itself always has the same three parts:\n\n- a **pointer** to the text,\n- its **length**: how many bytes the text has,\n- its **capacity**: how many bytes the block on the heap has room for."
             },
             {
               "type": "diagram",
@@ -3625,16 +3615,6 @@
                   "from": "code/build-text/solution-while.rs"
                 }
               ]
-            },
-            {
-              "title": "Let repeat do the work",
-              "tradeoff": "`\"#\".repeat(3)` gives `###`. There is often a method for things like this.",
-              "files": [
-                {
-                  "path": "src/lib.rs",
-                  "from": "code/build-text/solution-repeat.rs"
-                }
-              ]
             }
           ],
           "trials": {
@@ -3885,7 +3865,7 @@
             },
             {
               "type": "prose",
-              "text": "- `vec![4, 7]` makes a list with these values, and `Vec::new()` makes an empty one.\n- `push` adds a value at the end. The list needs `mut` for that.\n- `Vec<i32>` is the type: a list of `i32`. The type of the values stands between the angle brackets. All values in a list have the same type.\n- `len()`, `depths[0]` and `{depths:?}` work as they do for an array. A position that is not there panics here too.\n\n### It works like a String\n\nA `Vec` also keeps a pointer, a length and a capacity on the stack, and its values on the heap. When the block is full, it needs a larger one, and the values may have to move."
+              "text": "- `vec![4, 7]` makes a list with these values, and `Vec::new()` makes an empty one.\n- `vec![0; 5]` makes a list of five zeros. For an array, the number of values has to be known in advance. Here it can also be a variable.\n- `push` adds a value at the end. The list needs `mut` for that.\n- `Vec<i32>` is the type: a list of `i32`. The type of the values stands between the angle brackets. All values in a list have the same type.\n- `len()`, `depths[0]` and `{depths:?}` work as they do for an array. A position that is not there panics here too.\n\n### It works like a String\n\nA `Vec` also keeps a pointer, a length and a capacity on the stack, and its values on the heap. When the block is full, it needs a larger one, and the values may have to move."
             },
             {
               "type": "diagram",
@@ -3996,7 +3976,7 @@
             },
             {
               "type": "prose",
-              "text": "Copying everything sounds slow. But the room doubles each time, so it happens less and less often. For a list of a million values it is at most about twenty times.\n\n### Going through a list\n\n`for` gives you one value after the other:"
+              "text": "Copying everything sounds slow. But the room doubles each time, so it happens less and less often. For a list of a million values it is at most about twenty times. If you know beforehand how many values will come, `Vec::with_capacity(1000)` makes an empty list that has room for 1000. Then nothing has to move until it is full.\n\n### Going through a list\n\n`for` gives you one value after the other:"
             },
             {
               "type": "code",
@@ -4209,7 +4189,7 @@
             },
             {
               "title": "Change the list you were given",
-              "tradeoff": "`running_total` owns the list it gets, so it can write the sums into it. No second list is needed.",
+              "tradeoff": "Once the parameter is marked `mut`, `running_total` can write the sums into the list it was given. No second list is needed. For `multiples`, `vec![of; count]` makes all the places at once, and the loop fills in the right numbers.",
               "files": [
                 {
                   "path": "src/lib.rs",
@@ -4219,7 +4199,7 @@
             },
             {
               "title": "Ask for the room at once",
-              "tradeoff": "`Vec::with_capacity` asks for a block that is large enough from the start, so the list never has to move. This is worth it for long lists.",
+              "tradeoff": "With `Vec::with_capacity`, the block is large enough from the start, so the list never has to move. This is worth it for long lists.",
               "files": [
                 {
                   "path": "src/lib.rs",
@@ -5640,7 +5620,7 @@
           ],
           "hints": [
             "Which line gives the name away? After that line, `customer` can no longer be used.",
-            "There are several ways out: make a second copy, do everything that needs the name before giving it away, do not give it away at all, or let `banner` give it back.",
+            "There are several ways out: make a second copy, do everything that needs the name before giving it away, or let `banner` give it back.",
             "Writing `.clone()` after a variable makes a copy, so `banner(customer.clone())` gives away the copy and keeps the original."
           ],
           "mustReject": [
@@ -5690,16 +5670,6 @@
               ]
             },
             {
-              "title": "Let banner borrow the name",
-              "tradeoff": "No extra copy is made, and `receipt` stays the owner. This is what most Rust programmers would write. A later module, Borrowing, explains the `&`.",
-              "files": [
-                {
-                  "path": "src/lib.rs",
-                  "from": "code/use-after-move/solution-borrow.rs"
-                }
-              ]
-            },
-            {
               "title": "Use the name first, then give it away",
               "tradeoff": "No new syntax, only a different order. It works because `format!` reads the name without taking it.",
               "files": [
@@ -5711,7 +5681,7 @@
             },
             {
               "title": "Have banner give the name back",
-              "tradeoff": "The name moves in and out again, without an extra copy. It is clumsy, which is one reason why borrowing exists.",
+              "tradeoff": "The name moves in and out again, without an extra copy. That is clumsy. A later module, Borrowing, shows how to lend the name instead.",
               "files": [
                 {
                   "path": "src/lib.rs",
@@ -6144,16 +6114,6 @@
                 {
                   "path": "src/lib.rs",
                   "from": "code/give-it-back/solution-mut-parameter.rs"
-                }
-              ]
-            },
-            {
-              "title": "Use +",
-              "tradeoff": "Short. `+` takes over the `String` on its left and adds to it, so this is the same letter too.",
-              "files": [
-                {
-                  "path": "src/lib.rs",
-                  "from": "code/give-it-back/solution-plus.rs"
                 }
               ]
             }
@@ -7671,16 +7631,6 @@
                   "from": "code/read-without-taking/solution-positions.rs"
                 }
               ]
-            },
-            {
-              "title": "Let the list do the work",
-              "tradeoff": "`iter()` goes through the list by reference, and the rest says what to do with each text. `max_by_key` gives the last of several, so the list is turned round first. A later module, Closures and iterators, explains this style.",
-              "files": [
-                {
-                  "path": "src/lib.rs",
-                  "from": "code/read-without-taking/solution-chain.rs"
-                }
-              ]
             }
           ],
           "trials": {
@@ -8121,16 +8071,6 @@
                 {
                   "path": "src/lib.rs",
                   "from": "code/change-in-place/solution-positions.rs"
-                }
-              ]
-            },
-            {
-              "title": "Use what is there already",
-              "tradeoff": "`std::mem::swap` exchanges two values of the same type, whatever that type is, and `min` gives the smaller of two numbers. `std::mem::take` hands out a number and leaves a 0 in its place. All three come with Rust.",
-              "files": [
-                {
-                  "path": "src/lib.rs",
-                  "from": "code/change-in-place/solution-library.rs"
                 }
               ]
             }
