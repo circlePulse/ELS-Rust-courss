@@ -9,7 +9,9 @@ fn first_line(text: &str) -> &str {
     ""
 }
 
-pub fn longest_headline(articles: &Vec<String>) -> String {
+pub fn longest_headline(
+    articles: &Vec<String>,
+) -> String {
     let mut longest = "";
     for article in articles {
         let clean = tidy(article);

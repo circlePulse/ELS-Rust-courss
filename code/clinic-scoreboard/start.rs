@@ -8,7 +8,10 @@ fn best(scores: &Vec<i32>) -> &i32 {
     highest
 }
 
-pub fn add_score(scores: &mut Vec<i32>, new: i32) -> String {
+pub fn add_score(
+    scores: &mut Vec<i32>,
+    new: i32,
+) -> String {
     let record = best(scores);
     scores.push(new);
     if new > *record {

@@ -1,4 +1,7 @@
-pub fn arrive(room: &mut Vec<String>, name: String) -> String {
+pub fn arrive(
+    room: &mut Vec<String>,
+    name: String,
+) -> String {
     room.push(name);
     let number = room.len();
     format!("{name}, you are number {number}.")

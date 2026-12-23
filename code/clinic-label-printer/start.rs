@@ -2,7 +2,10 @@ fn label(name: String, number: usize) -> String {
     format!("{number}. {name}\n")
 }
 
-pub fn print_labels(name: String, copies: usize) -> String {
+pub fn print_labels(
+    name: String,
+    copies: usize,
+) -> String {
     let mut sheet = String::new();
     for number in 1..=copies {
         sheet.push_str(&label(name, number));

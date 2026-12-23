@@ -1180,7 +1180,7 @@
         },
         {
           "type": "code",
-          "code": "fn main() {\n    let mut shelf = vec![String::from(\"Emma\"), String::from(\"Dune\"), String::from(\"Nana\")];\n    let book = shelf.remove(0);\n    println!(\"{book} is out, {shelf:?} are left\");\n    shelf.swap(0, 1);\n    println!(\"{shelf:?}\");\n}\n",
+          "code": "fn main() {\n    let mut shelf = vec![\n        String::from(\"Emma\"),\n        String::from(\"Dune\"),\n        String::from(\"Nana\"),\n    ];\n    let book = shelf.remove(0);\n    println!(\"{book} is out, {shelf:?} are left\");\n    shelf.swap(0, 1);\n    println!(\"{shelf:?}\");\n}\n",
           "actions": [
             "run"
           ],
