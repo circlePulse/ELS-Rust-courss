@@ -186,3 +186,199 @@ pub fn let_ahead(room: &mut Vec<String>, position: usize) { let mut p = position
 
 // === reject: let_ahead: position as i32
 pub fn let_ahead(room: &mut Vec<String>, position: i32) { if position > 0 { room.swap(position as usize, position as usize - 1); } }
+
+// === accept: a slice as the parameter
+pub fn let_ahead(room: &mut [String], index: usize) {
+    if index != 0 {
+        room.swap(index - 1, index);
+    }
+}
+
+// === accept: return early for the first person
+pub fn let_ahead(room: &mut Vec<String>, index: usize) {
+    if index == 0 {
+        return;
+    }
+    let person = room.remove(index);
+    room.insert(index - 1, person);
+}
+
+// === accept: take the one in front out and put them behind
+pub fn let_ahead(room: &mut Vec<String>, index: usize) {
+    if index >= 1 {
+        let front = room.remove(index - 1);
+        room.insert(index, front);
+    }
+}
+
+// === accept: clones, by index
+pub fn let_ahead(people: &mut Vec<String>, number: usize) {
+    if number > 0 {
+        let person = people[number].clone();
+        people[number] = people[number - 1].clone();
+        people[number - 1] = person;
+    }
+}
+
+// === accept: a loop that builds a new list
+pub fn let_ahead(room: &mut Vec<String>, index: usize) {
+    let mut new: Vec<String> = Vec::new();
+    for i in 0..room.len() {
+        if index > 0 && i == index - 1 {
+            new.push(room[index].clone());
+        } else if index > 0 && i == index {
+            new.push(room[index - 1].clone());
+        } else {
+            new.push(room[i].clone());
+        }
+    }
+    *room = new;
+}
+
+// === accept: a loop with a swap inside
+pub fn let_ahead(room: &mut Vec<String>, index: usize) {
+    for i in 1..room.len() {
+        if i == index {
+            room.swap(i - 1, i);
+        }
+    }
+}
+
+// === accept: match, and an explicit empty result
+pub fn let_ahead(room: &mut Vec<String>, index: usize) -> () {
+    match index {
+        0 => {}
+        _ => room.swap(index, index - 1),
+    }
+}
+
+// === accept: std::mem::take
+pub fn let_ahead(room: &mut Vec<String>, index: usize) {
+    if index > 0 {
+        let a = std::mem::take(&mut room[index]);
+        let b = std::mem::replace(&mut room[index - 1], a);
+        room[index] = b;
+    }
+}
+
+// === accept: push_str onto emptied strings
+pub fn let_ahead(room: &mut Vec<String>, index: usize) {
+    if index > 0 {
+        let a = room[index].clone();
+        let b = room[index - 1].clone();
+        room[index].clear();
+        room[index].push_str(&b);
+        room[index - 1].clear();
+        room[index - 1].push_str(&a);
+    }
+}
+
+// === accept: prints as well
+pub fn let_ahead(room: &mut Vec<String>, index: usize) {
+    if index > 0 {
+        println!("{} goes ahead of {}", room[index], room[index - 1]);
+        room.swap(index, index - 1);
+        println!("{room:?}");
+    }
+}
+
+// === reject: the first person changes places with the second
+pub fn let_ahead(room: &mut Vec<String>, index: usize) {
+    if index == 0 && room.len() > 1 {
+        room.swap(0, 1);
+    } else if index > 0 {
+        room.swap(index, index - 1);
+    }
+}
+
+// === reject: index 1 left out too
+pub fn let_ahead(room: &mut Vec<String>, index: usize) {
+    if index > 1 {
+        room.swap(index, index - 1);
+    }
+}
+
+// === reject: removed and put back at the same place
+pub fn let_ahead(room: &mut Vec<String>, index: usize) {
+    if index > 0 {
+        let person = room.remove(index);
+        room.insert(index, person);
+    }
+}
+
+// === reject: the name is there twice
+pub fn let_ahead(room: &mut Vec<String>, index: usize) {
+    if index > 0 {
+        let person = room[index].clone();
+        room.insert(index - 1, person);
+    }
+}
+
+// === reject: overwritten before it was kept
+pub fn let_ahead(room: &mut Vec<String>, index: usize) {
+    if index > 0 {
+        room[index - 1] = room[index].clone();
+        room[index] = room[index - 1].clone();
+    }
+}
+
+// === reject: returns the list
+pub fn let_ahead(room: &mut Vec<String>, index: usize) -> &mut Vec<String> {
+    if index > 0 {
+        room.swap(index, index - 1);
+    }
+    room
+}
+
+// === reject: takes the list and changes only its own
+pub fn let_ahead(mut room: Vec<String>, index: usize) {
+    if index > 0 {
+        room.swap(index, index - 1);
+    }
+}
+
+// === reject: looks the person up by name
+pub fn let_ahead(room: &mut Vec<String>, index: usize) {
+    let name = room[index].clone();
+    for i in 1..room.len() {
+        if room[i] == name {
+            room.swap(i, i - 1);
+            return;
+        }
+    }
+}
+
+// === reject: goes all the way to the front, step by step
+pub fn let_ahead(room: &mut Vec<String>, index: usize) {
+    for i in (1..=index).rev() {
+        room.swap(i, i - 1);
+    }
+}
+
+// === reject: everybody moves by one
+pub fn let_ahead(room: &mut Vec<String>, index: usize) {
+    for i in 1..=index {
+        room.swap(i, i - 1);
+    }
+}
+
+// === reject: the index counted from 1
+pub fn let_ahead(room: &mut Vec<String>, index: usize) {
+    if index > 1 {
+        room.swap(index - 1, index - 2);
+    }
+}
+
+// === reject: not pub
+fn let_ahead(room: &mut Vec<String>, index: usize) {
+    if index > 0 {
+        room.swap(index, index - 1);
+    }
+}
+
+// === reject: a u32 index
+pub fn let_ahead(room: &mut Vec<String>, index: u8) {
+    if index > 0 {
+        room.swap(index as usize, index as usize - 1);
+    }
+}

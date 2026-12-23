@@ -823,7 +823,7 @@
         }
       ],
       "hints": [
-        "The function changes a `Vec` that the caller owns, so the first parameter is a `&mut Vec<String>`. *Changing values in place* has functions with the same kind of parameter.",
+        "The function changes a `Vec` that the caller owns, so the first parameter is a `&mut Vec<String>`. The module Borrowing has functions with the same kind of parameter.",
         "*How to fix a borrow error* shows a method that exchanges the elements at two indexes. Which two indexes do you need?",
         "What is `index - 1` when `index` is 0? A `usize` can't be negative, so that subtraction panics. Handle this case separately."
       ],
@@ -1643,7 +1643,7 @@
         "str",
         "move-out"
       ],
-      "prompt": "`room` holds the names of the people in a waiting room. The first to arrive is at index 0. Each function has a different borrow error. Fix all three.\n\n**`arrive`** adds a person at the end and returns their number. If two people are waiting and `Cy` arrives, it returns `Cy, you are number 3.`\n\n**`call_next`** removes the person at index 0 and returns a message with the number of people left. For `[\"Ada\", \"Bo\", \"Cy\"]` it returns `Ada, come in. 2 waiting.` There is always at least one person in the room.\n\n**`door_sign`** returns the sign for a door, `Dr. Wu is free` or `Dr. Wu is busy`. You can change its return type.\n\nA name can be any string, and several people can have the same name.",
+      "prompt": "`room` holds the names of the people in a waiting room. The first to arrive is at index 0. Each function has a different borrow error. Fix all three.\n\n**`arrive`** adds a person at the end and returns their number. If two people are waiting and `Cy` arrives, it returns `Cy, you are number 3.`\n\n**`call_next`** removes the person at index 0 and returns a message with the number of people left. For `[\"Ada\", \"Bo\", \"Cy\"]` it returns `Ada, come in. 2 waiting.` There is always at least one person in the room.\n\n**`door_sign`** returns the sign for a door, `Dr. Wu is free` or `Dr. Wu is busy`.\n\nKeep the signatures of `arrive` and `call_next`. In `door_sign`, you can change the return type.\n\nA name can be any string, and several people can have the same name.",
       "files": [
         {
           "path": "src/lib.rs",
