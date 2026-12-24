@@ -79,6 +79,25 @@
     "returning-references": "65dfff7b71098ebb",
     "return-what-lasts": "63833f06727ff30f",
     "make-them-clash": "e8f7caa8cff31be7",
-    "borrowing-quiz": "82fa8588d9eaeb37"
+    "borrowing-quiz": "82fa8588d9eaeb37",
+    "part-of-a-list": "353dbd1c4b0074e7",
+    "slices-as-parameters": "8fdfbbb83c9e0512",
+    "two-numbers-make-a-view": "4b2bc6fefa02954a",
+    "work-on-any-part": "f24f72613a29042b",
+    "change-through-a-slice": "6fd19e7a2e9e551e",
+    "split-and-change": "81492a9fcb91b702",
+    "two-kinds-of-text": "aff3ff913f1bd995",
+    "is-the-view-good": "2391ad7040d836cd",
+    "cut-without-copying": "7d2408bd2c8ec694",
+    "return-a-view": "dec1b031b3835563",
+    "line-into-fields": "d31c649f85609cb4",
+    "search-and-replace": "b8012076a7e7e737",
+    "logs-and-names": "9bae60cbf1b20580",
+    "bytes-and-characters": "e006db6c45bb8976",
+    "loop-over-characters": "1c4613f625e69146",
+    "cut-on-boundaries": "45625066973d9dac",
+    "how-long-is-it": "0bddc4b44fb1f1ab",
+    "text-from-everywhere": "1767ff64cf1fe296",
+    "slices-quiz": "f354970c14451075"
   }
 }
