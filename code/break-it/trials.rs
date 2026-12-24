@@ -875,6 +875,14 @@ fn broken() {
     println!("{ticket} {holder}");
 }
 
+// === accept: an earlier solution, drop
+fn main() {
+    let ticket = String::from("A7");
+    let holder = ticket;
+    drop(holder);
+    println!("{holder}");
+}
+
 // === reject: uses a number, which is copied and not moved, so it compiles
 fn main() {
     let ticket = 7;

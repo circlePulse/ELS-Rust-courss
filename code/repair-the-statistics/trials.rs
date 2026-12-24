@@ -1078,6 +1078,41 @@ pub fn stats(numbers: [i32; 5]) -> (i32, i32, f64) {
     (smallest as i32, largest as i32, sum as f64 / 5.0)
 }
 
+// === accept: an earlier solution, range
+pub fn stats(numbers: [i32; 5]) -> (i32, i32, f64) {
+    let mut smallest = numbers[0];
+    let mut largest = numbers[0];
+    let mut sum = 0;
+    for i in 0..numbers.len() {
+        let number = numbers[i];
+        if number < smallest {
+            smallest = number;
+        }
+        if number > largest {
+            largest = number;
+        }
+        sum += number;
+    }
+    (smallest, largest, sum as f64 / numbers.len() as f64)
+}
+
+// === accept: an earlier solution, extremes
+pub fn stats(numbers: [i32; 5]) -> (i32, i32, f64) {
+    let mut smallest = i32::MAX;
+    let mut largest = i32::MIN;
+    let mut sum = 0;
+    for number in numbers {
+        if number < smallest {
+            smallest = number;
+        }
+        if number > largest {
+            largest = number;
+        }
+        sum += number;
+    }
+    (smallest, largest, sum as f64 / 5.0)
+}
+
 // === reject: only the average repaired
 pub fn stats(numbers: [i32; 5]) -> (i32, i32, f64) {
     let mut smallest = 0;

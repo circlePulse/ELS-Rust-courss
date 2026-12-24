@@ -12,10 +12,10 @@ The file is written by `npm run answers`, which ran every code answer below thro
 
 *Lesson*
 
-**You read that a new version of Rust is out. Which tool gets it for you?**
+**A new version of Rust is out. Which tool installs it?**
 
 - Correct: `rustup`. *`rustup` manages Rust itself. The command is `rustup update`.*
-- Wrong: `cargo`. *Cargo looks after your projects and the libraries they use, not after Rust itself.*
+- Wrong: `cargo`. *Cargo manages your projects and the libraries they use, not Rust itself.*
 - Wrong: `rustc`. *`rustc` is the compiler. It is one of the things that gets updated.*
 
 A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
@@ -31,45 +31,45 @@ let a = 3;
 println!("{a} + {a} = {}", a + a);
 ```
 
-- Correct: `3 + 3 = 6`. *`{a}` is replaced by the value of `a`. The empty brackets get what comes after the text, which is `a + a`.*
-- Wrong: `6 = 6`. *The `+` stands inside the text, between two pairs of brackets, so it is printed as it is.*
-- Wrong: `{a} + {a} = 6`. *`println!` fills in every name between curly brackets, not only the empty ones.*
-- Wrong: `3 + 3 = {}`. *The empty brackets are filled with the value after the text.*
+- Correct: `3 + 3 = 6`. *`{a}` is replaced by the value of `a`. The empty braces are filled with the expression after the string, `a + a`.*
+- Wrong: `6 = 6`. *The `+` is part of the string and not between braces, so it is printed as it is.*
+- Wrong: `{a} + {a} = 6`. *`println!` fills in every name between braces, not only the empty ones.*
+- Wrong: `3 + 3 = {}`. *The empty braces are filled with the value after the string.*
 
 A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
 
-### 3. Checked before it runs
+### 3. Compiling and running
 
 *Lesson*
 
 **A program prints `Start` in line 2. Line 900 uses a name that does not exist. What do you see when you try to run it?**
 
-- Correct: Only a message from the compiler. *The whole program is checked first. One mistake anywhere means that there is no program to run.*
-- Wrong: `Start`, and then an error. *That would need the program to start before line 900 has been checked. Rust checks everything first.*
-- Wrong: `Start`, and line 900 is skipped. *Rust never skips a line that it does not understand.*
+- Correct: Only a message from the compiler. *The whole program is checked first. A single error anywhere means that there is no program to run.*
+- Wrong: `Start`, and then an error. *The program would have to start before line 900 was checked. Rust checks everything first.*
+- Wrong: `Start`, and line 900 is skipped. *Rust never skips a line with an error.*
 
 A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
 
-### 4. A project of your own
+### 4. Cargo projects
 
 *Lesson*
 
 **You changed twenty lines and only want to know whether they compile. Which command is made for that?**
 
-- Correct: `cargo check`. *It does nearly all the checking and leaves out the slow part, which is producing the program.*
-- Wrong: `cargo build`. *This tells you too, but it also produces a program that you do not need yet.*
-- Wrong: `cargo build --release`. *This is the slowest one, because it also makes the program fast.*
-- Wrong: `cargo new`. *This makes a new project.*
+- Correct: `cargo check`. *It checks nearly everything and leaves out the slow part, which is producing the program.*
+- Wrong: `cargo build`. *This tells you too, but it also produces a program that you don't need yet.*
+- Wrong: `cargo build --release`. *This is the slowest one, because it also optimises the program.*
+- Wrong: `cargo new`. *This creates a new project.*
 
-**You delete the folder `target`. What have you lost?**
+**You delete the folder `target`. What is lost?**
 
-- Correct: Nothing that you wrote. *`target` only holds what Cargo produced. The next `cargo run` makes it again and takes a little longer.*
+- Correct: Nothing that you wrote. *`target` only contains what Cargo produced. The next `cargo run` creates it again and takes a little longer.*
 - Wrong: Your code. *Your code is in `src`.*
 - Wrong: The list of libraries that the project needs. *That list is in `Cargo.toml`.*
 
 A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
 
-### 5. Read a compiler error
+### 5. Reading compiler errors
 
 *Lesson*
 
@@ -86,9 +86,9 @@ error: expected `;`, found `println`
 ```
 
 - Correct: Line 2. *The semicolon is missing at the end of line 2. The compiler noticed it when line 3 began.*
-- Wrong: Line 3. *Nothing is wrong with line 3. It is only the place where the compiler could no longer make sense of the code.*
+- Wrong: Line 3. *Nothing is wrong with line 3. It is only the place where the compiler noticed that something was missing.*
 
-**What did the author of this program forget?**
+**What is missing in this program?**
 
 ```
 error[E0423]: cannot find function `println` in this scope
@@ -104,8 +104,8 @@ help: use `!` to invoke the macro
   |            +
 ```
 
-- Correct: A `!` after `println` in line 3. *`println!` is a macro. Without the `!`, Rust looks for a function with that name and does not find one.*
-- Wrong: A function called `println`, written by you. *That would make the message go away, but Rust already has what you need. The `help` shows how to write it.*
+- Correct: A `!` after `println` in line 3. *`println!` is a macro. Without the `!`, Rust looks for a function with that name and doesn't find one.*
+- Wrong: A function called `println`, written by you. *That would get rid of the message, but Rust already has what you need. The `help` shows how to write it.*
 - Wrong: A variable called `crab`. *The marks are under `println`, not under `crab`.*
 
 **This one is harder. Here is a program, and the start of the first message that it causes.**
@@ -127,17 +127,17 @@ error: prefix `noon` is unknown
 
 Where is the mistake?
 
-- Correct: In line 2. *The closing quote is missing after `six`. So the text ran on to the next quote, in line 3, and from there on the compiler took text for code and code for text.*
-- Wrong: In line 3, at the word `noon`. *Line 3 is fine by itself. The compiler got confused before that. Look at the quotes in the line above.*
-- Wrong: In line 4. *The last bracket is right. Look for a quote that is missing.*
+- Correct: In line 2. *The closing quote is missing after `six`. So the string continues up to the next quote, in line 3. From there on, the compiler reads strings as code and code as strings.*
+- Wrong: In line 3, at the word `noon`. *Line 3 is correct. Look at the quotes in the line above.*
+- Wrong: In line 4. *The closing brace is correct. Look for a quote that is missing.*
 
 A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
 
-### 6. Fix what the compiler found
+### 6. Fix three compiler errors
 
 *Exercise*
 
-If you change nothing: “Expected: it ran. What happened: it did not compile (“expected `;`, found keyword `let`”, “cannot find macro `printn` in this scope”, E0425)”.
+If you change nothing: “It does not compile yet”.
 
 #### Correct: Repair the three places
 
@@ -153,7 +153,7 @@ fn main() {
 
 The app should accept it: “Correct”.
 
-#### Correct: Use print! and start the new line yourself
+#### Correct: Use print! with a newline
 
 ```rs
 fn main() {
@@ -162,20 +162,6 @@ fn main() {
     let harbour = "Vlissingen";
     print!("The {boat} sails with a crew of {crew}.\n");
     println!("It leaves from {harbour}.");
-}
-```
-
-The app should accept it: “Correct”.
-
-#### Correct: Rename the variable
-
-```rs
-fn main() {
-    let boat = "Alma";
-    let crew = 4;
-    let harbor = "Vlissingen";
-    println!("The {boat} sails with a crew of {crew}.");
-    println!("It leaves from {harbor}.");
 }
 ```
 
@@ -195,7 +181,7 @@ fn main() {
 
 The app should reject it: “Expected it to print "The Alma sails with a crew of 4.\nIt leaves from Vlissingen.", but it printed "The Alma sails with a crew of 4.It leaves from Vlissingen."”.
 
-Why it is wrong: The compiler suggests `print!`, which is one letter away. `println!` is just as close. `print!` exists, but it does not start a new line afterwards, so both sentences end up on one line. A suggestion is only a guess.
+Why it is wrong: The compiler suggests `print!`, which is one letter away. `println!` is just as close. `print!` exists, but it doesn't start a new line afterwards, so both sentences end up on one line.
 
 #### Wrong: Removing the line with the unknown name
 
@@ -223,11 +209,11 @@ fn main() {
 }
 ```
 
-The app should reject it: “Expected: it ran. What happened: it did not compile (E0425)”.
+The app should reject it: “It does not compile yet”.
 
-Why it is wrong: The name `harbor` is still unknown. As long as one mistake is left, there is no program.
+Why it is wrong: The name `harbor` is still unknown. As long as one error is left, there is no program.
 
-#### Wrong: Printing the brackets
+#### Wrong: Printing the braces
 
 ```rs
 fn main() {
@@ -240,13 +226,13 @@ fn main() {
 
 The app should reject it: “Expected it to print "The Alma sails with a crew of 4.\nIt leaves from Vlissingen.", but it printed "The Alma sails with a crew of 4.\nIt leaves from {harbour}."”.
 
-Why it is wrong: With doubled brackets, `println!` prints a bracket instead of filling in the variable.
+Why it is wrong: With doubled braces, `println!` prints a brace instead of the value of the variable.
 
-### 7. Break it on purpose
+### 7. Cause an error on purpose
 
 *Exercise*
 
-If you change nothing: “Expected: it did not compile. What happened: it ran”.
+If you change nothing: “It should be refused by the compiler, but it ran”.
 
 #### Correct: Misspell a name
 
@@ -261,19 +247,7 @@ fn main() {
 
 The app should accept it: “Correct”.
 
-#### Correct: Remove the line that creates the variable
-
-```rs
-fn main() {
-    let depth = 7;
-    println!("The tide is {tide}.");
-    println!("The water is {depth} metres deep.");
-}
-```
-
-The app should accept it: “Correct”.
-
-#### Correct: Use it before it is created
+#### Correct: Use a variable before it is created
 
 ```rs
 fn main() {
@@ -286,21 +260,7 @@ fn main() {
 
 The app should accept it: “Correct”.
 
-#### Correct: Call a function that does not exist
-
-```rs
-fn main() {
-    let tide = "high";
-    let depth = 7;
-    println!("The tide is {tide}.");
-    println!("The water is {depth} metres deep.");
-    sail();
-}
-```
-
-The app should accept it: “Correct”.
-
-#### Wrong: Changing only the text
+#### Wrong: Changing only the string
 
 ```rs
 fn main() {
@@ -311,9 +271,9 @@ fn main() {
 }
 ```
 
-The app should reject it: “Expected: it did not compile. What happened: it ran”.
+The app should reject it: “It should be refused by the compiler, but it ran”.
 
-Why it is wrong: The words outside the curly brackets are up to you, so the program still compiles.
+Why it is wrong: You can put any words outside the braces, so the program still compiles.
 
 #### Wrong: Removing a semicolon
 
@@ -328,7 +288,7 @@ fn main() {
 
 The app should reject it: “Expected error E0425, but the compiler reported “expected `;`, found keyword `let`””.
 
-Why it is wrong: This does not compile either, but for another reason: the code is not finished. This error has no code.
+Why it is wrong: This is a different error, and one without a code: the end of the statement is missing.
 
 #### Wrong: Removing the ! from println!
 
@@ -358,7 +318,7 @@ fn main() {
 
 The app should reject it: “Expected error E0425, but the compiler reported “cannot find macro `printn` in this scope””.
 
-Why it is wrong: `println!` is a macro. A macro that Rust does not know is an error without a code. The task asks for a variable or a function.
+Why it is wrong: `println!` is a macro. An unknown macro is an error without a code. The task asks for a variable or a function.
 
 #### Wrong: The right error plus another one
 
@@ -374,7 +334,7 @@ The app should reject it: “E0425 is there, but so is another error: E0423”.
 
 Why it is wrong: E0425 is there, but the task asks for no other error. The missing `!` adds E0423.
 
-#### Wrong: Creating a variable that nobody uses
+#### Wrong: Creating a variable that is never used
 
 ```rs
 fn main() {
@@ -386,15 +346,15 @@ fn main() {
 }
 ```
 
-The app should reject it: “Expected: it did not compile. What happened: it ran”.
+The app should reject it: “It should be refused by the compiler, but it ran”.
 
-Why it is wrong: That is only a warning. The program is still made, and it runs.
+Why it is wrong: That is only a warning. The program is still compiled, and it runs.
 
-### 8. Write one yourself
+### 8. Write a program from scratch
 
 *Exercise*
 
-If you change nothing: “Expected: it ran. What happened: it did not compile (E0601)”.
+If you change nothing: “It does not compile yet”.
 
 #### Correct: Calculate where it is printed
 
@@ -411,7 +371,7 @@ fn main() {
 
 The app should accept it: “Correct”.
 
-#### Correct: Give the result a name
+#### Correct: Store the result in a variable
 
 ```rs
 fn main() {
@@ -422,21 +382,6 @@ fn main() {
     println!("The {boat} carries {crates} crates.");
     println!("Each crate weighs {weight} kilos.");
     println!("Together that is {total} kilos.");
-}
-```
-
-The app should accept it: “Correct”.
-
-#### Correct: Empty brackets everywhere
-
-```rs
-fn main() {
-    let boat = "Meeuw";
-    let crates = 8;
-    let weight = 25;
-    println!("The {} carries {} crates.", boat, crates);
-    println!("Each crate weighs {} kilos.", weight);
-    println!("Together that is {} kilos.", crates * weight);
 }
 ```
 
@@ -455,9 +400,9 @@ fn main() {
 }
 ```
 
-The app should reject it: “Expected: it ran. What happened: it did not compile (E0423)”.
+The app should reject it: “It does not compile yet”.
 
-Why it is wrong: Rust looks for a function called `println` and does not find one. `println!` is a macro.
+Why it is wrong: Rust looks for a function called `println` and doesn't find one. `println!` is a macro.
 
 #### Wrong: Leaving out main
 
@@ -470,11 +415,11 @@ println!("Each crate weighs {weight} kilos.");
 println!("Together that is {} kilos.", crates * weight);
 ```
 
-The app should reject it: “Expected: it ran. What happened: it did not compile (“expected item, found keyword `let`”)”.
+The app should reject it: “It does not compile yet”.
 
-Why it is wrong: The lines are all right, but they stand outside of every function. A program needs a `main` where it can begin.
+Why it is wrong: The lines are correct, but they are not inside a function. A program needs a `main` to start in.
 
-#### Wrong: A calculation between the brackets
+#### Wrong: A calculation between the braces
 
 ```rs
 fn main() {
@@ -487,9 +432,9 @@ fn main() {
 }
 ```
 
-The app should reject it: “Expected: it ran. What happened: it did not compile (“invalid format string: expected `}`, found `*`”)”.
+The app should reject it: “It does not compile yet”.
 
-Why it is wrong: Only a name can stand there. For anything longer, leave the brackets empty and put it after the text.
+Why it is wrong: Only a name can go there. Leave the braces empty and write the calculation after the string.
 
 #### Wrong: Adding instead of multiplying
 
@@ -523,9 +468,9 @@ fn main() {
 
 The app should reject it: “Expected it to print "The Meeuw carries 8 crates.\nEach crate weighs 25 kilos.\nTogether that is 200 kilos.", but it printed "The Meeuw carries 8 crates.Each crate weighs 25 kilos.Together that is 200 kilos."”.
 
-Why it is wrong: `print!` does not start a new line afterwards, so all three sentences end up on one line.
+Why it is wrong: `print!` doesn't start a new line, so all three sentences end up on one line.
 
-### 9. Errors and their causes
+### 9. Quiz: Toolchain and Cargo
 
 *Quiz*
 
@@ -534,70 +479,70 @@ The pass mark is 5 of 6. Get more than 1 wrong on the first try and the unit sho
 1. **Connect each message to its cause.**
    
    - cannot find value `dept` in this scope goes to: A name is misspelled, or was never created
-   - expected `;`, found `println` goes to: The line above is not finished
-   - unterminated double quote string goes to: A text has a beginning and no end
-   - warning: unused variable: `spare` goes to: Nothing is broken, but a value is never used
+   - expected `;`, found `println` goes to: The semicolon is missing in the line above
+   - unterminated double quote string goes to: The closing quote of a string is missing
+   - warning: unused variable: `spare` goes to: The program runs, but a variable is never used
    
    Why: The first line of a message usually tells you which kind of mistake to look for.
 
 2. **Connect each command to what it does.**
    
-   - `cargo new tide` goes to: Makes a folder with a small program in it
-   - `cargo check` goes to: Says whether the code compiles, and stops there
-   - `cargo run` goes to: Compiles if needed, then starts the program
-   - `cargo build --release` goes to: Makes a fast program, but does not start it
+   - `cargo new tide` goes to: Creates a folder with a small program in it
+   - `cargo check` goes to: Checks whether the code compiles, and doesn't create a program
+   - `cargo run` goes to: Compiles the project if needed, then starts the program
+   - `cargo build --release` goes to: Creates an optimised program, but doesn't start it
    
    Why: While you work, `cargo check` and `cargo run` are the two you need most.
 
 3. **You change one line, and suddenly the compiler reports eleven errors. What do you do first?**
    
    - Correct: Fix the first one and compile again. *One mistake often causes several messages. After the first fix, many of the others may be gone.*
-   - Wrong: Fix the last one, because it is closest on the screen. *Later messages are often only consequences of an earlier mistake.*
-   - Wrong: Read all eleven before you change anything. *Sometimes useful, but usually a waste of time, because many of them may have the same cause.*
+   - Wrong: Fix the last one, because it is closest on the screen. *Later messages are often caused by an earlier mistake.*
+   - Wrong: Read all eleven before you change anything. *Many of them may have the same cause, so this usually takes longer than fixing the first one.*
 
 4. **The compiler adds a line that starts with `help`. What is it?**
    
-   - Correct: A guess at what you meant, which is often right. *The compiler knows the rules of Rust, but not your intention. Read the suggestion before you use it.*
-   - Wrong: The correct solution. *It usually makes the code compile. Whether the program then does what you want is another matter.*
-   - Wrong: A second error that you also have to fix. *It belongs to the error above it.*
+   - Correct: A suggestion, which is often right. *The compiler knows the rules of Rust, but not your intention. Read the suggestion before you use it.*
+   - Wrong: The correct solution. *It usually makes the code compile, but the program may not do what you want.*
+   - Wrong: A second error, which you also have to fix. *It belongs to the error above it.*
 
 5. **The compiler reports one error in your program, in the last line. Which lines of the program's output do you see?**
    
-   - Correct: None. *An error means that no program is made. That is true wherever the mistake is.*
+   - Correct: None. *If there is an error anywhere, the compiler produces no program.*
    - Wrong: All except the last. *The compiler checks the whole program before any of it runs.*
-   - Wrong: All of them. *That is what happens with a warning. After an error there is no program to run.*
+   - Wrong: All of them. *That is what happens with a warning. With an error, there is no program to run.*
 
 6. **Where does a Cargo project keep the code that you write?**
    
    - Correct: `src`. *The program starts in `src/main.rs`.*
-   - Wrong: `target`. *That is where Cargo puts what it makes.*
-   - Wrong: `Cargo.toml`. *This file describes the project. It holds no Rust code.*
+   - Wrong: `target`. *That is where Cargo puts the compiled programs.*
+   - Wrong: `Cargo.toml`. *This file describes the project. It contains no Rust code.*
 
 ## Rust syntax, fast
 
-### 1. Variables that stay put
+### 1. Variables, mut and shadowing
 
 *Lesson*
 
-**Which of these compile and print `6`? There can be more than one.**
+**Which of these compile and print `6`?**
 
-- Correct: `let mut n = 5; n = 6; println!("{n}");`. *`mut` allows the variable to change.*
-- Correct: `let n = 5; let n = 6; println!("{n}");`. *The second `let` creates a new variable with the same name. The first one has not changed, but its name now means something else.*
-- Wrong: `let n = 5; n = 6; println!("{n}");`. *Without `mut`, the second statement is an error.*
-- Wrong: `let n = 5; { let n = 6; } println!("{n}");`. *The inner `n` only exists inside the block. After it, the name means the outer `n` again, which is still 5.*
+- Correct: `let mut n = 5; n = 6; println!("{n}");`. *`mut` allows you to assign a new value.*
+- Correct: `let n = 5; let n = 6; println!("{n}");`. *The second `let` creates a new variable that shadows the first one.*
+- Wrong: `let n = 5; n = 6; println!("{n}");`. *Without `mut`, you can't assign to `n` again.*
+- Wrong: `let n = 5; { let n = 6; } println!("{n}");`. *The inner `n` is only in scope inside the block. After it, the name refers to the outer `n` again, which is still 5.*
 
 A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
 
-### 2. Same name, twice
+### 2. Shadowing and blocks
 
 *Predict*
 
 **What does it print?**
 
-- Correct: `inside: 20`, then `outside: 2`. *The third `boats` is made from the second one and only exists inside the block. After the block, the name means the second one again.*
-- Wrong: `inside: 20`, then `outside: 20`. *That would be right if line 5 changed the variable. But it starts with `let`, so it creates a new one, which is gone after the block.*
-- Wrong: `inside: 10`, then `outside: 1`. *Line 3 already created a second `boats` with the value 2. From there on, the name means that one.*
-- Wrong: Nothing, because it does not compile. *Without `mut` you cannot change a variable, but nothing is changed here. Each `let` makes a new one.*
+- Correct: `inside: 20`, then `outside: 2`. *The third `boats` is calculated from the second one, and is only in scope inside the block. After the block, the name refers to the second one again.*
+- Wrong: `inside: 20`, then `outside: 20`. *That would be right if line 5 changed the variable. But it starts with `let`, so it creates a new one that ends with the block.*
+- Wrong: `inside: 10`, then `outside: 1`. *Line 3 already created a second `boats` with the value 2. From there on, the name refers to that one.*
+- Wrong: Nothing, because it does not compile. *Without `mut` you can't assign to a variable again, but nothing is reassigned here. Each `let` creates a new variable.*
 
 A wrong guess is marked, without giving the right one away. Once the guess is right, or its answer was shown, the unit is finished and the app runs the program. It shows its output:
 
@@ -606,31 +551,37 @@ inside: 20
 outside: 2
 ```
 
-### 3. Numbers have sizes
+### 3. Number types
+
+*Lesson*
+
+**You count the visitors of a website. This year there may be several billion. Which integer type has room for that?**
+
+- Correct: `u64`. *It is never negative, and with 64 bits it goes far beyond what you will ever need.*
+- Wrong: `i32`. *Its limit is about 2.1 billion.*
+- Wrong: `u8`. *Its limit is 255.*
+- Wrong: `f64`. *It would be large enough, but it isn't an integer type. Use an integer to count things: it is always exact.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 4. Converting numbers
 
 *Lesson*
 
 **`n` is an `i32` with the value 5. Which one gives `2.5`?**
 
-- Correct: `n as f64 / 2.0`. *`n` is converted first, and then two numbers of type `f64` are divided.*
-- Wrong: `n / 2`. *Both are whole numbers, so the result is one too: 2.*
-- Wrong: `(n / 2) as f64`. *The division comes first and gives 2. Converting 2 does not bring back what was dropped.*
-- Wrong: `n / 2.0`. *An `i32` and an `f64` do not mix, so this does not compile.*
-
-**You count the visitors of a website. This year there may be several billion. Which whole-number type has room for that?**
-
-- Correct: `u64`. *It cannot be negative, and with 64 bits it reaches far beyond what you will ever need.*
-- Wrong: `i32`. *It ends at about 2.1 billion.*
-- Wrong: `u8`. *It ends at 255.*
-- Wrong: `f64`. *It would be large enough, but it is not a whole-number type. A whole number says what you mean, and it is always exact.*
+- Correct: `n as f64 / 2.0`. *`n` is converted first, and then one `f64` is divided by another.*
+- Wrong: `n / 2`. *Both are integers, so the result is an integer too: 2.*
+- Wrong: `(n / 2) as f64`. *The division comes first and gives 2. Converting 2 doesn't bring back what was dropped.*
+- Wrong: `n / 2.0`. *You can't divide an `i32` by an `f64`, so this doesn't compile.*
 
 A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
 
-### 4. Make the numbers fit
+### 5. Repair the ticket prices
 
 *Exercise*
 
-If you change nothing: “Expected: it ran. What happened: it did not compile (E0308, E0277)”.
+If you change nothing: “It does not compile yet”.
 
 #### Correct: Convert where a count meets a price
 
@@ -642,24 +593,6 @@ fn main() {
     let child_price = 6.25;
 
     let people = adults + children;
-    let total = adults as f64 * adult_price + children as f64 * child_price;
-    println!("{people} people pay {total}");
-    println!("That is {} each", total / people as f64);
-}
-```
-
-The app should accept it: “Correct”.
-
-#### Correct: Keep the u8 and convert it
-
-```rs
-fn main() {
-    let adults = 2;
-    let children: u8 = 3;
-    let adult_price = 12.5;
-    let child_price = 6.25;
-
-    let people: i32 = adults + children as i32;
     let total = adults as f64 * adult_price + children as f64 * child_price;
     println!("{people} people pay {total}");
     println!("That is {} each", total / people as f64);
@@ -686,7 +619,7 @@ fn main() {
 
 The app should accept it: “Correct”.
 
-#### Wrong: Converting the prices to whole numbers
+#### Wrong: Converting the prices to integers
 
 ```rs
 fn main() {
@@ -704,7 +637,7 @@ fn main() {
 
 The app should reject it: “Expected it to print "5 people pay 43.75\nThat is 8.75 each", but it printed "5 people pay 42\nThat is 8 each"”.
 
-Why it is wrong: Now everything is a whole number and it compiles, but `as i32` cuts 12.5 down to 12 and 6.25 down to 6. The family pays too little.
+Why it is wrong: Now everything is an integer and it compiles, but `as i32` cuts 12.5 down to 12 and 6.25 down to 6. The family pays too little.
 
 #### Wrong: Converting only at the end
 
@@ -724,7 +657,7 @@ fn main() {
 
 The app should reject it: “Expected it to print "5 people pay 43.75\nThat is 8.75 each", but it printed "5 people pay 43.75\nThat is 8 each"”.
 
-Why it is wrong: The total is right, but the division happens between whole numbers. The part after the point is gone before `as f64` can save it.
+Why it is wrong: The total is right, but one integer is divided by another. The part after the decimal point is gone before `as f64` can save it.
 
 #### Wrong: Removing only the u8
 
@@ -742,9 +675,9 @@ fn main() {
 }
 ```
 
-The app should reject it: “Expected: it ran. What happened: it did not compile (E0277)”.
+The app should reject it: “It does not compile yet”.
 
-Why it is wrong: Now the sum is an `i32`, as `people` asks. Whole numbers and prices still do not mix.
+Why it is wrong: Now the sum is an `i32`, as `people` asks. But an integer still can't be multiplied by a price.
 
 #### Wrong: Forgetting that children is a u8
 
@@ -762,56 +695,37 @@ fn main() {
 }
 ```
 
-The app should reject it: “Expected: it ran. What happened: it did not compile (E0308)”.
+The app should reject it: “It does not compile yet”.
 
-Why it is wrong: The multiplications are repaired. But the sum of two `u8` numbers is a `u8` too, and `people` asks for an `i32`.
+Why it is wrong: The multiplications are repaired. But the sum of two `u8` values is a `u8` too, and `people` asks for an `i32`.
 
-### 5. Functions and if
+### 6. Functions and return values
 
 *Lesson*
 
-**What does `fee(10)` give back?**
+**A function takes a depth in metres and returns whether it is safe. Which signature is correct?**
 
-```rust
-fn fee(days: i32) -> i32 {
-    if days > 10 {
-        return 0;
-    }
-    if days > 5 {
-        return 20;
-    }
-    50
-}
-```
-
-- Correct: `20`. *10 is not greater than 10, so the first `if` is skipped. It is greater than 5, so the second one returns 20.*
-- Wrong: `0`. *`>` means greater than. For 10 and above you would write `>=`.*
-- Wrong: `50`. *This line is only reached if no `return` came before it.*
-- Wrong: `20`, and then `50`. *`return` ends the function, so it gives back one value.*
-
-**A function takes a depth in metres and gives back whether it is safe. Which first line is correct?**
-
-- Correct: `fn is_safe(depth: f64) -> bool`. *The parameter has a type, and the result is `true` or `false`.*
+- Correct: `fn is_safe(depth: f64) -> bool`. *The parameter has a type, and the function returns `true` or `false`.*
 - Wrong: `fn is_safe(depth) -> bool`. *A parameter always needs a type.*
-- Wrong: `fn is_safe(depth: f64)`. *Without `->`, the function gives back nothing.*
+- Wrong: `fn is_safe(depth: f64)`. *Without `->`, the function returns nothing.*
 - Wrong: `fn is_safe(f64 depth) -> bool`. *In Rust, the name comes first, then a colon, then the type.*
 
 A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
 
-### 6. One more than the largest
+### 7. One more than the maximum
 
 *Predict*
 
-**What happens when you run this with a debug build, as this app does?**
+**What happens when you run this in a debug build, which is what this app uses?**
 
-- Correct: It prints `255`, then it crashes. *The second call needs 256, which a `u8` cannot hold. A debug build checks every sum and stops the program rather than going on with a wrong number.*
-- Wrong: It prints `255`, then `256`. *256 does not fit into one byte. The type of a value never changes to make room.*
-- Wrong: It prints `255`, then `0`. *That is what a release build does. A debug build checks for this.*
-- Wrong: It does not compile. *Inside `one_more`, the compiler only knows that `n` is some `u8`. Most of them are fine.*
+- Correct: It prints `255`, then it panics. *The second call needs 256, which doesn't fit into a `u8`. A debug build checks every addition and stops the program instead of continuing with a wrong number.*
+- Wrong: It prints `255`, then `256`. *256 doesn't fit into one byte. A value never changes its type to make room.*
+- Wrong: It prints `255`, then `0`. *That is what a release build does. A debug build checks for overflow.*
+- Wrong: It does not compile. *Inside `one_more`, the compiler only knows that `n` is some `u8`. For most values, adding one is fine.*
 
 A wrong guess is marked, without giving the right one away. Once the guess is right, or its answer was shown, the unit is finished and the app runs the program. It shows the crash.
 
-### 7. Almost everything has a value
+### 8. if as a condition and as a value
 
 *Lesson*
 
@@ -826,18 +740,37 @@ let n = {
 ```
 
 - Correct: `10`. *The last line has no semicolon, so its value is the value of the block. `b` is 5, and twice that is 10.*
-- Wrong: `5`. *This is the value of `b`. The line after it is the last one.*
-- Wrong: `()`. *That would be right if there was a semicolon after `b * 2`. The one after the closing bracket belongs to `let n = ...`.*
+- Wrong: `5`. *This is the value of `b`. There is one more line after it.*
+- Wrong: `()`. *That would be right with a semicolon after `b * 2`. The one after the closing brace belongs to `let n = ...`.*
 
 **`x` is an `i32`. Which of these compiles?**
 
-- Correct: `let sign = if x < 0 { -1 } else { 1 };`. *Both sides are whole numbers, and every case is covered.*
+- Correct: `let sign = if x < 0 { -1 } else { 1 };`. *Both branches are integers, and every case is covered.*
 - Wrong: `let sign = if x < 0 { -1 };`. *What would `sign` be if `x` is 5? The `else` is missing.*
-- Wrong: `let sign = if x < 0 { -1 } else { "plus" };`. *A number on one side and a text on the other. `sign` can only have one type.*
+- Wrong: `let sign = if x < 0 { -1 } else { "plus" };`. *One branch is an integer and the other a string. `sign` can only have one type.*
+
+**What does `fee(10)` return?**
+
+```rust
+fn fee(days: i32) -> i32 {
+    if days > 10 {
+        return 0;
+    }
+    if days > 5 {
+        return 20;
+    }
+    50
+}
+```
+
+- Correct: `20`. *10 is not greater than 10, so the first `if` is skipped. It is greater than 5, so the second one returns 20.*
+- Wrong: `0`. *`>` means greater than. To include 10, you would write `>=`.*
+- Wrong: `50`. *This line is only reached if no `return` came before it.*
+- Wrong: `20`, and then `50`. *`return` ends the function, so nothing after it runs.*
 
 A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
 
-### 8. How your answers are checked
+### 9. How your answers are checked
 
 *Lesson*
 
@@ -849,25 +782,141 @@ assertion `left == right` failed: larger(4, 9)
  right: 9
 ```
 
-- Correct: `larger(4, 9)` gave back 4, but 9 was expected. *`left` is the result of your function, and `right` is what the test wanted.*
-- Wrong: `larger(4, 9)` gave back 9, but 4 was expected. *It is the other way round. The tests in this course always put your result on the left.*
-- Wrong: The function was called with the wrong numbers. *The test chooses the numbers. It called `larger` with 4 and 9 on purpose.*
+- Correct: `larger(4, 9)` returned 4, but 9 was expected. *`left` is what your function returned, and `right` is what the test expected.*
+- Wrong: `larger(4, 9)` returned 9, but 4 was expected. *It is the other way round. The tests in this course always put your result on the left.*
+- Wrong: The function was called with the wrong arguments. *The test chooses the arguments. It called `larger` with 4 and 9 on purpose.*
 
 A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
 
-### 9. First functions
+### 10. First functions
 
 *Exercise*
 
 If you change nothing: the code compiles, but the tests cannot use it (E0432).
 
-#### Correct: Values all the way
+#### Correct: One function uses the other
 
 ```rs
 pub fn larger(a: i32, b: i32) -> i32 {
     if a > b { a } else { b }
 }
 
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
+}
+```
+
+The app should accept it: all 6 tests pass.
+
+#### Correct: The method max
+
+```rs
+pub fn larger(a: i32, b: i32) -> i32 {
+    a.max(b)
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    a.max(b).max(c)
+}
+```
+
+The app should accept it: all 6 tests pass.
+
+#### Wrong: A semicolon after the result
+
+```rs
+pub fn larger(a: i32, b: i32) -> i32 {
+    if a > b { a } else { b };
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
+}
+```
+
+The app should reject it: it does not compile, with error E0308.
+
+Why it is wrong: With the semicolon, the function returns `()`, although its signature promises an `i32`.
+
+#### Wrong: Turning the comparison round
+
+```rs
+pub fn larger(a: i32, b: i32) -> i32 {
+    if a < b { a } else { b }
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
+}
+```
+
+The app should reject it: 5 of 6 tests fail: “Larger finds the larger number”, “Larger works for every i32”, “Largest finds the largest of three”, “Largest works for equal numbers”, “Largest works for every i32”.
+
+Why it is wrong: This returns the smaller number.
+
+#### Wrong: Leaving out the third number
+
+```rs
+pub fn larger(a: i32, b: i32) -> i32 {
+    if a > b { a } else { b }
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(a, b)
+}
+```
+
+The app should reject it: 2 of 6 tests fail: “Largest finds the largest of three”, “Largest works for every i32”.
+
+Why it is wrong: This is right as long as `c` is not the largest. `largest(4, 7, 9)` has to be 9.
+
+#### Wrong: Forgetting that numbers can be equal
+
+```rs
+pub fn larger(a: i32, b: i32) -> i32 {
+    if a > b { a } else { b }
+}
+
+pub fn largest(a: i32, b: i32, c: i32) -> i32 {
+    if a > b && a > c {
+        a
+    } else if b > a && b > c {
+        b
+    } else {
+        c
+    }
+}
+```
+
+The app should reject it: 2 of 6 tests fail: “Largest works for equal numbers”, “Largest works for every i32”.
+
+Why it is wrong: For `largest(9, 9, 4)`, neither of the first two is larger than the other, so the last case returns the 4.
+
+#### Wrong: A function without pub
+
+```rs
+pub fn larger(a: i32, b: i32) -> i32 {
+    if a > b { a } else { b }
+}
+
+fn largest(a: i32, b: i32, c: i32) -> i32 {
+    larger(larger(a, b), c)
+}
+```
+
+The app should reject it: the code compiles, but the tests cannot use it (E0603).
+
+Why it is wrong: Without `pub`, only the code in the same file can use the function. The tests are in another file.
+
+### 11. Prices and leap years
+
+*Exercise*
+
+If you change nothing: 5 of 5 tests fail: “Leap years are divisible by 4”, “No leap year is missing”, “Shipping adds 1 for every kilo above 10”, “Shipping has a fixed price up to 10 kilos”, “Whole centuries are an exception”.
+
+#### Correct: One expression for each function
+
+```rs
 pub fn shipping(weight: i32) -> i32 {
     if weight <= 2 {
         5
@@ -881,21 +930,13 @@ pub fn shipping(weight: i32) -> i32 {
 pub fn is_leap_year(year: i32) -> bool {
     year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
 }
-
-pub fn largest(a: i32, b: i32, c: i32) -> i32 {
-    larger(larger(a, b), c)
-}
 ```
 
-The app should accept it: all 11 tests pass.
+The app should accept it: all 5 tests pass.
 
-#### Correct: Early return
+#### Correct: Return early
 
 ```rs
-pub fn larger(a: i32, b: i32) -> i32 {
-    if a > b { a } else { b }
-}
-
 pub fn shipping(weight: i32) -> i32 {
     if weight <= 2 {
         return 5;
@@ -915,53 +956,13 @@ pub fn is_leap_year(year: i32) -> bool {
     }
     year % 4 == 0
 }
-
-pub fn largest(a: i32, b: i32, c: i32) -> i32 {
-    if a >= b && a >= c {
-        a
-    } else {
-        larger(b, c)
-    }
-}
 ```
 
-The app should accept it: all 11 tests pass.
+The app should accept it: all 5 tests pass.
 
-#### Correct: Let the standard library help
-
-```rs
-pub fn larger(a: i32, b: i32) -> i32 {
-    a.max(b)
-}
-
-pub fn shipping(weight: i32) -> i32 {
-    if weight <= 2 {
-        5
-    } else if weight <= 10 {
-        9
-    } else {
-        9 + weight - 10
-    }
-}
-
-pub fn is_leap_year(year: i32) -> bool {
-    year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
-}
-
-pub fn largest(a: i32, b: i32, c: i32) -> i32 {
-    a.max(b).max(c)
-}
-```
-
-The app should accept it: all 11 tests pass.
-
-#### Wrong: Only dividing by 4
+#### Wrong: Only checking for 4
 
 ```rs
-pub fn larger(a: i32, b: i32) -> i32 {
-    if a > b { a } else { b }
-}
-
 pub fn shipping(weight: i32) -> i32 {
     if weight <= 2 {
         5
@@ -975,23 +976,15 @@ pub fn shipping(weight: i32) -> i32 {
 pub fn is_leap_year(year: i32) -> bool {
     year % 4 == 0
 }
-
-pub fn largest(a: i32, b: i32, c: i32) -> i32 {
-    larger(larger(a, b), c)
-}
 ```
 
-The app should reject it: 2 of 11 tests fail: “No leap year is missing”, “Whole centuries are an exception”.
+The app should reject it: 2 of 5 tests fail: “No leap year is missing”, “Whole centuries are an exception”.
 
-Why it is wrong: This is right for most years. 1900 can be divided by 4 too, but it was not a leap year.
+Why it is wrong: This is right for most years. 1900 is divisible by 4 too, but it was not a leap year.
 
 #### Wrong: Leaving out the rule for 400
 
 ```rs
-pub fn larger(a: i32, b: i32) -> i32 {
-    if a > b { a } else { b }
-}
-
 pub fn shipping(weight: i32) -> i32 {
     if weight <= 2 {
         5
@@ -1005,23 +998,15 @@ pub fn shipping(weight: i32) -> i32 {
 pub fn is_leap_year(year: i32) -> bool {
     year % 4 == 0 && year % 100 != 0
 }
-
-pub fn largest(a: i32, b: i32, c: i32) -> i32 {
-    larger(larger(a, b), c)
-}
 ```
 
-The app should reject it: 2 of 11 tests fail: “No leap year is missing”, “Whole centuries are an exception”.
+The app should reject it: 2 of 5 tests fail: “No leap year is missing”, “Whole centuries are an exception”.
 
-Why it is wrong: 2000 is a whole century, but it can be divided by 400, so it was a leap year.
+Why it is wrong: 2000 is divisible by 100, but also by 400, so it was a leap year.
 
 #### Wrong: Using < where <= is needed
 
 ```rs
-pub fn larger(a: i32, b: i32) -> i32 {
-    if a > b { a } else { b }
-}
-
 pub fn shipping(weight: i32) -> i32 {
     if weight < 2 {
         5
@@ -1035,23 +1020,15 @@ pub fn shipping(weight: i32) -> i32 {
 pub fn is_leap_year(year: i32) -> bool {
     year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
 }
-
-pub fn largest(a: i32, b: i32, c: i32) -> i32 {
-    larger(larger(a, b), c)
-}
 ```
 
-The app should reject it: 1 of 11 tests fails: “Shipping has a fixed price up to 10 kilos”.
+The app should reject it: 1 of 5 tests fails: “Shipping has a fixed price up to 10 kilos”.
 
 Why it is wrong: A parcel of exactly 2 kilos still belongs to the cheapest group, and one of exactly 10 kilos to the second.
 
 #### Wrong: Adding the whole weight
 
 ```rs
-pub fn larger(a: i32, b: i32) -> i32 {
-    if a > b { a } else { b }
-}
-
 pub fn shipping(weight: i32) -> i32 {
     if weight <= 2 {
         5
@@ -1065,173 +1042,13 @@ pub fn shipping(weight: i32) -> i32 {
 pub fn is_leap_year(year: i32) -> bool {
     year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
 }
-
-pub fn largest(a: i32, b: i32, c: i32) -> i32 {
-    larger(larger(a, b), c)
-}
 ```
 
-The app should reject it: 1 of 11 tests fails: “Shipping adds 1 for every kilo above 10”.
+The app should reject it: 1 of 5 tests fails: “Shipping adds 1 for every kilo above 10”.
 
 Why it is wrong: Only the kilos above 10 cost extra. 11 kilos cost 10, not 20.
 
-#### Wrong: A semicolon after the result
-
-```rs
-pub fn larger(a: i32, b: i32) -> i32 {
-    if a > b { a } else { b };
-}
-
-pub fn shipping(weight: i32) -> i32 {
-    if weight <= 2 {
-        5
-    } else if weight <= 10 {
-        9
-    } else {
-        9 + weight - 10
-    }
-}
-
-pub fn is_leap_year(year: i32) -> bool {
-    year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
-}
-
-pub fn largest(a: i32, b: i32, c: i32) -> i32 {
-    larger(larger(a, b), c)
-}
-```
-
-The app should reject it: it does not compile, with error E0308.
-
-Why it is wrong: With the semicolon, the function has no result, although it promises an `i32`.
-
-#### Wrong: Turning the comparison round
-
-```rs
-pub fn larger(a: i32, b: i32) -> i32 {
-    if a < b { a } else { b }
-}
-
-pub fn shipping(weight: i32) -> i32 {
-    if weight <= 2 {
-        5
-    } else if weight <= 10 {
-        9
-    } else {
-        9 + weight - 10
-    }
-}
-
-pub fn is_leap_year(year: i32) -> bool {
-    year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
-}
-
-pub fn largest(a: i32, b: i32, c: i32) -> i32 {
-    larger(larger(a, b), c)
-}
-```
-
-The app should reject it: 5 of 11 tests fail: “Larger finds the larger number”, “Larger works for every i32”, “Largest finds the largest of three”, “Largest works for equal numbers”, “Largest works for every i32”.
-
-Why it is wrong: This gives back the smaller number.
-
-#### Wrong: Leaving out the third number
-
-```rs
-pub fn larger(a: i32, b: i32) -> i32 {
-    if a > b { a } else { b }
-}
-
-pub fn shipping(weight: i32) -> i32 {
-    if weight <= 2 {
-        5
-    } else if weight <= 10 {
-        9
-    } else {
-        9 + weight - 10
-    }
-}
-
-pub fn is_leap_year(year: i32) -> bool {
-    year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
-}
-
-pub fn largest(a: i32, b: i32, c: i32) -> i32 {
-    larger(a, b)
-}
-```
-
-The app should reject it: 2 of 11 tests fail: “Largest finds the largest of three”, “Largest works for every i32”.
-
-Why it is wrong: This is right as long as `c` is not the largest. `largest(4, 7, 9)` has to be 9.
-
-#### Wrong: Forgetting that numbers can be equal
-
-```rs
-pub fn larger(a: i32, b: i32) -> i32 {
-    if a > b { a } else { b }
-}
-
-pub fn shipping(weight: i32) -> i32 {
-    if weight <= 2 {
-        5
-    } else if weight <= 10 {
-        9
-    } else {
-        9 + weight - 10
-    }
-}
-
-pub fn is_leap_year(year: i32) -> bool {
-    year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
-}
-
-pub fn largest(a: i32, b: i32, c: i32) -> i32 {
-    if a > b && a > c {
-        a
-    } else if b > a && b > c {
-        b
-    } else {
-        c
-    }
-}
-```
-
-The app should reject it: 2 of 11 tests fail: “Largest works for equal numbers”, “Largest works for every i32”.
-
-Why it is wrong: For `largest(9, 9, 4)`, neither of the first two is larger than the other, so the last case gives back the 4.
-
-#### Wrong: A function without pub
-
-```rs
-pub fn larger(a: i32, b: i32) -> i32 {
-    if a > b { a } else { b }
-}
-
-pub fn shipping(weight: i32) -> i32 {
-    if weight <= 2 {
-        5
-    } else if weight <= 10 {
-        9
-    } else {
-        9 + weight - 10
-    }
-}
-
-pub fn is_leap_year(year: i32) -> bool {
-    year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)
-}
-
-fn largest(a: i32, b: i32, c: i32) -> i32 {
-    larger(larger(a, b), c)
-}
-```
-
-The app should reject it: the code compiles, but the tests cannot use it (E0603).
-
-Why it is wrong: Without `pub`, only the code in the same file can use the function. The tests are in another file.
-
-### 10. Loops
+### 12. for and while loops
 
 *Lesson*
 
@@ -1244,26 +1061,20 @@ for n in 0..4 {
 }
 ```
 
-- Correct: `6`. *The range gives 0, 1, 2 and 3. The 4 is left out.*
+- Correct: `6`. *The range gives 0, 1, 2 and 3. The 4 is not included.*
 - Wrong: `10`. *That would be `0..=4`, which includes the 4.*
 - Wrong: `4`. *The loop runs four times, but it adds `n`, not 1.*
-- Wrong: It does not compile, because `n` has no `mut`. *`n` is created anew in each round, so it never changes. Only `sum` changes, and that one is marked `mut`.*
-
-**You want to try again and again until something works, and then keep the result. Which loop is made for that?**
-
-- Correct: `loop`, with a value after `break`. *The loop has no condition at the top, and `break` hands out the result.*
-- Wrong: `for`. *`for` goes through something that has items. Here you do not know how many rounds you need.*
-- Wrong: `while`. *It can be done with a variable outside of the loop. Of the three loops, only `loop` can hand out a value with `break`.*
+- Wrong: It does not compile, because `n` has no `mut`. *Every iteration creates a new `n`, so it is never reassigned. Only `sum` changes, and it is marked `mut`.*
 
 A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
 
-### 11. Count and add
+### 13. Counting with loops
 
 *Exercise*
 
-If you change nothing: the code compiles, but the tests cannot use it (E0432).
+If you change nothing: 11 of 11 tests fail: “Digit sum adds every digit”, “Digit sum copes with zeros”, “Digit sum works for every small number”, “Digit sum works for the largest number”, “Every call starts afresh”, “Steps to one can take long”, “Steps to one copes with large numbers on the way”, “Steps to one follows the example”, “Steps to one needs no step for 1”, “Steps to one works for every number up to 10 000”, “Steps to one works for other numbers”.
 
-#### Correct: while, with a copy of the number
+#### Correct: Copy the number into a mutable variable
 
 ```rs
 pub fn digit_sum(n: u32) -> u32 {
@@ -1289,29 +1100,11 @@ pub fn steps_to_one(n: u32) -> u32 {
     }
     steps
 }
-
-pub fn largest_divisor(n: u32) -> u32 {
-    let mut found = 1;
-    for d in 1..n {
-        if n % d == 0 {
-            found = d;
-        }
-    }
-    found
-}
-
-pub fn meet_again(a: u32, b: u32) -> u32 {
-    let mut time = a;
-    while time % b != 0 {
-        time += a;
-    }
-    time
-}
 ```
 
-The app should accept it: all 18 tests pass.
+The app should accept it: all 11 tests pass.
 
-#### Correct: mut in front of the parameter
+#### Correct: Make the parameter mutable
 
 ```rs
 pub fn digit_sum(mut n: u32) -> u32 {
@@ -1331,111 +1124,9 @@ pub fn steps_to_one(mut n: u32) -> u32 {
     }
     steps
 }
-
-pub fn largest_divisor(n: u32) -> u32 {
-    for d in (1..n).rev() {
-        if n % d == 0 {
-            return d;
-        }
-    }
-    1
-}
-
-pub fn meet_again(a: u32, b: u32) -> u32 {
-    let mut time = a;
-    loop {
-        if time % b == 0 {
-            break time;
-        }
-        time += a;
-    }
-}
 ```
 
-The app should accept it: all 18 tests pass.
-
-#### Correct: loop, with the result after break
-
-```rs
-pub fn digit_sum(n: u32) -> u32 {
-    let mut rest = n;
-    let mut sum = 0;
-    while rest > 0 {
-        sum += rest % 10;
-        rest /= 10;
-    }
-    sum
-}
-
-pub fn steps_to_one(n: u32) -> u32 {
-    let mut current = n;
-    let mut steps = 0;
-    loop {
-        if current == 1 {
-            break steps;
-        }
-        current = if current % 2 == 0 { current / 2 } else { current * 3 + 1 };
-        steps += 1;
-    }
-}
-
-pub fn largest_divisor(n: u32) -> u32 {
-    for d in (1..n).rev() {
-        if n % d == 0 {
-            return d;
-        }
-    }
-    1
-}
-
-pub fn meet_again(a: u32, b: u32) -> u32 {
-    let mut time = a;
-    loop {
-        if time % b == 0 {
-            break time;
-        }
-        time += a;
-    }
-}
-```
-
-The app should accept it: all 18 tests pass.
-
-#### Correct: Functions that call themselves
-
-```rs
-pub fn digit_sum(n: u32) -> u32 {
-    if n == 0 { 0 } else { n % 10 + digit_sum(n / 10) }
-}
-
-pub fn steps_to_one(n: u32) -> u32 {
-    if n == 1 {
-        0
-    } else if n % 2 == 0 {
-        1 + steps_to_one(n / 2)
-    } else {
-        1 + steps_to_one(n * 3 + 1)
-    }
-}
-
-fn divisor_from(n: u32, d: u32) -> u32 {
-    if n % d == 0 { d } else { divisor_from(n, d - 1) }
-}
-
-pub fn largest_divisor(n: u32) -> u32 {
-    divisor_from(n, n - 1)
-}
-
-fn departure_from(time: u32, a: u32, b: u32) -> u32 {
-    if time % b == 0 { time } else { departure_from(time + a, a, b) }
-}
-
-pub fn meet_again(a: u32, b: u32) -> u32 {
-    departure_from(a, a, b)
-}
-```
-
-The app should accept it: all 18 tests pass.
+The app should accept it: all 11 tests pass.
 
 #### Wrong: Changing the parameter without mut
 
@@ -1462,30 +1153,11 @@ pub fn steps_to_one(n: u32) -> u32 {
     }
     steps
 }
-
-pub fn largest_divisor(n: u32) -> u32 {
-    for d in (1..n).rev() {
-        if n % d == 0 {
-            return d;
-        }
-    }
-    1
-}
-
-pub fn meet_again(a: u32, b: u32) -> u32 {
-    let mut time = a;
-    loop {
-        if time % b == 0 {
-            break time;
-        }
-        time += a;
-    }
-}
 ```
 
 The app should reject it: it does not compile, with error E0384.
 
-Why it is wrong: Parameters stay put, like any other variable.
+Why it is wrong: Parameters are immutable, like any other variable without `mut`.
 
 #### Wrong: Stopping one digit too early
 
@@ -1513,28 +1185,9 @@ pub fn steps_to_one(n: u32) -> u32 {
     }
     steps
 }
-
-pub fn largest_divisor(n: u32) -> u32 {
-    for d in (1..n).rev() {
-        if n % d == 0 {
-            return d;
-        }
-    }
-    1
-}
-
-pub fn meet_again(a: u32, b: u32) -> u32 {
-    let mut time = a;
-    loop {
-        if time % b == 0 {
-            break time;
-        }
-        time += a;
-    }
-}
 ```
 
-The app should reject it: 4 of 18 tests fail: “Digit sum adds every digit”, “Digit sum copes with zeros”, “Digit sum works for every small number”, “Digit sum works for the largest number”.
+The app should reject it: 4 of 11 tests fail: “Digit sum adds every digit”, “Digit sum copes with zeros”, “Digit sum works for every small number”, “Digit sum works for the largest number”.
 
 Why it is wrong: With `>= 10` the loop ends while one digit is still left, and that digit is never added.
 
@@ -1564,28 +1217,9 @@ pub fn steps_to_one(n: u32) -> u32 {
     }
     steps
 }
-
-pub fn largest_divisor(n: u32) -> u32 {
-    for d in (1..n).rev() {
-        if n % d == 0 {
-            return d;
-        }
-    }
-    1
-}
-
-pub fn meet_again(a: u32, b: u32) -> u32 {
-    let mut time = a;
-    loop {
-        if time % b == 0 {
-            break time;
-        }
-        time += a;
-    }
-}
 ```
 
-The app should reject it: 2 of 18 tests fail: “Digit sum copes with zeros”, “Digit sum works for every small number”.
+The app should reject it: 2 of 11 tests fail: “Digit sum copes with zeros”, “Digit sum works for every small number”.
 
 Why it is wrong: A zero in the middle of a number is not its end. The loop begins at the last digit, so in 10203 it never gets to the 2 and the 1.
 
@@ -1615,28 +1249,9 @@ pub fn steps_to_one(n: u32) -> u32 {
     }
     steps
 }
-
-pub fn largest_divisor(n: u32) -> u32 {
-    for d in (1..n).rev() {
-        if n % d == 0 {
-            return d;
-        }
-    }
-    1
-}
-
-pub fn meet_again(a: u32, b: u32) -> u32 {
-    let mut time = a;
-    loop {
-        if time % b == 0 {
-            break time;
-        }
-        time += a;
-    }
-}
 ```
 
-The app should reject it: 7 of 18 tests fail: “Every call starts afresh”, “Steps to one can take long”, “Steps to one copes with large numbers on the way”, “Steps to one follows the example”, “Steps to one needs no step for 1”, “Steps to one works for every number up to 10 000”, “Steps to one works for other numbers”.
+The app should reject it: 7 of 11 tests fail: “Every call starts afresh”, “Steps to one can take long”, “Steps to one copes with large numbers on the way”, “Steps to one follows the example”, “Steps to one needs no step for 1”, “Steps to one works for every number up to 10 000”, “Steps to one works for other numbers”.
 
 Why it is wrong: For 1 there is nothing to do, so the count has to begin at 0.
 
@@ -1670,7 +1285,50 @@ pub fn steps_to_one(n: u32) -> u32 {
     }
     steps
 }
+```
 
+The app should reject it: 6 of 11 tests fail: “Every call starts afresh”, “Steps to one can take long”, “Steps to one copes with large numbers on the way”, “Steps to one follows the example”, “Steps to one works for every number up to 10 000”, “Steps to one works for other numbers”.
+
+Why it is wrong: If the first `if` halves the number, the second one checks the new number and may change it again in the same iteration. The two cases need an `else`.
+
+### 14. loop, break and labels
+
+*Lesson*
+
+**You want to try something again and again until it works, and then keep the result. Which loop is made for that?**
+
+- Correct: `loop`, with a value after `break`. *You don't know how many attempts you need, and `break` returns the result.*
+- Wrong: `for`. *A `for` loop goes through a range or a collection. Here you don't know how many iterations you need.*
+- Wrong: `while`. *It can be done, with a mutable variable outside of the loop. Only `loop` can return a value with `break`.*
+
+**What is the value of `x`?**
+
+```rust
+let mut n = 1;
+let x = loop {
+    n *= 2;
+    if n > 10 {
+        break n - 1;
+    }
+};
+```
+
+- Correct: `15`. *`n` becomes 2, 4, 8 and 16. 16 is greater than 10, so the loop ends with the value 16 - 1.*
+- Wrong: `16`. *This is the value of `n`. The value of the loop is what stands after `break`.*
+- Wrong: `10`. *The loop ends when `n` is greater than 10, but `n` never is exactly 10.*
+- Wrong: `()`. *That would be the value with a plain `break`. Here there is an expression after it.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 15. Searching with loops
+
+*Exercise*
+
+If you change nothing: the code compiles, but the tests cannot use it (E0432).
+
+#### Correct: Stop at the first match
+
+```rs
 pub fn largest_divisor(n: u32) -> u32 {
     for d in (1..n).rev() {
         if n % d == 0 {
@@ -1691,37 +1349,35 @@ pub fn meet_again(a: u32, b: u32) -> u32 {
 }
 ```
 
-The app should reject it: 6 of 18 tests fail: “Every call starts afresh”, “Steps to one can take long”, “Steps to one copes with large numbers on the way”, “Steps to one follows the example”, “Steps to one works for every number up to 10 000”, “Steps to one works for other numbers”.
+The app should accept it: all 7 tests pass.
 
-Why it is wrong: If the first `if` halves the number, the second one looks at the new number and may change it again in the same round. The two cases need an `else`.
+#### Correct: Keep the last match
+
+```rs
+pub fn largest_divisor(n: u32) -> u32 {
+    let mut found = 1;
+    for d in 1..n {
+        if n % d == 0 {
+            found = d;
+        }
+    }
+    found
+}
+
+pub fn meet_again(a: u32, b: u32) -> u32 {
+    let mut time = a;
+    while time % b != 0 {
+        time += a;
+    }
+    time
+}
+```
+
+The app should accept it: all 7 tests pass.
 
 #### Wrong: Going one number too far
 
 ```rs
-pub fn digit_sum(n: u32) -> u32 {
-    let mut rest = n;
-    let mut sum = 0;
-    while rest > 0 {
-        sum += rest % 10;
-        rest /= 10;
-    }
-    sum
-}
-
-pub fn steps_to_one(n: u32) -> u32 {
-    let mut current = n;
-    let mut steps = 0;
-    while current != 1 {
-        if current % 2 == 0 {
-            current /= 2;
-        } else {
-            current = current * 3 + 1;
-        }
-        steps += 1;
-    }
-    steps
-}
-
 pub fn largest_divisor(n: u32) -> u32 {
     for d in (1..=n).rev() {
         if n % d == 0 {
@@ -1742,37 +1398,13 @@ pub fn meet_again(a: u32, b: u32) -> u32 {
 }
 ```
 
-The app should reject it: 4 of 18 tests fail: “Largest divisor can be 1”, “Largest divisor finds the largest”, “Largest divisor is smaller than the number”, “Largest divisor works for every number up to 1000”.
+The app should reject it: 4 of 7 tests fail: “Largest divisor can be 1”, “Largest divisor finds the largest”, “Largest divisor is smaller than the number”, “Largest divisor works for every number up to 1000”.
 
-Why it is wrong: `1..=n` ends with `n` itself. Every number can be divided by itself, so the function always gives back `n`.
+Why it is wrong: `1..=n` ends with `n` itself. Every number is divisible by itself, so the function always returns `n`.
 
 #### Wrong: Going up instead of down
 
 ```rs
-pub fn digit_sum(n: u32) -> u32 {
-    let mut rest = n;
-    let mut sum = 0;
-    while rest > 0 {
-        sum += rest % 10;
-        rest /= 10;
-    }
-    sum
-}
-
-pub fn steps_to_one(n: u32) -> u32 {
-    let mut current = n;
-    let mut steps = 0;
-    while current != 1 {
-        if current % 2 == 0 {
-            current /= 2;
-        } else {
-            current = current * 3 + 1;
-        }
-        steps += 1;
-    }
-    steps
-}
-
 pub fn largest_divisor(n: u32) -> u32 {
     for d in 1..n {
         if n % d == 0 {
@@ -1793,37 +1425,13 @@ pub fn meet_again(a: u32, b: u32) -> u32 {
 }
 ```
 
-The app should reject it: 2 of 18 tests fail: “Largest divisor finds the largest”, “Largest divisor works for every number up to 1000”.
+The app should reject it: 2 of 7 tests fail: “Largest divisor finds the largest”, “Largest divisor works for every number up to 1000”.
 
 Why it is wrong: Counting up from 1, the first number that fits is 1.
 
 #### Wrong: Multiplying the two numbers
 
 ```rs
-pub fn digit_sum(n: u32) -> u32 {
-    let mut rest = n;
-    let mut sum = 0;
-    while rest > 0 {
-        sum += rest % 10;
-        rest /= 10;
-    }
-    sum
-}
-
-pub fn steps_to_one(n: u32) -> u32 {
-    let mut current = n;
-    let mut steps = 0;
-    while current != 1 {
-        if current % 2 == 0 {
-            current /= 2;
-        } else {
-            current = current * 3 + 1;
-        }
-        steps += 1;
-    }
-    steps
-}
-
 pub fn largest_divisor(n: u32) -> u32 {
     for d in (1..n).rev() {
         if n % d == 0 {
@@ -1838,37 +1446,13 @@ pub fn meet_again(a: u32, b: u32) -> u32 {
 }
 ```
 
-The app should reject it: 3 of 18 tests fail: “Meet again can be the first departure”, “Meet again finds the first time”, “Meet again works for long waits”.
+The app should reject it: 3 of 7 tests fail: “Meet again can be the first departure”, “Meet again finds the first time”, “Meet again works for long waits”.
 
 Why it is wrong: After 4 times 6 minutes, both ferries leave together. But that is not the first time: they also do after 12 minutes.
 
 #### Wrong: Beginning at 0
 
 ```rs
-pub fn digit_sum(n: u32) -> u32 {
-    let mut rest = n;
-    let mut sum = 0;
-    while rest > 0 {
-        sum += rest % 10;
-        rest /= 10;
-    }
-    sum
-}
-
-pub fn steps_to_one(n: u32) -> u32 {
-    let mut current = n;
-    let mut steps = 0;
-    while current != 1 {
-        if current % 2 == 0 {
-            current /= 2;
-        } else {
-            current = current * 3 + 1;
-        }
-        steps += 1;
-    }
-    steps
-}
-
 pub fn largest_divisor(n: u32) -> u32 {
     for d in (1..n).rev() {
         if n % d == 0 {
@@ -1889,86 +1473,54 @@ pub fn meet_again(a: u32, b: u32) -> u32 {
 }
 ```
 
-The app should reject it: 3 of 18 tests fail: “Meet again can be the first departure”, “Meet again finds the first time”, “Meet again works for long waits”.
+The app should reject it: 3 of 7 tests fail: “Meet again can be the first departure”, “Meet again finds the first time”, “Meet again works for long waits”.
 
-Why it is wrong: 0 can be divided by everything, so the search is over before it begins. The task asks for the next time.
+Why it is wrong: 0 is divisible by everything, so the search is over before it begins. The task asks for the next time.
 
-### 12. Tuples and arrays
+### 16. Tuples
 
 *Lesson*
 
-**`depths` is an array with 10 values. What is the position of the last one?**
+**`trip` is `("Texel", 12, 2.5)`. How do you get the 12?**
 
-- Correct: `depths.len() - 1`, which is 9. *Positions start at 0, so the last one is one less than the length.*
-- Wrong: `depths.len()`, which is 10. *This position is just past the end. Reading it panics.*
-- Wrong: `depths[10]`. *This is not a position. It tries to read the value at position 10, which does not exist.*
-
-**What is the type of `[1.5, 2.5]`?**
-
-- Correct: `[f64; 2]`. *Two values of type `f64`. The length belongs to the type.*
-- Wrong: `(f64, f64)`. *This is a tuple, written with round brackets.*
-- Wrong: `[f64]`. *The length is missing. An array always knows its length.*
-- Wrong: `[2; f64]`. *The type of the values comes first, and then their number.*
+- Correct: `trip.1`. *Indexes start at 0, so the second part has the index 1.*
+- Wrong: `trip.2`. *This is the third part, 2.5.*
+- Wrong: `trip[1]`. *Square brackets are for arrays. A tuple uses a dot.*
+- Wrong: `trip(1)`. *This would call `trip` as a function.*
 
 A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
 
-### 13. Repair the statistics
+### 17. Arrays
+
+*Lesson*
+
+**`depths` is an array with 10 elements. What is the index of the last one?**
+
+- Correct: `depths.len() - 1`, which is 9. *Indexes start at 0, so the last one is one less than the length.*
+- Wrong: `depths.len()`, which is 10. *This index is just past the end. Reading it panics.*
+- Wrong: `depths[10]`. *This is not an index. It tries to read the element at index 10, which doesn't exist.*
+
+**What is the type of `[1.5, 2.5]`?**
+
+- Correct: `[f64; 2]`. *Two elements of type `f64`. The length is part of the type.*
+- Wrong: `(f64, f64)`. *This is a tuple, written with parentheses.*
+- Wrong: `[f64]`. *The length is missing.*
+- Wrong: `[2; f64]`. *The type of the elements comes first, then the length.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 18. Repair the statistics
 
 *Exercise*
 
 If you change nothing: 8 of 8 tests fail: “Does not round the average”, “Every call starts afresh”, “Looks at the first and the last number”, “Works at the limits”, “Works for the example”, “Works when all are above zero”, “Works when all are below zero”, “Works when all are equal”.
 
-#### Correct: Go through the numbers, not the positions
+#### Correct: Loop over the values
 
 ```rs
 pub fn stats(numbers: [i32; 5]) -> (i32, i32, f64) {
     let mut smallest = numbers[0];
     let mut largest = numbers[0];
-    let mut sum = 0;
-    for number in numbers {
-        if number < smallest {
-            smallest = number;
-        }
-        if number > largest {
-            largest = number;
-        }
-        sum += number;
-    }
-    (smallest, largest, sum as f64 / 5.0)
-}
-```
-
-The app should accept it: all 8 tests pass.
-
-#### Correct: Keep the positions and repair the range
-
-```rs
-pub fn stats(numbers: [i32; 5]) -> (i32, i32, f64) {
-    let mut smallest = numbers[0];
-    let mut largest = numbers[0];
-    let mut sum = 0;
-    for i in 0..numbers.len() {
-        let number = numbers[i];
-        if number < smallest {
-            smallest = number;
-        }
-        if number > largest {
-            largest = number;
-        }
-        sum += number;
-    }
-    (smallest, largest, sum as f64 / numbers.len() as f64)
-}
-```
-
-The app should accept it: all 8 tests pass.
-
-#### Correct: Start with the extreme values of the type
-
-```rs
-pub fn stats(numbers: [i32; 5]) -> (i32, i32, f64) {
-    let mut smallest = i32::MAX;
-    let mut largest = i32::MIN;
     let mut sum = 0;
     for number in numbers {
         if number < smallest {
@@ -2049,9 +1601,9 @@ pub fn stats(numbers: [i32; 5]) -> (i32, i32, f64) {
 
 The app should reject it: 3 of 8 tests fail: “Does not round the average”, “Every call starts afresh”, “Works for the example”.
 
-Why it is wrong: `sum / 5` divides two whole numbers. The part after the point is gone before `as f64` can save it.
+Why it is wrong: `sum / 5` divides one integer by another. The part after the decimal point is gone before `as f64` can save it.
 
-#### Wrong: Going one position too far
+#### Wrong: Going one index too far
 
 ```rs
 pub fn stats(numbers: [i32; 5]) -> (i32, i32, f64) {
@@ -2074,7 +1626,7 @@ pub fn stats(numbers: [i32; 5]) -> (i32, i32, f64) {
 
 The app should reject it: 8 of 8 tests fail: “Does not round the average”, “Every call starts afresh”, “Looks at the first and the last number”, “Works at the limits”, “Works for the example”, “Works when all are above zero”, “Works when all are below zero”, “Works when all are equal”.
 
-Why it is wrong: `0..=5` also asks for position 5. The last position is 4, so the program panics.
+Why it is wrong: `0..=5` also reads index 5. The last index is 4, so the program panics.
 
 #### Wrong: Starting smallest at a large number, and largest at 0
 
@@ -2125,11 +1677,11 @@ The app should reject it: 8 of 8 tests fail: “Does not round the average”, �
 
 Why it is wrong: The start is right, so the smallest and the largest are too. But the first number is missing from the sum.
 
-### 14. Five trips
+### 19. Write a program with arrays and tuples
 
 *Exercise*
 
-If you change nothing: “Expected: it ran. What happened: it did not compile (E0601)”.
+If you change nothing: “It does not compile yet”.
 
 #### Correct: The parts from the task
 
@@ -2167,35 +1719,6 @@ fn main() {
         average += number;
     }
     let average: f64 = average as f64 / 5.0;
-    println!("Average: {average}");
-}
-```
-
-The app should accept it: “Correct”.
-
-#### Correct: Do everything in one loop
-
-```rs
-const SEATS: i32 = 50;
-
-fn main() {
-    let passengers = [31, 18, 44, 27, 12];
-    let mut empty = [0; 5];
-    let mut trips = (0, 0);
-    let mut average = 0;
-    for i in 0..passengers.len() {
-        empty[i] = SEATS - passengers[i];
-        average += passengers[i];
-        if passengers[i] >= 30 {
-            trips.0 += 1;
-        } else {
-            trips.1 += 1;
-        }
-    }
-    let average: f64 = average as f64 / passengers.len() as f64;
-    println!("Passengers: {passengers:?}");
-    println!("Empty seats: {empty:?}");
-    println!("{} busy trips, {} quiet trips", trips.0, trips.1);
     println!("Average: {average}");
 }
 ```
@@ -2329,7 +1852,7 @@ fn main() {
 }
 ```
 
-The app should reject it: “Expected: it ran. What happened: it did not compile (E0594)”.
+The app should reject it: “It does not compile yet”.
 
 Why it is wrong: The array is created with five zeros and then changed, so it has to be `mut`.
 
@@ -2373,7 +1896,7 @@ fn main() {
 }
 ```
 
-The app should reject it: “Expected: it ran. What happened: it crashed”.
+The app should reject it: “It compiles, but then it crashes”.
 
 Why it is wrong: The positions of five values are 0 to 4. The compiler cannot see the mistake, but the program panics at position 5.
 
@@ -2461,7 +1984,7 @@ fn main() {
 }
 ```
 
-The app should reject it: “Expected: it ran. What happened: it did not compile (E0277)”.
+The app should reject it: “It does not compile yet”.
 
 Why it is wrong: `println!` does not know how an array should look. `{:?}` prints it the way a programmer would write it.
 
@@ -2505,11 +2028,11 @@ fn main() {
 }
 ```
 
-The app should reject it: “Expected: it ran. What happened: it did not compile (“missing type for `const` item”)”.
+The app should reject it: “It does not compile yet”.
 
 Why it is wrong: For a constant, you always have to write down the type.
 
-### 15. Syntax check
+### 20. Quiz: Rust syntax
 
 *Quiz*
 
@@ -2526,38 +2049,38 @@ The pass mark is 7 of 8. Get more than 1 wrong on the first try and the unit sho
    }
    ```
    
-   - Correct: Only `position`. *It is the only one that gets a new value after its `let`.*
-   - Wrong: `position` and `step`. *`step` is read in every round, but it never changes.*
+   - Correct: Only `position`. *It is the only one that is assigned a new value after its `let`.*
+   - Wrong: `position` and `step`. *`step` is read in every iteration, but it never changes.*
    - Wrong: All three. *`start` and `step` keep their first value.*
-   - Wrong: None. *`position += step` gives `position` a new value.*
+   - Wrong: None. *`position += step` assigns a new value to `position`.*
 
 2. **The compiler says: expected `bool`, found `()`. What do you look for?**
    
-   - Correct: A semicolon after the last line of a function. *With the semicolon, the function has no result. `()` stands for nothing.*
-   - Wrong: A missing pair of round brackets. *`()` in this message is a type. It means that there is no value.*
-   - Wrong: A condition that is always false. *The compiler does not judge what a condition gives, only what type it has.*
+   - Correct: A semicolon after the last expression of a function. *With the semicolon, the function returns `()`, which means that there is no value.*
+   - Wrong: A missing pair of parentheses. *`()` in this message is a type. It means that there is no value.*
+   - Wrong: A condition that is always false. *The compiler checks the type of a condition, not its value.*
 
 3. **`a` is 3 and `b` is 4, both `i32`. Which one gives the exact average?**
    
    - Correct: `(a + b) as f64 / 2.0`. *The sum, 7, is converted before it is divided. The result is 3.5.*
-   - Wrong: `((a + b) / 2) as f64`. *The division of two whole numbers gives 3, and `as f64` cannot bring back the rest.*
-   - Wrong: `(a + b) / 2`. *Whole numbers in, whole number out: 3.*
-   - Wrong: `(a + b) / 2.0`. *An `i32` cannot be divided by an `f64`. This does not compile.*
+   - Wrong: `((a + b) / 2) as f64`. *Integer division gives 3, and `as f64` can't bring back the remainder.*
+   - Wrong: `(a + b) / 2`. *Dividing two integers gives an integer: 3.*
+   - Wrong: `(a + b) / 2.0`. *You can't divide an `i32` by an `f64`. This doesn't compile.*
 
 4. **Connect each piece of code to what happens.**
    
    - A `u8` parameter holds 255, and you add 1, in a debug build goes to: It panics while running
-   - You read a variable outside of its block goes to: It does not compile
+   - You use a variable outside of its block goes to: It does not compile
    - You create a variable and never use it goes to: It runs, with a warning
-   - `7 / 2` goes to: It runs, and the rest is dropped
+   - `7 / 2` goes to: It runs, and the remainder is dropped
    
-   Why: The compiler refuses what it can be sure about. What depends on values that are only known later is checked while the program runs.
+   Why: The compiler rejects what it can be sure about. What depends on values that are only known later is checked while the program runs.
 
-5. **How often does the body of `for i in 2..6` run?**
+5. **How many times does the body of `for i in 2..6` run?**
    
    - Correct: 4 times. *For 2, 3, 4 and 5.*
    - Wrong: 5 times. *That would be `2..=6`.*
-   - Wrong: 6 times. *The 6 is where the range ends, not the number of rounds.*
+   - Wrong: 6 times. *The 6 is where the range ends, not the number of iterations.*
    - Wrong: 3 times. *The start of a range is included.*
 
 6. **Does this compile?**
@@ -2567,13 +2090,13 @@ The pass mark is 7 of 8. Get more than 1 wrong on the first try and the unit sho
    let count = 3;
    ```
    
-   - Correct: Yes, there are two variables with the same name. *The second `let` creates a new variable. It may have a different type.*
-   - Wrong: No, the type changed. *The type of a variable cannot change, but these are two variables.*
-   - Wrong: No, `mut` is missing. *`mut` is for giving the same variable a new value. Nothing is changed here.*
+   - Correct: Yes, there are two variables with the same name. *The second `let` creates a new variable that shadows the first. It may have a different type.*
+   - Wrong: No, the type changed. *The type of a variable can't change, but these are two variables.*
+   - Wrong: No, `mut` is missing. *`mut` is for assigning a new value to the same variable. Nothing is reassigned here.*
 
 7. **From “Toolchain and Cargo”: you are working on a program and want to see whether it still compiles, as quickly as possible. What do you type?**
    
-   - Correct: `cargo check`. *It checks nearly everything, but does not produce a program.*
+   - Correct: `cargo check`. *It checks the code, but doesn't produce a program.*
    - Wrong: `cargo run`. *This also produces the program and starts it.*
    - Wrong: `cargo build --release`. *This is the slowest, because the program is also made fast.*
 
@@ -2583,32 +2106,32 @@ The pass mark is 7 of 8. Get more than 1 wrong on the first try and the unit sho
     --> src/main.rs:14:9
    ```
    
-   - Correct: The compiler noticed the problem in line 14, at character 9. *First the line, then the column. The mistake is there or a little earlier.*
+   - Correct: The compiler noticed the problem in line 14, column 9. *First the line, then the column. The mistake is there or a little earlier.*
    - Wrong: There are 14 errors, and this is number 9. *The numbers are a place in the file.*
    - Wrong: The problem is in line 9. *The line comes first, and then the column.*
 
 ## Stack and heap
 
-### 1. What a value takes up
+### 1. How values are stored
 
 *Lesson*
 
 **How many bytes does an array of the type `[f64; 10]` take?**
 
-- Correct: 80. *Ten numbers of 8 bytes, side by side, with nothing in between.*
-- Wrong: 10. *That is how many numbers there are. Each of them takes 8 bytes.*
-- Wrong: 88, because the length is stored too. *The length is part of the type. The compiler knows it, so it is not stored with the array.*
+- Correct: 80. *Ten elements of 8 bytes each, with nothing in between.*
+- Wrong: 10. *That is the number of elements. Each of them takes 8 bytes.*
+- Wrong: 88, because the length is stored too. *The length is part of the type. The compiler knows it, so it isn't stored with the array.*
 - Wrong: It depends on the numbers. *The size depends only on the type.*
 
-**`a` is an `i32` with the value 1. `b` is an `i32` with the value 2 000 000 000. Which one takes more memory?**
+**`a` is an `i32` with the value 1. `b` is an `i32` with the value 2 000 000 000. Which one takes more memory?**
 
-- Correct: Both take the same. *The type decides, and both are `i32`: 4 bytes each.*
-- Wrong: `b`, because its number is larger. *All 4 bytes are always there. For a small number, most of the bits are simply 0.*
-- Wrong: You cannot know before the program runs. *The compiler knows, because it knows the types.*
+- Correct: Both take the same. *The size depends on the type, and an `i32` always takes 4 bytes.*
+- Wrong: `b`, because its value is larger. *A small number takes all 4 bytes too. Most of its bits are 0.*
+- Wrong: You can't know before the program runs. *The compiler knows the types, so it knows the sizes too.*
 
 A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
 
-### 2. Calls stack up
+### 2. The stack
 
 *Trace*
 
@@ -2624,47 +2147,64 @@ At the last step, the program output should read:
 
 *Lesson*
 
-**A program reads a list of names from a file. Nobody knows beforehand how long it is. Where do the names go?**
+**A function calls itself again and again and never returns. What happens?**
 
-- Correct: On the heap. *The size is only known while the program runs.*
-- Wrong: On the stack, in an array. *The length of an array has to be known when the program is compiled.*
-- Wrong: On the stack, and the frame grows with the list. *The compiler decides the size of a frame, and it never changes.*
+- Correct: The program crashes with a stack overflow. *Every call adds a frame, and none is removed, because no call ever returns.*
+- Wrong: It runs forever. *Every call needs a new frame, and the stack is small.*
+- Wrong: Each call reuses the same frame. *The earlier calls are still waiting, so their frames have to stay.*
 
-**A block of one million bytes is on the heap. What does the program need on the stack to reach it?**
+**A program asks the user for a number `n`. Which of these can it do?**
 
-- Correct: Its address, which takes 8 bytes. *An address has the same size, whatever it leads to.*
-- Wrong: One million bytes. *They are on the heap. The stack only has to know where.*
-- Wrong: Nothing. *Then the program would not know where the block is.*
+- Correct: Create an `i32` with the value `n`. *The value isn't known in advance, but the size is: 4 bytes.*
+- Wrong: Create an array with `n` elements. *The length of an array has to be known when the program is compiled.*
+- Wrong: Neither of them. *An `i32` always takes 4 bytes, whatever its value is.*
 
 A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
 
-### 4. A String in two places
+### 4. The heap
 
 *Lesson*
 
-**`word` was made with `String::from("boat")`. Connect each part to what it says.**
+**A program reads a list of names from a file. The length of the list is not known in advance. Where are the names stored?**
 
-- The pointer goes to: Where the text begins
-- The length goes to: How many bytes the text has now
-- The capacity goes to: How many bytes fit before a bigger block is needed
+- Correct: On the heap. *Their size is only known while the program runs.*
+- Wrong: On the stack, in an array. *The length of an array has to be known when the program is compiled.*
+- Wrong: On the stack, and the frame grows with the list. *The compiler decides the size of a frame, and it never changes.*
 
-Why: All three are on the stack. Only the text itself is on the heap.
+**A program has allocated one million bytes on the heap. What does it need on the stack to reach them?**
 
-**A `String` holds a book with a million bytes. How much of the stack does the variable take?**
-
-- Correct: 24 bytes. *A pointer, a length and a capacity, 8 bytes each. The book is on the heap.*
-- Wrong: One million bytes. *The text is on the heap.*
-- Wrong: 8 bytes. *That would be the pointer alone. The length and the capacity are there too.*
+- Correct: Their address, which takes 8 bytes. *An address always has the same size.*
+- Wrong: One million bytes. *These bytes are on the heap. The stack only needs the address.*
+- Wrong: Nothing. *Then the program would not know where the memory is.*
 
 A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
 
-### 5. Build text piece by piece
+### 5. String
+
+*Lesson*
+
+**`line` is a mutable `String`, and `name` is a `String`. How do you append `name` to `line`?**
+
+- Correct: `line.push_str(&name);`. *`push_str` appends a whole string, and the `&` turns the `String` into what it needs.*
+- Wrong: `line.push_str(name);`. *`push_str` takes a `&str`, and `name` is a `String`. The `&` is missing.*
+- Wrong: `line.push(name);`. *`push` appends a single `char`.*
+- Wrong: `format!("{line}{name}");`. *This creates a new `String` and leaves `line` as it is.*
+
+**What does `String::from("né").len()` return?**
+
+- Correct: `3`. *`len()` counts bytes. The `n` takes one, and the `é` takes two.*
+- Wrong: `2`. *That is the number of characters. `len()` counts bytes.*
+- Wrong: `4`. *That would be the number with the quotes, but they aren't part of the string.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 6. Build a String
 
 *Exercise*
 
 If you change nothing: 7 of 7 tests fail: “Bar can be empty or full”, “Bar shows both parts”, “Bar works for every width up to 50”, “Countdown counts down to go”, “Countdown from 0 is only go”, “Countdown works for every number up to 100”, “Countdown works with longer numbers”.
 
-#### Correct: Add piece by piece
+#### Correct: Append to one String
 
 ```rs
 pub fn countdown(from: u32) -> String {
@@ -2692,7 +2232,7 @@ pub fn bar(filled: usize, width: usize) -> String {
 
 The app should accept it: all 7 tests pass.
 
-#### Correct: Make a new String each time
+#### Correct: Create a new String each time
 
 ```rs
 pub fn countdown(from: u32) -> String {
@@ -2710,55 +2250,6 @@ pub fn bar(filled: usize, width: usize) -> String {
         inside = format!("{inside}{mark}");
     }
     format!("[{inside}]")
-}
-```
-
-The app should accept it: all 7 tests pass.
-
-#### Correct: Count with while
-
-```rs
-pub fn countdown(mut from: u32) -> String {
-    let mut text = String::new();
-    while from > 0 {
-        text.push_str(&format!("{from} "));
-        from -= 1;
-    }
-    text.push_str("Go!");
-    text
-}
-
-pub fn bar(filled: usize, width: usize) -> String {
-    let mut text = String::from("[");
-    while text.len() <= filled {
-        text.push('#');
-    }
-    while text.len() <= width {
-        text.push('-');
-    }
-    text.push(']');
-    text
-}
-```
-
-The app should accept it: all 7 tests pass.
-
-#### Correct: Let repeat do the work
-
-```rs
-pub fn countdown(from: u32) -> String {
-    let mut text = String::new();
-    for n in (1..=from).rev() {
-        text.push_str(&format!("{n} "));
-    }
-    text.push_str("Go!");
-    text
-}
-
-pub fn bar(filled: usize, width: usize) -> String {
-    let marks = "#".repeat(filled);
-    let rest = "-".repeat(width - filled);
-    format!("[{marks}{rest}]")
 }
 ```
 
@@ -2852,7 +2343,7 @@ pub fn bar(filled: usize, width: usize) -> String {
 
 The app should reject it: 3 of 7 tests fail: “Countdown counts down to go”, “Countdown works for every number up to 100”, “Countdown works with longer numbers”.
 
-Why it is wrong: `1..from` stops before `from`. To include it, write `1..=from`.
+Why it is wrong: `1..from` doesn't include `from`. To include it, write `1..=from`.
 
 #### Wrong: Counting to 0
 
@@ -2884,7 +2375,7 @@ The app should reject it: 4 of 7 tests fail: “Countdown counts down to go”, 
 
 Why it is wrong: The countdown ends at 1. Here a 0 comes before `Go!`.
 
-#### Wrong: One mark too many
+#### Wrong: One # too many
 
 ```rs
 pub fn countdown(from: u32) -> String {
@@ -2912,9 +2403,9 @@ pub fn bar(filled: usize, width: usize) -> String {
 
 The app should reject it: 3 of 7 tests fail: “Bar can be empty or full”, “Bar shows both parts”, “Bar works for every width up to 50”.
 
-Why it is wrong: Positions start at 0, so the first `filled` positions are those with `i < filled`. With `<=` there is one more.
+Why it is wrong: The range starts at 0, so the first `filled` characters are those with `i < filled`. With `<=` there is one more.
 
-#### Wrong: Drawing the rest at full width
+#### Wrong: Too many -
 
 ```rs
 pub fn countdown(from: u32) -> String {
@@ -2941,9 +2432,29 @@ pub fn bar(filled: usize, width: usize) -> String {
 
 The app should reject it: 3 of 7 tests fail: “Bar can be empty or full”, “Bar shows both parts”, “Bar works for every width up to 50”.
 
-Why it is wrong: The `-` only fill what is left, so there are `width - filled` of them.
+Why it is wrong: The `-` only fill the rest, so there are `width - filled` of them.
 
-### 6. Text outgrows its place
+### 7. A String in memory
+
+*Lesson*
+
+**`word` was created with `String::from("boat")`. Connect each part to what it tells you.**
+
+- The pointer goes to: Where the bytes are
+- The length goes to: How many bytes the string has now
+- The capacity goes to: How many bytes fit before a larger buffer is needed
+
+Why: All three are on the stack. Only the bytes of the string are on the heap.
+
+**A `String` contains a book with a million bytes. How many bytes does the variable take on the stack?**
+
+- Correct: 24. *A pointer, a length and a capacity, 8 bytes each. The book is on the heap.*
+- Wrong: One million. *The bytes of the string are on the heap.*
+- Wrong: 8. *That is the pointer alone. The length and the capacity are there too.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 8. When a String needs more room
 
 *Trace*
 
@@ -2955,30 +2466,30 @@ At the last step, the program output should read:
 tides in!
 ```
 
-### 7. A list that grows
+### 9. Vec, a list that can grow
 
 *Lesson*
 
-**You collect the temperatures of a day, and nobody knows how many there will be. What do you use?**
+**You collect the temperatures of a day, and you don't know how many there will be. Which type do you use?**
 
-- Correct: `Vec<f64>`. *It grows as you add values.*
-- Wrong: `[f64; 24]`. *This array always has 24 values, no more and no less.*
-- Wrong: `(f64, f64)`. *A tuple of two numbers. Its length is fixed too.*
+- Correct: `Vec<f64>`. *It grows as you add elements.*
+- Wrong: `[f64; 24]`. *This array always has exactly 24 elements.*
+- Wrong: `(f64, f64)`. *This is a tuple of two numbers. Its length is fixed too.*
 
-**A `Vec<i32>` has length 4 and capacity 4. What happens when you `push` a fifth value?**
+**A `Vec<i32>` has length 4 and capacity 4. What happens when you `push` a fifth element?**
 
-- Correct: The list gets a larger block, and all five values stand in it one after the other. *There is no room left, so it needs a larger block. The length and the capacity change, and often the values move and the pointer changes too.*
-- Wrong: The program panics. *That would happen if you read a position that is not there. `push` makes room when it has to.*
-- Wrong: The fifth value goes to another place, and the list has two parts. *The values always stand one after the other in a single block. That is why all of them may have to move.*
-- Wrong: The fifth value replaces the last one. *`push` never throws anything away.*
+- Correct: It gets a larger buffer, with all five elements next to each other. *The capacity and the length change. Often the elements have to be copied, and then the pointer changes too.*
+- Wrong: The program panics. *That happens if you read at an index that doesn't exist. `push` makes room if necessary.*
+- Wrong: The fifth element is stored somewhere else, so the list has two parts. *The elements are always next to each other in a single buffer. That is why all of them may have to be copied.*
+- Wrong: The fifth element replaces the last one. *`push` never removes anything.*
 
 A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
 
-### 8. Build a list
+### 10. Build a Vec
 
 *Exercise*
 
-If you change nothing: the code compiles, but the tests cannot use it (E0432).
+If you change nothing: 8 of 8 tests fail: “Multiples are in order”, “Multiples can be many”, “Multiples can be none”, “Running total adds as it goes”, “Running total can go down”, “Running total of nothing is nothing”, “Running total works for a long list”, “Running total works for a mixed list”.
 
 #### Correct: Push in a loop
 
@@ -3000,19 +2511,11 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     }
     totals
 }
-
-pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
-    let mut counts = vec![0, 0, 0];
-    for deck in decks {
-        counts[deck] += 1;
-    }
-    counts
-}
 ```
 
-The app should accept it: all 13 tests pass.
+The app should accept it: all 8 tests pass.
 
-#### Correct: Change the list you were given
+#### Correct: Change the Vec you were given
 
 ```rs
 pub fn multiples(of: i32, count: usize) -> Vec<i32> {
@@ -3029,51 +2532,9 @@ pub fn running_total(mut numbers: Vec<i32>) -> Vec<i32> {
     }
     numbers
 }
-
-pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
-    let mut counts = vec![0, 0, 0];
-    for deck in decks {
-        counts[deck] += 1;
-    }
-    counts
-}
 ```
 
-The app should accept it: all 13 tests pass.
-
-#### Correct: Ask for the room at once
-
-```rs
-pub fn multiples(of: i32, count: usize) -> Vec<i32> {
-    let mut list = Vec::with_capacity(count);
-    let mut next = of;
-    while list.len() < count {
-        list.push(next);
-        next += of;
-    }
-    list
-}
-
-pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
-    let mut totals = Vec::with_capacity(numbers.len());
-    let mut sum = 0;
-    for number in numbers {
-        sum += number;
-        totals.push(sum);
-    }
-    totals
-}
-
-pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
-    let mut counts = vec![0; 3];
-    for i in 0..decks.len() {
-        counts[decks[i]] += 1;
-    }
-    counts
-}
-```
-
-The app should accept it: all 13 tests pass.
+The app should accept it: all 8 tests pass.
 
 #### Wrong: Multiplying different types
 
@@ -3095,19 +2556,11 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     }
     totals
 }
-
-pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
-    let mut counts = vec![0, 0, 0];
-    for deck in decks {
-        counts[deck] += 1;
-    }
-    counts
-}
 ```
 
 The app should reject it: it does not compile, with error E0308, E0277.
 
-Why it is wrong: `i` is a `usize` like `count`, and `of` is an `i32`.
+Why it is wrong: `i` is a `usize`, like `count`, and `of` is an `i32`. You can't multiply them without a conversion.
 
 #### Wrong: Starting at 0
 
@@ -3129,17 +2582,9 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     }
     totals
 }
-
-pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
-    let mut counts = vec![0, 0, 0];
-    for deck in decks {
-        counts[deck] += 1;
-    }
-    counts
-}
 ```
 
-The app should reject it: 2 of 13 tests fail: “Multiples are in order”, “Multiples can be many”.
+The app should reject it: 2 of 8 tests fail: “Multiples are in order”, “Multiples can be many”.
 
 Why it is wrong: The first multiple is the number itself, not 0.
 
@@ -3163,19 +2608,11 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     }
     totals
 }
-
-pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
-    let mut counts = vec![0, 0, 0];
-    for deck in decks {
-        counts[deck] += 1;
-    }
-    counts
-}
 ```
 
-The app should reject it: 2 of 13 tests fail: “Multiples are in order”, “Multiples can be many”.
+The app should reject it: 2 of 8 tests fail: “Multiples are in order”, “Multiples can be many”.
 
-Why it is wrong: `1..count` leaves out the last one.
+Why it is wrong: `1..count` doesn't include `count`, so the last multiple is missing.
 
 #### Wrong: Pushing before adding
 
@@ -3197,21 +2634,13 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     }
     totals
 }
-
-pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
-    let mut counts = vec![0, 0, 0];
-    for deck in decks {
-        counts[deck] += 1;
-    }
-    counts
-}
 ```
 
-The app should reject it: 4 of 13 tests fail: “Running total adds as it goes”, “Running total can go down”, “Running total works for a long list”, “Running total works for a mixed list”.
+The app should reject it: 4 of 8 tests fail: “Running total adds as it goes”, “Running total can go down”, “Running total works for a long list”, “Running total works for a mixed list”.
 
-Why it is wrong: Then every position holds the sum of the numbers *before* it.
+Why it is wrong: Then each element is the sum of the numbers *before* that index.
 
-#### Wrong: Only the grand total
+#### Wrong: Only the final sum
 
 ```rs
 pub fn multiples(of: i32, count: usize) -> Vec<i32> {
@@ -3231,21 +2660,13 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     totals.push(sum);
     totals
 }
-
-pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
-    let mut counts = vec![0, 0, 0];
-    for deck in decks {
-        counts[deck] += 1;
-    }
-    counts
-}
 ```
 
-The app should reject it: 5 of 13 tests fail: “Running total adds as it goes”, “Running total can go down”, “Running total of nothing is nothing”, “Running total works for a long list”, “Running total works for a mixed list”.
+The app should reject it: 5 of 8 tests fail: “Running total adds as it goes”, “Running total can go down”, “Running total of nothing is nothing”, “Running total works for a long list”, “Running total works for a mixed list”.
 
-Why it is wrong: The task asks for the sum at each position, not only at the end.
+Why it is wrong: The task asks for the sum at each index, not only at the end.
 
-#### Wrong: Reading the first number without looking
+#### Wrong: Reading the first number without a check
 
 ```rs
 pub fn multiples(of: i32, count: usize) -> Vec<i32> {
@@ -3263,7 +2684,21 @@ pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
     }
     totals
 }
+```
 
+The app should reject it: 1 of 8 tests fails: “Running total of nothing is nothing”.
+
+Why it is wrong: This panics if the `Vec` is empty, because then there is no index 0.
+
+### 11. Count with a Vec
+
+*Exercise*
+
+If you change nothing: the code compiles, but the tests cannot use it (E0432).
+
+#### Correct: Use the deck as an index
+
+```rs
 pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
     let mut counts = vec![0, 0, 0];
     for deck in decks {
@@ -3273,31 +2708,33 @@ pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
 }
 ```
 
-The app should reject it: 1 of 13 tests fails: “Running total of nothing is nothing”.
+The app should accept it: all 5 tests pass.
 
-Why it is wrong: That works until somebody gives you an empty list. Then position 0 is not there, and the program panics.
-
-#### Wrong: A list that is as long as the crates
+#### Correct: One variable for each deck
 
 ```rs
-pub fn multiples(of: i32, count: usize) -> Vec<i32> {
-    let mut list = Vec::new();
-    for i in 1..=count {
-        list.push(of * i as i32);
+pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
+    let mut lowest = 0;
+    let mut middle = 0;
+    let mut top = 0;
+    for deck in decks {
+        if deck == 0 {
+            lowest += 1;
+        } else if deck == 1 {
+            middle += 1;
+        } else {
+            top += 1;
+        }
     }
-    list
+    vec![lowest, middle, top]
 }
+```
 
-pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
-    let mut totals = Vec::new();
-    let mut sum = 0;
-    for number in numbers {
-        sum += number;
-        totals.push(sum);
-    }
-    totals
-}
+The app should accept it: all 5 tests pass.
 
+#### Wrong: One element for each crate
+
+```rs
 pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
     let mut counts = vec![0; decks.len()];
     for deck in decks {
@@ -3307,31 +2744,13 @@ pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
 }
 ```
 
-The app should reject it: 4 of 13 tests fail: “Crates per deck counts each deck”, “Crates per deck of nothing is three zeros”, “Crates per deck works for every size”, “Every deck has a place”.
+The app should reject it: 4 of 5 tests fail: “Crates per deck counts each deck”, “Crates per deck of nothing is three zeros”, “Crates per deck works for every size”, “Every deck has a place”.
 
-Why it is wrong: There are always three decks. With one crate, this list has only one position, and with four crates it has one too many.
+Why it is wrong: There are always three decks. With one crate, this `Vec` has only one element, and with four crates it has one too many.
 
-#### Wrong: Counting into an empty list
+#### Wrong: Counting in an empty Vec
 
 ```rs
-pub fn multiples(of: i32, count: usize) -> Vec<i32> {
-    let mut list = Vec::new();
-    for i in 1..=count {
-        list.push(of * i as i32);
-    }
-    list
-}
-
-pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
-    let mut totals = Vec::new();
-    let mut sum = 0;
-    for number in numbers {
-        sum += number;
-        totals.push(sum);
-    }
-    totals
-}
-
 pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
     let mut counts: Vec<i32> = Vec::new();
     for deck in decks {
@@ -3341,31 +2760,13 @@ pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
 }
 ```
 
-The app should reject it: 5 of 13 tests fail: “Crates per deck counts each deck”, “Crates per deck of nothing is three zeros”, “Crates per deck starts afresh each time”, “Crates per deck works for every size”, “Every deck has a place”.
+The app should reject it: 5 of 5 tests fail: “Crates per deck counts each deck”, “Crates per deck of nothing is three zeros”, “Crates per deck starts afresh each time”, “Crates per deck works for every size”, “Every deck has a place”.
 
-Why it is wrong: An empty list has no position 0. You can only change a value that is already there, so begin with three zeros.
+Why it is wrong: An empty `Vec` has no index 0. You can only change an element that exists, so begin with three zeros.
 
 #### Wrong: Setting instead of adding
 
 ```rs
-pub fn multiples(of: i32, count: usize) -> Vec<i32> {
-    let mut list = Vec::new();
-    for i in 1..=count {
-        list.push(of * i as i32);
-    }
-    list
-}
-
-pub fn running_total(numbers: Vec<i32>) -> Vec<i32> {
-    let mut totals = Vec::new();
-    let mut sum = 0;
-    for number in numbers {
-        sum += number;
-        totals.push(sum);
-    }
-    totals
-}
-
 pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
     let mut counts = vec![0, 0, 0];
     for deck in decks {
@@ -3375,75 +2776,75 @@ pub fn crates_per_deck(decks: Vec<usize>) -> Vec<i32> {
 }
 ```
 
-The app should reject it: 4 of 13 tests fail: “Crates per deck counts each deck”, “Crates per deck starts afresh each time”, “Crates per deck works for every size”, “Every deck has a place”.
+The app should reject it: 4 of 5 tests fail: “Crates per deck counts each deck”, “Crates per deck starts afresh each time”, “Crates per deck works for every size”, “Every deck has a place”.
 
-Why it is wrong: `= 1` only remembers that there is a crate. The second crate on the same deck is not counted.
+Why it is wrong: With `= 1`, a second crate on the same deck isn't counted.
 
-### 9. Who gives it back?
+### 12. Why freeing memory is hard
 
 *Lesson*
 
 **Connect each mistake to its name.**
 
-- A block is freed, and somebody still reads it goes to: Use after free
-- A block is never freed, although nobody can reach it goes to: Memory leak
-- Two parts of the program free the same block goes to: Double free
+- Memory is freed, but the program still reads it goes to: Use after free
+- Memory is never freed, although the program can't reach it goes to: Memory leak
+- Two parts of the program free the same memory goes to: Double free
 
-Why: Each of them is about the moment of freeing: never, too early, or twice.
+Why: The memory is freed too early, never, or twice.
 
-**Who works out where in a Rust program a block on the heap has to be freed?**
+**What decides where heap memory is freed in a Rust program?**
 
-- Correct: The compiler, before the program runs. *It works out the right place and puts the freeing there. Nothing has to search for unused blocks while the program runs.*
-- Wrong: A garbage collector, while the program runs. *Rust has none.*
-- Wrong: You. Every block needs a line from you that frees it. *You can free a block early, but you never have to, and you cannot forget it or do it twice.*
-- Wrong: Nobody. The memory comes back when the program ends. *It does then, but Rust does not wait that long.*
+- Correct: The compiler, before the program runs. *It works out the right place and adds the code there. Nothing has to search for unused memory while the program runs.*
+- Wrong: A garbage collector, while the program runs. *Rust doesn't have one.*
+- Wrong: You, with a line of code for each allocation. *You can free memory early, but you never have to.*
+- Wrong: Nothing. The memory is only freed when the program ends. *Rust frees it earlier, as soon as it is no longer needed.*
 
 A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
 
-### 10. Stack or heap?
+### 13. Quiz: Stack and heap
 
 *Quiz*
 
 The pass mark is 7 of 8. Get more than 1 wrong on the first try and the unit should stay unfinished and offer another round. Later tries are possible, but do not count.
 
-1. **Connect each value to where it is kept. Two of them belong in the same place.**
+1. **Connect each value to where it is stored. Two of them are in the same place.**
    
    - The number in `let n = 7;` goes to: On the stack
-   - The letters of a `String` goes to: On the heap
+   - The bytes of a `String` goes to: On the heap
    - The length of a `String` goes to: On the stack
    
-   Why: Whatever has a fixed size can stay in the frame. Text and lists that can grow keep their contents on the heap.
+   Why: Values with a fixed size can be stored in the frame. A `String` or a `Vec` can grow, so its contents are on the heap.
 
-2. **A function has the variable `let floor = 9;`. What happens to it when the function ends?**
+2. **A function has the variable `let floor = 9;`. What happens to it when the function returns?**
    
-   - Correct: It is gone, together with the frame of the function. *A frame only exists while its function is running.*
-   - Wrong: It stays in memory until the program ends. *A frame does not wait for that. It goes as soon as its function ends.*
-   - Wrong: It moves to the heap. *Nothing moves there by itself.*
+   - Correct: It is removed together with the frame of the function. *A frame only exists until its function returns.*
+   - Wrong: It stays in memory until the program ends. *The frame is removed as soon as the function returns.*
+   - Wrong: It moves to the heap. *Rust never moves a variable to the heap by itself.*
 
 3. **`main` calls `sail`, and `sail` calls `steer`. While `steer` is running, how many frames are on the stack?**
    
-   - Correct: Three. *`main` and `sail` are waiting. Their frames and variables stay where they are.*
-   - Wrong: One, because only `steer` is running. *The other two have not finished, so they still need their variables.*
+   - Correct: Three. *`main` and `sail` are waiting, so their frames and variables are still there.*
+   - Wrong: One, because only `steer` is running. *The other two have not returned yet, so they still need their variables.*
    - Wrong: Two. *Count `main` as well. It is a function like any other.*
 
-4. **A full `String` moves to a block that is larger than it needs right now. What is that good for?**
+4. **When a full `String` grows, it gets a larger buffer than it needs right now. Why?**
    
-   - Correct: The next additions fit without moving again. *Moving means asking for a block and copying everything. With spare room, that happens rarely.*
-   - Wrong: It protects the text from other programs. *That is not what the capacity is for.*
-   - Wrong: The length has to be an even number. *There is no such rule. The length is however long the text is.*
+   - Correct: So that the next bytes fit without another allocation. *Allocating and copying takes time. With spare capacity, it is rarely necessary.*
+   - Wrong: To protect the string from other programs. *Capacity has nothing to do with protection.*
+   - Wrong: Because the length has to be an even number. *There is no such rule. The length is the number of bytes in the string.*
 
 5. **What is the difference between `[i32; 3]` and `Vec<i32>`?**
    
-   - Correct: The array has a fixed length, and the `Vec` can grow. *The length of the array is part of its type. The `Vec` keeps its values on the heap.*
-   - Wrong: The `Vec` can hold values of different types. *All values in a `Vec` have the same type. Here it is `i32`.*
-   - Wrong: The array starts counting at 1. *Both start at 0.*
-   - Wrong: Only the array stops you from reading past the end. *Both check every position and panic if it is not there.*
+   - Correct: The array has a fixed length, and the `Vec` can grow. *The length of the array is part of its type. The `Vec` stores its elements on the heap.*
+   - Wrong: The `Vec` can hold values of different types. *All elements of a `Vec` have the same type. Here it is `i32`.*
+   - Wrong: The indexes of an array start at 1. *Both start at 0.*
+   - Wrong: Only the array stops you from reading past the end. *Both check every index and panic if it is too large.*
 
-6. **A program runs for weeks and needs more and more memory, although it always does the same thing. Which mistake does this look like?**
+6. **A program runs for weeks. It uses more and more memory, although it always does the same thing. Which mistake is likely?**
    
-   - Correct: A memory leak. *Blocks that nobody uses are never freed.*
-   - Wrong: A double free. *That damages the heap. It does not make a program grow.*
-   - Wrong: A stack overflow. *That stops the program at once, usually because a function keeps calling itself.*
+   - Correct: A memory leak. *Memory that is no longer needed is never freed.*
+   - Wrong: A double free. *A double free damages the heap. It doesn't make a program use more memory.*
+   - Wrong: A stack overflow. *A stack overflow crashes the program at once.*
 
 7. **From “Rust syntax, fast”: what does this print?**
    
@@ -3455,9 +2856,9 @@ The pass mark is 7 of 8. Get more than 1 wrong on the first try and the unit sho
    println!("{text}");
    ```
    
-   - Correct: `123`. *The range leaves out its end, so the loop runs for 1, 2 and 3.*
+   - Correct: `123`. *The end of the range isn't included, so the loop runs for 1, 2 and 3.*
    - Wrong: `1234`. *For that, the range would have to be `1..=4`.*
-   - Wrong: `6`. *`format!` makes texts, and they are joined, not added up.*
+   - Wrong: `6`. *`format!` creates strings. They are appended, not added up.*
 
 8. **From “Rust syntax, fast”: why does this function not compile?**
    
@@ -3467,26 +2868,26 @@ The pass mark is 7 of 8. Get more than 1 wrong on the first try and the unit sho
    }
    ```
    
-   - Correct: The semicolon throws the result away. *Without the semicolon, the new text is the value of the function.*
-   - Wrong: `text` is not marked `mut`. *The function does not change `text`. It only reads it.*
-   - Wrong: `format!` prints and gives nothing back. *`println!` prints. `format!` gives back a `String`.*
+   - Correct: The semicolon throws the function's value away. *Without the semicolon, the new `String` is the value that the function returns.*
+   - Wrong: `text` is not marked `mut`. *The function doesn't change `text`. It only reads it.*
+   - Wrong: `format!` prints and returns nothing. *`println!` prints. `format!` returns a `String`.*
 
 ## Ownership
 
-### 1. Every value has one owner
+### 1. Ownership and moves
 
 *Lesson*
 
-**After `let b = a;`, who frees the text?**
+**After `let b = a;`, when is the string freed?**
 
-- Correct: `b`, when it goes out of scope. *`b` is the owner now, so its scope decides.*
-- Wrong: `a`, because it created the text. *Who created it does not matter. Ownership moved to `b`.*
-- Wrong: Both, one after the other. *That would free the same memory twice, which is exactly what the rule prevents.*
-- Wrong: Nobody, so it is never freed. *The rule always holds: the text is freed when its owner goes out of scope.*
+- Correct: When `b` goes out of scope. *`b` is the owner now, so only its scope matters.*
+- Wrong: When `a` goes out of scope. *`a` created the string, but it is no longer the owner.*
+- Wrong: Twice, once for each variable. *That would be a double free, and the rule prevents it.*
+- Wrong: Never. *Every value has an owner, and it is freed when that owner goes out of scope.*
 
 A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
 
-### 2. Follow a String through memory
+### 2. A move in memory
 
 *Trace*
 
@@ -3498,48 +2899,54 @@ At the last step, the program output should read:
 hi there, 3
 ```
 
-### 3. Can you still use it?
+### 3. Passing a String to a function
 
 *Predict*
 
 **What happens when you try to run this?**
 
-- Correct: It does not compile. *`greet(user)` moves the text into `greet`. After that line `user` owns nothing, so the compiler refuses the last line.*
-- Wrong: It prints both lines. *It would in a language where both names refer to the same object. Here, `user` gave its value away.*
-- Wrong: It prints the first line, then crashes. *Rust finds this mistake while compiling, so the program never starts.*
-- Wrong: It prints both lines, but the second name is empty. *A moved variable is not an empty text. The compiler does not let you read it.*
+- Correct: It does not compile. *`greet(user)` moves the string into `greet`. After that, `user` can't be used, so the compiler rejects the last line.*
+- Wrong: It prints both lines. *That would happen in a language where both names refer to the same object. Here, the string was moved out of `user`.*
+- Wrong: It prints the first line, then crashes. *The compiler finds this mistake, so the program never starts.*
+- Wrong: It prints both lines, but the second name is empty. *A moved variable isn't an empty string. The compiler doesn't let you read it at all.*
 
 A wrong guess is marked, without giving the right one away. Once the guess is right, or its answer was shown, the unit is finished and the app runs the program. It shows the compiler's error, E0382.
 
-### 4. When you do get a copy
+### 4. Copy and clone
 
 *Lesson*
 
 **After which of these can you still use `x`?**
 
-- Correct: `let x = 7; let y = x;`. *A whole number is `Copy`, so `x` keeps its value.*
+- Correct: `let x = 7; let y = x;`. *An integer is `Copy`, so `x` keeps its value.*
 - Correct: `let x = true; let y = x;`. *`bool` is `Copy` too.*
-- Correct: `let x = String::from("a"); let y = x.clone();`. *`y` gets its own text, and `x` keeps the original.*
-- Wrong: `let x = String::from("a"); let y = x;`. *A `String` moves. `y` is the owner now.*
-
-**`depths` is a `Vec<i32>`. After which of these can you still use `depths`?**
-
-- Correct: `for i in 0..depths.len()`, with `depths[i]` inside. *This goes through the positions, and the list is only read.*
-- Correct: `for depth in depths.clone()`. *The loop uses up the copy. It costs a second list, and Borrowing, a later module, shows a way without one.*
-- Wrong: `for depth in depths`. *The list moves into the loop.*
-- Wrong: `let list = depths;` and then `for depth in list`. *The loop is not the problem here. The list has already moved from `depths` to `list`.*
+- Correct: `let x = String::from("a"); let y = x.clone();`. *`y` gets a string of its own, and `x` keeps the original.*
+- Wrong: `let x = String::from("a"); let y = x;`. *A `String` is moved. `y` is the owner now.*
 
 A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
 
-### 5. Copy or move?
+### 5. Moving a Vec
+
+*Lesson*
+
+**`depths` is a `Vec<i32>`. After which of these can you still use `depths`?**
+
+- Correct: `for i in 0..depths.len()`, with `depths[i]` inside. *This loops over a range and only reads the `Vec`.*
+- Correct: `for depth in depths.clone()`. *The loop takes ownership of the copy. But copying takes time and memory, and *Borrowing* shows how to do without it.*
+- Wrong: `for depth in depths`. *The `Vec` is moved into the loop.*
+- Wrong: `let list = depths;` and then `for depth in list`. *The `Vec` was already moved from `depths` to `list`.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 6. Copy or move?
 
 *Predict*
 
 **What happens when you try to run this?**
 
-- Correct: It prints `Total: 20 becomes 40`. *`price` is a number, so `double` gets a copy. `label` does move, but nobody uses it afterwards.*
-- Wrong: It does not compile, because `price` was given to `double`. *Numbers are `Copy`. `double` gets its own copy, and `price` stays usable.*
-- Wrong: It does not compile, because `label` was given to `title`. *It was, but moving is not a mistake. Only *using* `label` after the move would be, and nothing does.*
+- Correct: It prints `Total: 20 becomes 40`. *`price` is an integer, so `double` gets a copy. `label` is moved, but it isn't used afterwards.*
+- Wrong: It does not compile, because `price` was passed to `double`. *An integer is `Copy`. `double` gets a copy, and `price` can still be used.*
+- Wrong: It does not compile, because `label` was moved to `title`. *A move alone is not an error. Only *using* `label` after the move would be one.*
 
 A wrong guess is marked, without giving the right one away. Once the guess is right, or its answer was shown, the unit is finished and the app runs the program. It shows its output:
 
@@ -3547,13 +2954,13 @@ A wrong guess is marked, without giving the right one away. Once the guess is ri
 Total: 20 becomes 40
 ```
 
-### 6. Fix a use after a move
+### 7. Fix a use after a move
 
 *Exercise*
 
 If you change nothing: it does not compile, with error E0382.
 
-#### Correct: Give away a copy
+#### Correct: Clone the name
 
 ```rs
 pub fn receipt(customer: String) -> String {
@@ -3568,22 +2975,7 @@ fn banner(name: String) -> String {
 
 The app should accept it: all 7 tests pass.
 
-#### Correct: Let banner borrow the name
-
-```rs
-pub fn receipt(customer: String) -> String {
-    let top = banner(&customer);
-    format!("{top}\nPaid by {customer}")
-}
-
-fn banner(name: &str) -> String {
-    format!("*** {name} ***")
-}
-```
-
-The app should accept it: all 7 tests pass.
-
-#### Correct: Use the name first, then give it away
+#### Correct: Use the name before you move it
 
 ```rs
 pub fn receipt(customer: String) -> String {
@@ -3599,22 +2991,7 @@ fn banner(name: String) -> String {
 
 The app should accept it: all 7 tests pass.
 
-#### Correct: Have banner give the name back
-
-```rs
-pub fn receipt(customer: String) -> String {
-    let (top, customer) = banner(customer);
-    format!("{top}\nPaid by {customer}")
-}
-
-fn banner(name: String) -> (String, String) {
-    (format!("*** {name} ***"), name)
-}
-```
-
-The app should accept it: all 7 tests pass.
-
-#### Wrong: The answer for Ada, written out by hand
+#### Wrong: The result for Ada as a string literal
 
 ```rs
 pub fn receipt(_customer: String) -> String {
@@ -3624,9 +3001,9 @@ pub fn receipt(_customer: String) -> String {
 
 The app should reject it: 6 of 7 tests fail: “Every receipt stands alone”, “Keeps every name as it is”, “Keeps every sign in a name”, “Works for another name”, “Works for long names”, “Works for short names”.
 
-Why it is wrong: It is only right for one name. The tests also use names that the task does not show.
+Why it is wrong: This is only right for one name. The tests use other names too.
 
-#### Wrong: Dropping the name from the second line
+#### Wrong: Leaving the name out of the second line
 
 ```rs
 pub fn receipt(customer: String) -> String {
@@ -3641,7 +3018,7 @@ fn banner(name: String) -> String {
 
 The app should reject it: 7 of 7 tests fail: “Every receipt stands alone”, “Keeps every name as it is”, “Keeps every sign in a name”, “Works for another name”, “Works for long names”, “Works for short names”, “Works for the example”.
 
-Why it is wrong: It compiles, because the name is no longer needed after the move. But the receipt does not say who paid.
+Why it is wrong: This compiles, because the name isn't needed after the move. But the receipt doesn't say who paid.
 
 #### Wrong: Adding & to the call only
 
@@ -3658,17 +3035,17 @@ fn banner(name: String) -> String {
 
 The app should reject it: it does not compile, with error E0308.
 
-Why it is wrong: The call now lends the name, but `banner` still asks for a `String` of its own. Both sides have to agree.
+Why it is wrong: With `&`, the call no longer passes a `String`, but the signature of `banner` still asks for one. Both have to match.
 
 #### Question after finishing
 
-**Suppose you fix this with `banner(customer.clone())`. What does the clone cost?**
+**Suppose you use `banner(customer.clone())`. What does the `clone` cost?**
 
-- Correct: A new block of heap memory with a second copy of the name. *`clone` on a `String` asks for memory and copies the whole text. For a short name that hardly matters.*
-- Wrong: Nothing, because only the part on the stack is copied. *That describes a move. A clone copies the text itself.*
-- Wrong: The original name, which can no longer be used. *The original stays exactly as it was. That is the point of a clone.*
+- Correct: A new allocation on the heap, with a copy of the name. *`clone` allocates memory and copies all the bytes. For a short name, this hardly matters.*
+- Wrong: Nothing, because only the part on the stack is copied. *That describes a move. `clone` copies the bytes on the heap too.*
+- Wrong: The original name can no longer be used. *The original stays as it was, and `customer` still owns it.*
 
-### 7. Into a function and back
+### 8. Moving into a function and back
 
 *Trace*
 
@@ -3680,13 +3057,25 @@ At the last step, the program output should read:
 ahoy!
 ```
 
-### 8. Take it, change it, give it back
+### 9. Take and return a String
 
 *Exercise*
 
 If you change nothing: 10 of 10 tests fail: “Adds the name on a new line”, “Always adds a new line”, “Every letter stands alone”, “Hands back the same letter”, “Hands back the same letter for long texts”, “Keeps the name as it is”, “Keeps the rest of the letter”, “Works for long letters”, “Works for long names”, “Works for short texts”.
 
-#### Correct: Move it into a mut variable
+#### Correct: Make the parameter mutable
+
+```rs
+pub fn sign(mut letter: String, name: String) -> String {
+    letter.push('\n');
+    letter.push_str(&name);
+    letter
+}
+```
+
+The app should accept it: all 10 tests pass.
+
+#### Correct: Move it into a mutable variable
 
 ```rs
 pub fn sign(letter: String, name: String) -> String {
@@ -3699,29 +3088,7 @@ pub fn sign(letter: String, name: String) -> String {
 
 The app should accept it: all 10 tests pass.
 
-#### Correct: Mark the parameter as mut
-
-```rs
-pub fn sign(mut letter: String, name: String) -> String {
-    letter.push('\n');
-    letter.push_str(&name);
-    letter
-}
-```
-
-The app should accept it: all 10 tests pass.
-
-#### Correct: Use +
-
-```rs
-pub fn sign(letter: String, name: String) -> String {
-    letter + "\n" + &name
-}
-```
-
-The app should accept it: all 10 tests pass.
-
-#### Wrong: Building a new text with format!
+#### Wrong: A new String with format!
 
 ```rs
 pub fn sign(letter: String, name: String) -> String {
@@ -3731,7 +3098,7 @@ pub fn sign(letter: String, name: String) -> String {
 
 The app should reject it: 2 of 10 tests fail: “Hands back the same letter”, “Hands back the same letter for long texts”.
 
-Why it is wrong: The words are right, but this copies the letter into a new text and throws the original away. The task asks for the same letter back.
+Why it is wrong: The result looks right, but it is a new `String`, and the original letter is freed. The task asks for the same one.
 
 #### Wrong: Changing a clone
 
@@ -3746,9 +3113,9 @@ pub fn sign(letter: String, name: String) -> String {
 
 The app should reject it: 2 of 10 tests fail: “Hands back the same letter”, “Hands back the same letter for long texts”.
 
-Why it is wrong: It signs a copy, and the letter it was given is thrown away.
+Why it is wrong: This signs a copy. The letter that was passed in is freed.
 
-#### Wrong: Forgetting the new line
+#### Wrong: Forgetting the newline
 
 ```rs
 pub fn sign(letter: String, name: String) -> String {
@@ -3775,7 +3142,7 @@ pub fn sign(letter: String, name: String) -> String {
 
 The app should reject it: it does not compile, with error E0308.
 
-Why it is wrong: With a semicolon, the last line is no longer the value of the function, so it returns nothing.
+Why it is wrong: With the semicolon, the function returns `()` instead of the letter.
 
 #### Wrong: Forgetting mut
 
@@ -3789,30 +3156,30 @@ pub fn sign(letter: String, name: String) -> String {
 
 The app should reject it: it does not compile, with error E0596.
 
-Why it is wrong: Variables cannot be changed unless they are marked `mut`.
+Why it is wrong: Without `mut`, the variable can't be changed.
 
-### 9. When the owner goes out of scope
+### 10. Scope and drop
 
 *Lesson*
 
-**What does `drop(x)` do when `x` is a `String`?**
+**What does `drop(x)` do if `x` is a `String`?**
 
-- Correct: It takes ownership of `x`, which is then freed when `drop` ends. *It is an ordinary move into a function that does not give anything back.*
-- Wrong: It marks `x`, so that it is freed when the program has time. *There is no later. The text is freed before the next line runs.*
-- Wrong: It empties the text, but `x` stays a usable, empty `String`. *`drop` does not empty the text, it takes it away. Reading `x` afterwards is error E0382.*
+- Correct: It takes ownership of `x`, and the string is freed when `drop` returns. *It is an ordinary move into a function that returns nothing.*
+- Wrong: It marks `x`, so that the string is freed later. *The string is freed before the next line runs.*
+- Wrong: It empties the string, and `x` can still be used. *The string is moved into `drop`. Using `x` afterwards is error E0382.*
 
 A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
 
-### 10. Who is freed first?
+### 11. The order of dropping
 
 *Predict*
 
 **In which order are the three values freed?**
 
-- Correct: b, then c, then a. *`b` moved into `keep`, so it is freed when `keep` ends. The variables of `main` follow at the end, the newest first.*
-- Wrong: a, then b, then c. *`b` does not wait for the others, because `main` no longer owns it. And the variables of a function are freed newest first.*
-- Wrong: c, then b, then a. *That would be right if `b` still belonged to `main`. But it moved into `keep`.*
-- Wrong: b, then a, then c. *`b` does come first. The other two are freed in reverse order, so `c` goes before `a`.*
+- Correct: b, then c, then a. *`b` was moved into `keep`, so it is freed when `keep` returns. The variables of `main` follow at the end, the newest first.*
+- Wrong: a, then b, then c. *`b` was moved into `keep` and is freed there. And the variables of a function are freed in reverse order.*
+- Wrong: c, then b, then a. *That would be right if `main` still owned `b`. But it was moved into `keep`.*
+- Wrong: b, then a, then c. *`b` does come first. But the other two are freed in reverse order, so `c` comes before `a`.*
 
 A wrong guess is marked, without giving the right one away. Once the guess is right, or its answer was shown, the unit is finished and the app runs the program. It shows its output:
 
@@ -3824,7 +3191,7 @@ freeing c
 freeing a
 ```
 
-### 11. Free it at the right moment
+### 12. Free values at the right moment
 
 *Exercise*
 
@@ -3893,39 +3260,6 @@ fn main() {
 
 The app should accept it: “Correct”.
 
-#### Correct: A block inside a block
-
-```rs
-struct Noisy {
-    name: String,
-}
-
-impl Drop for Noisy {
-    fn drop(&mut self) {
-        println!("freeing {}", self.name);
-    }
-}
-
-fn main() {
-    let lamp = Noisy { name: String::from("lamp") };
-    let flag = Noisy { name: String::from("flag") };
-    {
-        let sail = Noisy { name: String::from("sail") };
-        {
-            let rope = Noisy { name: String::from("rope") };
-            println!(
-                "on board: {}, {}, {} and {}",
-                lamp.name, flag.name, rope.name, sail.name
-            );
-        }
-        println!("it is noon");
-    }
-    println!("the day ends");
-}
-```
-
-The app should accept it: “Correct”.
-
 #### Wrong: Freeing both at the same moment
 
 ```rs
@@ -3957,7 +3291,7 @@ fn main() {
 
 The app should reject it: “Expected it to print "on board: lamp, flag, rope and sail\nfreeing rope\nit is noon\nfreeing sail\nthe day ends\nfreeing flag\nfreeing lamp", but it printed "on board: lamp, flag, rope and sail\nfreeing rope\nfreeing sail\nit is noon\nthe day ends\nfreeing flag\nfreeing lamp"”.
 
-Why it is wrong: The sail is still needed until noon. Here it is freed together with the rope.
+Why it is wrong: The sail is still needed until noon, but here it is freed together with the rope.
 
 #### Wrong: Freeing the rope before it is used
 
@@ -3988,9 +3322,9 @@ fn main() {
 }
 ```
 
-The app should reject it: “Expected: it ran. What happened: it did not compile (E0382)”.
+The app should reject it: “It does not compile yet”.
 
-Why it is wrong: `drop` takes the rope, so its name cannot be printed afterwards.
+Why it is wrong: `drop` takes ownership of the rope, so its name can't be printed afterwards.
 
 #### Wrong: Printing the lines yourself
 
@@ -4023,7 +3357,7 @@ fn main() {
 
 The app should reject it: “Expected it to print "on board: lamp, flag, rope and sail\nfreeing rope\nit is noon\nfreeing sail\nthe day ends\nfreeing flag\nfreeing lamp", but it printed "on board: lamp, flag, rope and sail\nfreeing rope\nit is noon\nfreeing sail\nthe day ends\nfreeing sail\nfreeing rope\nfreeing flag\nfreeing lamp"”.
 
-Why it is wrong: The lines appear at the right place, but the values are still freed at the end. So `freeing rope` and `freeing sail` appear twice.
+Why it is wrong: The lines appear in the right place, but the values are still freed at the end. So `freeing rope` and `freeing sail` appear twice.
 
 #### Wrong: Using the sail outside of its block
 
@@ -4055,9 +3389,9 @@ fn main() {
 }
 ```
 
-The app should reject it: “Expected: it ran. What happened: it did not compile (E0425)”.
+The app should reject it: “It does not compile yet”.
 
-Why it is wrong: `sail` only exists inside the inner block. After the block, the name is unknown.
+Why it is wrong: `sail` is only in scope inside the inner block. After the block, the compiler doesn't know the name.
 
 #### Wrong: Freeing the lamp before the flag
 
@@ -4092,15 +3426,15 @@ fn main() {
 
 The app should reject it: “Expected it to print "on board: lamp, flag, rope and sail\nfreeing rope\nit is noon\nfreeing sail\nthe day ends\nfreeing flag\nfreeing lamp", but it printed "on board: lamp, flag, rope and sail\nfreeing rope\nit is noon\nfreeing sail\nthe day ends\nfreeing lamp\nfreeing flag"”.
 
-Why it is wrong: Without your help, the newest variable goes first, so the flag is freed before the lamp. Here they are freed by hand, in the wrong order.
+Why it is wrong: The newest variable is freed first, so the flag would be freed before the lamp without your help. Here, `drop` is called in the wrong order.
 
-### 12. Cause the error on purpose
+### 13. Cause a move error on purpose
 
 *Exercise*
 
-If you change nothing: “Expected: it did not compile. What happened: it ran”.
+If you change nothing: “It should be refused by the compiler, but it ran”.
 
-#### Correct: Print the variable that was moved
+#### Correct: Print the moved variable
 
 ```rs
 fn main() {
@@ -4125,19 +3459,6 @@ fn main() {
 
 The app should accept it: “Correct”.
 
-#### Correct: Free it first
-
-```rs
-fn main() {
-    let ticket = String::from("A7");
-    let holder = ticket;
-    drop(holder);
-    println!("{holder}");
-}
-```
-
-The app should accept it: “Correct”.
-
 #### Wrong: Printing holder twice
 
 ```rs
@@ -4148,9 +3469,9 @@ fn main() {
 }
 ```
 
-The app should reject it: “Expected: it did not compile. What happened: it ran”.
+The app should reject it: “It should be refused by the compiler, but it ran”.
 
-Why it is wrong: Printing only reads `holder`, so it is still the owner afterwards. The program still compiles.
+Why it is wrong: Printing only reads `holder`, so it is still the owner, and the program still compiles.
 
 #### Wrong: A misspelled name
 
@@ -4164,7 +3485,7 @@ fn main() {
 
 The app should reject it: “Expected error E0382, but the compiler reported E0425”.
 
-Why it is wrong: It fails, but for a different reason: Rust does not know the name `tiket`. That is error E0425.
+Why it is wrong: This is a different error, E0425: the compiler doesn't know the name `tiket`.
 
 #### Wrong: The right error plus another one
 
@@ -4179,9 +3500,9 @@ fn main() {
 
 The app should reject it: “E0382 is there, but so is another error: E0596”.
 
-Why it is wrong: E0382 is there, but the task asks for no other error. Calling `push` on a variable without `mut` adds E0596.
+Why it is wrong: There is an E0382, but calling `push` on a variable without `mut` adds an E0596.
 
-### 13. Check what you know about ownership
+### 14. Quiz: Ownership
 
 *Quiz*
 
@@ -4189,18 +3510,18 @@ The pass mark is 5 of 6. Get more than 1 wrong on the first try and the unit sho
 
 1. **`a` is a `String`. What does `let b = a;` copy?**
    
-   - Correct: Only the pointer, the length and the capacity. *The three small values on the stack go to `b`. The text on the heap is not touched.*
-   - Wrong: The text on the heap. *That is what `clone` does.*
-   - Wrong: Everything, on the stack and on the heap. *A move never copies the heap data, however large it is.*
+   - Correct: Only the pointer, the length and the capacity. *These three are on the stack. The bytes on the heap are not copied.*
+   - Wrong: The bytes on the heap. *`clone` does that.*
+   - Wrong: Everything, on the stack and on the heap. *A move never copies heap memory, however large it is.*
 
-2. **`a` is a `String`. Each of these lines stands on its own. Connect it to what it does.**
+2. **`a` is a `String`. Look at each of these lines on its own, and connect it to what it does.**
    
-   - `let b = a;` goes to: Makes `b` the owner of the same text
-   - `let b = a.clone();` goes to: Makes a second text
-   - `drop(a);` goes to: Frees the text now
-   - `println!("{a}");` goes to: Only reads the text
+   - `let b = a;` goes to: Makes `b` the owner of the same string
+   - `let b = a.clone();` goes to: Creates a second string
+   - `drop(a);` goes to: Frees the string now
+   - `println!("{a}");` goes to: Only reads the string
    
-   Why: Only `let b = a;` and `drop(a);` take `a` away from you. After the other two, `a` is still the owner.
+   Why: After `let b = a;` and `drop(a);`, you can't use `a` any more. After the other two, `a` is still the owner.
 
 3. **`main` calls `show(text)`, and `text` is a `String`. When is it freed?**
    
@@ -4210,16 +3531,16 @@ The pass mark is 5 of 6. Get more than 1 wrong on the first try and the unit sho
    }
    ```
    
-   - Correct: When `show` ends. *The parameter became the owner, and it goes out of scope there.*
-   - Wrong: When `main` ends. *`main` gave the text away, so its scope no longer matters.*
-   - Wrong: Only if `show` calls `drop`. *That is not needed. Every owner frees its value when it goes out of scope.*
+   - Correct: When `show` returns. *The parameter is the owner, and it goes out of scope there.*
+   - Wrong: When `main` returns. *The string was moved into `show`, so the scope in `main` no longer matters.*
+   - Wrong: Only if `show` calls `drop`. *That isn't necessary. A value is always freed when its owner goes out of scope.*
 
-4. **Which of these types are copied by `let y = x;`, so that `x` stays usable?**
+4. **`x` has one of these types. For which of them can you still use `x` after `let y = x;`?**
    
-   - Correct: `i32`, a whole number. *Numbers are `Copy`.*
-   - Correct: `bool`, true or false. *`bool` is `Copy`.*
-   - Wrong: `String`, a text that can grow. *It owns heap memory, so it moves.*
-   - Wrong: `Vec<i32>`, a list of whole numbers that can grow. *The list keeps its items on the heap, so it moves, even though each number in it is `Copy`.*
+   - Correct: `i32`. *Integers are `Copy`.*
+   - Correct: `bool`. *`bool` is `Copy`.*
+   - Wrong: `String`. *It owns heap memory, so it is moved.*
+   - Wrong: `Vec<i32>`. *It owns heap memory, so it is moved, although each of its elements is `Copy`.*
 
 5. **This function compiles. Why does it return `text` as well?**
    
@@ -4230,23 +3551,44 @@ The pass mark is 5 of 6. Get more than 1 wrong on the first try and the unit sho
    }
    ```
    
-   - Correct: So that the caller gets the text back. *Calling `measure` moves the text in. Returning it moves it out again.*
-   - Wrong: Because the text would never be freed otherwise. *It would be. The text would be freed when `measure` ends, and the caller could not use it any more.*
-   - Wrong: Because a function has to return everything it takes. *There is no such rule. Most functions do not.*
+   - Correct: So that the caller can use the string again. *Calling `measure` moves the string in, and returning it moves it out again.*
+   - Wrong: Because the string would never be freed otherwise. *It would be freed when `measure` returns, and the caller could no longer use it.*
+   - Wrong: Because a function has to return everything it takes. *There is no such rule, and most functions don't.*
 
 6. **The compiler says `borrow of moved value: token`. What do you look for first?**
    
-   - Correct: The place where `token` was given away. *The compiler marks it with the word “moved”, as in “value moved here”. That line, or the one that uses `token` afterwards, has to change.*
-   - Wrong: A place where `token` was never given a value. *That is a different error, about a variable that may not have been set.*
-   - Wrong: A missing `mut`. *`mut` is about changing a value, not about who owns it.*
+   - Correct: The place where `token` was moved. *The compiler marks it with “value moved here”. You have to change that line, or the one that uses `token` afterwards.*
+   - Wrong: A place where `token` was never given a value. *That is a different error, about a variable that may not have a value yet.*
+   - Wrong: A missing `mut`. *`mut` allows you to change a value. It has nothing to do with ownership.*
 
-### 14. Run a cloakroom
+### 15. Run a cloakroom
 
 *Project*
 
 Press **Start project** first. If you change nothing and check milestone 1: 10 of 10 tests fail: “A new coat goes to the end”, “An empty room gets its first coat”, “Every room stands alone”, “It is the coat itself and not a copy”, “The other coats are still the same ones”, “Two equal coats are both kept”, “Works for a full room and any coat”, “Works for huge rooms”, “Works for short and long texts”, “Works for small rooms”.
 
-#### Correct, all milestones: Step by step
+#### Correct, all milestones: Mutable parameters
+
+```rs
+pub fn hand_in(mut room: Vec<String>, coat: String) -> Vec<String> {
+    room.push(coat);
+    room
+}
+
+pub fn inventory(room: Vec<String>) -> (Vec<String>, Vec<String>) {
+    let list = room.clone();
+    (room, list)
+}
+
+pub fn hand_back(mut room: Vec<String>, number: usize) -> (Vec<String>, String) {
+    let coat = room.remove(number);
+    (room, coat)
+}
+```
+
+Check milestone 3 and the app should accept it: all 30 tests pass.
+
+#### Correct, all milestones: Mutable variables
 
 ```rs
 pub fn hand_in(room: Vec<String>, coat: String) -> Vec<String> {
@@ -4262,27 +3604,6 @@ pub fn inventory(room: Vec<String>) -> (Vec<String>, Vec<String>) {
 
 pub fn hand_back(room: Vec<String>, number: usize) -> (Vec<String>, String) {
     let mut room = room;
-    let coat = room.remove(number);
-    (room, coat)
-}
-```
-
-Check milestone 3 and the app should accept it: all 30 tests pass.
-
-#### Correct, all milestones: With mut parameters
-
-```rs
-pub fn hand_in(mut room: Vec<String>, coat: String) -> Vec<String> {
-    room.push(coat);
-    room
-}
-
-pub fn inventory(room: Vec<String>) -> (Vec<String>, Vec<String>) {
-    let list = room.clone();
-    (room, list)
-}
-
-pub fn hand_back(mut room: Vec<String>, number: usize) -> (Vec<String>, String) {
     let coat = room.remove(number);
     (room, coat)
 }
@@ -4310,9 +3631,9 @@ pub fn hand_back(room: Vec<String>, number: usize) -> (Vec<String>, String) {
 
 Check milestone 1 and the app should reject it: 1 of 10 tests fails: “The other coats are still the same ones”.
 
-Why it is wrong: The new coat is the real one, but every other coat has been replaced by a copy.
+Why it is wrong: The new coat is the original, but all the others were replaced by copies.
 
-#### Wrong, milestone 1: Hanging up a copy
+#### Wrong, milestone 1: Adding a copy of the coat
 
 ```rs
 pub fn hand_in(room: Vec<String>, coat: String) -> Vec<String> {
@@ -4332,7 +3653,7 @@ pub fn hand_back(room: Vec<String>, number: usize) -> (Vec<String>, String) {
 
 Check milestone 1 and the app should reject it: 1 of 10 tests fails: “It is the coat itself and not a copy”.
 
-Why it is wrong: The room gets a second coat that looks the same, and the real one is thrown away.
+Why it is wrong: The room gets a copy, and the original coat is freed.
 
 #### Wrong, milestone 1: Putting the coat at the front
 
@@ -4354,9 +3675,9 @@ pub fn hand_back(room: Vec<String>, number: usize) -> (Vec<String>, String) {
 
 Check milestone 1 and the app should reject it: 6 of 10 tests fail: “A new coat goes to the end”, “It is the coat itself and not a copy”, “The other coats are still the same ones”, “Works for a full room and any coat”, “Works for huge rooms”, “Works for small rooms”.
 
-Why it is wrong: The task says at the end, and the order decides which number a coat has.
+Why it is wrong: The task says that the coat is appended. The order decides which number a coat has.
 
-#### Wrong, milestone 2: Mixing up the original and the copy
+#### Wrong, milestone 2: Mixing up the originals and the copies
 
 ```rs
 pub fn hand_in(room: Vec<String>, coat: String) -> Vec<String> {
@@ -4377,9 +3698,9 @@ pub fn hand_back(room: Vec<String>, number: usize) -> (Vec<String>, String) {
 
 Check milestone 2 and the app should reject it: 1 of 18 tests fails: “The room keeps the original coats”.
 
-Why it is wrong: The office gets the real coats, and the room is left with copies. The two lists look equal, so you only notice if you ask which is which.
+Why it is wrong: The office gets the original coats, and the room is left with copies. The two lists look the same, but only one of them has the originals.
 
-#### Wrong, milestone 2: Returning the same list twice
+#### Wrong, milestone 2: Returning the same Vec twice
 
 ```rs
 pub fn hand_in(room: Vec<String>, coat: String) -> Vec<String> {
@@ -4399,9 +3720,9 @@ pub fn hand_back(room: Vec<String>, number: usize) -> (Vec<String>, String) {
 
 Check milestone 2 and the app should reject it: it does not compile, with error E0382.
 
-Why it is wrong: The first `room` in the brackets is a move, so there is nothing left for the second.
+Why it is wrong: The first `room` in the tuple moves it, so the second one can't use it any more.
 
-#### Wrong, milestone 2: Giving the office an empty list
+#### Wrong, milestone 2: Giving the office an empty Vec
 
 ```rs
 pub fn hand_in(room: Vec<String>, coat: String) -> Vec<String> {
@@ -4422,9 +3743,9 @@ pub fn hand_back(room: Vec<String>, number: usize) -> (Vec<String>, String) {
 
 Check milestone 2 and the app should reject it: 6 of 18 tests fail: “Both lists name every coat”, “Every list stands alone”, “Works for a full room with equal coats”, “Works for huge rooms”, “Works for short and long texts”, “Works for small rooms”.
 
-Why it is wrong: It compiles, but the office list does not name any coats.
+Why it is wrong: This compiles, but the list of the office contains no coats.
 
-#### Wrong, milestone 3: Pointing at the coat in the list
+#### Wrong, milestone 3: Using the index instead of remove
 
 ```rs
 pub fn hand_in(room: Vec<String>, coat: String) -> Vec<String> {
@@ -4446,9 +3767,9 @@ pub fn hand_back(room: Vec<String>, number: usize) -> (Vec<String>, String) {
 
 Check milestone 3 and the app should reject it: it does not compile, with error E0507.
 
-Why it is wrong: `room[number]` only points at the coat, which still belongs to the list. Rust does not let you leave a hole in the list like that.
+Why it is wrong: `room[number]` only gives you access to the coat. You can't move an element out of a `Vec` like that, because it would leave a gap.
 
-#### Wrong, milestone 3: Handing back a copy
+#### Wrong, milestone 3: Returning a copy
 
 ```rs
 pub fn hand_in(room: Vec<String>, coat: String) -> Vec<String> {
@@ -4470,7 +3791,7 @@ pub fn hand_back(room: Vec<String>, number: usize) -> (Vec<String>, String) {
 
 Check milestone 3 and the app should reject it: 11 of 30 tests fail: “Every room stands alone”, “It is the coat itself and not a copy”, “The coat is no longer in the room”, “The last coat leaves an empty room”, “The other coats are still the same ones”, “The others keep their order”, “Works for a full room with equal coats”, “Works for a huge room”, “Works for every number in a larger room”, “Works for every number in a small room”, “Works for short and long texts”.
 
-Why it is wrong: The customer leaves with a copy, and the real coat is still in the room.
+Why it is wrong: The caller gets a copy, and the original coat is still in the room.
 
 #### Wrong, milestone 3: Using swap_remove
 
@@ -4510,27 +3831,27 @@ The office list still says: ["red scarf", "black coat", "grey hat"]
 
 ## Borrowing
 
-### 1. Lend it instead
+### 1. Shared references
 
 *Lesson*
 
 **`word` is a `String`. After which of these lines can you still use `word`?**
 
-- Correct: `let n = measure(&word);`, where `measure` takes a `&String`. *The text was only lent. The loan is over when the call ends.*
-- Correct: `let r = &word;`. *`r` is a reference. `word` stays the owner, and both can be read.*
+- Correct: `let n = measure(&word);`, where `measure` takes a `&String`. *The string was only borrowed, and only until the call returned.*
+- Correct: `let r = &word;`. *`r` is a reference. `word` is still the owner, and you can read both.*
 - Wrong: `let other = word;`. *This is a move. `other` is the owner now.*
-- Wrong: `keep(word);`, where `keep` takes a `String`. *Without the `&`, the text moves into the function.*
+- Wrong: `keep(word);`, where `keep` takes a `String`. *Without the `&`, the string is moved into the function.*
 
-**`main` calls `measure(&word)`. What happens to the text when `measure` ends?**
+**`main` calls `measure(&word)`. What happens to the string when `measure` returns?**
 
-- Correct: Nothing. `word` still owns it. *The reference is gone, but it was never the owner. The text is freed when `word` goes out of scope.*
-- Wrong: It is freed, because `text` goes out of scope. *`text` does go out of scope, but it is only a reference. Only an owner frees its value.*
-- Wrong: It moves back into `word`. *It never left. Nothing has to move back.*
+- Correct: Nothing. `word` still owns it. *The reference is gone, but it was never the owner. The string is freed when `word` goes out of scope.*
+- Wrong: It is freed, because `text` goes out of scope. *`text` is only a reference. A value is freed when its owner goes out of scope.*
+- Wrong: It is moved back into `word`. *It was never moved out of `word`.*
 - Wrong: A copy of it is freed. *No copy was made. The function read the original.*
 
 A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
 
-### 2. A loan, step by step
+### 2. A shared reference in memory
 
 *Trace*
 
@@ -4542,13 +3863,25 @@ At the last step, the program output should read:
 hey: 3 bytes
 ```
 
-### 3. Read without taking
+### 3. Looping over a borrowed Vec
+
+*Lesson*
+
+**A function has the parameter `names: &Vec<String>`. Which loop goes through all the names?**
+
+- Correct: `for name in names`. *`names` is already a reference, so the loop only borrows the `Vec`.*
+- Wrong: `for name in &names`. *This is a reference to a reference, and a loop can't go through that.*
+- Wrong: `for name in names.len()`. *`len()` returns a single number, and a loop needs a range or a collection.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 4. Read without taking ownership
 
 *Exercise*
 
-If you change nothing: the code compiles, but the tests cannot use it (E0432).
+If you change nothing: 13 of 13 tests fail: “Asking again gives the same answer”, “Count longer leaves out the limit itself”, “Count longer of nothing is 0”, “Count longer works for every limit”, “Count longer works for every size”, “Lengths are counted in bytes”, “Same length compares two lengths”, “Same length works for every length”, “Spaces and other signs count too”, “Spare room does not count”, “Total length adds up all words”, “Total length of nothing is 0”, “Total length works for every size”.
 
-#### Correct: Go through the borrowed list
+#### Correct: Loop over the elements
 
 ```rs
 pub fn same_length(a: &String, b: &String) -> bool {
@@ -4572,30 +3905,11 @@ pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
     }
     count
 }
-
-pub fn longest(words: &Vec<String>) -> String {
-    let mut found = &words[0];
-    for word in words {
-        if word.len() > found.len() {
-            found = word;
-        }
-    }
-    found.clone()
-}
-
-pub fn report(words: Vec<String>) -> String {
-    let mut text = String::new();
-    for word in &words {
-        text.push_str(word);
-        text.push_str(" ");
-    }
-    format!("{text}(longest: {})", longest(&words))
-}
 ```
 
-The app should accept it: all 22 tests pass.
+The app should accept it: all 13 tests pass.
 
-#### Correct: Go through the positions
+#### Correct: Loop over the indexes
 
 ```rs
 pub fn same_length(a: &String, b: &String) -> bool {
@@ -4619,56 +3933,11 @@ pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
     }
     count
 }
-
-pub fn longest(words: &Vec<String>) -> String {
-    let mut position = 0;
-    for i in 0..words.len() {
-        if words[i].len() > words[position].len() {
-            position = i;
-        }
-    }
-    words[position].clone()
-}
-
-pub fn report(words: Vec<String>) -> String {
-    let mut text = String::new();
-    for i in 0..words.len() {
-        text = format!("{text}{} ", words[i]);
-    }
-    let found = longest(&words);
-    format!("{text}(longest: {found})")
-}
 ```
 
-The app should accept it: all 22 tests pass.
+The app should accept it: all 13 tests pass.
 
-#### Correct: Let the list do the work
-
-```rs
-pub fn same_length(a: &String, b: &String) -> bool {
-    a.len() == b.len()
-}
-
-pub fn total_length(words: &Vec<String>) -> usize {
-    words.iter().map(|word| word.len()).sum()
-}
-
-pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
-    words.iter().filter(|word| word.len() > limit).count()
-}
-
-pub fn longest(words: &Vec<String>) -> String {
-    words.iter().rev().max_by_key(|word| word.len()).unwrap().clone()
-}
-
-pub fn report(words: Vec<String>) -> String {
-    format!("{} (longest: {})", words.join(" "), longest(&words))
-}
-```
-
-The app should accept it: all 22 tests pass.
-
-#### Wrong: Comparing the texts themselves
+#### Wrong: Comparing the strings themselves
 
 ```rs
 pub fn same_length(a: &String, b: &String) -> bool {
@@ -4692,32 +3961,13 @@ pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
     }
     count
 }
-
-pub fn longest(words: &Vec<String>) -> String {
-    let mut found = &words[0];
-    for word in words {
-        if word.len() > found.len() {
-            found = word;
-        }
-    }
-    found.clone()
-}
-
-pub fn report(words: Vec<String>) -> String {
-    let mut text = String::new();
-    for word in &words {
-        text.push_str(word);
-        text.push_str(" ");
-    }
-    format!("{text}(longest: {})", longest(&words))
-}
 ```
 
-The app should reject it: 5 of 22 tests fail: “Lengths are counted in bytes”, “Same length compares two lengths”, “Same length works for every length”, “Spaces and other signs count too”, “Spare room does not count”.
+The app should reject it: 5 of 13 tests fail: “Lengths are counted in bytes”, “Same length compares two lengths”, “Same length works for every length”, “Spaces and other signs count too”, “Spare room does not count”.
 
-Why it is wrong: `a == b` asks whether both say the same. `boat` and `tide` do not, but they have the same length.
+Why it is wrong: `a == b` compares the contents. `boat` and `tide` are different strings, but they have the same length.
 
-#### Wrong: Taking the list out of the reference
+#### Wrong: Moving the Vec out of the reference
 
 ```rs
 pub fn same_length(a: &String, b: &String) -> bool {
@@ -4741,30 +3991,11 @@ pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
     }
     count
 }
-
-pub fn longest(words: &Vec<String>) -> String {
-    let mut found = &words[0];
-    for word in words {
-        if word.len() > found.len() {
-            found = word;
-        }
-    }
-    found.clone()
-}
-
-pub fn report(words: Vec<String>) -> String {
-    let mut text = String::new();
-    for word in &words {
-        text.push_str(word);
-        text.push_str(" ");
-    }
-    format!("{text}(longest: {})", longest(&words))
-}
 ```
 
 The app should reject it: it does not compile, with error E0507.
 
-Why it is wrong: `*words` is the list itself, and the loop would use it up. But the list was only lent to you, so you cannot give it away.
+Why it is wrong: `*words` is the `Vec` itself, and the loop would move it. But the function only borrowed it, so it can't move it.
 
 #### Wrong: A reference to a reference
 
@@ -4790,30 +4021,11 @@ pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
     }
     count
 }
-
-pub fn longest(words: &Vec<String>) -> String {
-    let mut found = &words[0];
-    for word in words {
-        if word.len() > found.len() {
-            found = word;
-        }
-    }
-    found.clone()
-}
-
-pub fn report(words: Vec<String>) -> String {
-    let mut text = String::new();
-    for word in &words {
-        text.push_str(word);
-        text.push_str(" ");
-    }
-    format!("{text}(longest: {})", longest(&words))
-}
 ```
 
 The app should reject it: it does not compile, with error E0277.
 
-Why it is wrong: `words` already is a reference. Another `&` in front makes a reference to that, and a loop cannot go through it.
+Why it is wrong: `words` is already a reference. `&words` is a reference to that reference, and a loop can't go through it.
 
 #### Wrong: Counting the limit itself
 
@@ -4839,32 +4051,13 @@ pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
     }
     count
 }
-
-pub fn longest(words: &Vec<String>) -> String {
-    let mut found = &words[0];
-    for word in words {
-        if word.len() > found.len() {
-            found = word;
-        }
-    }
-    found.clone()
-}
-
-pub fn report(words: Vec<String>) -> String {
-    let mut text = String::new();
-    for word in &words {
-        text.push_str(word);
-        text.push_str(" ");
-    }
-    format!("{text}(longest: {})", longest(&words))
-}
 ```
 
-The app should reject it: 7 of 22 tests fail: “Asking again gives the same answer”, “Count longer leaves out the limit itself”, “Count longer of nothing is 0”, “Count longer works for every limit”, “Lengths are counted in bytes”, “Spaces and other signs count too”, “Spare room does not count”.
+The app should reject it: 7 of 13 tests fail: “Asking again gives the same answer”, “Count longer leaves out the limit itself”, “Count longer of nothing is 0”, “Count longer works for every limit”, “Lengths are counted in bytes”, “Spaces and other signs count too”, “Spare room does not count”.
 
-Why it is wrong: With `>=`, a text that has exactly `limit` bytes is counted too.
+Why it is wrong: With `>=`, a string with exactly `limit` bytes is counted too.
 
-#### Wrong: Counting letters
+#### Wrong: Counting characters
 
 ```rs
 pub fn same_length(a: &String, b: &String) -> bool {
@@ -4888,30 +4081,11 @@ pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
     }
     count
 }
-
-pub fn longest(words: &Vec<String>) -> String {
-    let mut found = &words[0];
-    for word in words {
-        if word.len() > found.len() {
-            found = word;
-        }
-    }
-    found.clone()
-}
-
-pub fn report(words: Vec<String>) -> String {
-    let mut text = String::new();
-    for word in &words {
-        text.push_str(word);
-        text.push_str(" ");
-    }
-    format!("{text}(longest: {})", longest(&words))
-}
 ```
 
-The app should reject it: 1 of 22 tests fails: “Lengths are counted in bytes”.
+The app should reject it: 1 of 13 tests fails: “Lengths are counted in bytes”.
 
-Why it is wrong: `é` is one letter and two bytes. The task asks for what `len()` gives.
+Why it is wrong: `é` is one character, but it takes two bytes. The task asks for the length that `len()` returns.
 
 #### Wrong: Keeping only the last length
 
@@ -4937,7 +4111,21 @@ pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
     }
     count
 }
+```
 
+The app should reject it: 6 of 13 tests fail: “Asking again gives the same answer”, “Lengths are counted in bytes”, “Spaces and other signs count too”, “Spare room does not count”, “Total length adds up all words”, “Total length works for every size”.
+
+Why it is wrong: `=` replaces the sum. To add to it, write `+=`.
+
+### 5. Find the longest String
+
+*Exercise*
+
+If you change nothing: the code compiles, but the tests cannot use it (E0432).
+
+#### Correct: Keep a reference
+
+```rs
 pub fn longest(words: &Vec<String>) -> String {
     let mut found = &words[0];
     for word in words {
@@ -4958,35 +4146,36 @@ pub fn report(words: Vec<String>) -> String {
 }
 ```
 
-The app should reject it: 6 of 22 tests fail: “Asking again gives the same answer”, “Lengths are counted in bytes”, “Spaces and other signs count too”, “Spare room does not count”, “Total length adds up all words”, “Total length works for every size”.
+The app should accept it: all 9 tests pass.
 
-Why it is wrong: `=` replaces the sum. To add to it, write `+=`.
+#### Correct: Keep an index
+
+```rs
+pub fn longest(words: &Vec<String>) -> String {
+    let mut position = 0;
+    for i in 0..words.len() {
+        if words[i].len() > words[position].len() {
+            position = i;
+        }
+    }
+    words[position].clone()
+}
+
+pub fn report(words: Vec<String>) -> String {
+    let mut text = String::new();
+    for i in 0..words.len() {
+        text = format!("{text}{} ", words[i]);
+    }
+    let found = longest(&words);
+    format!("{text}(longest: {found})")
+}
+```
+
+The app should accept it: all 9 tests pass.
 
 #### Wrong: Taking the last of the longest
 
 ```rs
-pub fn same_length(a: &String, b: &String) -> bool {
-    a.len() == b.len()
-}
-
-pub fn total_length(words: &Vec<String>) -> usize {
-    let mut total = 0;
-    for word in words {
-        total += word.len();
-    }
-    total
-}
-
-pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
-    let mut count = 0;
-    for word in words {
-        if word.len() > limit {
-            count += 1;
-        }
-    }
-    count
-}
-
 pub fn longest(words: &Vec<String>) -> String {
     let mut found = &words[0];
     for word in words {
@@ -5007,35 +4196,13 @@ pub fn report(words: Vec<String>) -> String {
 }
 ```
 
-The app should reject it: 3 of 22 tests fail: “Longest gives the first of several”, “Report leaves the texts as they are”, “Report names all texts and the longest”.
+The app should reject it: 3 of 9 tests fail: “Longest gives the first of several”, “Report leaves the texts as they are”, “Report names all texts and the longest”.
 
-Why it is wrong: With `>=`, a text of the same length replaces the one that was found before. The task asks for the first.
+Why it is wrong: With `>=`, a later string of the same length replaces the earlier one. The task asks for the first one.
 
-#### Wrong: Using up the list before lending it
+#### Wrong: Moving the Vec before the call of longest
 
 ```rs
-pub fn same_length(a: &String, b: &String) -> bool {
-    a.len() == b.len()
-}
-
-pub fn total_length(words: &Vec<String>) -> usize {
-    let mut total = 0;
-    for word in words {
-        total += word.len();
-    }
-    total
-}
-
-pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
-    let mut count = 0;
-    for word in words {
-        if word.len() > limit {
-            count += 1;
-        }
-    }
-    count
-}
-
 pub fn longest(words: &Vec<String>) -> String {
     let mut found = &words[0];
     for word in words {
@@ -5058,33 +4225,11 @@ pub fn report(words: Vec<String>) -> String {
 
 The app should reject it: it does not compile, with error E0382.
 
-Why it is wrong: `for word in words` takes the list apart, because here `words` is the list itself. Afterwards there is nothing left to lend. `for word in &words` only reads it.
+Why it is wrong: In `report`, `words` is the `Vec` itself, so `for word in words` moves it. `for word in &words` only borrows it.
 
-#### Wrong: Giving the list away in the call
+#### Wrong: Passing the Vec instead of a reference
 
 ```rs
-pub fn same_length(a: &String, b: &String) -> bool {
-    a.len() == b.len()
-}
-
-pub fn total_length(words: &Vec<String>) -> usize {
-    let mut total = 0;
-    for word in words {
-        total += word.len();
-    }
-    total
-}
-
-pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
-    let mut count = 0;
-    for word in words {
-        if word.len() > limit {
-            count += 1;
-        }
-    }
-    count
-}
-
 pub fn longest(words: &Vec<String>) -> String {
     let mut found = &words[0];
     for word in words {
@@ -5107,33 +4252,11 @@ pub fn report(words: Vec<String>) -> String {
 
 The app should reject it: it does not compile, with error E0308.
 
-Why it is wrong: `longest` wants a reference. `longest(words)` hands over the list itself.
+Why it is wrong: `longest` takes a reference, so the call needs an `&`: `longest(&words)`.
 
-#### Wrong: Giving back what was only lent
+#### Wrong: Returning the reference
 
 ```rs
-pub fn same_length(a: &String, b: &String) -> bool {
-    a.len() == b.len()
-}
-
-pub fn total_length(words: &Vec<String>) -> usize {
-    let mut total = 0;
-    for word in words {
-        total += word.len();
-    }
-    total
-}
-
-pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
-    let mut count = 0;
-    for word in words {
-        if word.len() > limit {
-            count += 1;
-        }
-    }
-    count
-}
-
 pub fn longest(words: &Vec<String>) -> String {
     let mut found = &words[0];
     for word in words {
@@ -5156,36 +4279,42 @@ pub fn report(words: Vec<String>) -> String {
 
 The app should reject it: it does not compile, with error E0308.
 
-Why it is wrong: `found` is a reference to a text in the caller's list. The function promises a text of its own, so it needs a clone.
+Why it is wrong: `found` is a reference to a string in the `Vec` of the caller, but the function returns a `String`. So it needs a clone.
 
-### 4. Lend it to be changed
+### 6. Mutable references
 
 *Lesson*
 
-**`text` is a `String` of yours. Connect each function to what a call with `text` can do. Use every answer once.**
+**`text` is a `String`. Connect each function to what happens if you pass `text` to it.**
 
-- `fn a(text: String)` goes to: Takes the text away from you
-- `fn b(text: &String)` goes to: Reads the text, and you keep it as it is
-- `fn c(text: &mut String)` goes to: May change the text, and you keep it
+- `fn a(text: String)` goes to: It takes ownership, so you can't use the string any more
+- `fn b(text: &String)` goes to: It can only read the string
+- `fn c(text: &mut String)` goes to: It may change the string, and you can still use it
 
-Why: The type of the parameter tells you what the function may do. You do not have to read the rest of it.
-
-**`fn reset(count: &mut i32)` should set the caller's number to 0. What belongs inside?**
-
-- Correct: `*count = 0;`. *The star follows the reference, so the 0 ends up in the caller's variable.*
-- Wrong: `count = 0;`. *`count` is a reference, and 0 is a number. The types do not match, so this does not compile.*
-- Wrong: `let count = 0;`. *This makes a new variable with the same name. It compiles, and the caller's number stays as it was.*
-- Wrong: `&mut count = 0;`. *`&mut` creates a reference. To follow one, you need the star.*
+Why: The signature tells you what the function can do. You don't have to read its body.
 
 A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
 
-### 5. Change it in place
+### 7. Dereferencing
+
+*Lesson*
+
+**`fn reset(count: &mut i32)` should set the caller's integer to 0. What belongs in the body?**
+
+- Correct: `*count = 0;`. *This assigns to the integer that `count` points to.*
+- Wrong: `count = 0;`. *`count` is a reference, and 0 is an integer. The types don't match, so this doesn't compile.*
+- Wrong: `let count = 0;`. *This creates a new variable with the same name. It compiles, but the caller's integer doesn't change.*
+- Wrong: `&mut count = 0;`. *`&mut` creates a reference. To follow one, you need the `*`.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 8. Changing values in place
 
 *Exercise*
 
 If you change nothing: the code compiles, but the tests cannot use it (E0432).
 
-#### Correct: Follow each reference
+#### Correct: Dereference each reference
 
 ```rs
 pub fn swap(a: &mut i32, b: &mut i32) {
@@ -5194,6 +4323,113 @@ pub fn swap(a: &mut i32, b: &mut i32) {
     *b = old;
 }
 
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+```
+
+The app should accept it: all 4 tests pass.
+
+#### Correct: Copy first, then assign
+
+```rs
+pub fn swap(a: &mut i32, b: &mut i32) {
+    let old = *a;
+    *a = *b;
+    *b = old;
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    let amount = *from;
+    *from = 0;
+    *to += amount;
+}
+```
+
+The app should accept it: all 4 tests pass.
+
+#### Wrong: Overwriting the first number too early
+
+```rs
+pub fn swap(a: &mut i32, b: &mut i32) {
+    *a = *b;
+    *b = *a;
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+```
+
+The app should reject it: 2 of 4 tests fail: “Swap exchanges two numbers”, “Swap works for any two numbers”.
+
+Why it is wrong: After `*a = *b;` both numbers are the same, and the old value of `*a` is lost.
+
+#### Wrong: Swapping two copies
+
+```rs
+pub fn swap(a: &mut i32, b: &mut i32) {
+    let mut first = *a;
+    let mut second = *b;
+    let old = first;
+    first = second;
+    second = old;
+    println!("{first} {second}");
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+```
+
+The app should reject it: 2 of 4 tests fail: “Swap exchanges two numbers”, “Swap works for any two numbers”.
+
+Why it is wrong: `let mut first = *a;` copies the number. The copies are exchanged, but the caller's numbers don't change.
+
+#### Wrong: Setting the first tank to 0 too early
+
+```rs
+pub fn swap(a: &mut i32, b: &mut i32) {
+    let old = *a;
+    *a = *b;
+    *b = old;
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *from = 0;
+    *to += *from;
+}
+```
+
+The app should reject it: 2 of 4 tests fail: “Pour moves everything”, “Pour works for all amounts”.
+
+Why it is wrong: After `*from = 0;` there is nothing left to pour. Add first, or copy the number into a variable.
+
+### 9. Changing every element
+
+*Lesson*
+
+**`depths` is a mutable `Vec<i32>`. Which loop adds 1 to every element?**
+
+- Correct: `for depth in &mut depths { *depth += 1; }`. *Each `depth` is a mutable reference to an element of the `Vec`.*
+- Correct: `for i in 0..depths.len() { depths[i] += 1; }`. *`depths[i]` is the element itself, so this needs no `*`.*
+- Wrong: `for depth in &depths { *depth += 1; }`. *These are shared references, so the elements can only be read. This doesn't compile.*
+- Wrong: `for depth in &mut depths { depth += 1; }`. *`depth` is a reference. The `*` is missing, so this doesn't compile.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 10. Changing a Vec in place
+
+*Exercise*
+
+If you change nothing: the code compiles, but the tests cannot use it (E0432).
+
+#### Correct: Loop over mutable references
+
+```rs
 pub fn raise_all(depths: &mut Vec<i32>, by: i32) {
     for depth in depths {
         *depth += by;
@@ -5208,11 +4444,6 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
-pub fn pour(from: &mut i32, to: &mut i32) {
-    *to += *from;
-    *from = 0;
-}
-
 pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
     for depth in &mut depths {
         *depth *= 2;
@@ -5223,17 +4454,11 @@ pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
 }
 ```
 
-The app should accept it: all 13 tests pass.
+The app should accept it: all 9 tests pass.
 
-#### Correct: Go through the positions
+#### Correct: Loop over the indexes
 
 ```rs
-pub fn swap(a: &mut i32, b: &mut i32) {
-    let old = *a;
-    *a = *b;
-    *b = old;
-}
-
 pub fn raise_all(depths: &mut Vec<i32>, by: i32) {
     for i in 0..depths.len() {
         depths[i] += by;
@@ -5248,12 +4473,6 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
-pub fn pour(from: &mut i32, to: &mut i32) {
-    let amount = *from;
-    *from = 0;
-    *to += amount;
-}
-
 pub fn corrected(depths: Vec<i32>) -> Vec<i32> {
     let mut mine = depths;
     for i in 0..mine.len() {
@@ -5265,138 +4484,11 @@ pub fn corrected(depths: Vec<i32>) -> Vec<i32> {
 }
 ```
 
-The app should accept it: all 13 tests pass.
+The app should accept it: all 9 tests pass.
 
-#### Correct: Use what is there already
-
-```rs
-pub fn swap(a: &mut i32, b: &mut i32) {
-    std::mem::swap(a, b);
-}
-
-pub fn raise_all(depths: &mut Vec<i32>, by: i32) {
-    for depth in depths {
-        *depth += by;
-    }
-}
-
-pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
-    for depth in depths {
-        *depth = highest.min(*depth);
-    }
-}
-
-pub fn pour(from: &mut i32, to: &mut i32) {
-    *to += std::mem::take(from);
-}
-
-pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
-    for depth in &mut depths {
-        *depth *= 2;
-    }
-    raise_all(&mut depths, 3);
-    limit_all(&mut depths, 100);
-    depths
-}
-```
-
-The app should accept it: all 13 tests pass.
-
-#### Wrong: Overwriting before keeping
+#### Wrong: Forgetting to dereference
 
 ```rs
-pub fn swap(a: &mut i32, b: &mut i32) {
-    *a = *b;
-    *b = *a;
-}
-
-pub fn raise_all(depths: &mut Vec<i32>, by: i32) {
-    for depth in depths {
-        *depth += by;
-    }
-}
-
-pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
-    for depth in depths {
-        if *depth > highest {
-            *depth = highest;
-        }
-    }
-}
-
-pub fn pour(from: &mut i32, to: &mut i32) {
-    *to += *from;
-    *from = 0;
-}
-
-pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
-    for depth in &mut depths {
-        *depth *= 2;
-    }
-    raise_all(&mut depths, 3);
-    limit_all(&mut depths, 100);
-    depths
-}
-```
-
-The app should reject it: 2 of 13 tests fail: “Swap exchanges two numbers”, “Swap works for any two numbers”.
-
-Why it is wrong: After `*a = *b;` both are the same, and the old value of `a` is gone.
-
-#### Wrong: Swapping two copies
-
-```rs
-pub fn swap(a: &mut i32, b: &mut i32) {
-    let mut first = *a;
-    let mut second = *b;
-    let old = first;
-    first = second;
-    second = old;
-    println!("{first} {second}");
-}
-
-pub fn raise_all(depths: &mut Vec<i32>, by: i32) {
-    for depth in depths {
-        *depth += by;
-    }
-}
-
-pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
-    for depth in depths {
-        if *depth > highest {
-            *depth = highest;
-        }
-    }
-}
-
-pub fn pour(from: &mut i32, to: &mut i32) {
-    *to += *from;
-    *from = 0;
-}
-
-pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
-    for depth in &mut depths {
-        *depth *= 2;
-    }
-    raise_all(&mut depths, 3);
-    limit_all(&mut depths, 100);
-    depths
-}
-```
-
-The app should reject it: 2 of 13 tests fail: “Swap exchanges two numbers”, “Swap works for any two numbers”.
-
-Why it is wrong: `let mut first = *a;` copies the number. The copies are exchanged, and the caller's numbers stay as they were.
-
-#### Wrong: Forgetting the star
-
-```rs
-pub fn swap(a: &mut i32, b: &mut i32) {
-    let old = *a;
-    *a = *b;
-    *b = old;
-}
-
 pub fn raise_all(depths: &mut Vec<i32>, by: i32) {
     for depth in depths {
         depth += by;
@@ -5411,11 +4503,6 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
-pub fn pour(from: &mut i32, to: &mut i32) {
-    *to += *from;
-    *from = 0;
-}
-
 pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
     for depth in &mut depths {
         *depth *= 2;
@@ -5428,17 +4515,11 @@ pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
 
 The app should reject it: it does not compile, with error E0368.
 
-Why it is wrong: `depth` is a reference, and you cannot add a number to that. `*depth` is the number.
+Why it is wrong: `depth` is a reference, and you can't add a number to a reference. `*depth` is the number.
 
-#### Wrong: Borrowing the list only to read
+#### Wrong: Looping over shared references
 
 ```rs
-pub fn swap(a: &mut i32, b: &mut i32) {
-    let old = *a;
-    *a = *b;
-    *b = old;
-}
-
 pub fn raise_all(depths: &mut Vec<i32>, by: i32) {
     for depth in &*depths {
         *depth += by;
@@ -5453,11 +4534,6 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
-pub fn pour(from: &mut i32, to: &mut i32) {
-    *to += *from;
-    *from = 0;
-}
-
 pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
     for depth in &mut depths {
         *depth *= 2;
@@ -5470,17 +4546,11 @@ pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
 
 The app should reject it: it does not compile, with error E0594.
 
-Why it is wrong: `&*depths` lends the list for reading, so each `depth` is a shared reference, and nothing can be changed through it.
+Why it is wrong: `&*depths` is a shared reference, so each `depth` is a shared reference too. You can't change anything through it.
 
 #### Wrong: Raising a clone
 
 ```rs
-pub fn swap(a: &mut i32, b: &mut i32) {
-    let old = *a;
-    *a = *b;
-    *b = old;
-}
-
 pub fn raise_all(depths: &mut Vec<i32>, by: i32) {
     let mut raised = depths.clone();
     for depth in &mut raised {
@@ -5496,11 +4566,6 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
-pub fn pour(from: &mut i32, to: &mut i32) {
-    *to += *from;
-    *from = 0;
-}
-
 pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
     for depth in &mut depths {
         *depth *= 2;
@@ -5511,19 +4576,13 @@ pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
 }
 ```
 
-The app should reject it: 6 of 13 tests fail: “Corrected does the steps in order”, “Corrected works for every number”, “Corrected works for every size”, “Raise all changes the list itself”, “Raise all works for every amount”, “Raise all works for every size”.
+The app should reject it: 6 of 9 tests fail: “Corrected does the steps in order”, “Corrected works for every number”, “Corrected works for every size”, “Raise all changes the list itself”, “Raise all works for every amount”, “Raise all works for every size”.
 
-Why it is wrong: The clone has the right numbers, but it is thrown away at the end. The caller's list has not changed.
+Why it is wrong: The clone has the right numbers, but it is freed when the function returns. The caller's `Vec` hasn't changed.
 
 #### Wrong: Comparing the wrong way round
 
 ```rs
-pub fn swap(a: &mut i32, b: &mut i32) {
-    let old = *a;
-    *a = *b;
-    *b = old;
-}
-
 pub fn raise_all(depths: &mut Vec<i32>, by: i32) {
     for depth in depths {
         *depth += by;
@@ -5538,11 +4597,6 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
-pub fn pour(from: &mut i32, to: &mut i32) {
-    *to += *from;
-    *from = 0;
-}
-
 pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
     for depth in &mut depths {
         *depth *= 2;
@@ -5553,19 +4607,13 @@ pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
 }
 ```
 
-The app should reject it: 6 of 13 tests fail: “Corrected does the steps in order”, “Corrected works for every number”, “Corrected works for every size”, “Limit all lowers what is too high”, “Limit all works for every limit”, “Limit all works for every size”.
+The app should reject it: 6 of 9 tests fail: “Corrected does the steps in order”, “Corrected works for every number”, “Corrected works for every size”, “Limit all lowers what is too high”, “Limit all works for every limit”, “Limit all works for every size”.
 
 Why it is wrong: This raises the low numbers instead of lowering the high ones.
 
-#### Wrong: Stopping at the first one
+#### Wrong: Stopping at the first number
 
 ```rs
-pub fn swap(a: &mut i32, b: &mut i32) {
-    let old = *a;
-    *a = *b;
-    *b = old;
-}
-
 pub fn raise_all(depths: &mut Vec<i32>, by: i32) {
     for depth in depths {
         *depth += by;
@@ -5581,11 +4629,6 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
-pub fn pour(from: &mut i32, to: &mut i32) {
-    *to += *from;
-    *from = 0;
-}
-
 pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
     for depth in &mut depths {
         *depth *= 2;
@@ -5596,19 +4639,13 @@ pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
 }
 ```
 
-The app should reject it: 4 of 13 tests fail: “Corrected works for every size”, “Limit all lowers what is too high”, “Limit all works for every limit”, “Limit all works for every size”.
+The app should reject it: 4 of 9 tests fail: “Corrected works for every size”, “Limit all lowers what is too high”, “Limit all works for every limit”, “Limit all works for every size”.
 
-Why it is wrong: `return` leaves the whole function, so later numbers are never looked at.
+Why it is wrong: `return` ends the whole function, so the numbers after it are never checked.
 
-#### Wrong: Emptying it before pouring
+#### Wrong: A shared reference in corrected
 
 ```rs
-pub fn swap(a: &mut i32, b: &mut i32) {
-    let old = *a;
-    *a = *b;
-    *b = old;
-}
-
 pub fn raise_all(depths: &mut Vec<i32>, by: i32) {
     for depth in depths {
         *depth += by;
@@ -5621,53 +4658,6 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
             *depth = highest;
         }
     }
-}
-
-pub fn pour(from: &mut i32, to: &mut i32) {
-    *from = 0;
-    *to += *from;
-}
-
-pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
-    for depth in &mut depths {
-        *depth *= 2;
-    }
-    raise_all(&mut depths, 3);
-    limit_all(&mut depths, 100);
-    depths
-}
-```
-
-The app should reject it: 2 of 13 tests fail: “Pour moves everything”, “Pour works for all amounts”.
-
-Why it is wrong: After `*from = 0;` there is nothing left to pour. Add first, or keep the number in a variable.
-
-#### Wrong: Lending the list only to read
-
-```rs
-pub fn swap(a: &mut i32, b: &mut i32) {
-    let old = *a;
-    *a = *b;
-    *b = old;
-}
-
-pub fn raise_all(depths: &mut Vec<i32>, by: i32) {
-    for depth in depths {
-        *depth += by;
-    }
-}
-
-pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
-    for depth in depths {
-        if *depth > highest {
-            *depth = highest;
-        }
-    }
-}
-
-pub fn pour(from: &mut i32, to: &mut i32) {
-    *to += *from;
-    *from = 0;
 }
 
 pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
@@ -5682,17 +4672,11 @@ pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
 
 The app should reject it: it does not compile, with error E0594.
 
-Why it is wrong: `&depths` gives you references that you can read through. To change the numbers, the loop needs `&mut depths`.
+Why it is wrong: `&depths` gives you shared references. To change the numbers, the loop needs `&mut depths`.
 
-#### Wrong: Handing over the list itself
+#### Wrong: Passing the Vec instead of a reference
 
 ```rs
-pub fn swap(a: &mut i32, b: &mut i32) {
-    let old = *a;
-    *a = *b;
-    *b = old;
-}
-
 pub fn raise_all(depths: &mut Vec<i32>, by: i32) {
     for depth in depths {
         *depth += by;
@@ -5705,11 +4689,6 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
             *depth = highest;
         }
     }
-}
-
-pub fn pour(from: &mut i32, to: &mut i32) {
-    *to += *from;
-    *from = 0;
 }
 
 pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
@@ -5724,17 +4703,11 @@ pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
 
 The app should reject it: it does not compile, with error E0308.
 
-Why it is wrong: `raise_all` wants to borrow the list. In the call, you have to write `&mut` as well.
+Why it is wrong: `raise_all` takes a mutable reference. The call has to create one with `&mut`.
 
 #### Wrong: Limiting before raising
 
 ```rs
-pub fn swap(a: &mut i32, b: &mut i32) {
-    let old = *a;
-    *a = *b;
-    *b = old;
-}
-
 pub fn raise_all(depths: &mut Vec<i32>, by: i32) {
     for depth in depths {
         *depth += by;
@@ -5749,11 +4722,6 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
-pub fn pour(from: &mut i32, to: &mut i32) {
-    *to += *from;
-    *from = 0;
-}
-
 pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
     for depth in &mut depths {
         *depth *= 2;
@@ -5764,31 +4732,43 @@ pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
 }
 ```
 
-The app should reject it: 3 of 13 tests fail: “Corrected does the steps in order”, “Corrected works for every number”, “Corrected works for every size”.
+The app should reject it: 3 of 9 tests fail: “Corrected does the steps in order”, “Corrected works for every number”, “Corrected works for every size”.
 
 Why it is wrong: 60 is doubled, limited to 100, and then raised to 103. The limit has to come last.
 
-### 6. Many readers or one writer
+### 11. Shared or mutable, never both
 
 *Lesson*
 
-**A list has room for 10 numbers and holds 2. `first` is a reference to the first number and is still needed. Does the compiler allow `push`?**
+**A `Vec` has 2 elements and a capacity of 10. `first` is a reference to the first element and is still needed. Can you call `push`?**
 
-- Correct: No, because the list is still lent to a reader. *`push` has to borrow the list for changing, and `first` still borrows it for reading. The compiler goes by that, and not by how much room is left. How much there is only shows when the program runs.*
-- Wrong: Yes, because nothing has to move. *That may be so while the program runs. But the compiler decides before that, and it goes by the rule.*
-- Wrong: Yes, because `push` only touches the end of the list. *`push` borrows the whole list for changing, and it may have to move everything.*
-- Wrong: No, because the new number could overwrite the first one. *`push` adds at the end and overwrites nothing. The compiler refuses it for another reason.*
+- Correct: No, because the `Vec` is still borrowed. *`push` needs a mutable reference, and `first` is a shared one. The compiler only checks that. It doesn't know the capacity, because that depends on the running program.*
+- Wrong: Yes, because the elements don't have to be copied. *That may be true while the program runs. But the compiler decides earlier, and it only checks the borrows.*
+- Wrong: Yes, because `push` only changes the end of the `Vec`. *`push` borrows the whole `Vec` mutably, and it may have to copy all the elements.*
+- Wrong: No, because the new element could overwrite the first one. *`push` never overwrites an element. The compiler rejects it for another reason.*
 
-**`list` is a `Vec<i32>`. Which of these can exist at the same moment, if all of them are still needed?**
+**`list` is a `Vec<i32>`. Which of these can exist at the same time, if all of them are still needed?**
 
-- Correct: Three shared references to `list`. *Any number of readers is fine.*
-- Correct: One mutable reference to `list`, and nothing else. *One writer on its own is fine.*
-- Wrong: One mutable and one shared reference to `list`. *Never both. The writer could change what the reader is looking at.*
-- Wrong: Two mutable references to `list`. *There is only ever one writer.*
+- Correct: Three shared references to `list`. *Any number of shared references is allowed.*
+- Correct: One mutable reference to `list`, and nothing else. *One mutable reference is allowed if there is no other one.*
+- Wrong: One mutable and one shared reference to `list`. *The value could change while it is being read.*
+- Wrong: Two mutable references to `list`. *There can only be one mutable reference at a time.*
 
 A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
 
-### 7. Where a borrow ends
+### 12. Using a borrowed variable
+
+*Lesson*
+
+**`r` is a mutable reference to `list`, and it is needed again further down. What can you do with `list` until then?**
+
+- Correct: Nothing. *While there is a mutable reference, you can only use the value through that reference.*
+- Wrong: Read it, but not change it. *That is true for a shared reference. With a mutable reference, you can't read `list` either.*
+- Wrong: Read and change it, because it is the owner. *The owner has to follow the rule too.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 13. Where a borrow ends
 
 *Trace*
 
@@ -5801,29 +4781,29 @@ At the last step, the program output should read:
 [4, 7, 8]
 ```
 
-### 8. Do these two clash?
+### 14. Do these borrows overlap?
 
 *Predict*
 
 **What happens when you try to run this?**
 
-- Correct: It does not compile, because of `next`. *`next` is a reference into the list, and the last line still needs it. So the list is lent to a reader when `push` wants to change it.*
-- Wrong: It does not compile, because of `count`. *`count` is a plain number. `len()` borrows the list only for a moment, and the result has no connection to the list.*
-- Wrong: It prints `21 of 2`. *`count` is 2, that is right. But `next` still borrows from the list when it changes, so the program is not even made. And if it were, the list might have moved, and nobody knows what `next` would lead to.*
-- Wrong: It prints `21 of 3`. *`count` was worked out before 23 was added, and a number does not change by itself. But it does not come to that.*
+- Correct: It does not compile, because of `next`. *`next` is a reference to an element, and the last line still needs it. So the `Vec` is still borrowed when `push` wants to change it.*
+- Wrong: It does not compile, because of `count`. *`count` is an integer. `len()` borrows the `Vec` only until it returns, and its result has no connection to the `Vec`.*
+- Wrong: It prints `21 of 2`. *`count` would be 2. But `next` still borrows the `Vec` when `push` is called, so the program doesn't compile.*
+- Wrong: It prints `21 of 3`. *`count` was set before 23 was added, so it would be 2. But the program doesn't compile anyway.*
 
 A wrong guess is marked, without giving the right one away. Once the guess is right, or its answer was shown, the unit is finished and the app runs the program. It shows the compiler's error, E0502.
 
-### 9. One line moved
+### 15. The same program in another order
 
 *Predict*
 
 **What happens now?**
 
-- Correct: It prints `21 of 3`. *The change is over before anybody looks at the list. And 23 is already there when the list is counted.*
-- Wrong: It prints `21 of 2`. *It does compile now. But look at when the list is counted: before or after 23 is added?*
-- Wrong: It does not compile, because the list changes while `next` borrows from it. *`next` is created after the `push`. When the list changes, there is no loan yet.*
-- Wrong: It does not compile, because `len()` looks at the list while `next` still borrows from it. *Both of them only read. Any number of readers may be there at once.*
+- Correct: It prints `21 of 3`. *The `Vec` is changed before it is borrowed, and 23 has already been added when `len()` is called.*
+- Wrong: It prints `21 of 2`. *It does compile now. But is `len()` called before or after 23 is added?*
+- Wrong: It does not compile, because the `Vec` changes while `next` borrows it. *`next` is created after the `push`. When the `Vec` changes, it isn't borrowed yet.*
+- Wrong: It does not compile, because `len()` reads the `Vec` while `next` still borrows it. *Both only read, and any number of shared references is allowed.*
 
 A wrong guess is marked, without giving the right one away. Once the guess is right, or its answer was shown, the unit is finished and the app runs the program. It shows its output:
 
@@ -5831,13 +4811,13 @@ A wrong guess is marked, without giving the right one away. Once the guess is ri
 21 of 3
 ```
 
-### 10. Rejected, line by line
+### 16. An overlap, line by line
 
 *Trace*
 
 The compiler refuses this program with E0502. Press **Show the compiler's message** to see that. Step to the end with **Next** or **Play**. The unit is finished at step 5 of 5, not before. Then press **Back**: each step should look the same as on the way forward.
 
-### 11. Repair the overlap
+### 17. Repair the overlap
 
 *Exercise*
 
@@ -5870,19 +4850,7 @@ pub fn add_player(scores: &mut Vec<i32>) -> i32 {
 
 The app should accept it: all 5 tests pass.
 
-#### Correct: Look again afterwards
-
-```rs
-pub fn add_player(scores: &mut Vec<i32>) -> i32 {
-    let start = scores[0] / 2;
-    scores.push(start);
-    scores[0] - start
-}
-```
-
-The app should accept it: all 5 tests pass.
-
-#### Wrong: Borrowing it for changing
+#### Wrong: Using a mutable reference
 
 ```rs
 pub fn add_player(scores: &mut Vec<i32>) -> i32 {
@@ -5895,7 +4863,7 @@ pub fn add_player(scores: &mut Vec<i32>) -> i32 {
 
 The app should reject it: it does not compile, with error E0499.
 
-Why it is wrong: Now `leader` is a writer, and `push` is a second one. The loan still spans the `push`.
+Why it is wrong: Now `leader` is a mutable reference, and `push` needs another one. The first borrow still lasts beyond the `push`.
 
 #### Wrong: Leaving out the push
 
@@ -5909,7 +4877,7 @@ pub fn add_player(scores: &mut Vec<i32>) -> i32 {
 
 The app should reject it: 4 of 5 tests fail: “Several players can join”, “The new player goes to the end”, “Works for every leader”, “Works for every number of players”.
 
-Why it is wrong: It compiles, because nothing changes the list any more. But the new player is missing.
+Why it is wrong: This compiles, because nothing changes the `Vec` any more. But the new player is missing.
 
 #### Wrong: Adding the player to a clone
 
@@ -5925,9 +4893,9 @@ pub fn add_player(scores: &mut Vec<i32>) -> i32 {
 
 The app should reject it: 4 of 5 tests fail: “Several players can join”, “The new player goes to the end”, “Works for every leader”, “Works for every number of players”.
 
-Why it is wrong: The clone gets the new player and is thrown away at the end. The caller's list has not changed.
+Why it is wrong: The new player is added to the clone, which is freed at the end. The caller's `Vec` hasn't changed.
 
-#### Wrong: Giving back the new player's points
+#### Wrong: Returning the new player's points
 
 ```rs
 pub fn add_player(scores: &mut Vec<i32>) -> i32 {
@@ -5939,9 +4907,9 @@ pub fn add_player(scores: &mut Vec<i32>) -> i32 {
 
 The app should reject it: 3 of 5 tests fail: “It says how far ahead the leader is”, “Several players can join”, “Works for every leader”.
 
-Why it is wrong: The function has to say how far ahead the leader is. For a leader with 41 points these are two different numbers.
+Why it is wrong: The function should return how far ahead the leader is. For a leader with 41 points, these are two different numbers.
 
-#### Wrong: Looking at the last player instead
+#### Wrong: Using the last element
 
 ```rs
 pub fn add_player(scores: &mut Vec<i32>) -> i32 {
@@ -5953,44 +4921,50 @@ pub fn add_player(scores: &mut Vec<i32>) -> i32 {
 
 The app should reject it: 4 of 5 tests fail: “It says how far ahead the leader is”, “Several players can join”, “Works for every leader”, “Works for every number of players”.
 
-Why it is wrong: After the `push`, the last number is the new player's own.
+Why it is wrong: After the `push`, the last element is the new player's own score.
 
 #### Question after finishing
 
-**One way to repair this is to write `let leader = scores[0];`, without the `&`, and to take away the two stars. Why does that help?**
+**One way to repair this is `let leader = scores[0];`, without the `&` and the two `*`. Why does that help?**
 
-- Correct: `leader` is a copy, so nothing is lent any more. *An `i32` is `Copy`. The number is copied out, and after that line nothing leads into the list.*
-- Wrong: `leader` now owns the first place in the list. *The list still owns all of its numbers. `leader` has a copy.*
-- Wrong: Without the `&`, the loan ends one line earlier. *There is no loan left that could end. The number was copied.*
-- Wrong: The compiler does not check numbers. *It does. A reference to a number follows the same rule as any other.*
+- Correct: `leader` is a copy, so nothing is borrowed. *An `i32` is `Copy`. After this line, `leader` has no connection to the `Vec`.*
+- Wrong: `leader` now owns the first element of the `Vec`. *The `Vec` still owns all its elements. `leader` has a copy.*
+- Wrong: Without the `&`, the borrow ends one line earlier. *There is no borrow after this line. The number was copied.*
+- Wrong: The compiler does not check integers. *It does. References to integers follow the same rules as all others.*
 
-### 12. No reference outlives its value
+### 18. Dangling references
 
 *Lesson*
 
-**Which of these functions can hand out their result as a reference?**
-
-- Correct: One that takes a `&Vec<String>` and picks out the first name. *The name is in the caller's list, and it is still there afterwards.*
-- Correct: One that takes a `&String` and gives the same reference back. *The text belongs to somebody outside of the function.*
-- Wrong: One that puts a new text together with `format!`. *The new text belongs to the function and is freed when it ends. It has to be handed over itself.*
-- Wrong: One that makes a clone of a text and changes it. *The clone belongs to the function too, so it has to be handed over itself.*
-
 **The compiler says that `x` does not live long enough. What does that mean?**
 
-- Correct: `x` is gone, and a reference to it is still needed. *Either `x` has to live longer, or the reference has to be used earlier.*
+- Correct: `x` goes out of scope, but a reference to it is still needed. *Either `x` has to exist longer, or the reference has to be used earlier.*
 - Wrong: `x` is never used. *That is only a warning.*
-- Wrong: The program takes too long to reach `x`. *This has nothing to do with time. It is about the part of the program in which `x` exists.*
-- Wrong: `x` was given away before it was used. *That is a use after a move, with the error E0382.*
+- Wrong: The program takes too long to reach `x`. *This has nothing to do with time. It is about the part of the code in which `x` exists.*
+- Wrong: `x` was moved before it was used. *That is error E0382, the use of a moved value.*
 
 A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
 
-### 13. Return something that lasts
+### 19. Returning references
+
+*Lesson*
+
+**Which of these functions can return a reference?**
+
+- Correct: One that takes a `&Vec<String>` and returns the first name. *The name is in the caller's `Vec`, so it still exists after the call.*
+- Correct: One that takes a `&String` and returns the same reference. *The string belongs to something outside of the function.*
+- Wrong: One that creates a new string with `format!`. *The new `String` belongs to the function and is freed when it returns. The function has to return the `String` itself.*
+- Wrong: One that clones a string and changes the clone. *The clone belongs to the function too, so the function has to return the `String` itself.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 20. Return a String or a reference
 
 *Exercise*
 
 If you change nothing: it does not compile, with error E0515, E0515.
 
-#### Correct: Hand over the new text, lend the old one
+#### Correct: A String for the new one, a reference for the old one
 
 ```rs
 pub fn label(name: &String, number: i32) -> String {
@@ -6004,7 +4978,7 @@ pub fn first(names: &Vec<String>) -> &String {
 
 The app should accept it: all 6 tests pass.
 
-#### Correct: Hand over both
+#### Correct: Return a String from both
 
 ```rs
 pub fn label(name: &String, number: i32) -> String {
@@ -6034,9 +5008,9 @@ pub fn first(names: &Vec<String>) -> &String {
 
 The app should reject it: it does not compile, with error E0308.
 
-Why it is wrong: Without the `&` it is a `String`, but the first line still promises a `&String`. Both have to match.
+Why it is wrong: Without the `&` it is a `String`, but the signature still says `&String`. Both have to match.
 
-#### Wrong: Changing only the type of label
+#### Wrong: Changing only the return type of label
 
 ```rs
 pub fn label(name: &String, number: i32) -> String {
@@ -6051,9 +5025,9 @@ pub fn first(names: &Vec<String>) -> &String {
 
 The app should reject it: it does not compile, with error E0308.
 
-Why it is wrong: Now the first line promises a `String`, but the last line still gives a reference.
+Why it is wrong: Now the signature says `String`, but the last line still returns a reference.
 
-#### Wrong: Giving back the name without the number
+#### Wrong: Returning the name without the number
 
 ```rs
 pub fn label(name: &String, number: i32) -> &String {
@@ -6068,9 +5042,9 @@ pub fn first(names: &Vec<String>) -> &String {
 
 The app should reject it: 4 of 6 tests fail: “Label keeps every name as it is”, “Label puts the number in front”, “Label works for every number”, “Results do not disturb each other”.
 
-Why it is wrong: `name` came in as a reference and may go out again, so this compiles. But the number is missing.
+Why it is wrong: `name` is a reference that the function was given, so it can return it, and this compiles. But the number is missing.
 
-#### Wrong: Taking the name out of the list
+#### Wrong: Moving the name out of the Vec
 
 ```rs
 pub fn label(name: &String, number: i32) -> String {
@@ -6084,9 +5058,9 @@ pub fn first(names: &Vec<String>) -> String {
 
 The app should reject it: it does not compile, with error E0507.
 
-Why it is wrong: `names[0]` would leave a hole in the list, and Rust does not allow that, not even in a list of your own. Lend the name, or make a copy.
+Why it is wrong: `names[0]` would move the string out of the `Vec` and leave a gap, which Rust doesn't allow. Return a reference or a clone.
 
-#### Wrong: Repairing only one of them
+#### Wrong: Repairing only one function
 
 ```rs
 pub fn label(name: &String, number: i32) -> String {
@@ -6105,20 +5079,20 @@ Why it is wrong: `first` still returns a reference to its own clone.
 
 #### Question after finishing
 
-**Suppose that `first` returns `&names[0]`. What can the caller *not* do while the result is still needed?**
+**Suppose that `first` returns `&names[0]`. What can't the caller do while the result is still needed?**
 
-- Correct: Add a name to the list. *The result is a loan from the list. As long as it is needed, the list can only be read.*
-- Wrong: Print the list. *Printing only reads, and any number of readers is fine.*
-- Wrong: Call `first` again with the same list. *That is a second reader.*
-- Wrong: Read the result more than once. *A reference can be used as often as you like.*
+- Correct: Append a name to the `Vec`. *The result borrows the `Vec`. As long as it is needed, the `Vec` can only be read.*
+- Wrong: Print the `Vec`. *Printing only reads it, and that is allowed.*
+- Wrong: Call `first` again with the same `Vec`. *This creates another shared reference, and that is allowed.*
+- Wrong: Read the result more than once. *You can use a reference as often as you like.*
 
-### 14. Make two borrows clash
+### 21. Cause a borrow error on purpose
 
 *Exercise*
 
-If you change nothing: “Expected: it did not compile. What happened: it ran”.
+If you change nothing: “It should be refused by the compiler, but it ran”.
 
-#### Correct: Read it again at the end
+#### Correct: Use the reference again at the end
 
 ```rs
 fn main() {
@@ -6133,21 +5107,7 @@ fn main() {
 
 The app should accept it: “Correct”.
 
-#### Correct: Move the push up
-
-```rs
-fn main() {
-    let mut depths = vec![4, 7];
-    let first = &depths[0];
-    depths.push(9);
-    println!("The first is {first}");
-    println!("All of them: {depths:?}");
-}
-```
-
-The app should accept it: “Correct”.
-
-#### Correct: Read while a writer is there
+#### Correct: Read during a mutable borrow
 
 ```rs
 fn main() {
@@ -6160,7 +5120,7 @@ fn main() {
 
 The app should accept it: “Correct”.
 
-#### Wrong: Two readers
+#### Wrong: Two shared references
 
 ```rs
 fn main() {
@@ -6173,11 +5133,11 @@ fn main() {
 }
 ```
 
-The app should reject it: “Expected: it did not compile. What happened: it ran”.
+The app should reject it: “It should be refused by the compiler, but it ran”.
 
-Why it is wrong: `first` and `again` both only look at the list, so they can be there at the same time. The program still compiles.
+Why it is wrong: `first` and `again` are both shared references, so they can exist at the same time. The program still compiles.
 
-#### Wrong: Two writers
+#### Wrong: Two mutable references
 
 ```rs
 fn main() {
@@ -6191,9 +5151,9 @@ fn main() {
 
 The app should reject it: “Expected error E0502, but the compiler reported E0499”.
 
-Why it is wrong: `first` borrows for changing now, and `push` does too. That is a clash as well, but its error is E0499.
+Why it is wrong: `first` is a mutable reference now, and `push` needs another one. This is an overlap too, but its error is E0499.
 
-#### Wrong: Giving depths a new list
+#### Wrong: Assigning a new Vec to depths
 
 ```rs
 fn main() {
@@ -6207,7 +5167,7 @@ fn main() {
 
 The app should reject it: “Expected error E0502, but the compiler reported E0506”.
 
-Why it is wrong: The owner gets a new value while the old one is lent. That is error E0506.
+Why it is wrong: `depths` gets a new value while it is borrowed. That is error E0506.
 
 #### Wrong: Leaving out mut
 
@@ -6223,31 +5183,31 @@ fn main() {
 
 The app should reject it: “E0502 is there, but so is another error: E0596”.
 
-Why it is wrong: The clash is there, but E0596 comes on top of it. The task asks for no other error.
+Why it is wrong: There is an E0502, but without `mut` there is also an E0596. The task asks for no other error.
 
-### 15. Borrowing check
+### 22. Quiz: Borrowing
 
 *Quiz*
 
 The pass mark is 7 of 8. Get more than 1 wrong on the first try and the unit should stay unfinished and offer another round. Later tries are possible, but do not count.
 
-1. **`list` is a `Vec<i32>`, marked `mut`. Which of these compile?**
+1. **`list` is a mutable `Vec<i32>`. Which of these compile?**
    
-   - Correct: `let a = &list; let b = &list; println!("{a:?} {b:?}");`. *Two readers are fine.*
-   - Correct: `let a = &mut list; a.push(3); println!("{list:?}");`. *`a` is not needed after the `push`, so the loan is over when `list` is printed.*
-   - Wrong: `let a = &list; list.push(3); println!("{a:?}");`. *`a` is still needed below the `push`. A reader and a writer at once is E0502.*
-   - Wrong: `let a = &mut list; let b = &mut list; a.push(3); b.push(4);`. *When `b` is created, `a` is still needed. Two writers at once is E0499.*
+   - Correct: `let a = &list; let b = &list; println!("{a:?} {b:?}");`. *Two shared references are fine.*
+   - Correct: `let a = &mut list; a.push(3); println!("{list:?}");`. *`a` is not needed after the `push`, so its borrow has ended when `list` is printed.*
+   - Wrong: `let a = &list; list.push(3); println!("{a:?}");`. *`a` is still needed below the `push`. A shared and a mutable borrow at the same time is E0502.*
+   - Wrong: `let a = &mut list; let b = &mut list; a.push(3); b.push(4);`. *`a` is still needed when `b` is created. Two mutable borrows at the same time is E0499.*
 
-2. **Connect each message to what has happened. Use every answer once.**
+2. **Connect each message to its cause.**
    
-   - cannot borrow `x` as mutable because it is also borrowed as immutable goes to: Somebody wants to change `x` while a reader still needs it
-   - cannot borrow `x` as mutable more than once at a time goes to: Two writers want `x` at the same time
-   - `x` does not live long enough goes to: `x` is gone, but a reference to it is still needed
-   - cannot move out of `x` because it is borrowed goes to: `x` is given away while it is lent
+   - cannot borrow `x` as mutable because it is also borrowed as immutable goes to: `x` is changed while a shared reference to it is still needed
+   - cannot borrow `x` as mutable more than once at a time goes to: There are two mutable references to `x` at the same time
+   - `x` does not live long enough goes to: `x` goes out of scope, but a reference to it is still needed
+   - cannot move out of `x` because it is borrowed goes to: `x` is moved while it is borrowed
    
-   Why: *Mutable* means a writer, `&mut`. *Immutable* means a reader, `&`.
+   Why: *Mutable* means a borrow with `&mut`, and *immutable* means a shared one with `&`.
 
-3. **In which line does the loan to `top` end?**
+3. **In which line does the borrow of `top` end?**
    
    ```rust
    let mut marks = vec![9, 7];     // 1
@@ -6258,17 +5218,17 @@ The pass mark is 7 of 8. Get more than 1 wrong on the first try and the unit sho
    println!("{count}");            // 6
    ```
    
-   - Correct: Line 4. *That is the last line that needs `top`. So the `push` in line 5 is fine.*
-   - Wrong: Line 2. *The loan begins there, but `top` is needed again later.*
-   - Wrong: Line 3. *`marks.len()` is a second reader. It does not end the first loan.*
-   - Wrong: Line 6. *Line 6 needs only `count`, and that is a number of its own.*
+   - Correct: Line 4. *This is the last line that needs `top`. So the `push` in line 5 is fine.*
+   - Wrong: Line 2. *The borrow starts there, but `top` is needed again later.*
+   - Wrong: Line 3. *`marks.len()` is a second shared borrow. It doesn't end the first one.*
+   - Wrong: Line 6. *Line 6 only needs `count`, which is an integer of its own.*
 
-4. **`names` is a `Vec<String>`. You want to print every name and use the list again afterwards. Which loop do you write?**
+4. **`names` is a `Vec<String>`. You want to print every name and use the `Vec` again afterwards. Which loop do you write?**
    
-   - Correct: `for name in &names { println!("{name}"); }`. *The loop borrows the list and leaves it where it is.*
-   - Wrong: `for name in names { println!("{name}"); }`. *This moves the list into the loop. It is gone afterwards.*
-   - Wrong: `for name in *names { println!("{name}"); }`. *The star is for following a reference, and `names` is the list itself. A loop cannot go through what you get, so this does not compile.*
-   - Wrong: `for name in names.len() { println!("{name}"); }`. *`names.len()` is a single number, and a loop cannot go through that. This does not compile.*
+   - Correct: `for name in &names { println!("{name}"); }`. *The loop only borrows the `Vec`.*
+   - Wrong: `for name in names { println!("{name}"); }`. *This moves the `Vec` into the loop, so you can't use it afterwards.*
+   - Wrong: `for name in *names { println!("{name}"); }`. *`names` is not a reference, so you can't dereference it like this. This doesn't compile.*
+   - Wrong: `for name in names.len() { println!("{name}"); }`. *`names.len()` is a single number, and a loop can't go through that. This doesn't compile.*
 
 5. **What does this print?**
    
@@ -6285,37 +5245,37 @@ The pass mark is 7 of 8. Get more than 1 wrong on the first try and the unit sho
    }
    ```
    
-   - Correct: `15 5`. *`boat` was lent for changing. `step` was copied into the function and stays as it was.*
-   - Wrong: `10 5`. *`*size += step` changes the number that `size` leads to, and that is `boat`.*
-   - Wrong: `15 10`. *`grow` changes only what `size` leads to.*
-   - Wrong: Nothing, because `step` was moved into the function. *Numbers are copied, so `step` can still be used.*
+   - Correct: `15 5`. *`boat` was borrowed mutably. `step` was copied into the function and didn't change.*
+   - Wrong: `10 5`. *`*size += step` changes the integer that `size` points to, and that is `boat`.*
+   - Wrong: `15 10`. *`grow` only changes the integer that `size` points to.*
+   - Wrong: Nothing, because `step` was moved into the function. *Integers are copied, so `step` can still be used.*
 
-6. **Both types after `->` are missing. Which of these functions has to give back a `String`, because a `&String` is not possible?**
+6. **The return types of both functions are missing. Which function has to return a `String`, because a `&String` is not possible?**
    
    ```rust
    fn greeting(name: &String) -> ... {
        let text = format!("Hello, {name}");
-       // give back the text
+       // return the text
    }
    
    fn leader(names: &Vec<String>) -> ... {
        let name = &names[0];
-       // give back the name
+       // return the name
    }
    ```
    
-   - Correct: Only `greeting`. *Its text is new and belongs to the function, so it has to be handed over. The name in `leader` belongs to the caller's list and can be lent.*
-   - Wrong: Only `leader`. *The name is in the caller's list, and it is still there after the call. A reference to it can go out again.*
-   - Wrong: Both. *One of the two texts already belongs to the caller. It can be lent.*
-   - Wrong: Neither. *One of the two texts belongs to the function itself. It is freed at the end if it is not handed over.*
+   - Correct: Only `greeting`. *It creates a new string, which is freed when the function returns. In `leader`, the name belongs to the caller's `Vec`, so a reference is possible.*
+   - Wrong: Only `leader`. *The name is in the caller's `Vec`, so it still exists after the call.*
+   - Wrong: Both. *In `leader`, the string belongs to the caller, so a reference is possible.*
+   - Wrong: Neither. *In `greeting`, the string belongs to the function. A reference to it would be dangling.*
 
-7. **From “Stack and heap”: a `Vec<i32>` has length 4 and capacity 8. What happens when you `push` one more number?**
+7. **From “Stack and heap”: a `Vec<i32>` has length 4 and capacity 8. What happens when you `push` one more element?**
    
-   - Correct: The number goes into a free place. *There is room for four more, so nothing has to move.*
-   - Wrong: The list always moves to a larger block. *Only when the block is full.*
-   - Wrong: The block gets exactly one place longer. *It has free places already. And when it does grow, it usually doubles.*
+   - Correct: The element is stored in the existing buffer. *There is room for four more, so nothing has to be copied.*
+   - Wrong: The `Vec` always gets a larger buffer. *It only does when the buffer is full.*
+   - Wrong: The capacity becomes 9. *There is still room. And when the capacity does grow, it usually doubles.*
 
-8. **From “Ownership”: when is the text freed?**
+8. **From “Ownership”: when is the string freed?**
    
    ```rust
    fn main() {
@@ -6327,7 +5287,1317 @@ The pass mark is 7 of 8. Get more than 1 wrong on the first try and the unit sho
    }
    ```
    
-   - Correct: In line 4. *`b` is the owner since line 2, and `drop` takes the text and frees it.*
-   - Wrong: In line 2, when `a` gives it away. *A move frees nothing. The text only gets a new owner.*
-   - Wrong: In line 3, because `b` is used there for the last time. *That is when a loan would end. An owner keeps its value until it goes out of scope or gives it away.*
-   - Wrong: At the end of `main`. *It would be, without line 4.*
+   - Correct: In line 4. *`b` has been the owner since line 2, and `drop` takes the string and frees it.*
+   - Wrong: In line 2, when it is moved out of `a`. *A move frees nothing. The string only gets a new owner.*
+   - Wrong: In line 3, because `b` is used there for the last time. *A borrow would end at its last use. But an owner keeps its value until it goes out of scope or the value is moved.*
+   - Wrong: At the end of `main`. *That would be right without line 4.*
+
+## Slices and strings
+
+### 1. Slices: borrow part of a list
+
+*Lesson*
+
+**`depths` is `vec![4, 7, 9, 12]`. Connect each slice to its elements. Use every answer once.**
+
+- `&depths[1..3]` goes to: `[7, 9]`
+- `&depths[..3]` goes to: `[4, 7, 9]`
+- `&depths[3..]` goes to: `[12]`
+- `&depths[1..=3]` goes to: `[7, 9, 12]`
+
+Why: `..` leaves out the end of the range, and `..=` includes it.
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 2. Slice parameters
+
+*Lesson*
+
+**`list` is a `Vec<i32>` with ten elements. Which calls of this function compile?**
+
+```rust
+fn highest(depths: &[i32]) -> i32
+```
+
+- Correct: `highest(&list)`. *Rust converts the reference to the vector to a slice of all its elements.*
+- Correct: `highest(&list[2..5])`. *This is already a slice.*
+- Correct: `highest(&[3, 8, 5])`. *A reference to an array is converted to a slice too.*
+- Wrong: `highest(list)`. *The `&` is missing. This passes the vector itself, and the parameter is a reference.*
+- Wrong: `highest(list[2..5])`. *The `&` is missing. Without it, this stands for the elements themselves, and their size isn't known at compile time.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 3. What a slice stores
+
+*Trace*
+
+Step to the end with **Next** or **Play**. The unit is finished at step 7 of 7, not before. Then press **Back**: each step should look the same as on the way forward.
+
+At the last step, the program output should read:
+
+```text
+16
+```
+
+### 4. Read numbers through a slice
+
+*Exercise*
+
+If you change nothing: the code compiles, but the tests cannot use it (E0432).
+
+#### Correct: Add up every part
+
+```rs
+// This one is finished. Use it in highest_total.
+pub fn total(levels: &[i32]) -> i32 {
+    let mut sum = 0;
+    for level in levels {
+        sum += level;
+    }
+    sum
+}
+
+pub fn rises(levels: &[i32]) -> usize {
+    let mut count = 0;
+    for day in 1..levels.len() {
+        if levels[day] > levels[day - 1] {
+            count += 1;
+        }
+    }
+    count
+}
+
+pub fn highest_total(levels: &[i32], days: usize) -> i32 {
+    let mut best = total(&levels[..days]);
+    for start in 0..=levels.len() - days {
+        let sum = total(&levels[start..start + days]);
+        if sum > best {
+            best = sum;
+        }
+    }
+    best
+}
+```
+
+The app should accept it: all 7 tests pass.
+
+#### Correct: Update the sum
+
+```rs
+// This one is finished. Use it in highest_total.
+pub fn total(levels: &[i32]) -> i32 {
+    let mut sum = 0;
+    for level in levels {
+        sum += level;
+    }
+    sum
+}
+
+pub fn rises(levels: &[i32]) -> usize {
+    let mut count = 0;
+    for day in 1..levels.len() {
+        if levels[day] > levels[day - 1] {
+            count += 1;
+        }
+    }
+    count
+}
+
+pub fn highest_total(levels: &[i32], days: usize) -> i32 {
+    let mut sum = total(&levels[..days]);
+    let mut best = sum;
+    for end in days..levels.len() {
+        sum += levels[end] - levels[end - days];
+        if sum > best {
+            best = sum;
+        }
+    }
+    best
+}
+```
+
+The app should accept it: all 7 tests pass.
+
+#### Wrong: Starting at the first day
+
+```rs
+// This one is finished. Use it in highest_total.
+pub fn total(levels: &[i32]) -> i32 {
+    let mut sum = 0;
+    for level in levels {
+        sum += level;
+    }
+    sum
+}
+
+pub fn rises(levels: &[i32]) -> usize {
+    let mut count = 0;
+    for day in 0..levels.len() {
+        if levels[day] > levels[day - 1] {
+            count += 1;
+        }
+    }
+    count
+}
+
+pub fn highest_total(levels: &[i32], days: usize) -> i32 {
+    let mut best = total(&levels[..days]);
+    for start in 0..=levels.len() - days {
+        let sum = total(&levels[start..start + days]);
+        if sum > best {
+            best = sum;
+        }
+    }
+    best
+}
+```
+
+The app should reject it: 3 of 7 tests fail: “Rises counts the days with more water”, “Rises works for every size”, “Rises works for short lists”.
+
+Why it is wrong: In the first iteration, `day - 1` would be below 0. A `usize` can't store that, so the program panics.
+
+#### Wrong: Counting equal days
+
+```rs
+// This one is finished. Use it in highest_total.
+pub fn total(levels: &[i32]) -> i32 {
+    let mut sum = 0;
+    for level in levels {
+        sum += level;
+    }
+    sum
+}
+
+pub fn rises(levels: &[i32]) -> usize {
+    let mut count = 0;
+    for day in 1..levels.len() {
+        if levels[day] >= levels[day - 1] {
+            count += 1;
+        }
+    }
+    count
+}
+
+pub fn highest_total(levels: &[i32], days: usize) -> i32 {
+    let mut best = total(&levels[..days]);
+    for start in 0..=levels.len() - days {
+        let sum = total(&levels[start..start + days]);
+        if sum > best {
+            best = sum;
+        }
+    }
+    best
+}
+```
+
+The app should reject it: 2 of 7 tests fail: “Rises counts the days with more water”, “Rises works for every size”.
+
+Why it is wrong: `>=` also counts a day with the same level. The task asks for a higher one.
+
+#### Wrong: Stopping one part too early
+
+```rs
+// This one is finished. Use it in highest_total.
+pub fn total(levels: &[i32]) -> i32 {
+    let mut sum = 0;
+    for level in levels {
+        sum += level;
+    }
+    sum
+}
+
+pub fn rises(levels: &[i32]) -> usize {
+    let mut count = 0;
+    for day in 1..levels.len() {
+        if levels[day] > levels[day - 1] {
+            count += 1;
+        }
+    }
+    count
+}
+
+pub fn highest_total(levels: &[i32], days: usize) -> i32 {
+    let mut best = total(&levels[..days]);
+    for start in 0..levels.len() - days {
+        let sum = total(&levels[start..start + days]);
+        if sum > best {
+            best = sum;
+        }
+    }
+    best
+}
+```
+
+The app should reject it: 4 of 7 tests fail: “Highest total can be below zero”, “Highest total finds the largest total”, “Highest total looks at both ends”, “Highest total works for every size”.
+
+Why it is wrong: `0..levels.len() - days` doesn't include its end, and that is the last index where a part can start.
+
+#### Wrong: Going past the end
+
+```rs
+// This one is finished. Use it in highest_total.
+pub fn total(levels: &[i32]) -> i32 {
+    let mut sum = 0;
+    for level in levels {
+        sum += level;
+    }
+    sum
+}
+
+pub fn rises(levels: &[i32]) -> usize {
+    let mut count = 0;
+    for day in 1..levels.len() {
+        if levels[day] > levels[day - 1] {
+            count += 1;
+        }
+    }
+    count
+}
+
+pub fn highest_total(levels: &[i32], days: usize) -> i32 {
+    let mut best = total(&levels[..days]);
+    for start in 0..levels.len() {
+        let sum = total(&levels[start..start + days]);
+        if sum > best {
+            best = sum;
+        }
+    }
+    best
+}
+```
+
+The app should reject it: 4 of 7 tests fail: “Highest total can be below zero”, “Highest total finds the largest total”, “Highest total looks at both ends”, “Highest total works for every size”.
+
+Why it is wrong: A part that starts on one of the last days ends past the last element, so the range panics.
+
+#### Wrong: Starting with 0
+
+```rs
+// This one is finished. Use it in highest_total.
+pub fn total(levels: &[i32]) -> i32 {
+    let mut sum = 0;
+    for level in levels {
+        sum += level;
+    }
+    sum
+}
+
+pub fn rises(levels: &[i32]) -> usize {
+    let mut count = 0;
+    for day in 1..levels.len() {
+        if levels[day] > levels[day - 1] {
+            count += 1;
+        }
+    }
+    count
+}
+
+pub fn highest_total(levels: &[i32], days: usize) -> i32 {
+    let mut best = 0;
+    for start in 0..=levels.len() - days {
+        let sum = total(&levels[start..start + days]);
+        if sum > best {
+            best = sum;
+        }
+    }
+    best
+}
+```
+
+The app should reject it: 2 of 7 tests fail: “Highest total can be below zero”, “Highest total works for every size”.
+
+Why it is wrong: If every total is negative, none of them is greater than the initial 0.
+
+### 5. Return slices and change elements
+
+*Lesson*
+
+**`depths` is a mutable `Vec<i32>` with four elements. Which calls of this function compile?**
+
+```rust
+fn clear(part: &mut [i32])
+```
+
+- Correct: `clear(&mut depths[2..])`. *This is a mutable slice of the last two elements.*
+- Correct: `clear(&mut depths)`. *Rust converts the reference to the whole vector to a slice of all its elements.*
+- Wrong: `clear(&depths[2..])`. *This is a shared slice. You can't change elements through it.*
+- Wrong: `clear(depths[2..])`. *Without `&mut`, this stands for the elements themselves, and their size isn't known at compile time.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 6. Split a slice and change its elements
+
+*Exercise*
+
+If you change nothing: the code compiles, but the tests cannot use it (E0432).
+
+#### Correct: Two ranges and a loop
+
+```rs
+pub fn cut(levels: &[i32], at: usize) -> (&[i32], &[i32]) {
+    (&levels[..at], &levels[at..])
+}
+
+pub fn add_to_all(part: &mut [i32], by: i32) {
+    for level in part {
+        *level += by;
+    }
+}
+```
+
+The app should accept it: all 5 tests pass.
+
+#### Wrong: Losing the element at the cut
+
+```rs
+pub fn cut(levels: &[i32], at: usize) -> (&[i32], &[i32]) {
+    (&levels[..at], &levels[at + 1..])
+}
+
+pub fn add_to_all(part: &mut [i32], by: i32) {
+    for level in part {
+        *level += by;
+    }
+}
+```
+
+The app should reject it: 3 of 5 tests fail: “Cut returns both parts”, “Cut works at both ends”, “Cut works everywhere”.
+
+Why it is wrong: `levels[at + 1..]` starts one element too late, so the element at index `at` is in neither part.
+
+#### Wrong: Leaving out the `&`
+
+```rs
+pub fn cut(levels: &[i32], at: usize) -> (&[i32], &[i32]) {
+    (levels[..at], levels[at..])
+}
+
+pub fn add_to_all(part: &mut [i32], by: i32) {
+    for level in part {
+        *level += by;
+    }
+}
+```
+
+The app should reject it: it does not compile, with error E0308, E0308.
+
+Why it is wrong: Without `&`, the ranges stand for the elements themselves, and their size isn't known at compile time.
+
+#### Wrong: Returning copies
+
+```rs
+pub fn cut(levels: &[i32], at: usize) -> (Vec<i32>, Vec<i32>) {
+    (levels[..at].to_vec(), levels[at..].to_vec())
+}
+
+pub fn add_to_all(part: &mut [i32], by: i32) {
+    for level in part {
+        *level += by;
+    }
+}
+```
+
+The app should reject it: the code compiles, but the tests cannot use it (E0308, E0308, E0308, E0308, E0308).
+
+Why it is wrong: `to_vec` creates two new vectors. The task asks for two slices.
+
+#### Wrong: Taking a shared slice
+
+```rs
+pub fn cut(levels: &[i32], at: usize) -> (&[i32], &[i32]) {
+    (&levels[..at], &levels[at..])
+}
+
+pub fn add_to_all(part: &[i32], by: i32) {
+    for level in part {
+        *level += by;
+    }
+}
+```
+
+The app should reject it: it does not compile, with error E0594.
+
+Why it is wrong: You can't change elements through a `&[i32]`. The parameter must be a `&mut [i32]`.
+
+#### Wrong: Taking a whole vector
+
+```rs
+pub fn cut(levels: &[i32], at: usize) -> (&[i32], &[i32]) {
+    (&levels[..at], &levels[at..])
+}
+
+pub fn add_to_all(part: &mut Vec<i32>, by: i32) {
+    for level in part {
+        *level += by;
+    }
+}
+```
+
+The app should reject it: the code compiles, but the tests cannot use it (E0308, E0308, E0308, E0308, E0308).
+
+Why it is wrong: A `&mut Vec<i32>` parameter doesn't accept part of a vector.
+
+#### Question after finishing
+
+**After `let (front, back) = cut(&list, 2);`, you still use `front` further down. What can you *not* do before that?**
+
+- Correct: Call `list.push(3)`. *`front` borrows from `list`, and `push` needs a mutable borrow.*
+- Wrong: Print `list`. *Printing needs only a shared reference, and there can be any number of those.*
+- Wrong: Use `back`. *`front` and `back` are both shared references, so you can use both.*
+- Wrong: Call `cut(&list, 1)`. *This creates more shared references, which is allowed.*
+
+### 7. String literals, &str and String
+
+*Lesson*
+
+**`word` is a `String` with the value `harbour`. Connect each expression to its description. Use every answer once.**
+
+- `word` goes to: Owns its characters on the heap
+- `"harbour"` goes to: A `&str` that points to static memory
+- `&word[..2]` goes to: A `&str` that points to the heap
+- `word.len()` goes to: A `usize`
+
+Why: Both slices have the type `&str`. It doesn't tell you where the characters are stored.
+
+**A function counts the spaces in a string. Which parameter is best?**
+
+- Correct: `text: &str`. *The function only reads the string, and `&str` accepts literals, slices and references to a `String`.*
+- Wrong: `text: &String`. *This works, but it doesn't accept literals or slices.*
+- Wrong: `text: String`. *This moves the string into the function, although it only needs to read it.*
+- Wrong: `text: &mut String`. *This is a mutable reference, and counting doesn't change the string.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 8. Change a string while a slice exists
+
+*Predict*
+
+**What happens when you run this program?**
+
+- Correct: It doesn't compile, because `note` is still borrowed when it changes. *`first` is a slice of `note`, and the last line still uses it. Until then, `push_str` can't borrow `note` mutably.*
+- Wrong: It prints `high`. *The first four bytes do stay the same. But `push_str` may move the string to a new place on the heap, and then `first` would point to freed memory.*
+- Wrong: It doesn't compile, because `start` can't return a slice. *It can. The slice is part of the parameter `text`, so it doesn't point to anything that `start` owns.*
+- Wrong: It panics. *The compiler finds the problem, so the program never runs. The range `..4` is fine, because the string is longer than that.*
+
+A wrong guess is marked, without giving the right one away. Once the guess is right, or its answer was shown, the unit is finished and the app runs the program. It shows the compiler's error, E0502.
+
+### 9. String methods: trim, split and lines
+
+*Lesson*
+
+**`line` is a `String` with a million characters. Which of these copy none of them?**
+
+- Correct: `line.trim()`. *It returns a slice of `line`.*
+- Correct: `&line[..10]`. *A slice is a pointer and a length.*
+- Correct: `for word in line.split_whitespace()`. *Each `word` is a slice of `line`.*
+- Wrong: `line.to_uppercase()`. *It returns a new `String`.*
+- Wrong: `line.to_string()`. *It returns a new `String` with a copy of all characters.*
+
+**How often does the body of `for part in "a,,b".split(',')` run?**
+
+- Correct: 3 times. *The pieces are `a`, an empty string and `b`. `split` cuts at every comma.*
+- Wrong: Twice. *There is also an empty string between the two commas.*
+- Wrong: 4 times. *Two commas are two cuts, and two cuts make three pieces.*
+- Wrong: Once. *The string is cut at each comma.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 10. Return string slices
+
+*Exercise*
+
+If you change nothing: the code compiles, but the tests cannot use it (E0432).
+
+#### Correct: Loop over the words
+
+```rs
+pub fn first_long_word(text: &str, min: usize) -> &str {
+    for word in text.split_whitespace() {
+        if word.len() >= min {
+            return word;
+        }
+    }
+    ""
+}
+
+pub fn longest_word(text: &str) -> &str {
+    let mut longest = "";
+    for word in text.split_whitespace() {
+        if word.len() > longest.len() {
+            longest = word;
+        }
+    }
+    longest
+}
+```
+
+The app should accept it: all 11 tests pass.
+
+#### Wrong: Returning the last long word
+
+```rs
+pub fn first_long_word(text: &str, min: usize) -> &str {
+    let mut found = "";
+    for word in text.split_whitespace() {
+        if word.len() >= min {
+            found = word;
+        }
+    }
+    found
+}
+
+pub fn longest_word(text: &str) -> &str {
+    let mut longest = "";
+    for word in text.split_whitespace() {
+        if word.len() > longest.len() {
+            longest = word;
+        }
+    }
+    longest
+}
+```
+
+The app should reject it: 4 of 11 tests fail: “First long word counts bytes”, “First long word finds the first match”, “First long word ignores extra spaces”, “First long word works for every length”.
+
+Why it is wrong: The loop doesn't stop at the first match, so a later word overwrites `found`.
+
+#### Wrong: Asking for a longer word
+
+```rs
+pub fn first_long_word(text: &str, min: usize) -> &str {
+    for word in text.split_whitespace() {
+        if word.len() > min {
+            return word;
+        }
+    }
+    ""
+}
+
+pub fn longest_word(text: &str) -> &str {
+    let mut longest = "";
+    for word in text.split_whitespace() {
+        if word.len() > longest.len() {
+            longest = word;
+        }
+    }
+    longest
+}
+```
+
+The app should reject it: 3 of 11 tests fail: “First long word counts bytes”, “First long word finds the first match”, “First long word works for every length”.
+
+Why it is wrong: `>` leaves out a word with exactly `min` bytes. The task says *at least*.
+
+#### Wrong: Returning the last of the longest words
+
+```rs
+pub fn first_long_word(text: &str, min: usize) -> &str {
+    for word in text.split_whitespace() {
+        if word.len() >= min {
+            return word;
+        }
+    }
+    ""
+}
+
+pub fn longest_word(text: &str) -> &str {
+    let mut longest = "";
+    for word in text.split_whitespace() {
+        if word.len() >= longest.len() {
+            longest = word;
+        }
+    }
+    longest
+}
+```
+
+The app should reject it: 2 of 11 tests fail: “Longest word keeps every sign”, “Longest word returns the first of several”.
+
+Why it is wrong: With `>=`, a word of the same length replaces the earlier one.
+
+#### Wrong: Returning a `String`
+
+```rs
+pub fn first_long_word(text: &str, min: usize) -> &str {
+    for word in text.split_whitespace() {
+        if word.len() >= min {
+            return word;
+        }
+    }
+    ""
+}
+
+pub fn longest_word(text: &str) -> String {
+    let mut longest = "";
+    for word in text.split_whitespace() {
+        if word.len() > longest.len() {
+            longest = word;
+        }
+    }
+    longest.to_string()
+}
+```
+
+The app should reject it: the code compiles, but the tests cannot use it (E0308).
+
+Why it is wrong: The task asks for a slice. A `String` allocates a heap buffer that isn't needed here.
+
+### 11. Split a line into fields
+
+*Exercise*
+
+If you change nothing: the code compiles, but the tests cannot use it (E0432).
+
+#### Correct: Trim and convert each part
+
+```rs
+pub fn fields(line: &str) -> Vec<String> {
+    let mut fields = Vec::new();
+    for field in line.split(',') {
+        fields.push(field.trim().to_string());
+    }
+    fields
+}
+```
+
+The app should accept it: all 3 tests pass.
+
+#### Wrong: Not trimming the parts
+
+```rs
+pub fn fields(line: &str) -> Vec<String> {
+    let mut fields = Vec::new();
+    for field in line.split(',') {
+        fields.push(field.to_string());
+    }
+    fields
+}
+```
+
+The app should reject it: 3 of 3 tests fail: “Fields keeps empty ones”, “Fields returns a list of strings”, “Fields works for every size”.
+
+Why it is wrong: `split(',')` leaves the space after each comma.
+
+#### Wrong: Pushing slices
+
+```rs
+pub fn fields(line: &str) -> Vec<String> {
+    let mut fields = Vec::new();
+    for field in line.split(',') {
+        fields.push(field.trim());
+    }
+    fields
+}
+```
+
+The app should reject it: it does not compile, with error E0308.
+
+Why it is wrong: `trim` returns a `&str`, and the vector stores `String`s.
+
+### 12. String methods: search and replace
+
+*Lesson*
+
+**`a` is a `String` with the value `high`. Which of these lines let you still use `a` afterwards?**
+
+- Correct: `let b = format!("{a} tide");`. *`format!` only borrows its arguments.*
+- Correct: `let b = a.replace('h', "H");`. *`replace` borrows `a` and returns a new `String`.*
+- Correct: `let b = a.to_string() + " tide";`. *`+` moves the copy that `to_string` returned, not `a`.*
+- Wrong: `let b = a + " tide";`. *`+` moves the `String` on its left.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 13. Search a log and build file names
+
+*Exercise*
+
+If you change nothing: the code compiles, but the tests cannot use it (E0432).
+
+#### Correct: Call the methods in a row
+
+```rs
+pub fn count_about(log: &str, word: &str) -> usize {
+    let mut count = 0;
+    for line in log.lines() {
+        if line.contains(word) && !line.starts_with('#') {
+            count += 1;
+        }
+    }
+    count
+}
+
+pub fn file_name(title: &str) -> String {
+    let mut name = title.trim().to_lowercase().replace(' ', "-");
+    if !name.ends_with(".txt") {
+        name.push_str(".txt");
+    }
+    name
+}
+```
+
+The app should accept it: all 7 tests pass.
+
+#### Wrong: Counting words instead of lines
+
+```rs
+pub fn count_about(log: &str, word: &str) -> usize {
+    let mut count = 0;
+    for line in log.lines() {
+        if !line.starts_with('#') {
+            count += line.matches(word).count();
+        }
+    }
+    count
+}
+
+pub fn file_name(title: &str) -> String {
+    let mut name = title.trim().to_lowercase().replace(' ', "-");
+    if !name.ends_with(".txt") {
+        name.push_str(".txt");
+    }
+    name
+}
+```
+
+The app should reject it: 1 of 7 tests fails: “Count about counts lines”.
+
+Why it is wrong: The last line of the log contains `tide` twice, but it is one line.
+
+#### Wrong: Skipping every line that contains a #
+
+```rs
+pub fn count_about(log: &str, word: &str) -> usize {
+    let mut count = 0;
+    for line in log.lines() {
+        if line.contains(word) && !line.contains('#') {
+            count += 1;
+        }
+    }
+    count
+}
+
+pub fn file_name(title: &str) -> String {
+    let mut name = title.trim().to_lowercase().replace(' ', "-");
+    if !name.ends_with(".txt") {
+        name.push_str(".txt");
+    }
+    name
+}
+```
+
+The app should reject it: 1 of 7 tests fails: “Count about knows a note by its first character”.
+
+Why it is wrong: Only a `#` at the start makes a line a comment. `tide #1` counts.
+
+#### Wrong: Checking the ending too early
+
+```rs
+pub fn count_about(log: &str, word: &str) -> usize {
+    let mut count = 0;
+    for line in log.lines() {
+        if line.contains(word) && !line.starts_with('#') {
+            count += 1;
+        }
+    }
+    count
+}
+
+pub fn file_name(title: &str) -> String {
+    let title = title.trim();
+    let mut name = title.to_lowercase().replace(' ', "-");
+    if !title.ends_with(".txt") {
+        name.push_str(".txt");
+    }
+    name
+}
+```
+
+The app should reject it: 1 of 7 tests fails: “File name adds the ending only once”.
+
+Why it is wrong: `Tides.TXT` doesn't end with `.txt` before it is converted, so `.txt` is added twice.
+
+#### Wrong: Not using the result of `trim`
+
+```rs
+pub fn count_about(log: &str, word: &str) -> usize {
+    let mut count = 0;
+    for line in log.lines() {
+        if line.contains(word) && !line.starts_with('#') {
+            count += 1;
+        }
+    }
+    count
+}
+
+pub fn file_name(title: &str) -> String {
+    title.trim();
+    let mut name = title.to_lowercase().replace(' ', "-");
+    if !name.ends_with(".txt") {
+        name.push_str(".txt");
+    }
+    name
+}
+```
+
+The app should reject it: 2 of 7 tests fail: “File name adds the ending only once”, “File name follows the rules”.
+
+Why it is wrong: `trim` doesn't change `title`. It returns a slice, and this code ignores it.
+
+#### Question after finishing
+
+**`longest_word` returns a `&str`. Why does `file_name` have to return a `String`?**
+
+- Correct: The file name is a new string that the function owns. *The function would drop it at the end, so a `&str` to it would be a dangling reference. `longest_word` returns part of the caller's string, which still exists.*
+- Wrong: The file name can be longer than the title. *The length doesn't matter. What matters is who owns the string.*
+- Wrong: A `&str` can contain only one word. *A `&str` can refer to any part of a string, or to all of it.*
+- Wrong: A `&str` can't contain lower-case letters. *It can refer to any characters. It just can't change them.*
+
+### 14. UTF-8: bytes and characters
+
+*Lesson*
+
+**Connect each goal to the code for it. Use every answer once.**
+
+- Get the number of bytes goes to: `text.len()`
+- Get the number of characters goes to: `text.chars().count()`
+- Go through the characters one by one goes to: `for c in text.chars()`
+- Go through the bytes one by one goes to: `for b in text.bytes()`
+
+Why: `len()` and `bytes()` are about bytes, and `chars()` is about characters.
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 15. Loop over characters and bytes
+
+*Exercise*
+
+If you change nothing: the code compiles, but the tests cannot use it (E0432).
+
+#### Correct: Check each byte
+
+```rs
+pub fn initials(name: &str) -> String {
+    let mut letters = String::new();
+    let mut after_space = true;
+    for letter in name.chars() {
+        if after_space && letter != ' ' {
+            letters.push(letter);
+        }
+        after_space = letter == ' ';
+    }
+    letters
+}
+
+pub fn is_ascii_only(text: &str) -> bool {
+    for byte in text.bytes() {
+        if byte > 127 {
+            return false;
+        }
+    }
+    true
+}
+```
+
+The app should accept it: all 6 tests pass.
+
+#### Correct: Compare two lengths
+
+```rs
+pub fn initials(name: &str) -> String {
+    let mut letters = String::new();
+    let mut after_space = true;
+    for letter in name.chars() {
+        if after_space && letter != ' ' {
+            letters.push(letter);
+        }
+        after_space = letter == ' ';
+    }
+    letters
+}
+
+pub fn is_ascii_only(text: &str) -> bool {
+    text.len() == text.chars().count()
+}
+```
+
+The app should accept it: all 6 tests pass.
+
+#### Wrong: Slicing the first byte of each word
+
+```rs
+pub fn initials(name: &str) -> String {
+    let mut letters = String::new();
+    for word in name.split_whitespace() {
+        letters.push_str(&word[..1]);
+    }
+    letters
+}
+
+pub fn is_ascii_only(text: &str) -> bool {
+    for byte in text.bytes() {
+        if byte > 127 {
+            return false;
+        }
+    }
+    true
+}
+```
+
+The app should reject it: 2 of 6 tests fail: “Initials works for every size”, “Initials works in other scripts”.
+
+Why it is wrong: `&word[..1]` is one byte. For `Örjan`, it ends inside the `Ö`, so the program panics.
+
+#### Wrong: Never resetting the `bool`
+
+```rs
+pub fn initials(name: &str) -> String {
+    let mut letters = String::new();
+    let mut after_space = true;
+    for letter in name.chars() {
+        if after_space && letter != ' ' {
+            letters.push(letter);
+        }
+    }
+    letters
+}
+
+pub fn is_ascii_only(text: &str) -> bool {
+    for byte in text.bytes() {
+        if byte > 127 {
+            return false;
+        }
+    }
+    true
+}
+```
+
+The app should reject it: 4 of 6 tests fail: “Initials ignores extra spaces”, “Initials takes one character per word”, “Initials works for every size”, “Initials works in other scripts”.
+
+Why it is wrong: `after_space` stays `true`, so every character of the name is added.
+
+#### Wrong: Adding the spaces too
+
+```rs
+pub fn initials(name: &str) -> String {
+    let mut letters = String::new();
+    let mut after_space = true;
+    for letter in name.chars() {
+        if after_space {
+            letters.push(letter);
+        }
+        after_space = letter == ' ';
+    }
+    letters
+}
+
+pub fn is_ascii_only(text: &str) -> bool {
+    for byte in text.bytes() {
+        if byte > 127 {
+            return false;
+        }
+    }
+    true
+}
+```
+
+The app should reject it: 1 of 6 tests fails: “Initials ignores extra spaces”.
+
+Why it is wrong: With two spaces in a row, the second one is also a character after a space.
+
+#### Wrong: Returning in the first iteration
+
+```rs
+pub fn initials(name: &str) -> String {
+    let mut letters = String::new();
+    let mut after_space = true;
+    for letter in name.chars() {
+        if after_space && letter != ' ' {
+            letters.push(letter);
+        }
+        after_space = letter == ' ';
+    }
+    letters
+}
+
+pub fn is_ascii_only(text: &str) -> bool {
+    for byte in text.bytes() {
+        return byte < 128;
+    }
+    true
+}
+```
+
+The app should reject it: 2 of 6 tests fail: “Is ascii only looks at every character”, “Is ascii only works for every character”.
+
+Why it is wrong: The result is `true` only if every byte is below 128, so the loop has to check them all.
+
+### 16. Slice a UTF-8 string safely
+
+*Lesson*
+
+**`text` is a `&str` that a user typed, so it can contain anything. Which of these can never panic?**
+
+- Correct: `&text[..]`. *This is the whole string.*
+- Correct: `&text[text.len()..]`. *This starts at the end of the string, so it is always an empty slice.*
+- Wrong: `&text[..1]`. *It panics if the string is empty, or if its first character takes more than one byte.*
+- Wrong: `&text[..text.len() / 2]`. *The middle of the string can be inside a character.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 17. Bytes or characters?
+
+*Predict*
+
+**What does this program print?**
+
+- Correct: `5 4 rg`. *There are five bytes and four characters. `J` is byte 0, `ö` is stored in the bytes 1 and 2, and `r` is byte 3.*
+- Wrong: `5 4 g`. *Both lengths are right, but the range counts bytes. At which byte does each letter start?*
+- Wrong: `4 4 g`. *`len()` doesn't count characters. How many bytes does each letter take?*
+- Wrong: Nothing, because `&name[3..]` panics. *It would panic if byte 3 were inside a character. Which bytes does the `ö` take?*
+
+A wrong guess is marked, without giving the right one away. Once the guess is right, or its answer was shown, the unit is finished and the app runs the program. It shows its output:
+
+```text
+5 4 rg
+```
+
+### 18. Fix code that counts bytes
+
+*Exercise*
+
+If you change nothing: 5 of 7 tests fail: “Shorten counts characters”, “Shorten leaves short strings alone”, “Shorten works for every text”, “Underlined counts characters”, “Underlined works for every text”.
+
+#### Correct: Count while you loop
+
+```rs
+pub fn shorten(text: &str, max: usize) -> &str {
+    let mut count = 0;
+    for (index, _) in text.char_indices() {
+        if count == max {
+            return &text[..index];
+        }
+        count += 1;
+    }
+    text
+}
+
+pub fn underlined(title: &str) -> String {
+    let line = "=".repeat(title.chars().count());
+    format!("{title}\n{line}")
+}
+```
+
+The app should accept it: all 7 tests pass.
+
+#### Wrong: Checking only the length
+
+```rs
+pub fn shorten(text: &str, max: usize) -> &str {
+    if max >= text.len() {
+        return text;
+    }
+    &text[..max]
+}
+
+pub fn underlined(title: &str) -> String {
+    let line = "=".repeat(title.chars().count());
+    format!("{title}\n{line}")
+}
+```
+
+The app should reject it: 2 of 7 tests fail: “Shorten counts characters”, “Shorten works for every text”.
+
+Why it is wrong: The range no longer goes past the end, but it still counts bytes, so it can end inside a character.
+
+#### Wrong: Returning nothing for short strings
+
+```rs
+pub fn shorten(text: &str, max: usize) -> &str {
+    let mut count = 0;
+    for (index, _) in text.char_indices() {
+        if count == max {
+            return &text[..index];
+        }
+        count += 1;
+    }
+    ""
+}
+
+pub fn underlined(title: &str) -> String {
+    let line = "=".repeat(title.chars().count());
+    format!("{title}\n{line}")
+}
+```
+
+The app should reject it: 2 of 7 tests fail: “Shorten leaves short strings alone”, “Shorten works for every text”.
+
+Why it is wrong: If the loop ends early, the string has at most `max` characters, and the function should return all of it.
+
+#### Wrong: Counting one too many
+
+```rs
+pub fn shorten(text: &str, max: usize) -> &str {
+    let mut count = 0;
+    for (index, _) in text.char_indices() {
+        count += 1;
+        if count == max {
+            return &text[..index];
+        }
+    }
+    text
+}
+
+pub fn underlined(title: &str) -> String {
+    let line = "=".repeat(title.chars().count());
+    format!("{title}\n{line}")
+}
+```
+
+The app should reject it: 4 of 7 tests fail: “Shorten counts characters”, “Shorten leaves short strings alone”, “Shorten works for every text”, “Shorten works in english”.
+
+Why it is wrong: The count increases before the comparison, so the slice is one character too short.
+
+#### Wrong: Returning a `String`
+
+```rs
+pub fn shorten(text: &str, max: usize) -> String {
+    let mut short = String::new();
+    let mut count = 0;
+    for letter in text.chars() {
+        if count < max {
+            short.push(letter);
+        }
+        count += 1;
+    }
+    short
+}
+
+pub fn underlined(title: &str) -> String {
+    let line = "=".repeat(title.chars().count());
+    format!("{title}\n{line}")
+}
+```
+
+The app should reject it: the code compiles, but the tests cannot use it (E0308).
+
+Why it is wrong: The characters are right, but the task asks for a slice of the parameter.
+
+#### Wrong: Ending with a newline
+
+```rs
+pub fn shorten(text: &str, max: usize) -> &str {
+    let mut count = 0;
+    for (index, _) in text.char_indices() {
+        if count == max {
+            return &text[..index];
+        }
+        count += 1;
+    }
+    text
+}
+
+pub fn underlined(title: &str) -> String {
+    let line = "=".repeat(title.chars().count());
+    format!("{title}\n{line}\n")
+}
+```
+
+The app should reject it: 3 of 7 tests fail: “Underlined counts characters”, “Underlined works for every text”, “Underlined works in english”.
+
+Why it is wrong: The task says that there is no newline at the end.
+
+### 19. Quiz: slices and strings
+
+*Quiz*
+
+The pass mark is 8 of 9. Get more than 1 wrong on the first try and the unit should stay unfinished and offer another round. Later tries are possible, but do not count.
+
+1. **Connect each type to what a variable of that type stores. Use every answer once.**
+   
+   - `String` goes to: A pointer, a length and a capacity, and it owns the bytes
+   - `&str` goes to: A pointer to a byte of a string, and a length
+   - `&String` goes to: Only a pointer to a variable that owns a string
+   - `&[i32]` goes to: A pointer to an integer, and a length
+   - `char` goes to: A single character
+   
+   Why: A slice stores its length because it can end anywhere. Only `String` owns memory on the heap and frees it.
+
+2. **What does this print?**
+   
+   ```rust
+   let marks = vec![3, 5, 8, 6];
+   let part = &marks[1..];
+   println!("{} {}", part[1], part.len());
+   ```
+   
+   - Correct: `8 3`. *`part` starts at the 5, so its index 1 is the 8. It has three elements.*
+   - Wrong: `5 3`. *The indexes of a slice start at 0. The 5 is at index 0 of `part`.*
+   - Wrong: `8 4`. *The first element isn't in the slice, so the slice is shorter than the vector.*
+   - Wrong: `5 4`. *A slice has its own indexes and its own length, and both start at its first element.*
+
+3. **A function finds the largest number in a list and doesn't change the list. Which signature works for the most callers?**
+   
+   - Correct: `fn largest(list: &[i32]) -> i32`. *It accepts slices, and references to whole vectors and arrays.*
+   - Wrong: `fn largest(list: &Vec<i32>) -> i32`. *It doesn't accept slices or arrays.*
+   - Wrong: `fn largest(list: Vec<i32>) -> i32`. *It accepts only a whole vector, and it takes ownership of it.*
+   - Wrong: `fn largest(list: &mut [i32]) -> i32`. *It needs a mutable reference, so a caller with a shared reference can't use it.*
+
+4. **Where are the characters of `a`, `b` and `c` stored?**
+   
+   ```rust
+   let a = "tide";
+   let b = String::from(a);
+   let c = &b[1..];
+   ```
+   
+   - Correct: `a`: in static memory. `b` and `c`: in the same heap buffer. *`String::from` copies the characters to the heap, and `c` is a slice of that copy.*
+   - Wrong: `a`: in static memory. `b` and `c`: in two heap buffers. *Creating a slice doesn't copy anything, so `c` has no heap buffer of its own.*
+   - Wrong: All three: in static memory. *`b` is a `String`, and a `String` stores its characters on the heap.*
+   - Wrong: `a`: on the stack. `b` and `c`: on the heap. *The stack contains only the pointer and the length of `a`. The characters are part of the compiled program.*
+
+5. **`text` is a `&str` with a few words in it. Which of these allocate a new string on the heap?**
+   
+   - Correct: `text.replace("high", "low")`. *`replace` returns a new `String`.*
+   - Correct: `text.to_string()`. *This returns a `String` with its own copy of the characters.*
+   - Wrong: `text.trim()`. *The result is a slice of `text`.*
+   - Wrong: `text.lines()`. *Each line is a slice of `text`.*
+   - Wrong: `text.contains("high")`. *This returns a `bool`.*
+
+6. **`name` is a mutable variable of the type `String`. Which of these cause a compiler error?**
+   
+   - Correct: `let first = name[0];`. *A string can't be indexed with a single integer.*
+   - Correct: `let short = &name[..2]; name.push('!'); println!("{short}");`. *`short` borrows from `name`, and it is still used after the change.*
+   - Wrong: `let short = &name[..2]; println!("{short}"); name.push('!');`. *The borrow has ended when `name` changes, so this compiles.*
+   - Wrong: `let count = name.chars().count(); name.push('!'); println!("{count}");`. *`count` is a `usize` and doesn't borrow from `name`.*
+
+7. **In UTF-8, each of the three letters of `γάλ` takes two bytes. What does this line do?**
+   
+   ```rust
+   println!("{}", &"γάλ"[..2]);
+   ```
+   
+   - Correct: It prints `γ`. *The range covers two bytes, and that is exactly the first letter.*
+   - Wrong: It prints `γά`. *The range counts bytes, and these two letters take four.*
+   - Wrong: It panics. *`[..1]` and `[..3]` would panic. After two bytes, the first letter is complete.*
+   - Wrong: It doesn't compile. *You can use a range with a string. Only a single index is a compiler error.*
+
+8. **From “Ownership”: what happens to `list` here?**
+   
+   ```rust
+   let list = vec![4, 7];
+   for depth in list {
+       println!("{depth}");
+   }
+   ```
+   
+   - Correct: It is moved into the loop and dropped when the loop ends. *Without `&`, the loop takes ownership of the vector, so you can't use `list` afterwards.*
+   - Wrong: The loop borrows it, so you can still use it afterwards. *For that, you would write `for depth in &list`.*
+   - Wrong: The loop copies it, so you can still use it afterwards. *A `Vec` isn't `Copy`, because it owns memory on the heap.*
+   - Wrong: It is empty afterwards, and you can push to it again. *`list` has been moved, so the compiler doesn't let you use it.*
+
+9. **From “Borrowing”: `first` is a reference to an element of a vector, and it is used again later. Why does the compiler reject a `push` to the vector before that?**
+   
+   - Correct: `push` may move the elements to a new place on the heap, and then `first` would point to freed memory. *To rule this out, Rust doesn't let you change a value while a shared reference to it is in use.*
+   - Wrong: `push` could overwrite the first element. *It adds an element at the end and doesn't overwrite any.*
+   - Wrong: A vector can only be borrowed once. *There can be any number of shared references at the same time.*
+   - Wrong: `first` owns part of the vector. *A reference never owns anything.*

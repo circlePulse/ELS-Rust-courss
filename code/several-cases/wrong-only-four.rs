@@ -1,0 +1,13 @@
+pub fn shipping(weight: i32) -> i32 {
+    if weight <= 2 {
+        5
+    } else if weight <= 10 {
+        9
+    } else {
+        9 + weight - 10
+    }
+}
+
+pub fn is_leap_year(year: i32) -> bool {
+    year % 4 == 0
+}
