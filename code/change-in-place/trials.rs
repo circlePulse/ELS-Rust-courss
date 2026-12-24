@@ -1050,16 +1050,6 @@ pub fn pour(from: &mut i32, to: &mut i32) {
     *from = 0;
 }
 
-// === reject: raise_all puts the new numbers behind the old ones
-pub fn swap(a: &mut i32, b: &mut i32) {
-    std::mem::swap(a, b);
-}
-
-pub fn pour(from: &mut i32, to: &mut i32) {
-    *to += *from;
-    *from = 0;
-}
-
 // === reject: does not compile, swap keeps the reference instead of the number
 pub fn swap(a: &mut i32, b: &mut i32) {
     let old = a;

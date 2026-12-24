@@ -1001,55 +1001,6 @@ pub fn report(words: Vec<String>) -> String { use std::fmt::Write; let mut s = S
 pub fn longest(words: &Vec<String>) -> String { let mut best = &words[0]; for w in words { if w.len() > best.len() { best = w; } } best.clone() }
 pub fn report(words: Vec<String>) -> String { let mut s = String::new(); let mut last = String::new(); for w in &words { s.push_str(w); s.push(' '); last = longest(&words); } s.push_str("(longest: "); s.push_str(&last); s.push(')'); s }
 
-// === reject: total_length counts equal texts once
-use std::collections::HashSet;
-
-pub fn longest(words: &Vec<String>) -> String {
-    let mut found = &words[0];
-    for word in words {
-        if word.len() > found.len() {
-            found = word;
-        }
-    }
-    found.clone()
-}
-
-pub fn report(words: Vec<String>) -> String {
-    let mut text = String::new();
-    for word in &words {
-        text.push_str(word);
-        text.push_str(" ");
-    }
-    format!("{text}(longest: {})", longest(&words))
-}
-
-// === reject: total_length is remembered by the number of texts
-use std::cell::RefCell;
-use std::collections::HashMap;
-
-thread_local! {
-    static KNOWN: RefCell<HashMap<usize, usize>> = RefCell::new(HashMap::new());
-}
-
-pub fn longest(words: &Vec<String>) -> String {
-    let mut found = &words[0];
-    for word in words {
-        if word.len() > found.len() {
-            found = word;
-        }
-    }
-    found.clone()
-}
-
-pub fn report(words: Vec<String>) -> String {
-    let mut text = String::new();
-    for word in &words {
-        text.push_str(word);
-        text.push_str(" ");
-    }
-    format!("{text}(longest: {})", longest(&words))
-}
-
 // === reject: longest, the first text
 pub fn longest(words: &Vec<String>) -> String {
     words[0].clone()

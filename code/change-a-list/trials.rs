@@ -2060,28 +2060,6 @@ pub fn raise_all(depths: &mut Vec<i32>, by: i32) { for d in depths { *d += by; }
 pub fn limit_all(depths: &mut Vec<i32>, highest: i32) { for d in depths { if *d > highest { *d = highest; } } }
 pub fn corrected(depths: Vec<i32>) -> Vec<i32> { let mut all = Vec::new(); for d in depths { let mut one = vec![d * 2]; raise_all(&mut one, 3); limit_all(&mut one, 100); all.push(one[0]); } all }
 
-// === reject: swap adds with saturating_add, so a large sum is cut off
-pub fn raise_all(depths: &mut Vec<i32>, by: i32) {
-    for i in 0..depths.len() {
-        depths[i] += by;
-    }
-}
-
-pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
-    for depth in depths.iter_mut() {
-        *depth = (*depth).min(highest);
-    }
-}
-
-pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
-    for depth in &mut depths {
-        *depth *= 2;
-    }
-    raise_all(&mut depths, 3);
-    limit_all(&mut depths, 100);
-    depths
-}
-
 // === reject: raise_all does nothing for a negative by
 pub fn raise_all(depths: &mut Vec<i32>, by: i32) {
     for depth in depths {
@@ -2957,28 +2935,6 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
         if depth.abs() > highest {
             *depth = highest;
         }
-    }
-}
-
-pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
-    for depth in &mut depths {
-        *depth *= 2;
-    }
-    raise_all(&mut depths, 3);
-    limit_all(&mut depths, 100);
-    depths
-}
-
-// === reject: swap goes through f32, so large numbers lose their last digits
-pub fn raise_all(depths: &mut Vec<i32>, by: i32) {
-    for depth in depths {
-        *depth += by;
-    }
-}
-
-pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
-    for depth in depths {
-        *depth = highest.min(*depth);
     }
 }
 
