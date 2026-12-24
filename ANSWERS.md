@@ -3831,27 +3831,27 @@ The office list still says: ["red scarf", "black coat", "grey hat"]
 
 ## Borrowing
 
-### 1. Lend it instead
+### 1. Shared references
 
 *Lesson*
 
 **`word` is a `String`. After which of these lines can you still use `word`?**
 
-- Correct: `let n = measure(&word);`, where `measure` takes a `&String`. *The text was only lent. The loan is over when the call ends.*
-- Correct: `let r = &word;`. *`r` is a reference. `word` stays the owner, and both can be read.*
+- Correct: `let n = measure(&word);`, where `measure` takes a `&String`. *The string was only borrowed, and only until the call returned.*
+- Correct: `let r = &word;`. *`r` is a reference. `word` is still the owner, and you can read both.*
 - Wrong: `let other = word;`. *This is a move. `other` is the owner now.*
-- Wrong: `keep(word);`, where `keep` takes a `String`. *Without the `&`, the text moves into the function.*
+- Wrong: `keep(word);`, where `keep` takes a `String`. *Without the `&`, the string is moved into the function.*
 
-**`main` calls `measure(&word)`. What happens to the text when `measure` ends?**
+**`main` calls `measure(&word)`. What happens to the string when `measure` returns?**
 
-- Correct: Nothing. `word` still owns it. *The reference is gone, but it was never the owner. The text is freed when `word` goes out of scope.*
-- Wrong: It is freed, because `text` goes out of scope. *`text` does go out of scope, but it is only a reference. Only an owner frees its value.*
-- Wrong: It moves back into `word`. *It never left. Nothing has to move back.*
+- Correct: Nothing. `word` still owns it. *The reference is gone, but it was never the owner. The string is freed when `word` goes out of scope.*
+- Wrong: It is freed, because `text` goes out of scope. *`text` is only a reference. A value is freed when its owner goes out of scope.*
+- Wrong: It is moved back into `word`. *It was never moved out of `word`.*
 - Wrong: A copy of it is freed. *No copy was made. The function read the original.*
 
 A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
 
-### 2. A loan, step by step
+### 2. A shared reference in memory
 
 *Trace*
 
@@ -3863,13 +3863,25 @@ At the last step, the program output should read:
 hey: 3 bytes
 ```
 
-### 3. Read without taking
+### 3. Looping over a borrowed Vec
+
+*Lesson*
+
+**A function has the parameter `names: &Vec<String>`. Which loop goes through all the names?**
+
+- Correct: `for name in names`. *`names` is already a reference, so the loop only borrows the `Vec`.*
+- Wrong: `for name in &names`. *This is a reference to a reference, and a loop can't go through that.*
+- Wrong: `for name in names.len()`. *`len()` returns a single number, and a loop needs a range or a collection.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 4. Read without taking ownership
 
 *Exercise*
 
-If you change nothing: the code compiles, but the tests cannot use it (E0432).
+If you change nothing: 13 of 13 tests fail: “Asking again gives the same answer”, “Count longer leaves out the limit itself”, “Count longer of nothing is 0”, “Count longer works for every limit”, “Count longer works for every size”, “Lengths are counted in bytes”, “Same length compares two lengths”, “Same length works for every length”, “Spaces and other signs count too”, “Spare room does not count”, “Total length adds up all words”, “Total length of nothing is 0”, “Total length works for every size”.
 
-#### Correct: Go through the borrowed list
+#### Correct: Loop over the elements
 
 ```rs
 pub fn same_length(a: &String, b: &String) -> bool {
@@ -3893,30 +3905,11 @@ pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
     }
     count
 }
-
-pub fn longest(words: &Vec<String>) -> String {
-    let mut found = &words[0];
-    for word in words {
-        if word.len() > found.len() {
-            found = word;
-        }
-    }
-    found.clone()
-}
-
-pub fn report(words: Vec<String>) -> String {
-    let mut text = String::new();
-    for word in &words {
-        text.push_str(word);
-        text.push_str(" ");
-    }
-    format!("{text}(longest: {})", longest(&words))
-}
 ```
 
-The app should accept it: all 22 tests pass.
+The app should accept it: all 13 tests pass.
 
-#### Correct: Go through the positions
+#### Correct: Loop over the indexes
 
 ```rs
 pub fn same_length(a: &String, b: &String) -> bool {
@@ -3940,30 +3933,11 @@ pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
     }
     count
 }
-
-pub fn longest(words: &Vec<String>) -> String {
-    let mut position = 0;
-    for i in 0..words.len() {
-        if words[i].len() > words[position].len() {
-            position = i;
-        }
-    }
-    words[position].clone()
-}
-
-pub fn report(words: Vec<String>) -> String {
-    let mut text = String::new();
-    for i in 0..words.len() {
-        text = format!("{text}{} ", words[i]);
-    }
-    let found = longest(&words);
-    format!("{text}(longest: {found})")
-}
 ```
 
-The app should accept it: all 22 tests pass.
+The app should accept it: all 13 tests pass.
 
-#### Wrong: Comparing the texts themselves
+#### Wrong: Comparing the strings themselves
 
 ```rs
 pub fn same_length(a: &String, b: &String) -> bool {
@@ -3987,32 +3961,13 @@ pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
     }
     count
 }
-
-pub fn longest(words: &Vec<String>) -> String {
-    let mut found = &words[0];
-    for word in words {
-        if word.len() > found.len() {
-            found = word;
-        }
-    }
-    found.clone()
-}
-
-pub fn report(words: Vec<String>) -> String {
-    let mut text = String::new();
-    for word in &words {
-        text.push_str(word);
-        text.push_str(" ");
-    }
-    format!("{text}(longest: {})", longest(&words))
-}
 ```
 
-The app should reject it: 5 of 22 tests fail: “Lengths are counted in bytes”, “Same length compares two lengths”, “Same length works for every length”, “Spaces and other signs count too”, “Spare room does not count”.
+The app should reject it: 5 of 13 tests fail: “Lengths are counted in bytes”, “Same length compares two lengths”, “Same length works for every length”, “Spaces and other signs count too”, “Spare room does not count”.
 
-Why it is wrong: `a == b` asks whether both say the same. `boat` and `tide` do not, but they have the same length.
+Why it is wrong: `a == b` compares the contents. `boat` and `tide` are different strings, but they have the same length.
 
-#### Wrong: Taking the list out of the reference
+#### Wrong: Moving the Vec out of the reference
 
 ```rs
 pub fn same_length(a: &String, b: &String) -> bool {
@@ -4036,30 +3991,11 @@ pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
     }
     count
 }
-
-pub fn longest(words: &Vec<String>) -> String {
-    let mut found = &words[0];
-    for word in words {
-        if word.len() > found.len() {
-            found = word;
-        }
-    }
-    found.clone()
-}
-
-pub fn report(words: Vec<String>) -> String {
-    let mut text = String::new();
-    for word in &words {
-        text.push_str(word);
-        text.push_str(" ");
-    }
-    format!("{text}(longest: {})", longest(&words))
-}
 ```
 
 The app should reject it: it does not compile, with error E0507.
 
-Why it is wrong: `*words` is the list itself, and the loop would use it up. But the list was only lent to you, so you cannot give it away.
+Why it is wrong: `*words` is the `Vec` itself, and the loop would move it. But the function only borrowed it, so it can't move it.
 
 #### Wrong: A reference to a reference
 
@@ -4085,30 +4021,11 @@ pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
     }
     count
 }
-
-pub fn longest(words: &Vec<String>) -> String {
-    let mut found = &words[0];
-    for word in words {
-        if word.len() > found.len() {
-            found = word;
-        }
-    }
-    found.clone()
-}
-
-pub fn report(words: Vec<String>) -> String {
-    let mut text = String::new();
-    for word in &words {
-        text.push_str(word);
-        text.push_str(" ");
-    }
-    format!("{text}(longest: {})", longest(&words))
-}
 ```
 
 The app should reject it: it does not compile, with error E0277.
 
-Why it is wrong: `words` already is a reference. Another `&` in front makes a reference to that, and a loop cannot go through it.
+Why it is wrong: `words` is already a reference. `&words` is a reference to that reference, and a loop can't go through it.
 
 #### Wrong: Counting the limit itself
 
@@ -4134,32 +4051,13 @@ pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
     }
     count
 }
-
-pub fn longest(words: &Vec<String>) -> String {
-    let mut found = &words[0];
-    for word in words {
-        if word.len() > found.len() {
-            found = word;
-        }
-    }
-    found.clone()
-}
-
-pub fn report(words: Vec<String>) -> String {
-    let mut text = String::new();
-    for word in &words {
-        text.push_str(word);
-        text.push_str(" ");
-    }
-    format!("{text}(longest: {})", longest(&words))
-}
 ```
 
-The app should reject it: 7 of 22 tests fail: “Asking again gives the same answer”, “Count longer leaves out the limit itself”, “Count longer of nothing is 0”, “Count longer works for every limit”, “Lengths are counted in bytes”, “Spaces and other signs count too”, “Spare room does not count”.
+The app should reject it: 7 of 13 tests fail: “Asking again gives the same answer”, “Count longer leaves out the limit itself”, “Count longer of nothing is 0”, “Count longer works for every limit”, “Lengths are counted in bytes”, “Spaces and other signs count too”, “Spare room does not count”.
 
-Why it is wrong: With `>=`, a text that has exactly `limit` bytes is counted too.
+Why it is wrong: With `>=`, a string with exactly `limit` bytes is counted too.
 
-#### Wrong: Counting letters
+#### Wrong: Counting characters
 
 ```rs
 pub fn same_length(a: &String, b: &String) -> bool {
@@ -4183,30 +4081,11 @@ pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
     }
     count
 }
-
-pub fn longest(words: &Vec<String>) -> String {
-    let mut found = &words[0];
-    for word in words {
-        if word.len() > found.len() {
-            found = word;
-        }
-    }
-    found.clone()
-}
-
-pub fn report(words: Vec<String>) -> String {
-    let mut text = String::new();
-    for word in &words {
-        text.push_str(word);
-        text.push_str(" ");
-    }
-    format!("{text}(longest: {})", longest(&words))
-}
 ```
 
-The app should reject it: 1 of 22 tests fails: “Lengths are counted in bytes”.
+The app should reject it: 1 of 13 tests fails: “Lengths are counted in bytes”.
 
-Why it is wrong: `é` is one letter and two bytes. The task asks for what `len()` gives.
+Why it is wrong: `é` is one character, but it takes two bytes. The task asks for the length that `len()` returns.
 
 #### Wrong: Keeping only the last length
 
@@ -4232,7 +4111,21 @@ pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
     }
     count
 }
+```
 
+The app should reject it: 6 of 13 tests fail: “Asking again gives the same answer”, “Lengths are counted in bytes”, “Spaces and other signs count too”, “Spare room does not count”, “Total length adds up all words”, “Total length works for every size”.
+
+Why it is wrong: `=` replaces the sum. To add to it, write `+=`.
+
+### 5. Find the longest String
+
+*Exercise*
+
+If you change nothing: the code compiles, but the tests cannot use it (E0432).
+
+#### Correct: Keep a reference
+
+```rs
 pub fn longest(words: &Vec<String>) -> String {
     let mut found = &words[0];
     for word in words {
@@ -4253,35 +4146,36 @@ pub fn report(words: Vec<String>) -> String {
 }
 ```
 
-The app should reject it: 6 of 22 tests fail: “Asking again gives the same answer”, “Lengths are counted in bytes”, “Spaces and other signs count too”, “Spare room does not count”, “Total length adds up all words”, “Total length works for every size”.
+The app should accept it: all 9 tests pass.
 
-Why it is wrong: `=` replaces the sum. To add to it, write `+=`.
+#### Correct: Keep an index
+
+```rs
+pub fn longest(words: &Vec<String>) -> String {
+    let mut position = 0;
+    for i in 0..words.len() {
+        if words[i].len() > words[position].len() {
+            position = i;
+        }
+    }
+    words[position].clone()
+}
+
+pub fn report(words: Vec<String>) -> String {
+    let mut text = String::new();
+    for i in 0..words.len() {
+        text = format!("{text}{} ", words[i]);
+    }
+    let found = longest(&words);
+    format!("{text}(longest: {found})")
+}
+```
+
+The app should accept it: all 9 tests pass.
 
 #### Wrong: Taking the last of the longest
 
 ```rs
-pub fn same_length(a: &String, b: &String) -> bool {
-    a.len() == b.len()
-}
-
-pub fn total_length(words: &Vec<String>) -> usize {
-    let mut total = 0;
-    for word in words {
-        total += word.len();
-    }
-    total
-}
-
-pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
-    let mut count = 0;
-    for word in words {
-        if word.len() > limit {
-            count += 1;
-        }
-    }
-    count
-}
-
 pub fn longest(words: &Vec<String>) -> String {
     let mut found = &words[0];
     for word in words {
@@ -4302,35 +4196,13 @@ pub fn report(words: Vec<String>) -> String {
 }
 ```
 
-The app should reject it: 3 of 22 tests fail: “Longest gives the first of several”, “Report leaves the texts as they are”, “Report names all texts and the longest”.
+The app should reject it: 3 of 9 tests fail: “Longest gives the first of several”, “Report leaves the texts as they are”, “Report names all texts and the longest”.
 
-Why it is wrong: With `>=`, a text of the same length replaces the one that was found before. The task asks for the first.
+Why it is wrong: With `>=`, a later string of the same length replaces the earlier one. The task asks for the first one.
 
-#### Wrong: Using up the list before lending it
+#### Wrong: Moving the Vec before the call of longest
 
 ```rs
-pub fn same_length(a: &String, b: &String) -> bool {
-    a.len() == b.len()
-}
-
-pub fn total_length(words: &Vec<String>) -> usize {
-    let mut total = 0;
-    for word in words {
-        total += word.len();
-    }
-    total
-}
-
-pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
-    let mut count = 0;
-    for word in words {
-        if word.len() > limit {
-            count += 1;
-        }
-    }
-    count
-}
-
 pub fn longest(words: &Vec<String>) -> String {
     let mut found = &words[0];
     for word in words {
@@ -4353,33 +4225,11 @@ pub fn report(words: Vec<String>) -> String {
 
 The app should reject it: it does not compile, with error E0382.
 
-Why it is wrong: `for word in words` takes the list apart, because here `words` is the list itself. Afterwards there is nothing left to lend. `for word in &words` only reads it.
+Why it is wrong: In `report`, `words` is the `Vec` itself, so `for word in words` moves it. `for word in &words` only borrows it.
 
-#### Wrong: Giving the list away in the call
+#### Wrong: Passing the Vec instead of a reference
 
 ```rs
-pub fn same_length(a: &String, b: &String) -> bool {
-    a.len() == b.len()
-}
-
-pub fn total_length(words: &Vec<String>) -> usize {
-    let mut total = 0;
-    for word in words {
-        total += word.len();
-    }
-    total
-}
-
-pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
-    let mut count = 0;
-    for word in words {
-        if word.len() > limit {
-            count += 1;
-        }
-    }
-    count
-}
-
 pub fn longest(words: &Vec<String>) -> String {
     let mut found = &words[0];
     for word in words {
@@ -4402,33 +4252,11 @@ pub fn report(words: Vec<String>) -> String {
 
 The app should reject it: it does not compile, with error E0308.
 
-Why it is wrong: `longest` wants a reference. `longest(words)` hands over the list itself.
+Why it is wrong: `longest` takes a reference, so the call needs an `&`: `longest(&words)`.
 
-#### Wrong: Giving back what was only lent
+#### Wrong: Returning the reference
 
 ```rs
-pub fn same_length(a: &String, b: &String) -> bool {
-    a.len() == b.len()
-}
-
-pub fn total_length(words: &Vec<String>) -> usize {
-    let mut total = 0;
-    for word in words {
-        total += word.len();
-    }
-    total
-}
-
-pub fn count_longer(words: &Vec<String>, limit: usize) -> usize {
-    let mut count = 0;
-    for word in words {
-        if word.len() > limit {
-            count += 1;
-        }
-    }
-    count
-}
-
 pub fn longest(words: &Vec<String>) -> String {
     let mut found = &words[0];
     for word in words {
@@ -4451,36 +4279,42 @@ pub fn report(words: Vec<String>) -> String {
 
 The app should reject it: it does not compile, with error E0308.
 
-Why it is wrong: `found` is a reference to a text in the caller's list. The function promises a text of its own, so it needs a clone.
+Why it is wrong: `found` is a reference to a string in the `Vec` of the caller, but the function returns a `String`. So it needs a clone.
 
-### 4. Lend it to be changed
+### 6. Mutable references
 
 *Lesson*
 
-**`text` is a `String` of yours. Connect each function to what a call with `text` can do. Use every answer once.**
+**`text` is a `String`. Connect each function to what happens if you pass `text` to it.**
 
-- `fn a(text: String)` goes to: Takes the text away from you
-- `fn b(text: &String)` goes to: Reads the text, and you keep it as it is
-- `fn c(text: &mut String)` goes to: May change the text, and you keep it
+- `fn a(text: String)` goes to: It takes ownership, so you can't use the string any more
+- `fn b(text: &String)` goes to: It can only read the string
+- `fn c(text: &mut String)` goes to: It may change the string, and you can still use it
 
-Why: The type of the parameter tells you what the function may do. You do not have to read the rest of it.
-
-**`fn reset(count: &mut i32)` should set the caller's number to 0. What belongs inside?**
-
-- Correct: `*count = 0;`. *The star follows the reference, so the 0 ends up in the caller's variable.*
-- Wrong: `count = 0;`. *`count` is a reference, and 0 is a number. The types do not match, so this does not compile.*
-- Wrong: `let count = 0;`. *This makes a new variable with the same name. It compiles, and the caller's number stays as it was.*
-- Wrong: `&mut count = 0;`. *`&mut` creates a reference. To follow one, you need the star.*
+Why: The signature tells you what the function can do. You don't have to read its body.
 
 A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
 
-### 5. Change it in place
+### 7. Dereferencing
+
+*Lesson*
+
+**`fn reset(count: &mut i32)` should set the caller's integer to 0. What belongs in the body?**
+
+- Correct: `*count = 0;`. *This assigns to the integer that `count` points to.*
+- Wrong: `count = 0;`. *`count` is a reference, and 0 is an integer. The types don't match, so this doesn't compile.*
+- Wrong: `let count = 0;`. *This creates a new variable with the same name. It compiles, but the caller's integer doesn't change.*
+- Wrong: `&mut count = 0;`. *`&mut` creates a reference. To follow one, you need the `*`.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 8. Changing values in place
 
 *Exercise*
 
 If you change nothing: the code compiles, but the tests cannot use it (E0432).
 
-#### Correct: Follow each reference
+#### Correct: Dereference each reference
 
 ```rs
 pub fn swap(a: &mut i32, b: &mut i32) {
@@ -4489,6 +4323,113 @@ pub fn swap(a: &mut i32, b: &mut i32) {
     *b = old;
 }
 
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+```
+
+The app should accept it: all 4 tests pass.
+
+#### Correct: Copy first, then assign
+
+```rs
+pub fn swap(a: &mut i32, b: &mut i32) {
+    let old = *a;
+    *a = *b;
+    *b = old;
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    let amount = *from;
+    *from = 0;
+    *to += amount;
+}
+```
+
+The app should accept it: all 4 tests pass.
+
+#### Wrong: Overwriting the first number too early
+
+```rs
+pub fn swap(a: &mut i32, b: &mut i32) {
+    *a = *b;
+    *b = *a;
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+```
+
+The app should reject it: 2 of 4 tests fail: “Swap exchanges two numbers”, “Swap works for any two numbers”.
+
+Why it is wrong: After `*a = *b;` both numbers are the same, and the old value of `*a` is lost.
+
+#### Wrong: Swapping two copies
+
+```rs
+pub fn swap(a: &mut i32, b: &mut i32) {
+    let mut first = *a;
+    let mut second = *b;
+    let old = first;
+    first = second;
+    second = old;
+    println!("{first} {second}");
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *to += *from;
+    *from = 0;
+}
+```
+
+The app should reject it: 2 of 4 tests fail: “Swap exchanges two numbers”, “Swap works for any two numbers”.
+
+Why it is wrong: `let mut first = *a;` copies the number. The copies are exchanged, but the caller's numbers don't change.
+
+#### Wrong: Setting the first tank to 0 too early
+
+```rs
+pub fn swap(a: &mut i32, b: &mut i32) {
+    let old = *a;
+    *a = *b;
+    *b = old;
+}
+
+pub fn pour(from: &mut i32, to: &mut i32) {
+    *from = 0;
+    *to += *from;
+}
+```
+
+The app should reject it: 2 of 4 tests fail: “Pour moves everything”, “Pour works for all amounts”.
+
+Why it is wrong: After `*from = 0;` there is nothing left to pour. Add first, or copy the number into a variable.
+
+### 9. Changing every element
+
+*Lesson*
+
+**`depths` is a mutable `Vec<i32>`. Which loop adds 1 to every element?**
+
+- Correct: `for depth in &mut depths { *depth += 1; }`. *Each `depth` is a mutable reference to an element of the `Vec`.*
+- Correct: `for i in 0..depths.len() { depths[i] += 1; }`. *`depths[i]` is the element itself, so this needs no `*`.*
+- Wrong: `for depth in &depths { *depth += 1; }`. *These are shared references, so the elements can only be read. This doesn't compile.*
+- Wrong: `for depth in &mut depths { depth += 1; }`. *`depth` is a reference. The `*` is missing, so this doesn't compile.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 10. Changing a Vec in place
+
+*Exercise*
+
+If you change nothing: the code compiles, but the tests cannot use it (E0432).
+
+#### Correct: Loop over mutable references
+
+```rs
 pub fn raise_all(depths: &mut Vec<i32>, by: i32) {
     for depth in depths {
         *depth += by;
@@ -4503,11 +4444,6 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
-pub fn pour(from: &mut i32, to: &mut i32) {
-    *to += *from;
-    *from = 0;
-}
-
 pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
     for depth in &mut depths {
         *depth *= 2;
@@ -4518,17 +4454,11 @@ pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
 }
 ```
 
-The app should accept it: all 13 tests pass.
+The app should accept it: all 9 tests pass.
 
-#### Correct: Go through the positions
+#### Correct: Loop over the indexes
 
 ```rs
-pub fn swap(a: &mut i32, b: &mut i32) {
-    let old = *a;
-    *a = *b;
-    *b = old;
-}
-
 pub fn raise_all(depths: &mut Vec<i32>, by: i32) {
     for i in 0..depths.len() {
         depths[i] += by;
@@ -4543,12 +4473,6 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
-pub fn pour(from: &mut i32, to: &mut i32) {
-    let amount = *from;
-    *from = 0;
-    *to += amount;
-}
-
 pub fn corrected(depths: Vec<i32>) -> Vec<i32> {
     let mut mine = depths;
     for i in 0..mine.len() {
@@ -4560,103 +4484,11 @@ pub fn corrected(depths: Vec<i32>) -> Vec<i32> {
 }
 ```
 
-The app should accept it: all 13 tests pass.
+The app should accept it: all 9 tests pass.
 
-#### Wrong: Overwriting before keeping
-
-```rs
-pub fn swap(a: &mut i32, b: &mut i32) {
-    *a = *b;
-    *b = *a;
-}
-
-pub fn raise_all(depths: &mut Vec<i32>, by: i32) {
-    for depth in depths {
-        *depth += by;
-    }
-}
-
-pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
-    for depth in depths {
-        if *depth > highest {
-            *depth = highest;
-        }
-    }
-}
-
-pub fn pour(from: &mut i32, to: &mut i32) {
-    *to += *from;
-    *from = 0;
-}
-
-pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
-    for depth in &mut depths {
-        *depth *= 2;
-    }
-    raise_all(&mut depths, 3);
-    limit_all(&mut depths, 100);
-    depths
-}
-```
-
-The app should reject it: 2 of 13 tests fail: “Swap exchanges two numbers”, “Swap works for any two numbers”.
-
-Why it is wrong: After `*a = *b;` both are the same, and the old value of `a` is gone.
-
-#### Wrong: Swapping two copies
+#### Wrong: Forgetting to dereference
 
 ```rs
-pub fn swap(a: &mut i32, b: &mut i32) {
-    let mut first = *a;
-    let mut second = *b;
-    let old = first;
-    first = second;
-    second = old;
-    println!("{first} {second}");
-}
-
-pub fn raise_all(depths: &mut Vec<i32>, by: i32) {
-    for depth in depths {
-        *depth += by;
-    }
-}
-
-pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
-    for depth in depths {
-        if *depth > highest {
-            *depth = highest;
-        }
-    }
-}
-
-pub fn pour(from: &mut i32, to: &mut i32) {
-    *to += *from;
-    *from = 0;
-}
-
-pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
-    for depth in &mut depths {
-        *depth *= 2;
-    }
-    raise_all(&mut depths, 3);
-    limit_all(&mut depths, 100);
-    depths
-}
-```
-
-The app should reject it: 2 of 13 tests fail: “Swap exchanges two numbers”, “Swap works for any two numbers”.
-
-Why it is wrong: `let mut first = *a;` copies the number. The copies are exchanged, and the caller's numbers stay as they were.
-
-#### Wrong: Forgetting the star
-
-```rs
-pub fn swap(a: &mut i32, b: &mut i32) {
-    let old = *a;
-    *a = *b;
-    *b = old;
-}
-
 pub fn raise_all(depths: &mut Vec<i32>, by: i32) {
     for depth in depths {
         depth += by;
@@ -4671,11 +4503,6 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
-pub fn pour(from: &mut i32, to: &mut i32) {
-    *to += *from;
-    *from = 0;
-}
-
 pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
     for depth in &mut depths {
         *depth *= 2;
@@ -4688,17 +4515,11 @@ pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
 
 The app should reject it: it does not compile, with error E0368.
 
-Why it is wrong: `depth` is a reference, and you cannot add a number to that. `*depth` is the number.
+Why it is wrong: `depth` is a reference, and you can't add a number to a reference. `*depth` is the number.
 
-#### Wrong: Borrowing the list only to read
+#### Wrong: Looping over shared references
 
 ```rs
-pub fn swap(a: &mut i32, b: &mut i32) {
-    let old = *a;
-    *a = *b;
-    *b = old;
-}
-
 pub fn raise_all(depths: &mut Vec<i32>, by: i32) {
     for depth in &*depths {
         *depth += by;
@@ -4713,11 +4534,6 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
-pub fn pour(from: &mut i32, to: &mut i32) {
-    *to += *from;
-    *from = 0;
-}
-
 pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
     for depth in &mut depths {
         *depth *= 2;
@@ -4730,17 +4546,11 @@ pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
 
 The app should reject it: it does not compile, with error E0594.
 
-Why it is wrong: `&*depths` lends the list for reading, so each `depth` is a shared reference, and nothing can be changed through it.
+Why it is wrong: `&*depths` is a shared reference, so each `depth` is a shared reference too. You can't change anything through it.
 
 #### Wrong: Raising a clone
 
 ```rs
-pub fn swap(a: &mut i32, b: &mut i32) {
-    let old = *a;
-    *a = *b;
-    *b = old;
-}
-
 pub fn raise_all(depths: &mut Vec<i32>, by: i32) {
     let mut raised = depths.clone();
     for depth in &mut raised {
@@ -4756,11 +4566,6 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
-pub fn pour(from: &mut i32, to: &mut i32) {
-    *to += *from;
-    *from = 0;
-}
-
 pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
     for depth in &mut depths {
         *depth *= 2;
@@ -4771,19 +4576,13 @@ pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
 }
 ```
 
-The app should reject it: 6 of 13 tests fail: “Corrected does the steps in order”, “Corrected works for every number”, “Corrected works for every size”, “Raise all changes the list itself”, “Raise all works for every amount”, “Raise all works for every size”.
+The app should reject it: 6 of 9 tests fail: “Corrected does the steps in order”, “Corrected works for every number”, “Corrected works for every size”, “Raise all changes the list itself”, “Raise all works for every amount”, “Raise all works for every size”.
 
-Why it is wrong: The clone has the right numbers, but it is thrown away at the end. The caller's list has not changed.
+Why it is wrong: The clone has the right numbers, but it is freed when the function returns. The caller's `Vec` hasn't changed.
 
 #### Wrong: Comparing the wrong way round
 
 ```rs
-pub fn swap(a: &mut i32, b: &mut i32) {
-    let old = *a;
-    *a = *b;
-    *b = old;
-}
-
 pub fn raise_all(depths: &mut Vec<i32>, by: i32) {
     for depth in depths {
         *depth += by;
@@ -4798,11 +4597,6 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
-pub fn pour(from: &mut i32, to: &mut i32) {
-    *to += *from;
-    *from = 0;
-}
-
 pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
     for depth in &mut depths {
         *depth *= 2;
@@ -4813,19 +4607,13 @@ pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
 }
 ```
 
-The app should reject it: 6 of 13 tests fail: “Corrected does the steps in order”, “Corrected works for every number”, “Corrected works for every size”, “Limit all lowers what is too high”, “Limit all works for every limit”, “Limit all works for every size”.
+The app should reject it: 6 of 9 tests fail: “Corrected does the steps in order”, “Corrected works for every number”, “Corrected works for every size”, “Limit all lowers what is too high”, “Limit all works for every limit”, “Limit all works for every size”.
 
 Why it is wrong: This raises the low numbers instead of lowering the high ones.
 
-#### Wrong: Stopping at the first one
+#### Wrong: Stopping at the first number
 
 ```rs
-pub fn swap(a: &mut i32, b: &mut i32) {
-    let old = *a;
-    *a = *b;
-    *b = old;
-}
-
 pub fn raise_all(depths: &mut Vec<i32>, by: i32) {
     for depth in depths {
         *depth += by;
@@ -4841,11 +4629,6 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
-pub fn pour(from: &mut i32, to: &mut i32) {
-    *to += *from;
-    *from = 0;
-}
-
 pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
     for depth in &mut depths {
         *depth *= 2;
@@ -4856,19 +4639,13 @@ pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
 }
 ```
 
-The app should reject it: 4 of 13 tests fail: “Corrected works for every size”, “Limit all lowers what is too high”, “Limit all works for every limit”, “Limit all works for every size”.
+The app should reject it: 4 of 9 tests fail: “Corrected works for every size”, “Limit all lowers what is too high”, “Limit all works for every limit”, “Limit all works for every size”.
 
-Why it is wrong: `return` leaves the whole function, so later numbers are never looked at.
+Why it is wrong: `return` ends the whole function, so the numbers after it are never checked.
 
-#### Wrong: Emptying it before pouring
+#### Wrong: A shared reference in corrected
 
 ```rs
-pub fn swap(a: &mut i32, b: &mut i32) {
-    let old = *a;
-    *a = *b;
-    *b = old;
-}
-
 pub fn raise_all(depths: &mut Vec<i32>, by: i32) {
     for depth in depths {
         *depth += by;
@@ -4881,53 +4658,6 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
             *depth = highest;
         }
     }
-}
-
-pub fn pour(from: &mut i32, to: &mut i32) {
-    *from = 0;
-    *to += *from;
-}
-
-pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
-    for depth in &mut depths {
-        *depth *= 2;
-    }
-    raise_all(&mut depths, 3);
-    limit_all(&mut depths, 100);
-    depths
-}
-```
-
-The app should reject it: 2 of 13 tests fail: “Pour moves everything”, “Pour works for all amounts”.
-
-Why it is wrong: After `*from = 0;` there is nothing left to pour. Add first, or keep the number in a variable.
-
-#### Wrong: Lending the list only to read
-
-```rs
-pub fn swap(a: &mut i32, b: &mut i32) {
-    let old = *a;
-    *a = *b;
-    *b = old;
-}
-
-pub fn raise_all(depths: &mut Vec<i32>, by: i32) {
-    for depth in depths {
-        *depth += by;
-    }
-}
-
-pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
-    for depth in depths {
-        if *depth > highest {
-            *depth = highest;
-        }
-    }
-}
-
-pub fn pour(from: &mut i32, to: &mut i32) {
-    *to += *from;
-    *from = 0;
 }
 
 pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
@@ -4942,17 +4672,11 @@ pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
 
 The app should reject it: it does not compile, with error E0594.
 
-Why it is wrong: `&depths` gives you references that you can read through. To change the numbers, the loop needs `&mut depths`.
+Why it is wrong: `&depths` gives you shared references. To change the numbers, the loop needs `&mut depths`.
 
-#### Wrong: Handing over the list itself
+#### Wrong: Passing the Vec instead of a reference
 
 ```rs
-pub fn swap(a: &mut i32, b: &mut i32) {
-    let old = *a;
-    *a = *b;
-    *b = old;
-}
-
 pub fn raise_all(depths: &mut Vec<i32>, by: i32) {
     for depth in depths {
         *depth += by;
@@ -4965,11 +4689,6 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
             *depth = highest;
         }
     }
-}
-
-pub fn pour(from: &mut i32, to: &mut i32) {
-    *to += *from;
-    *from = 0;
 }
 
 pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
@@ -4984,17 +4703,11 @@ pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
 
 The app should reject it: it does not compile, with error E0308.
 
-Why it is wrong: `raise_all` wants to borrow the list. In the call, you have to write `&mut` as well.
+Why it is wrong: `raise_all` takes a mutable reference. The call has to create one with `&mut`.
 
 #### Wrong: Limiting before raising
 
 ```rs
-pub fn swap(a: &mut i32, b: &mut i32) {
-    let old = *a;
-    *a = *b;
-    *b = old;
-}
-
 pub fn raise_all(depths: &mut Vec<i32>, by: i32) {
     for depth in depths {
         *depth += by;
@@ -5009,11 +4722,6 @@ pub fn limit_all(depths: &mut Vec<i32>, highest: i32) {
     }
 }
 
-pub fn pour(from: &mut i32, to: &mut i32) {
-    *to += *from;
-    *from = 0;
-}
-
 pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
     for depth in &mut depths {
         *depth *= 2;
@@ -5024,31 +4732,43 @@ pub fn corrected(mut depths: Vec<i32>) -> Vec<i32> {
 }
 ```
 
-The app should reject it: 3 of 13 tests fail: “Corrected does the steps in order”, “Corrected works for every number”, “Corrected works for every size”.
+The app should reject it: 3 of 9 tests fail: “Corrected does the steps in order”, “Corrected works for every number”, “Corrected works for every size”.
 
 Why it is wrong: 60 is doubled, limited to 100, and then raised to 103. The limit has to come last.
 
-### 6. Many readers or one writer
+### 11. Shared or mutable, never both
 
 *Lesson*
 
-**A list has room for 10 numbers and holds 2. `first` is a reference to the first number and is still needed. Does the compiler allow `push`?**
+**A `Vec` has 2 elements and a capacity of 10. `first` is a reference to the first element and is still needed. Can you call `push`?**
 
-- Correct: No, because the list is still lent to a reader. *`push` has to borrow the list for changing, and `first` still borrows it for reading. The compiler goes by that, and not by how much room is left. How much there is only shows when the program runs.*
-- Wrong: Yes, because nothing has to move. *That may be so while the program runs. But the compiler decides before that, and it goes by the rule.*
-- Wrong: Yes, because `push` only touches the end of the list. *`push` borrows the whole list for changing, and it may have to move everything.*
-- Wrong: No, because the new number could overwrite the first one. *`push` adds at the end and overwrites nothing. The compiler refuses it for another reason.*
+- Correct: No, because the `Vec` is still borrowed. *`push` needs a mutable reference, and `first` is a shared one. The compiler only checks that. It doesn't know the capacity, because that depends on the running program.*
+- Wrong: Yes, because the elements don't have to be copied. *That may be true while the program runs. But the compiler decides earlier, and it only checks the borrows.*
+- Wrong: Yes, because `push` only changes the end of the `Vec`. *`push` borrows the whole `Vec` mutably, and it may have to copy all the elements.*
+- Wrong: No, because the new element could overwrite the first one. *`push` never overwrites an element. The compiler rejects it for another reason.*
 
-**`list` is a `Vec<i32>`. Which of these can exist at the same moment, if all of them are still needed?**
+**`list` is a `Vec<i32>`. Which of these can exist at the same time, if all of them are still needed?**
 
-- Correct: Three shared references to `list`. *Any number of readers is fine.*
-- Correct: One mutable reference to `list`, and nothing else. *One writer on its own is fine.*
-- Wrong: One mutable and one shared reference to `list`. *Never both. The writer could change what the reader is looking at.*
-- Wrong: Two mutable references to `list`. *There is only ever one writer.*
+- Correct: Three shared references to `list`. *Any number of shared references is allowed.*
+- Correct: One mutable reference to `list`, and nothing else. *One mutable reference is allowed if there is no other one.*
+- Wrong: One mutable and one shared reference to `list`. *The value could change while it is being read.*
+- Wrong: Two mutable references to `list`. *There can only be one mutable reference at a time.*
 
 A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
 
-### 7. Where a borrow ends
+### 12. Using a borrowed variable
+
+*Lesson*
+
+**`r` is a mutable reference to `list`, and it is needed again further down. What can you do with `list` until then?**
+
+- Correct: Nothing. *While there is a mutable reference, you can only use the value through that reference.*
+- Wrong: Read it, but not change it. *That is true for a shared reference. With a mutable reference, you can't read `list` either.*
+- Wrong: Read and change it, because it is the owner. *The owner has to follow the rule too.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 13. Where a borrow ends
 
 *Trace*
 
@@ -5061,29 +4781,29 @@ At the last step, the program output should read:
 [4, 7, 8]
 ```
 
-### 8. Do these two clash?
+### 14. Do these borrows overlap?
 
 *Predict*
 
 **What happens when you try to run this?**
 
-- Correct: It does not compile, because of `next`. *`next` is a reference into the list, and the last line still needs it. So the list is lent to a reader when `push` wants to change it.*
-- Wrong: It does not compile, because of `count`. *`count` is a plain number. `len()` borrows the list only for a moment, and the result has no connection to the list.*
-- Wrong: It prints `21 of 2`. *`count` is 2, that is right. But `next` still borrows from the list when it changes, so the program is not even made. And if it were, the list might have moved, and nobody knows what `next` would lead to.*
-- Wrong: It prints `21 of 3`. *`count` was worked out before 23 was added, and a number does not change by itself. But it does not come to that.*
+- Correct: It does not compile, because of `next`. *`next` is a reference to an element, and the last line still needs it. So the `Vec` is still borrowed when `push` wants to change it.*
+- Wrong: It does not compile, because of `count`. *`count` is an integer. `len()` borrows the `Vec` only until it returns, and its result has no connection to the `Vec`.*
+- Wrong: It prints `21 of 2`. *`count` would be 2. But `next` still borrows the `Vec` when `push` is called, so the program doesn't compile.*
+- Wrong: It prints `21 of 3`. *`count` was set before 23 was added, so it would be 2. But the program doesn't compile anyway.*
 
 A wrong guess is marked, without giving the right one away. Once the guess is right, or its answer was shown, the unit is finished and the app runs the program. It shows the compiler's error, E0502.
 
-### 9. One line moved
+### 15. The same program in another order
 
 *Predict*
 
 **What happens now?**
 
-- Correct: It prints `21 of 3`. *The change is over before anybody looks at the list. And 23 is already there when the list is counted.*
-- Wrong: It prints `21 of 2`. *It does compile now. But look at when the list is counted: before or after 23 is added?*
-- Wrong: It does not compile, because the list changes while `next` borrows from it. *`next` is created after the `push`. When the list changes, there is no loan yet.*
-- Wrong: It does not compile, because `len()` looks at the list while `next` still borrows from it. *Both of them only read. Any number of readers may be there at once.*
+- Correct: It prints `21 of 3`. *The `Vec` is changed before it is borrowed, and 23 has already been added when `len()` is called.*
+- Wrong: It prints `21 of 2`. *It does compile now. But is `len()` called before or after 23 is added?*
+- Wrong: It does not compile, because the `Vec` changes while `next` borrows it. *`next` is created after the `push`. When the `Vec` changes, it isn't borrowed yet.*
+- Wrong: It does not compile, because `len()` reads the `Vec` while `next` still borrows it. *Both only read, and any number of shared references is allowed.*
 
 A wrong guess is marked, without giving the right one away. Once the guess is right, or its answer was shown, the unit is finished and the app runs the program. It shows its output:
 
@@ -5091,13 +4811,13 @@ A wrong guess is marked, without giving the right one away. Once the guess is ri
 21 of 3
 ```
 
-### 10. Rejected, line by line
+### 16. An overlap, line by line
 
 *Trace*
 
 The compiler refuses this program with E0502. Press **Show the compiler's message** to see that. Step to the end with **Next** or **Play**. The unit is finished at step 5 of 5, not before. Then press **Back**: each step should look the same as on the way forward.
 
-### 11. Repair the overlap
+### 17. Repair the overlap
 
 *Exercise*
 
@@ -5130,19 +4850,7 @@ pub fn add_player(scores: &mut Vec<i32>) -> i32 {
 
 The app should accept it: all 5 tests pass.
 
-#### Correct: Look again afterwards
-
-```rs
-pub fn add_player(scores: &mut Vec<i32>) -> i32 {
-    let start = scores[0] / 2;
-    scores.push(start);
-    scores[0] - start
-}
-```
-
-The app should accept it: all 5 tests pass.
-
-#### Wrong: Borrowing it for changing
+#### Wrong: Using a mutable reference
 
 ```rs
 pub fn add_player(scores: &mut Vec<i32>) -> i32 {
@@ -5155,7 +4863,7 @@ pub fn add_player(scores: &mut Vec<i32>) -> i32 {
 
 The app should reject it: it does not compile, with error E0499.
 
-Why it is wrong: Now `leader` is a writer, and `push` is a second one. The loan still spans the `push`.
+Why it is wrong: Now `leader` is a mutable reference, and `push` needs another one. The first borrow still lasts beyond the `push`.
 
 #### Wrong: Leaving out the push
 
@@ -5169,7 +4877,7 @@ pub fn add_player(scores: &mut Vec<i32>) -> i32 {
 
 The app should reject it: 4 of 5 tests fail: “Several players can join”, “The new player goes to the end”, “Works for every leader”, “Works for every number of players”.
 
-Why it is wrong: It compiles, because nothing changes the list any more. But the new player is missing.
+Why it is wrong: This compiles, because nothing changes the `Vec` any more. But the new player is missing.
 
 #### Wrong: Adding the player to a clone
 
@@ -5185,9 +4893,9 @@ pub fn add_player(scores: &mut Vec<i32>) -> i32 {
 
 The app should reject it: 4 of 5 tests fail: “Several players can join”, “The new player goes to the end”, “Works for every leader”, “Works for every number of players”.
 
-Why it is wrong: The clone gets the new player and is thrown away at the end. The caller's list has not changed.
+Why it is wrong: The new player is added to the clone, which is freed at the end. The caller's `Vec` hasn't changed.
 
-#### Wrong: Giving back the new player's points
+#### Wrong: Returning the new player's points
 
 ```rs
 pub fn add_player(scores: &mut Vec<i32>) -> i32 {
@@ -5199,9 +4907,9 @@ pub fn add_player(scores: &mut Vec<i32>) -> i32 {
 
 The app should reject it: 3 of 5 tests fail: “It says how far ahead the leader is”, “Several players can join”, “Works for every leader”.
 
-Why it is wrong: The function has to say how far ahead the leader is. For a leader with 41 points these are two different numbers.
+Why it is wrong: The function should return how far ahead the leader is. For a leader with 41 points, these are two different numbers.
 
-#### Wrong: Looking at the last player instead
+#### Wrong: Using the last element
 
 ```rs
 pub fn add_player(scores: &mut Vec<i32>) -> i32 {
@@ -5213,44 +4921,50 @@ pub fn add_player(scores: &mut Vec<i32>) -> i32 {
 
 The app should reject it: 4 of 5 tests fail: “It says how far ahead the leader is”, “Several players can join”, “Works for every leader”, “Works for every number of players”.
 
-Why it is wrong: After the `push`, the last number is the new player's own.
+Why it is wrong: After the `push`, the last element is the new player's own score.
 
 #### Question after finishing
 
-**One way to repair this is to write `let leader = scores[0];`, without the `&`, and to take away the two stars. Why does that help?**
+**One way to repair this is `let leader = scores[0];`, without the `&` and the two `*`. Why does that help?**
 
-- Correct: `leader` is a copy, so nothing is lent any more. *An `i32` is `Copy`. The number is copied out, and after that line nothing leads into the list.*
-- Wrong: `leader` now owns the first place in the list. *The list still owns all of its numbers. `leader` has a copy.*
-- Wrong: Without the `&`, the loan ends one line earlier. *There is no loan left that could end. The number was copied.*
-- Wrong: The compiler does not check numbers. *It does. A reference to a number follows the same rule as any other.*
+- Correct: `leader` is a copy, so nothing is borrowed. *An `i32` is `Copy`. After this line, `leader` has no connection to the `Vec`.*
+- Wrong: `leader` now owns the first element of the `Vec`. *The `Vec` still owns all its elements. `leader` has a copy.*
+- Wrong: Without the `&`, the borrow ends one line earlier. *There is no borrow after this line. The number was copied.*
+- Wrong: The compiler does not check integers. *It does. References to integers follow the same rules as all others.*
 
-### 12. No reference outlives its value
+### 18. Dangling references
 
 *Lesson*
 
-**Which of these functions can hand out their result as a reference?**
-
-- Correct: One that takes a `&Vec<String>` and picks out the first name. *The name is in the caller's list, and it is still there afterwards.*
-- Correct: One that takes a `&String` and gives the same reference back. *The text belongs to somebody outside of the function.*
-- Wrong: One that puts a new text together with `format!`. *The new text belongs to the function and is freed when it ends. It has to be handed over itself.*
-- Wrong: One that makes a clone of a text and changes it. *The clone belongs to the function too, so it has to be handed over itself.*
-
 **The compiler says that `x` does not live long enough. What does that mean?**
 
-- Correct: `x` is gone, and a reference to it is still needed. *Either `x` has to live longer, or the reference has to be used earlier.*
+- Correct: `x` goes out of scope, but a reference to it is still needed. *Either `x` has to exist longer, or the reference has to be used earlier.*
 - Wrong: `x` is never used. *That is only a warning.*
-- Wrong: The program takes too long to reach `x`. *This has nothing to do with time. It is about the part of the program in which `x` exists.*
-- Wrong: `x` was given away before it was used. *That is a use after a move, with the error E0382.*
+- Wrong: The program takes too long to reach `x`. *This has nothing to do with time. It is about the part of the code in which `x` exists.*
+- Wrong: `x` was moved before it was used. *That is error E0382, the use of a moved value.*
 
 A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
 
-### 13. Return something that lasts
+### 19. Returning references
+
+*Lesson*
+
+**Which of these functions can return a reference?**
+
+- Correct: One that takes a `&Vec<String>` and returns the first name. *The name is in the caller's `Vec`, so it still exists after the call.*
+- Correct: One that takes a `&String` and returns the same reference. *The string belongs to something outside of the function.*
+- Wrong: One that creates a new string with `format!`. *The new `String` belongs to the function and is freed when it returns. The function has to return the `String` itself.*
+- Wrong: One that clones a string and changes the clone. *The clone belongs to the function too, so the function has to return the `String` itself.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 20. Return a String or a reference
 
 *Exercise*
 
 If you change nothing: it does not compile, with error E0515, E0515.
 
-#### Correct: Hand over the new text, lend the old one
+#### Correct: A String for the new one, a reference for the old one
 
 ```rs
 pub fn label(name: &String, number: i32) -> String {
@@ -5264,7 +4978,7 @@ pub fn first(names: &Vec<String>) -> &String {
 
 The app should accept it: all 6 tests pass.
 
-#### Correct: Hand over both
+#### Correct: Return a String from both
 
 ```rs
 pub fn label(name: &String, number: i32) -> String {
@@ -5294,9 +5008,9 @@ pub fn first(names: &Vec<String>) -> &String {
 
 The app should reject it: it does not compile, with error E0308.
 
-Why it is wrong: Without the `&` it is a `String`, but the first line still promises a `&String`. Both have to match.
+Why it is wrong: Without the `&` it is a `String`, but the signature still says `&String`. Both have to match.
 
-#### Wrong: Changing only the type of label
+#### Wrong: Changing only the return type of label
 
 ```rs
 pub fn label(name: &String, number: i32) -> String {
@@ -5311,9 +5025,9 @@ pub fn first(names: &Vec<String>) -> &String {
 
 The app should reject it: it does not compile, with error E0308.
 
-Why it is wrong: Now the first line promises a `String`, but the last line still gives a reference.
+Why it is wrong: Now the signature says `String`, but the last line still returns a reference.
 
-#### Wrong: Giving back the name without the number
+#### Wrong: Returning the name without the number
 
 ```rs
 pub fn label(name: &String, number: i32) -> &String {
@@ -5328,9 +5042,9 @@ pub fn first(names: &Vec<String>) -> &String {
 
 The app should reject it: 4 of 6 tests fail: “Label keeps every name as it is”, “Label puts the number in front”, “Label works for every number”, “Results do not disturb each other”.
 
-Why it is wrong: `name` came in as a reference and may go out again, so this compiles. But the number is missing.
+Why it is wrong: `name` is a reference that the function was given, so it can return it, and this compiles. But the number is missing.
 
-#### Wrong: Taking the name out of the list
+#### Wrong: Moving the name out of the Vec
 
 ```rs
 pub fn label(name: &String, number: i32) -> String {
@@ -5344,9 +5058,9 @@ pub fn first(names: &Vec<String>) -> String {
 
 The app should reject it: it does not compile, with error E0507.
 
-Why it is wrong: `names[0]` would leave a hole in the list, and Rust does not allow that, not even in a list of your own. Lend the name, or make a copy.
+Why it is wrong: `names[0]` would move the string out of the `Vec` and leave a gap, which Rust doesn't allow. Return a reference or a clone.
 
-#### Wrong: Repairing only one of them
+#### Wrong: Repairing only one function
 
 ```rs
 pub fn label(name: &String, number: i32) -> String {
@@ -5365,20 +5079,20 @@ Why it is wrong: `first` still returns a reference to its own clone.
 
 #### Question after finishing
 
-**Suppose that `first` returns `&names[0]`. What can the caller *not* do while the result is still needed?**
+**Suppose that `first` returns `&names[0]`. What can't the caller do while the result is still needed?**
 
-- Correct: Add a name to the list. *The result is a loan from the list. As long as it is needed, the list can only be read.*
-- Wrong: Print the list. *Printing only reads, and any number of readers is fine.*
-- Wrong: Call `first` again with the same list. *That is a second reader.*
-- Wrong: Read the result more than once. *A reference can be used as often as you like.*
+- Correct: Append a name to the `Vec`. *The result borrows the `Vec`. As long as it is needed, the `Vec` can only be read.*
+- Wrong: Print the `Vec`. *Printing only reads it, and that is allowed.*
+- Wrong: Call `first` again with the same `Vec`. *This creates another shared reference, and that is allowed.*
+- Wrong: Read the result more than once. *You can use a reference as often as you like.*
 
-### 14. Make two borrows clash
+### 21. Cause a borrow error on purpose
 
 *Exercise*
 
 If you change nothing: “It should be refused by the compiler, but it ran”.
 
-#### Correct: Read it again at the end
+#### Correct: Use the reference again at the end
 
 ```rs
 fn main() {
@@ -5393,21 +5107,7 @@ fn main() {
 
 The app should accept it: “Correct”.
 
-#### Correct: Move the push up
-
-```rs
-fn main() {
-    let mut depths = vec![4, 7];
-    let first = &depths[0];
-    depths.push(9);
-    println!("The first is {first}");
-    println!("All of them: {depths:?}");
-}
-```
-
-The app should accept it: “Correct”.
-
-#### Correct: Read while a writer is there
+#### Correct: Read during a mutable borrow
 
 ```rs
 fn main() {
@@ -5420,7 +5120,7 @@ fn main() {
 
 The app should accept it: “Correct”.
 
-#### Wrong: Two readers
+#### Wrong: Two shared references
 
 ```rs
 fn main() {
@@ -5435,9 +5135,9 @@ fn main() {
 
 The app should reject it: “It should be refused by the compiler, but it ran”.
 
-Why it is wrong: `first` and `again` both only look at the list, so they can be there at the same time. The program still compiles.
+Why it is wrong: `first` and `again` are both shared references, so they can exist at the same time. The program still compiles.
 
-#### Wrong: Two writers
+#### Wrong: Two mutable references
 
 ```rs
 fn main() {
@@ -5451,9 +5151,9 @@ fn main() {
 
 The app should reject it: “Expected error E0502, but the compiler reported E0499”.
 
-Why it is wrong: `first` borrows for changing now, and `push` does too. That is a clash as well, but its error is E0499.
+Why it is wrong: `first` is a mutable reference now, and `push` needs another one. This is an overlap too, but its error is E0499.
 
-#### Wrong: Giving depths a new list
+#### Wrong: Assigning a new Vec to depths
 
 ```rs
 fn main() {
@@ -5467,7 +5167,7 @@ fn main() {
 
 The app should reject it: “Expected error E0502, but the compiler reported E0506”.
 
-Why it is wrong: The owner gets a new value while the old one is lent. That is error E0506.
+Why it is wrong: `depths` gets a new value while it is borrowed. That is error E0506.
 
 #### Wrong: Leaving out mut
 
@@ -5483,31 +5183,31 @@ fn main() {
 
 The app should reject it: “E0502 is there, but so is another error: E0596”.
 
-Why it is wrong: The clash is there, but E0596 comes on top of it. The task asks for no other error.
+Why it is wrong: There is an E0502, but without `mut` there is also an E0596. The task asks for no other error.
 
-### 15. Borrowing check
+### 22. Quiz: Borrowing
 
 *Quiz*
 
 The pass mark is 7 of 8. Get more than 1 wrong on the first try and the unit should stay unfinished and offer another round. Later tries are possible, but do not count.
 
-1. **`list` is a `Vec<i32>`, marked `mut`. Which of these compile?**
+1. **`list` is a mutable `Vec<i32>`. Which of these compile?**
    
-   - Correct: `let a = &list; let b = &list; println!("{a:?} {b:?}");`. *Two readers are fine.*
-   - Correct: `let a = &mut list; a.push(3); println!("{list:?}");`. *`a` is not needed after the `push`, so the loan is over when `list` is printed.*
-   - Wrong: `let a = &list; list.push(3); println!("{a:?}");`. *`a` is still needed below the `push`. A reader and a writer at once is E0502.*
-   - Wrong: `let a = &mut list; let b = &mut list; a.push(3); b.push(4);`. *When `b` is created, `a` is still needed. Two writers at once is E0499.*
+   - Correct: `let a = &list; let b = &list; println!("{a:?} {b:?}");`. *Two shared references are fine.*
+   - Correct: `let a = &mut list; a.push(3); println!("{list:?}");`. *`a` is not needed after the `push`, so its borrow has ended when `list` is printed.*
+   - Wrong: `let a = &list; list.push(3); println!("{a:?}");`. *`a` is still needed below the `push`. A shared and a mutable borrow at the same time is E0502.*
+   - Wrong: `let a = &mut list; let b = &mut list; a.push(3); b.push(4);`. *`a` is still needed when `b` is created. Two mutable borrows at the same time is E0499.*
 
-2. **Connect each message to what has happened. Use every answer once.**
+2. **Connect each message to its cause.**
    
-   - cannot borrow `x` as mutable because it is also borrowed as immutable goes to: Somebody wants to change `x` while a reader still needs it
-   - cannot borrow `x` as mutable more than once at a time goes to: Two writers want `x` at the same time
-   - `x` does not live long enough goes to: `x` is gone, but a reference to it is still needed
-   - cannot move out of `x` because it is borrowed goes to: `x` is given away while it is lent
+   - cannot borrow `x` as mutable because it is also borrowed as immutable goes to: `x` is changed while a shared reference to it is still needed
+   - cannot borrow `x` as mutable more than once at a time goes to: There are two mutable references to `x` at the same time
+   - `x` does not live long enough goes to: `x` goes out of scope, but a reference to it is still needed
+   - cannot move out of `x` because it is borrowed goes to: `x` is moved while it is borrowed
    
-   Why: *Mutable* means a writer, `&mut`. *Immutable* means a reader, `&`.
+   Why: *Mutable* means a borrow with `&mut`, and *immutable* means a shared one with `&`.
 
-3. **In which line does the loan to `top` end?**
+3. **In which line does the borrow of `top` end?**
    
    ```rust
    let mut marks = vec![9, 7];     // 1
@@ -5518,17 +5218,17 @@ The pass mark is 7 of 8. Get more than 1 wrong on the first try and the unit sho
    println!("{count}");            // 6
    ```
    
-   - Correct: Line 4. *That is the last line that needs `top`. So the `push` in line 5 is fine.*
-   - Wrong: Line 2. *The loan begins there, but `top` is needed again later.*
-   - Wrong: Line 3. *`marks.len()` is a second reader. It does not end the first loan.*
-   - Wrong: Line 6. *Line 6 needs only `count`, and that is a number of its own.*
+   - Correct: Line 4. *This is the last line that needs `top`. So the `push` in line 5 is fine.*
+   - Wrong: Line 2. *The borrow starts there, but `top` is needed again later.*
+   - Wrong: Line 3. *`marks.len()` is a second shared borrow. It doesn't end the first one.*
+   - Wrong: Line 6. *Line 6 only needs `count`, which is an integer of its own.*
 
-4. **`names` is a `Vec<String>`. You want to print every name and use the list again afterwards. Which loop do you write?**
+4. **`names` is a `Vec<String>`. You want to print every name and use the `Vec` again afterwards. Which loop do you write?**
    
-   - Correct: `for name in &names { println!("{name}"); }`. *The loop borrows the list and leaves it where it is.*
-   - Wrong: `for name in names { println!("{name}"); }`. *This moves the list into the loop. It is gone afterwards.*
-   - Wrong: `for name in *names { println!("{name}"); }`. *The star is for following a reference, and `names` is the list itself. A loop cannot go through what you get, so this does not compile.*
-   - Wrong: `for name in names.len() { println!("{name}"); }`. *`names.len()` is a single number, and a loop cannot go through that. This does not compile.*
+   - Correct: `for name in &names { println!("{name}"); }`. *The loop only borrows the `Vec`.*
+   - Wrong: `for name in names { println!("{name}"); }`. *This moves the `Vec` into the loop, so you can't use it afterwards.*
+   - Wrong: `for name in *names { println!("{name}"); }`. *`names` is not a reference, so you can't dereference it like this. This doesn't compile.*
+   - Wrong: `for name in names.len() { println!("{name}"); }`. *`names.len()` is a single number, and a loop can't go through that. This doesn't compile.*
 
 5. **What does this print?**
    
@@ -5545,37 +5245,37 @@ The pass mark is 7 of 8. Get more than 1 wrong on the first try and the unit sho
    }
    ```
    
-   - Correct: `15 5`. *`boat` was lent for changing. `step` was copied into the function and stays as it was.*
-   - Wrong: `10 5`. *`*size += step` changes the number that `size` leads to, and that is `boat`.*
-   - Wrong: `15 10`. *`grow` changes only what `size` leads to.*
-   - Wrong: Nothing, because `step` was moved into the function. *Numbers are copied, so `step` can still be used.*
+   - Correct: `15 5`. *`boat` was borrowed mutably. `step` was copied into the function and didn't change.*
+   - Wrong: `10 5`. *`*size += step` changes the integer that `size` points to, and that is `boat`.*
+   - Wrong: `15 10`. *`grow` only changes the integer that `size` points to.*
+   - Wrong: Nothing, because `step` was moved into the function. *Integers are copied, so `step` can still be used.*
 
-6. **Both types after `->` are missing. Which of these functions has to give back a `String`, because a `&String` is not possible?**
+6. **The return types of both functions are missing. Which function has to return a `String`, because a `&String` is not possible?**
    
    ```rust
    fn greeting(name: &String) -> ... {
        let text = format!("Hello, {name}");
-       // give back the text
+       // return the text
    }
    
    fn leader(names: &Vec<String>) -> ... {
        let name = &names[0];
-       // give back the name
+       // return the name
    }
    ```
    
-   - Correct: Only `greeting`. *Its text is new and belongs to the function, so it has to be handed over. The name in `leader` belongs to the caller's list and can be lent.*
-   - Wrong: Only `leader`. *The name is in the caller's list, and it is still there after the call. A reference to it can go out again.*
-   - Wrong: Both. *One of the two texts already belongs to the caller. It can be lent.*
-   - Wrong: Neither. *One of the two texts belongs to the function itself. It is freed at the end if it is not handed over.*
+   - Correct: Only `greeting`. *It creates a new string, which is freed when the function returns. In `leader`, the name belongs to the caller's `Vec`, so a reference is possible.*
+   - Wrong: Only `leader`. *The name is in the caller's `Vec`, so it still exists after the call.*
+   - Wrong: Both. *In `leader`, the string belongs to the caller, so a reference is possible.*
+   - Wrong: Neither. *In `greeting`, the string belongs to the function. A reference to it would be dangling.*
 
-7. **From “Stack and heap”: a `Vec<i32>` has length 4 and capacity 8. What happens when you `push` one more number?**
+7. **From “Stack and heap”: a `Vec<i32>` has length 4 and capacity 8. What happens when you `push` one more element?**
    
-   - Correct: The number goes into a free place. *There is room for four more, so nothing has to move.*
-   - Wrong: The list always moves to a larger block. *Only when the block is full.*
-   - Wrong: The block gets exactly one place longer. *It has free places already. And when it does grow, it usually doubles.*
+   - Correct: The element is stored in the existing buffer. *There is room for four more, so nothing has to be copied.*
+   - Wrong: The `Vec` always gets a larger buffer. *It only does when the buffer is full.*
+   - Wrong: The capacity becomes 9. *There is still room. And when the capacity does grow, it usually doubles.*
 
-8. **From “Ownership”: when is the text freed?**
+8. **From “Ownership”: when is the string freed?**
    
    ```rust
    fn main() {
@@ -5587,7 +5287,7 @@ The pass mark is 7 of 8. Get more than 1 wrong on the first try and the unit sho
    }
    ```
    
-   - Correct: In line 4. *`b` is the owner since line 2, and `drop` takes the text and frees it.*
-   - Wrong: In line 2, when `a` gives it away. *A move frees nothing. The text only gets a new owner.*
-   - Wrong: In line 3, because `b` is used there for the last time. *That is when a loan would end. An owner keeps its value until it goes out of scope or gives it away.*
-   - Wrong: At the end of `main`. *It would be, without line 4.*
+   - Correct: In line 4. *`b` has been the owner since line 2, and `drop` takes the string and frees it.*
+   - Wrong: In line 2, when it is moved out of `a`. *A move frees nothing. The string only gets a new owner.*
+   - Wrong: In line 3, because `b` is used there for the last time. *A borrow would end at its last use. But an owner keeps its value until it goes out of scope or the value is moved.*
+   - Wrong: At the end of `main`. *That would be right without line 4.*
