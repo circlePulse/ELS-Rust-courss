@@ -116,6 +116,13 @@ pub fn add_player(scores: &mut Vec<i32>) -> i32 {
     leader - start
 }
 
+// === accept: an earlier solution, look again
+pub fn add_player(scores: &mut Vec<i32>) -> i32 {
+    let start = scores[0] / 2;
+    scores.push(start);
+    scores[0] - start
+}
+
 // === reject: changes nothing in the start
 pub fn add_player(scores: &mut Vec<i32>) -> i32 {
     let leader = &scores[0];
