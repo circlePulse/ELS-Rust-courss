@@ -6601,3 +6601,1302 @@ The pass mark is 8 of 9. Get more than 1 wrong on the first try and the unit sho
    - Wrong: `push` could overwrite the first element. *It adds an element at the end and doesn't overwrite any.*
    - Wrong: A vector can only be borrowed once. *There can be any number of shared references at the same time.*
    - Wrong: `first` owns part of the vector. *A reference never owns anything.*
+
+## Borrow checker clinic
+
+### 1. How to fix a borrow error
+
+*Lesson*
+
+**A function prints a string and doesn't need it afterwards. The caller still does. Which fix costs the least?**
+
+- Correct: The function takes a reference. *It only reads the string, so a borrow is enough. Nothing is copied, and the caller stays the owner.*
+- Wrong: The caller passes a clone. *This works, but it copies the whole string for a function that only reads it.*
+- Wrong: The function clones the string and returns the clone. *This copies the whole string too, and the original is freed when the function returns.*
+- Wrong: The caller creates the string again after the call. *This builds the same string a second time.*
+
+**In which case is a clone the right fix?**
+
+- Correct: A `Vec` stores a name, and a variable keeps the same name and changes it later. *Both need to own a string, and the two strings will differ. So there have to be two.*
+- Wrong: A function counts the letters of a name. *It only reads the name. A reference is enough.*
+- Wrong: A name is pushed to a `Vec`, and it isn't used anywhere else. *Then it can move into the `Vec`.*
+- Wrong: Two functions print the same name, one after the other. *Pass a reference to each of them. Several shared references are fine.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 2. Fix a move inside a loop
+
+*Exercise*
+
+If you change nothing: it does not compile, with error E0382.
+
+#### Correct: The usual way: borrow the name
+
+```rs
+fn label(name: &str, number: usize) -> String {
+    format!("{number}. {name}\n")
+}
+
+pub fn print_labels(name: String, copies: usize) -> String {
+    let mut sheet = String::new();
+    for number in 1..=copies {
+        sheet.push_str(&label(&name, number));
+    }
+    sheet.push_str(&format!("{copies} times {name}"));
+    sheet
+}
+```
+
+The app should accept it: all 7 tests pass.
+
+#### Correct: Clone the name in every iteration
+
+```rs
+fn label(name: String, number: usize) -> String {
+    format!("{number}. {name}\n")
+}
+
+pub fn print_labels(name: String, copies: usize) -> String {
+    let mut sheet = String::new();
+    for number in 1..=copies {
+        sheet.push_str(&label(name.clone(), number));
+    }
+    sheet.push_str(&format!("{copies} times {name}"));
+    sheet
+}
+```
+
+The app should accept it: all 7 tests pass.
+
+#### Wrong: Cloning once before the loop
+
+```rs
+fn label(name: String, number: usize) -> String {
+    format!("{number}. {name}\n")
+}
+
+pub fn print_labels(name: String, copies: usize) -> String {
+    let kept = name.clone();
+    let mut sheet = String::new();
+    for number in 1..=copies {
+        sheet.push_str(&label(name, number));
+    }
+    sheet.push_str(&format!("{copies} times {kept}"));
+    sheet
+}
+```
+
+The app should reject it: it does not compile, with error E0382.
+
+Why it is wrong: The last line works now, but the loop still moves `name` in its first iteration. In the second iteration it is gone.
+
+#### Wrong: Changing only the call
+
+```rs
+fn label(name: String, number: usize) -> String {
+    format!("{number}. {name}\n")
+}
+
+pub fn print_labels(name: String, copies: usize) -> String {
+    let mut sheet = String::new();
+    for number in 1..=copies {
+        sheet.push_str(&label(&name, number));
+    }
+    sheet.push_str(&format!("{copies} times {name}"));
+    sheet
+}
+```
+
+The app should reject it: it does not compile, with error E0308.
+
+Why it is wrong: The call passes a reference now, but the signature of `label` still asks for a `String`. Both have to match.
+
+#### Wrong: Cloning inside of label
+
+```rs
+fn label(name: String, number: usize) -> String {
+    let copy = name.clone();
+    format!("{number}. {copy}\n")
+}
+
+pub fn print_labels(name: String, copies: usize) -> String {
+    let mut sheet = String::new();
+    for number in 1..=copies {
+        sheet.push_str(&label(name, number));
+    }
+    sheet.push_str(&format!("{copies} times {name}"));
+    sheet
+}
+```
+
+The app should reject it: it does not compile, with error E0382.
+
+Why it is wrong: By then, `name` has already moved into `label`.
+
+#### Wrong: Leaving the name out of the last line
+
+```rs
+fn label(name: &String, number: usize) -> String {
+    format!("{number}. {name}\n")
+}
+
+pub fn print_labels(name: String, copies: usize) -> String {
+    let mut sheet = String::new();
+    for number in 1..=copies {
+        sheet.push_str(&label(&name, number));
+    }
+    sheet.push_str(&format!("{copies} times"));
+    sheet
+}
+```
+
+The app should reject it: 7 of 7 tests fail: “Every sheet stands alone”, “Keeps every name as it is”, “Makes only the last line for no copies”, “Makes the sheet from the example”, “Works for a name with spare room”, “Works for every number of copies”, “Works for names of every length”.
+
+Why it is wrong: It compiles, because `name` isn't used after the loop any more. But the last line is no longer what the task asks for.
+
+#### Wrong: Counting from 0
+
+```rs
+fn label(name: &String, number: usize) -> String {
+    format!("{number}. {name}\n")
+}
+
+pub fn print_labels(name: String, copies: usize) -> String {
+    let mut sheet = String::new();
+    for number in 0..copies {
+        sheet.push_str(&label(&name, number));
+    }
+    sheet.push_str(&format!("{copies} times {name}"));
+    sheet
+}
+```
+
+The app should reject it: 6 of 7 tests fail: “Every sheet stands alone”, “Keeps every name as it is”, “Makes the sheet from the example”, “Works for a name with spare room”, “Works for every number of copies”, “Works for names of every length”.
+
+Why it is wrong: The first label has the number 1. `0..copies` starts at 0.
+
+#### Question after finishing
+
+**Suppose `label` keeps its signature, and you call it with `name.clone()`. How many clones of the name does a sheet with 100 labels need?**
+
+- Correct: 100. *Each iteration makes a clone, and `label` frees it when it returns. With a reference, there would be none.*
+- Wrong: 1. *Each call uses up its clone, so every iteration needs a new one.*
+- Wrong: None, because `clone` only copies the pointer. *`clone` allocates a new heap buffer and copies the characters. Copying only the pointer, length and capacity is what a move does.*
+- Wrong: 99, because the last iteration can move the original. *You could write it that way, but not with this call, and the last line of the sheet still needs `name`.*
+
+### 3. Borrow errors with a Vec
+
+*Lesson*
+
+**`depths` is `[4, 7, 9]`, and `first` is the index 0. What is `depths[first]` after `depths.remove(0);`?**
+
+- Correct: `7`. *The other elements moved to lower indexes, so `7` is at index 0 now. The program compiles, but `first` no longer belongs to the `4`.*
+- Wrong: `4`. *The `4` has been removed. An index doesn't keep an element in the `Vec`.*
+- Wrong: Nothing, because the compiler rejects it. *An index borrows nothing, so the compiler has no reason to reject it.*
+- Wrong: Nothing, because the program panics. *Two elements are left, so index 0 is in bounds.*
+
+**`names` is a `Vec<String>`. You print the first name after a `names.push(...)`, and the `Vec` keeps all its names. Which line compiles?**
+
+- Correct: `let first = names[0].clone();`. *`first` owns a string of its own, so `names` isn't borrowed during the `push`.*
+- Wrong: `let first = &names[0];`. *`first` borrows `names`, and it is still used after the `push`.*
+- Wrong: `let first = names[0];`. *A `String` isn't `Copy`, so this would move it out of the `Vec`.*
+- Wrong: `let first = &names[0][..];`. *This is a string slice, and it borrows from `names` too.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 4. Fix a push during a borrow
+
+*Exercise*
+
+If you change nothing: it does not compile, with error E0502.
+
+#### Correct: The usual way: build the message before the push
+
+```rs
+fn longest(names: &[String]) -> &String {
+    let mut found = &names[0];
+    for name in names {
+        if name.len() > found.len() {
+            found = name;
+        }
+    }
+    found
+}
+
+pub fn add_name(names: &mut Vec<String>, new: &str) -> String {
+    let old = longest(names);
+    let message = if new.len() > old.len() {
+        format!("{new} is longer than {old}.")
+    } else {
+        format!("{new} isn't longer than {old}.")
+    };
+    names.push(new.to_string());
+    message
+}
+```
+
+The app should accept it: all 8 tests pass.
+
+#### Correct: Clone the longest name
+
+```rs
+fn longest(names: &[String]) -> &String {
+    let mut found = &names[0];
+    for name in names {
+        if name.len() > found.len() {
+            found = name;
+        }
+    }
+    found
+}
+
+pub fn add_name(names: &mut Vec<String>, new: &str) -> String {
+    let old = longest(names).clone();
+    names.push(new.to_string());
+    if new.len() > old.len() {
+        format!("{new} is longer than {old}.")
+    } else {
+        format!("{new} isn't longer than {old}.")
+    }
+}
+```
+
+The app should accept it: all 8 tests pass.
+
+#### Wrong: Looking for the longest name after the push
+
+```rs
+fn longest(names: &[String]) -> &String {
+    let mut found = &names[0];
+    for name in names {
+        if name.len() > found.len() {
+            found = name;
+        }
+    }
+    found
+}
+
+pub fn add_name(names: &mut Vec<String>, new: &str) -> String {
+    names.push(new.to_string());
+    let old = longest(names);
+    if new.len() > old.len() {
+        format!("{new} is longer than {old}.")
+    } else {
+        format!("{new} isn't longer than {old}.")
+    }
+}
+```
+
+The app should reject it: 6 of 8 tests fail: “A longer name”, “Any name stays as it is”, “Several names one after the other”, “The first of several long names counts”, “The longest name can be at every index”, “Works for names of every length”.
+
+Why it is wrong: It compiles, but the new name is in the `Vec` by then. A long new name is compared with itself, so it is never longer.
+
+#### Wrong: Copying with *
+
+```rs
+fn longest(names: &[String]) -> &String {
+    let mut found = &names[0];
+    for name in names {
+        if name.len() > found.len() {
+            found = name;
+        }
+    }
+    found
+}
+
+pub fn add_name(names: &mut Vec<String>, new: &str) -> String {
+    let old = *longest(names);
+    names.push(new.to_string());
+    if new.len() > old.len() {
+        format!("{new} is longer than {old}.")
+    } else {
+        format!("{new} isn't longer than {old}.")
+    }
+}
+```
+
+The app should reject it: it does not compile, with error E0507.
+
+Why it is wrong: `*` would copy an integer. A `String` isn't `Copy`, so this line would move it out of the `Vec`.
+
+#### Wrong: Pushing to a clone
+
+```rs
+fn longest(names: &[String]) -> &String {
+    let mut found = &names[0];
+    for name in names {
+        if name.len() > found.len() {
+            found = name;
+        }
+    }
+    found
+}
+
+pub fn add_name(names: &mut Vec<String>, new: &str) -> String {
+    let old = longest(names);
+    let mut copy = names.clone();
+    copy.push(new.to_string());
+    if new.len() > old.len() {
+        format!("{new} is longer than {old}.")
+    } else {
+        format!("{new} isn't longer than {old}.")
+    }
+}
+```
+
+The app should reject it: 8 of 8 tests fail: “A longer name”, “A name of the same length”, “A shorter name”, “Any name stays as it is”, “Several names one after the other”, “The first of several long names counts”, “The longest name can be at every index”, “Works for names of every length”.
+
+Why it is wrong: The clone gets the new name and is then freed. The caller's `Vec` stays the same.
+
+#### Wrong: Pushing only a longer name
+
+```rs
+fn longest(names: &[String]) -> &String {
+    let mut found = &names[0];
+    for name in names {
+        if name.len() > found.len() {
+            found = name;
+        }
+    }
+    found
+}
+
+pub fn add_name(names: &mut Vec<String>, new: &str) -> String {
+    let old = longest(names);
+    if new.len() > old.len() {
+        let message = format!("{new} is longer than {old}.");
+        names.push(new.to_string());
+        message
+    } else {
+        format!("{new} isn't longer than {old}.")
+    }
+}
+```
+
+The app should reject it: 6 of 8 tests fail: “A name of the same length”, “A shorter name”, “Any name stays as it is”, “Several names one after the other”, “The first of several long names counts”, “The longest name can be at every index”.
+
+Why it is wrong: The new name belongs in the `Vec` in both cases.
+
+#### Wrong: Taking the first name as the longest
+
+```rs
+pub fn add_name(names: &mut Vec<String>, new: &str) -> String {
+    let old = names[0].clone();
+    names.push(new.to_string());
+    if new.len() > old.len() {
+        format!("{new} is longer than {old}.")
+    } else {
+        format!("{new} isn't longer than {old}.")
+    }
+}
+```
+
+The app should reject it: 8 of 8 tests fail: “A longer name”, “A name of the same length”, “A shorter name”, “Any name stays as it is”, “Several names one after the other”, “The first of several long names counts”, “The longest name can be at every index”, “Works for names of every length”.
+
+Why it is wrong: The names aren't sorted by length. The longest one can be at any index.
+
+#### Question after finishing
+
+**Suppose `names` were a `Vec<i32>` and `longest` returned a `&i32`. Which fix works then, but not with strings?**
+
+- Correct: Copying the element with `*`. *An `i32` is `Copy`, so `let old = *longest(names);` copies it, and the borrow ends on the same line. With a `String`, that would be a move, and the compiler rejects it.*
+- Wrong: Building the message before the `push`. *This works for integers and for strings.*
+- Wrong: Leaving the code as it is. *This doesn't work. `longest` would still return a reference into the `Vec`, and `push` could still move the elements.*
+- Wrong: Calling `clone` on the reference. *This works for integers and for strings.*
+
+### 5. Fix two mutable borrows
+
+*Exercise*
+
+If you change nothing: it does not compile, with error E0499, E0499.
+
+#### Correct: The usual way: use swap and an integer
+
+```rs
+pub fn swap_seats(names: &mut [String], a: usize, b: usize) {
+    names.swap(a, b);
+}
+
+pub fn move_bags(bags: &mut [i32], from: usize, to: usize) {
+    let count = bags[from];
+    bags[from] = 0;
+    bags[to] += count;
+}
+```
+
+The app should accept it: all 10 tests pass.
+
+#### Correct: Clone the names, and check for equal indexes
+
+```rs
+pub fn swap_seats(names: &mut [String], a: usize, b: usize) {
+    let kept = names[a].clone();
+    names[a] = names[b].clone();
+    names[b] = kept;
+}
+
+pub fn move_bags(bags: &mut [i32], from: usize, to: usize) {
+    if from != to {
+        bags[to] += bags[from];
+        bags[from] = 0;
+    }
+}
+```
+
+The app should accept it: all 10 tests pass.
+
+#### Wrong: Making one of them a shared reference
+
+```rs
+pub fn swap_seats(names: &mut [String], a: usize, b: usize) {
+    let first = &mut names[a];
+    let second = &names[b];
+    let kept = first.clone();
+    *first = second.clone();
+    names[b] = kept;
+}
+
+pub fn move_bags(bags: &mut [i32], from: usize, to: usize) {
+    let count = bags[from];
+    bags[from] = 0;
+    bags[to] += count;
+}
+```
+
+The app should reject it: it does not compile, with error E0502.
+
+Why it is wrong: A shared and a mutable reference into the same slice can't be in use at the same time either.
+
+#### Wrong: Not keeping the first name
+
+```rs
+pub fn swap_seats(names: &mut [String], a: usize, b: usize) {
+    names[a] = names[b].clone();
+    names[b] = names[a].clone();
+}
+
+pub fn move_bags(bags: &mut [i32], from: usize, to: usize) {
+    let count = bags[from];
+    bags[from] = 0;
+    bags[to] += count;
+}
+```
+
+The app should reject it: 4 of 10 tests fail: “Swap seats exchanges two names”, “Swap seats keeps every name as it is”, “Swap seats works for any two seats”, “Swap seats works in long lists”.
+
+Why it is wrong: The first line overwrites the name at index `a`. The second line then copies the same name back.
+
+#### Wrong: Losing the bags when both indexes are equal
+
+```rs
+pub fn swap_seats(names: &mut [String], a: usize, b: usize) {
+    names.swap(a, b);
+}
+
+pub fn move_bags(bags: &mut [i32], from: usize, to: usize) {
+    bags[to] += bags[from];
+    bags[from] = 0;
+}
+```
+
+The app should reject it: 3 of 10 tests fail: “Move bags to the same seat changes nothing”, “Move bags works for any two seats”, “Move bags works in long lists”.
+
+Why it is wrong: First the number is doubled, then it is set to 0. This is the kind of bug the borrow rule prevents: two mutable references could refer to the same element.
+
+#### Wrong: Leaving the bags on the first seat
+
+```rs
+pub fn swap_seats(names: &mut [String], a: usize, b: usize) {
+    names.swap(a, b);
+}
+
+pub fn move_bags(bags: &mut [i32], from: usize, to: usize) {
+    if from != to {
+        bags[to] += bags[from];
+    }
+}
+```
+
+The app should reject it: 4 of 10 tests fail: “Move bags puts them on top”, “Move bags works for any number of bags”, “Move bags works for any two seats”, “Move bags works in long lists”.
+
+Why it is wrong: The bags arrive on the second seat, but they are still counted on the first one.
+
+#### Wrong: Overwriting the bags on the second seat
+
+```rs
+pub fn swap_seats(names: &mut [String], a: usize, b: usize) {
+    names.swap(a, b);
+}
+
+pub fn move_bags(bags: &mut [i32], from: usize, to: usize) {
+    let count = bags[from];
+    bags[from] = 0;
+    bags[to] = count;
+}
+```
+
+The app should reject it: 4 of 10 tests fail: “Move bags puts them on top”, “Move bags works for any number of bags”, “Move bags works for any two seats”, “Move bags works in long lists”.
+
+Why it is wrong: The bags are added to the ones already there. `=` replaces that number.
+
+#### Question after finishing
+
+**`&mut names[a]` and `&mut names[b]` refer to different elements if `a` and `b` differ. Why does the compiler still reject them?**
+
+- Correct: The compiler doesn't check whether `a` and `b` are equal, so it treats each line as a borrow of the whole slice. *If they were equal, there would be two mutable references to the same string.*
+- Wrong: An element can't be changed through a reference. *It can. One mutable reference at a time is fine.*
+- Wrong: Only a `Vec` can be changed, and `names` is a slice. *A `&mut [String]` lets you change the elements, for example with `names[a] = ...`.*
+- Wrong: The elements could move to a larger heap buffer. *That can happen when you `push` to a `Vec`. The length of a slice can't change.*
+
+**What does `names.swap(a, b)` do in memory?**
+
+- Correct: It exchanges the pointer, length and capacity of the two strings. *The heap buffers stay where they are, so it costs the same for short and long strings.*
+- Wrong: It copies both strings into new heap buffers. *Two clones would do that. `swap` allocates nothing.*
+- Wrong: It moves all elements between the two indexes by one. *Only two elements change.*
+- Wrong: It creates a new `Vec` with the names in the new order. *It changes the existing elements.*
+
+### 6. Fix a loop that grows its own Vec
+
+*Exercise*
+
+If you change nothing: it does not compile, with error E0499.
+
+#### Correct: The usual way: collect the new parcels first
+
+```rs
+pub fn split_heavy(mut parcels: Vec<i32>) -> Vec<i32> {
+    let mut extra: Vec<i32> = Vec::new();
+    for parcel in &mut parcels {
+        if *parcel > 20 {
+            let half = *parcel / 2;
+            *parcel -= half;
+            extra.push(half);
+        }
+    }
+    for parcel in extra {
+        parcels.push(parcel);
+    }
+    parcels
+}
+```
+
+The app should accept it: all 7 tests pass.
+
+#### Correct: Loop over the indexes
+
+```rs
+pub fn split_heavy(mut parcels: Vec<i32>) -> Vec<i32> {
+    for i in 0..parcels.len() {
+        if parcels[i] > 20 {
+            let half = parcels[i] / 2;
+            parcels[i] -= half;
+            parcels.push(half);
+        }
+    }
+    parcels
+}
+```
+
+The app should accept it: all 7 tests pass.
+
+#### Wrong: Looping until the end of the growing Vec
+
+```rs
+pub fn split_heavy(mut parcels: Vec<i32>) -> Vec<i32> {
+    let mut i = 0;
+    while i < parcels.len() {
+        if parcels[i] > 20 {
+            let half = parcels[i] / 2;
+            parcels[i] -= half;
+            parcels.push(half);
+        }
+        i += 1;
+    }
+    parcels
+}
+```
+
+The app should reject it: 5 of 7 tests fail: “Finds a heavy parcel at every place”, “Never splits a parcel twice”, “Splits the example”, “Works for every size”, “Works for every weight”.
+
+Why it is wrong: `parcels.len()` is evaluated again before every iteration, so the loop reaches the new parcels and splits them too.
+
+#### Wrong: Looping over a shared reference
+
+```rs
+pub fn split_heavy(mut parcels: Vec<i32>) -> Vec<i32> {
+    for parcel in &parcels {
+        if *parcel > 20 {
+            parcels.push(*parcel / 2);
+        }
+    }
+    parcels
+}
+```
+
+The app should reject it: it does not compile, with error E0502.
+
+Why it is wrong: The loop still borrows `parcels`, so `push` is rejected. And `parcel` can't be changed through a shared reference.
+
+#### Wrong: Looping over a clone
+
+```rs
+pub fn split_heavy(mut parcels: Vec<i32>) -> Vec<i32> {
+    for parcel in &mut parcels.clone() {
+        if *parcel > 20 {
+            let half = *parcel / 2;
+            *parcel -= half;
+            parcels.push(half);
+        }
+    }
+    parcels
+}
+```
+
+The app should reject it: 6 of 7 tests fail: “Finds a heavy parcel at every place”, “Never splits a parcel twice”, “Splits the example”, “Works for every size”, “Works for every weight”, “Works when the list has spare room”.
+
+Why it is wrong: `push` works now. But `*parcel -= half` changes the clone, so the parcels in the original `Vec` keep their full weight.
+
+#### Wrong: Dropping the new parcels
+
+```rs
+pub fn split_heavy(mut parcels: Vec<i32>) -> Vec<i32> {
+    let mut extra: Vec<i32> = Vec::new();
+    for parcel in &mut parcels {
+        if *parcel > 20 {
+            let half = *parcel / 2;
+            *parcel -= half;
+            extra.push(half);
+        }
+    }
+    parcels
+}
+```
+
+The app should reject it: 6 of 7 tests fail: “Finds a heavy parcel at every place”, “Never splits a parcel twice”, “Splits the example”, “Works for every size”, “Works for every weight”, “Works when the list has spare room”.
+
+Why it is wrong: They are stored in a second `Vec`, but never added to `parcels`.
+
+#### Wrong: Splitting a parcel of exactly 20
+
+```rs
+pub fn split_heavy(mut parcels: Vec<i32>) -> Vec<i32> {
+    for i in 0..parcels.len() {
+        if parcels[i] >= 20 {
+            let half = parcels[i] / 2;
+            parcels[i] -= half;
+            parcels.push(half);
+        }
+    }
+    parcels
+}
+```
+
+The app should reject it: 3 of 7 tests fail: “Leaves light parcels alone”, “Works for every size”, “Works for every weight”.
+
+Why it is wrong: Only parcels that weigh more than 20 are split.
+
+#### Question after finishing
+
+**What are the advantage and the disadvantage of looping over the indexes here?**
+
+- Correct: It needs no second `Vec`, but the compiler can't check that an index still belongs to the same element. *While a reference is in use, the compiler rejects changes to the `Vec`. An index is just an integer, so there is no such check.*
+- Wrong: It needs no second `Vec`, but it allocates memory for every parcel. *`parcels[i]` copies one integer. That allocates nothing.*
+- Wrong: It is always safe, but it needs more memory. *It needs less memory, and you have to make sure yourself that the indexes are right.*
+- Wrong: There is no difference, because both versions compile. *Both return the right result here. They differ in memory use and in what the compiler checks for you.*
+
+**Suppose Rust allowed `for number in &numbers { numbers.push(*number); }`, and the loop ran until the end of the `Vec`. What would happen?**
+
+- Correct: The loop would never end, because every iteration adds an element. *The end moves away as fast as the loop advances. And when `push` needs a larger heap buffer, the loop would read from memory that has been freed.*
+- Wrong: The `Vec` would be twice as long, and then the loop would end. *That happens if the number of iterations is fixed at the start, as with `0..numbers.len()`.*
+- Wrong: Nothing, because `push` waits until the loop has ended. *`push` changes the `Vec` right away.*
+- Wrong: The `Vec` would stay the same, because the loop has a copy. *`&numbers` borrows the `Vec` itself. Nothing is copied.*
+
+### 7. Moving a value out of a Vec
+
+*Lesson*
+
+**`shelf` is `["Emma", "Dune", "Nana"]`. What is `shelf[1]` after `shelf.remove(0);`?**
+
+- Correct: `Nana`. *The two elements after the removed one shifted one place toward the start. `Dune` is at index 0 now, and `Nana` is at index 1.*
+- Wrong: `Dune`. *`Dune` was at index 1 before. Now it is at index 0.*
+- Wrong: Nothing, because index 1 is empty now. *A `Vec` has no empty elements. The ones after the removed element shift toward the start.*
+- Wrong: The program panics. *Two elements are left, so index 1 exists. Index 2 would panic.*
+
+**Which of these lines cause error E0507? `names` is a `Vec<String>`, and `depths` is a `Vec<i32>`.**
+
+- Correct: `let name = names[0];`. *This would move a `String` out of the `Vec`.*
+- Wrong: `let depth = depths[0];`. *An `i32` is `Copy`, so it is copied. The `Vec` keeps its element.*
+- Wrong: `let name = &names[0];`. *This only borrows the element.*
+- Wrong: `let length = names[0].len();`. *`len` only borrows the string, and returns an integer.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 8. Fix a move out of a Vec
+
+*Exercise*
+
+If you change nothing: it does not compile, with error E0508, E0507.
+
+#### Correct: The usual way: borrow in one, remove in the other
+
+```rs
+pub fn announce(shelf: &[String], index: usize) -> String {
+    let title = &shelf[index];
+    format!("Today we read {title}.")
+}
+
+pub fn hand_out(shelf: &mut Vec<String>, index: usize) -> String {
+    shelf.remove(index)
+}
+```
+
+The app should accept it: all 7 tests pass.
+
+#### Wrong: Returning a clone
+
+```rs
+pub fn announce(shelf: &[String], index: usize) -> String {
+    let title = &shelf[index];
+    format!("Today we read {title}.")
+}
+
+pub fn hand_out(shelf: &mut Vec<String>, index: usize) -> String {
+    shelf[index].clone()
+}
+```
+
+The app should reject it: 4 of 7 tests fail: “Both work for every size”, “Hand out takes the book off the shelf”, “Hand out works for every title”, “The shelf can be emptied”.
+
+Why it is wrong: The function returns the right title, but the book is still on the shelf.
+
+#### Wrong: Borrowing in both functions
+
+```rs
+pub fn announce(shelf: &[String], index: usize) -> String {
+    let title = &shelf[index];
+    format!("Today we read {title}.")
+}
+
+pub fn hand_out(shelf: &mut Vec<String>, index: usize) -> String {
+    let title = &shelf[index];
+    title
+}
+```
+
+The app should reject it: it does not compile, with error E0308.
+
+Why it is wrong: This is right for `announce`. But `hand_out` returns a `String`, and a reference isn't one.
+
+#### Wrong: Removing in both functions
+
+```rs
+pub fn announce(shelf: &[String], index: usize) -> String {
+    let title = shelf.remove(index);
+    format!("Today we read {title}.")
+}
+
+pub fn hand_out(shelf: &mut Vec<String>, index: usize) -> String {
+    shelf.remove(index)
+}
+```
+
+The app should reject it: it does not compile, with error E0599.
+
+Why it is wrong: `announce` only gets a slice, and a slice has no method `remove`. It doesn't need one, because the book stays on the shelf.
+
+#### Wrong: Reading the title after removing the book
+
+```rs
+pub fn announce(shelf: &[String], index: usize) -> String {
+    let title = &shelf[index];
+    format!("Today we read {title}.")
+}
+
+pub fn hand_out(shelf: &mut Vec<String>, index: usize) -> String {
+    shelf.remove(index);
+    if index < shelf.len() {
+        shelf[index].clone()
+    } else {
+        String::new()
+    }
+}
+```
+
+The app should reject it: 4 of 7 tests fail: “Both work for every size”, “Hand out gives the book”, “Hand out works for every title”, “The shelf can be emptied”.
+
+Why it is wrong: After `remove`, the next book is at that index. So the function returns the wrong title.
+
+#### Wrong: Leaving an empty string on the shelf
+
+```rs
+pub fn announce(shelf: &[String], index: usize) -> String {
+    let title = &shelf[index];
+    format!("Today we read {title}.")
+}
+
+pub fn hand_out(shelf: &mut Vec<String>, index: usize) -> String {
+    let title = shelf[index].clone();
+    shelf[index] = String::new();
+    title
+}
+```
+
+The app should reject it: 4 of 7 tests fail: “Both work for every size”, “Hand out takes the book off the shelf”, “Hand out works for every title”, “The shelf can be emptied”.
+
+Why it is wrong: The title is returned, but the shelf still has an empty string at that index.
+
+#### Question after finishing
+
+**`hand_out` could also be written as `let title = shelf[index].clone(); shelf.remove(index); title`. What does this do that `shelf.remove(index)` alone doesn't?**
+
+- Correct: It clones the title and then frees the original. *`remove` returns the original `String`. Here the result isn't used, so the original is freed right away.*
+- Wrong: It keeps the title on the shelf. *Both versions remove the book from the shelf.*
+- Wrong: It shifts the later books twice. *Both versions call `remove` once, so the later books shift once.*
+- Wrong: Nothing, both do the same work. *The result is the same, but this version allocates a heap buffer and copies the title.*
+
+### 9. Move an element to another Vec
+
+*Exercise*
+
+If you change nothing: the code compiles, but the tests cannot use it (E0432).
+
+#### Correct: The usual way: remove, then push
+
+```rs
+pub fn change_queue(from: &mut Vec<String>, to: &mut Vec<String>, index: usize) {
+    if index < from.len() {
+        let person = from.remove(index);
+        to.push(person);
+    }
+}
+```
+
+The app should accept it: all 6 tests pass.
+
+#### Wrong: Pushing a clone
+
+```rs
+pub fn change_queue(from: &mut Vec<String>, to: &mut Vec<String>, index: usize) {
+    if index < from.len() {
+        to.push(from[index].clone());
+    }
+}
+```
+
+The app should reject it: 5 of 6 tests fail: “Any name stays as it is”, “Moves one person”, “The other queue can be empty”, “There and back”, “Works for every size”.
+
+Why it is wrong: The person joins the second queue, but is still in the first one.
+
+#### Wrong: Not checking the index
+
+```rs
+pub fn change_queue(from: &mut Vec<String>, to: &mut Vec<String>, index: usize) {
+    let person = from.remove(index);
+    to.push(person);
+}
+```
+
+The app should reject it: 3 of 6 tests fail: “An index out of bounds changes nothing”, “There and back”, “Works for every size”.
+
+Why it is wrong: `remove` panics if the index is out of bounds.
+
+#### Wrong: Allowing an index that equals the length
+
+```rs
+pub fn change_queue(from: &mut Vec<String>, to: &mut Vec<String>, index: usize) {
+    if index <= from.len() {
+        to.push(from.remove(index));
+    }
+}
+```
+
+The app should reject it: 2 of 6 tests fail: “An index out of bounds changes nothing”, “Works for every size”.
+
+Why it is wrong: The last element is at index `from.len() - 1`, so `from.len()` is already out of bounds.
+
+#### Wrong: Moving the element with an index
+
+```rs
+pub fn change_queue(from: &mut Vec<String>, to: &mut Vec<String>, index: usize) {
+    if index < from.len() {
+        to.push(from[index]);
+    }
+}
+```
+
+The app should reject it: it does not compile, with error E0507.
+
+Why it is wrong: `from[index]` would move the string out of the `Vec` and leave a gap. The compiler rejects that.
+
+#### Wrong: Putting the person at the front
+
+```rs
+pub fn change_queue(from: &mut Vec<String>, to: &mut Vec<String>, index: usize) {
+    if index < from.len() {
+        let person = from.remove(index);
+        to.insert(0, person);
+    }
+}
+```
+
+The app should reject it: 4 of 6 tests fail: “Any name stays as it is”, “Moves one person”, “There and back”, “Works for every size”.
+
+Why it is wrong: The person joins the second queue at the end.
+
+#### Question after finishing
+
+**What happens if you call `change_queue(&mut queue, &mut queue, 0);`, with the same `Vec` twice?**
+
+- Correct: The compiler rejects the call. *These would be two mutable references to the same `Vec` at the same time. Two different `Vec`s are fine, because each has only one.*
+- Wrong: The first person moves to the end of the queue. *That is what the function body would do, but the call doesn't compile.*
+- Wrong: The program panics. *The borrow rules are checked by the compiler, before the program runs.*
+- Wrong: Nothing changes. *The program doesn't run at all, because the call doesn't compile.*
+
+### 10. Fix a dangling string slice
+
+*Exercise*
+
+If you change nothing: it does not compile, with error E0597.
+
+#### Correct: The usual way: borrow from the articles
+
+```rs
+fn tidy(article: &str) -> String {
+    article.replace("_", " ")
+}
+
+fn first_line(text: &str) -> &str {
+    for line in text.lines() {
+        if line != "" {
+            return line;
+        }
+    }
+    ""
+}
+
+pub fn longest_headline(articles: &[String]) -> String {
+    let mut longest = "";
+    for article in articles {
+        let line = first_line(article);
+        if line.len() > longest.len() {
+            longest = line;
+        }
+    }
+    tidy(longest)
+}
+```
+
+The app should accept it: all 10 tests pass.
+
+#### Correct: Store a String in longest
+
+```rs
+fn tidy(article: &str) -> String {
+    article.replace("_", " ")
+}
+
+fn first_line(text: &str) -> &str {
+    for line in text.lines() {
+        if line != "" {
+            return line;
+        }
+    }
+    ""
+}
+
+pub fn longest_headline(articles: &[String]) -> String {
+    let mut longest = String::new();
+    for article in articles {
+        let clean = tidy(article);
+        let line = first_line(&clean);
+        if line.len() > longest.len() {
+            longest = line.to_string();
+        }
+    }
+    longest
+}
+```
+
+The app should accept it: all 10 tests pass.
+
+#### Wrong: Declaring clean before the loop
+
+```rs
+fn tidy(article: &str) -> String {
+    article.replace("_", " ")
+}
+
+fn first_line(text: &str) -> &str {
+    for line in text.lines() {
+        if line != "" {
+            return line;
+        }
+    }
+    ""
+}
+
+pub fn longest_headline(articles: &[String]) -> String {
+    let mut longest = "";
+    let mut clean;
+    for article in articles {
+        clean = tidy(article);
+        let line = first_line(&clean);
+        if line.len() > longest.len() {
+            longest = line;
+        }
+    }
+    longest.to_string()
+}
+```
+
+The app should reject it: it does not compile, with error E0506.
+
+Why it is wrong: The variable now lives long enough, but its value doesn't. Each iteration assigns a new `String` to `clean` while `longest` may still borrow the old one.
+
+#### Wrong: Taking a slice of the slice
+
+```rs
+fn tidy(article: &str) -> String {
+    article.replace("_", " ")
+}
+
+fn first_line(text: &str) -> &str {
+    for line in text.lines() {
+        if line != "" {
+            return line;
+        }
+    }
+    ""
+}
+
+pub fn longest_headline(articles: &[String]) -> String {
+    let mut longest = "";
+    for article in articles {
+        let clean = tidy(article);
+        let line = first_line(&clean);
+        if line.len() > longest.len() {
+            longest = &line[..];
+        }
+    }
+    longest.to_string()
+}
+```
+
+The app should reject it: it does not compile, with error E0597.
+
+Why it is wrong: `&line[..]` still refers to the string that `clean` owns.
+
+#### Wrong: Never tidying the headline
+
+```rs
+fn first_line(text: &str) -> &str {
+    for line in text.lines() {
+        if line != "" {
+            return line;
+        }
+    }
+    ""
+}
+
+pub fn longest_headline(articles: &[String]) -> String {
+    let mut longest = "";
+    for article in articles {
+        let line = first_line(article);
+        if line.len() > longest.len() {
+            longest = line;
+        }
+    }
+    longest.to_string()
+}
+```
+
+The app should reject it: 6 of 10 tests fail: “Every call stands alone”, “Finds it at every place”, “Finds the longest headline”, “Takes the first of several”, “Tidies every headline”, “Works for headlines of every length”.
+
+Why it is wrong: Slices of the articles live long enough, but the result still contains `_`.
+
+#### Wrong: Returning the last of several
+
+```rs
+fn tidy(article: &str) -> String {
+    article.replace("_", " ")
+}
+
+fn first_line(text: &str) -> &str {
+    for line in text.lines() {
+        if line != "" {
+            return line;
+        }
+    }
+    ""
+}
+
+pub fn longest_headline(articles: &[String]) -> String {
+    let mut longest = String::new();
+    for article in articles {
+        let clean = tidy(article);
+        let line = first_line(&clean);
+        if line.len() >= longest.len() {
+            longest = line.to_string();
+        }
+    }
+    longest
+}
+```
+
+The app should reject it: 2 of 10 tests fail: “Takes the first of several”, “Works for headlines of every length”.
+
+Why it is wrong: With `>=`, a headline of the same length replaces the earlier one.
+
+#### Wrong: Comparing whole articles
+
+```rs
+fn tidy(article: &str) -> String {
+    article.replace("_", " ")
+}
+
+fn first_line(text: &str) -> &str {
+    for line in text.lines() {
+        if line != "" {
+            return line;
+        }
+    }
+    ""
+}
+
+pub fn longest_headline(articles: &[String]) -> String {
+    let mut longest = String::new();
+    for article in articles {
+        if article.len() > longest.len() {
+            longest = tidy(article);
+        }
+    }
+    first_line(&longest).to_string()
+}
+```
+
+The app should reject it: 2 of 10 tests fail: “Finds it at every place”, “Only the first line counts”.
+
+Why it is wrong: A long article can have a short headline. Only the first lines count.
+
+#### Question after finishing
+
+**There are 1000 long articles. Which version creates the fewest new strings?**
+
+- Correct: Compare slices of the original articles, and tidy only the longest headline. *It creates one short string at the end. Everything before that only reads.*
+- Wrong: Make `longest` a `String`, and tidy every article first. *It copies few headlines, but it creates a tidied `String` for each of the 1000 articles.*
+- Wrong: Store all tidied articles in a `Vec` until the end. *It creates 1000 tidied strings, and all of them stay in memory at the same time.*
+- Wrong: They all create the same number, because they return the same result. *The result is the same, but the number of strings created on the way isn't.*
+
+### 11. Fix three borrow errors
+
+*Exercise*
+
+If you change nothing: it does not compile, with error E0382, E0502, E0515.
+
+#### Correct: The usual way: no clones
+
+```rs
+pub fn arrive(room: &mut Vec<String>, name: String) -> String {
+    let number = room.len() + 1;
+    let sentence = format!("{name}, you are number {number}.");
+    room.push(name);
+    sentence
+}
+
+pub fn call_next(room: &mut Vec<String>) -> String {
+    let next = room.remove(0);
+    let left = room.len();
+    format!("{next}, come in. {left} waiting.")
+}
+
+pub fn door_sign(doctor: &str, free: bool) -> String {
+    let state = if free { "free" } else { "busy" };
+    format!("{doctor} is {state}")
+}
+```
+
+The app should accept it: all 10 tests pass.
+
+#### Wrong: Counting before the push
+
+```rs
+pub fn arrive(room: &mut Vec<String>, name: String) -> String {
+    let text = format!("{name}, you are number {}.", room.len());
+    room.push(name);
+    text
+}
+
+pub fn call_next(room: &mut Vec<String>) -> String {
+    let next = room.remove(0);
+    format!("{next}, come in. {} waiting.", room.len())
+}
+
+pub fn door_sign(doctor: &str, free: bool) -> String {
+    let state = if free { "free" } else { "busy" };
+    format!("{doctor} is {state}")
+}
+```
+
+The app should reject it: 4 of 10 tests fail: “A whole morning”, “Arrive says the number”, “Arrive works for every name”, “Arrive works until the room is full”.
+
+Why it is wrong: Before `push`, the `Vec` is one element shorter. The new person has the next number.
+
+#### Wrong: Not removing the person
+
+```rs
+pub fn arrive(room: &mut Vec<String>, name: String) -> String {
+    let text = format!("{name}, you are number {}.", room.len() + 1);
+    room.push(name);
+    text
+}
+
+pub fn call_next(room: &mut Vec<String>) -> String {
+    let next = &room[0];
+    let left = room.len() - 1;
+    format!("{next}, come in. {left} waiting.")
+}
+
+pub fn door_sign(doctor: &str, free: bool) -> String {
+    let state = if free { "free" } else { "busy" };
+    format!("{doctor} is {state}")
+}
+```
+
+The app should reject it: 3 of 10 tests fail: “A whole morning”, “Call next takes the person out”, “Call next works until the room is empty”.
+
+Why it is wrong: Without `remove`, there is no borrow error. But the same person is called every time.
+
+#### Wrong: Returning a slice of sign
+
+```rs
+pub fn arrive(room: &mut Vec<String>, name: String) -> String {
+    let text = format!("{name}, you are number {}.", room.len() + 1);
+    room.push(name);
+    text
+}
+
+pub fn call_next(room: &mut Vec<String>) -> String {
+    let next = room.remove(0);
+    format!("{next}, come in. {} waiting.", room.len())
+}
+
+pub fn door_sign(doctor: &str, free: bool) -> &str {
+    let state = if free { "free" } else { "busy" };
+    let sign = format!("{doctor} is {state}");
+    &sign[..]
+}
+```
+
+The app should reject it: it does not compile, with error E0515.
+
+Why it is wrong: `&sign[..]` still refers to `sign`, and `sign` is freed when the function returns.
+
+#### Question after finishing
+
+**Connect each line to what it costs. Use every answer once.**
+
+- `room.push(name.clone());` goes to: A new heap buffer with a copy of the name
+- `let next = room.remove(0);` goes to: No allocation, but all later elements shift one place
+- `let next = &room[0];` goes to: One address, and `room` can't change while it is in use
+
+Why: A clone costs memory, a move takes the value from its owner, and a borrow restricts the owner while it lasts.
