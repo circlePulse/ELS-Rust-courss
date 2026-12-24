@@ -5291,3 +5291,1313 @@ The pass mark is 7 of 8. Get more than 1 wrong on the first try and the unit sho
    - Wrong: In line 2, when it is moved out of `a`. *A move frees nothing. The string only gets a new owner.*
    - Wrong: In line 3, because `b` is used there for the last time. *A borrow would end at its last use. But an owner keeps its value until it goes out of scope or the value is moved.*
    - Wrong: At the end of `main`. *That would be right without line 4.*
+
+## Slices and strings
+
+### 1. Slices: borrow part of a list
+
+*Lesson*
+
+**`depths` is `vec![4, 7, 9, 12]`. Connect each slice to its elements. Use every answer once.**
+
+- `&depths[1..3]` goes to: `[7, 9]`
+- `&depths[..3]` goes to: `[4, 7, 9]`
+- `&depths[3..]` goes to: `[12]`
+- `&depths[1..=3]` goes to: `[7, 9, 12]`
+
+Why: `..` leaves out the end of the range, and `..=` includes it.
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 2. Slice parameters
+
+*Lesson*
+
+**`list` is a `Vec<i32>` with ten elements. Which calls of this function compile?**
+
+```rust
+fn highest(depths: &[i32]) -> i32
+```
+
+- Correct: `highest(&list)`. *Rust converts the reference to the vector to a slice of all its elements.*
+- Correct: `highest(&list[2..5])`. *This is already a slice.*
+- Correct: `highest(&[3, 8, 5])`. *A reference to an array is converted to a slice too.*
+- Wrong: `highest(list)`. *The `&` is missing. This passes the vector itself, and the parameter is a reference.*
+- Wrong: `highest(list[2..5])`. *The `&` is missing. Without it, this stands for the elements themselves, and their size isn't known at compile time.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 3. What a slice stores
+
+*Trace*
+
+Step to the end with **Next** or **Play**. The unit is finished at step 7 of 7, not before. Then press **Back**: each step should look the same as on the way forward.
+
+At the last step, the program output should read:
+
+```text
+16
+```
+
+### 4. Read numbers through a slice
+
+*Exercise*
+
+If you change nothing: the code compiles, but the tests cannot use it (E0432).
+
+#### Correct: Add up every part
+
+```rs
+// This one is finished. Use it in highest_total.
+pub fn total(levels: &[i32]) -> i32 {
+    let mut sum = 0;
+    for level in levels {
+        sum += level;
+    }
+    sum
+}
+
+pub fn rises(levels: &[i32]) -> usize {
+    let mut count = 0;
+    for day in 1..levels.len() {
+        if levels[day] > levels[day - 1] {
+            count += 1;
+        }
+    }
+    count
+}
+
+pub fn highest_total(levels: &[i32], days: usize) -> i32 {
+    let mut best = total(&levels[..days]);
+    for start in 0..=levels.len() - days {
+        let sum = total(&levels[start..start + days]);
+        if sum > best {
+            best = sum;
+        }
+    }
+    best
+}
+```
+
+The app should accept it: all 7 tests pass.
+
+#### Correct: Update the sum
+
+```rs
+// This one is finished. Use it in highest_total.
+pub fn total(levels: &[i32]) -> i32 {
+    let mut sum = 0;
+    for level in levels {
+        sum += level;
+    }
+    sum
+}
+
+pub fn rises(levels: &[i32]) -> usize {
+    let mut count = 0;
+    for day in 1..levels.len() {
+        if levels[day] > levels[day - 1] {
+            count += 1;
+        }
+    }
+    count
+}
+
+pub fn highest_total(levels: &[i32], days: usize) -> i32 {
+    let mut sum = total(&levels[..days]);
+    let mut best = sum;
+    for end in days..levels.len() {
+        sum += levels[end] - levels[end - days];
+        if sum > best {
+            best = sum;
+        }
+    }
+    best
+}
+```
+
+The app should accept it: all 7 tests pass.
+
+#### Wrong: Starting at the first day
+
+```rs
+// This one is finished. Use it in highest_total.
+pub fn total(levels: &[i32]) -> i32 {
+    let mut sum = 0;
+    for level in levels {
+        sum += level;
+    }
+    sum
+}
+
+pub fn rises(levels: &[i32]) -> usize {
+    let mut count = 0;
+    for day in 0..levels.len() {
+        if levels[day] > levels[day - 1] {
+            count += 1;
+        }
+    }
+    count
+}
+
+pub fn highest_total(levels: &[i32], days: usize) -> i32 {
+    let mut best = total(&levels[..days]);
+    for start in 0..=levels.len() - days {
+        let sum = total(&levels[start..start + days]);
+        if sum > best {
+            best = sum;
+        }
+    }
+    best
+}
+```
+
+The app should reject it: 3 of 7 tests fail: “Rises counts the days with more water”, “Rises works for every size”, “Rises works for short lists”.
+
+Why it is wrong: In the first iteration, `day - 1` would be below 0. A `usize` can't store that, so the program panics.
+
+#### Wrong: Counting equal days
+
+```rs
+// This one is finished. Use it in highest_total.
+pub fn total(levels: &[i32]) -> i32 {
+    let mut sum = 0;
+    for level in levels {
+        sum += level;
+    }
+    sum
+}
+
+pub fn rises(levels: &[i32]) -> usize {
+    let mut count = 0;
+    for day in 1..levels.len() {
+        if levels[day] >= levels[day - 1] {
+            count += 1;
+        }
+    }
+    count
+}
+
+pub fn highest_total(levels: &[i32], days: usize) -> i32 {
+    let mut best = total(&levels[..days]);
+    for start in 0..=levels.len() - days {
+        let sum = total(&levels[start..start + days]);
+        if sum > best {
+            best = sum;
+        }
+    }
+    best
+}
+```
+
+The app should reject it: 2 of 7 tests fail: “Rises counts the days with more water”, “Rises works for every size”.
+
+Why it is wrong: `>=` also counts a day with the same level. The task asks for a higher one.
+
+#### Wrong: Stopping one part too early
+
+```rs
+// This one is finished. Use it in highest_total.
+pub fn total(levels: &[i32]) -> i32 {
+    let mut sum = 0;
+    for level in levels {
+        sum += level;
+    }
+    sum
+}
+
+pub fn rises(levels: &[i32]) -> usize {
+    let mut count = 0;
+    for day in 1..levels.len() {
+        if levels[day] > levels[day - 1] {
+            count += 1;
+        }
+    }
+    count
+}
+
+pub fn highest_total(levels: &[i32], days: usize) -> i32 {
+    let mut best = total(&levels[..days]);
+    for start in 0..levels.len() - days {
+        let sum = total(&levels[start..start + days]);
+        if sum > best {
+            best = sum;
+        }
+    }
+    best
+}
+```
+
+The app should reject it: 4 of 7 tests fail: “Highest total can be below zero”, “Highest total finds the largest total”, “Highest total looks at both ends”, “Highest total works for every size”.
+
+Why it is wrong: `0..levels.len() - days` doesn't include its end, and that is the last index where a part can start.
+
+#### Wrong: Going past the end
+
+```rs
+// This one is finished. Use it in highest_total.
+pub fn total(levels: &[i32]) -> i32 {
+    let mut sum = 0;
+    for level in levels {
+        sum += level;
+    }
+    sum
+}
+
+pub fn rises(levels: &[i32]) -> usize {
+    let mut count = 0;
+    for day in 1..levels.len() {
+        if levels[day] > levels[day - 1] {
+            count += 1;
+        }
+    }
+    count
+}
+
+pub fn highest_total(levels: &[i32], days: usize) -> i32 {
+    let mut best = total(&levels[..days]);
+    for start in 0..levels.len() {
+        let sum = total(&levels[start..start + days]);
+        if sum > best {
+            best = sum;
+        }
+    }
+    best
+}
+```
+
+The app should reject it: 4 of 7 tests fail: “Highest total can be below zero”, “Highest total finds the largest total”, “Highest total looks at both ends”, “Highest total works for every size”.
+
+Why it is wrong: A part that starts on one of the last days ends past the last element, so the range panics.
+
+#### Wrong: Starting with 0
+
+```rs
+// This one is finished. Use it in highest_total.
+pub fn total(levels: &[i32]) -> i32 {
+    let mut sum = 0;
+    for level in levels {
+        sum += level;
+    }
+    sum
+}
+
+pub fn rises(levels: &[i32]) -> usize {
+    let mut count = 0;
+    for day in 1..levels.len() {
+        if levels[day] > levels[day - 1] {
+            count += 1;
+        }
+    }
+    count
+}
+
+pub fn highest_total(levels: &[i32], days: usize) -> i32 {
+    let mut best = 0;
+    for start in 0..=levels.len() - days {
+        let sum = total(&levels[start..start + days]);
+        if sum > best {
+            best = sum;
+        }
+    }
+    best
+}
+```
+
+The app should reject it: 2 of 7 tests fail: “Highest total can be below zero”, “Highest total works for every size”.
+
+Why it is wrong: If every total is negative, none of them is greater than the initial 0.
+
+### 5. Return slices and change elements
+
+*Lesson*
+
+**`depths` is a mutable `Vec<i32>` with four elements. Which calls of this function compile?**
+
+```rust
+fn clear(part: &mut [i32])
+```
+
+- Correct: `clear(&mut depths[2..])`. *This is a mutable slice of the last two elements.*
+- Correct: `clear(&mut depths)`. *Rust converts the reference to the whole vector to a slice of all its elements.*
+- Wrong: `clear(&depths[2..])`. *This is a shared slice. You can't change elements through it.*
+- Wrong: `clear(depths[2..])`. *Without `&mut`, this stands for the elements themselves, and their size isn't known at compile time.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 6. Split a slice and change its elements
+
+*Exercise*
+
+If you change nothing: the code compiles, but the tests cannot use it (E0432).
+
+#### Correct: Two ranges and a loop
+
+```rs
+pub fn cut(levels: &[i32], at: usize) -> (&[i32], &[i32]) {
+    (&levels[..at], &levels[at..])
+}
+
+pub fn add_to_all(part: &mut [i32], by: i32) {
+    for level in part {
+        *level += by;
+    }
+}
+```
+
+The app should accept it: all 5 tests pass.
+
+#### Wrong: Losing the element at the cut
+
+```rs
+pub fn cut(levels: &[i32], at: usize) -> (&[i32], &[i32]) {
+    (&levels[..at], &levels[at + 1..])
+}
+
+pub fn add_to_all(part: &mut [i32], by: i32) {
+    for level in part {
+        *level += by;
+    }
+}
+```
+
+The app should reject it: 3 of 5 tests fail: “Cut returns both parts”, “Cut works at both ends”, “Cut works everywhere”.
+
+Why it is wrong: `levels[at + 1..]` starts one element too late, so the element at index `at` is in neither part.
+
+#### Wrong: Leaving out the `&`
+
+```rs
+pub fn cut(levels: &[i32], at: usize) -> (&[i32], &[i32]) {
+    (levels[..at], levels[at..])
+}
+
+pub fn add_to_all(part: &mut [i32], by: i32) {
+    for level in part {
+        *level += by;
+    }
+}
+```
+
+The app should reject it: it does not compile, with error E0308, E0308.
+
+Why it is wrong: Without `&`, the ranges stand for the elements themselves, and their size isn't known at compile time.
+
+#### Wrong: Returning copies
+
+```rs
+pub fn cut(levels: &[i32], at: usize) -> (Vec<i32>, Vec<i32>) {
+    (levels[..at].to_vec(), levels[at..].to_vec())
+}
+
+pub fn add_to_all(part: &mut [i32], by: i32) {
+    for level in part {
+        *level += by;
+    }
+}
+```
+
+The app should reject it: the code compiles, but the tests cannot use it (E0308, E0308, E0308, E0308, E0308).
+
+Why it is wrong: `to_vec` creates two new vectors. The task asks for two slices.
+
+#### Wrong: Taking a shared slice
+
+```rs
+pub fn cut(levels: &[i32], at: usize) -> (&[i32], &[i32]) {
+    (&levels[..at], &levels[at..])
+}
+
+pub fn add_to_all(part: &[i32], by: i32) {
+    for level in part {
+        *level += by;
+    }
+}
+```
+
+The app should reject it: it does not compile, with error E0594.
+
+Why it is wrong: You can't change elements through a `&[i32]`. The parameter must be a `&mut [i32]`.
+
+#### Wrong: Taking a whole vector
+
+```rs
+pub fn cut(levels: &[i32], at: usize) -> (&[i32], &[i32]) {
+    (&levels[..at], &levels[at..])
+}
+
+pub fn add_to_all(part: &mut Vec<i32>, by: i32) {
+    for level in part {
+        *level += by;
+    }
+}
+```
+
+The app should reject it: the code compiles, but the tests cannot use it (E0308, E0308, E0308, E0308, E0308).
+
+Why it is wrong: A `&mut Vec<i32>` parameter doesn't accept part of a vector.
+
+#### Question after finishing
+
+**After `let (front, back) = cut(&list, 2);`, you still use `front` further down. What can you *not* do before that?**
+
+- Correct: Call `list.push(3)`. *`front` borrows from `list`, and `push` needs a mutable borrow.*
+- Wrong: Print `list`. *Printing needs only a shared reference, and there can be any number of those.*
+- Wrong: Use `back`. *`front` and `back` are both shared references, so you can use both.*
+- Wrong: Call `cut(&list, 1)`. *This creates more shared references, which is allowed.*
+
+### 7. String literals, &str and String
+
+*Lesson*
+
+**`word` is a `String` with the value `harbour`. Connect each expression to its description. Use every answer once.**
+
+- `word` goes to: Owns its characters on the heap
+- `"harbour"` goes to: A `&str` that points to static memory
+- `&word[..2]` goes to: A `&str` that points to the heap
+- `word.len()` goes to: A `usize`
+
+Why: Both slices have the type `&str`. It doesn't tell you where the characters are stored.
+
+**A function counts the spaces in a string. Which parameter is best?**
+
+- Correct: `text: &str`. *The function only reads the string, and `&str` accepts literals, slices and references to a `String`.*
+- Wrong: `text: &String`. *This works, but it doesn't accept literals or slices.*
+- Wrong: `text: String`. *This moves the string into the function, although it only needs to read it.*
+- Wrong: `text: &mut String`. *This is a mutable reference, and counting doesn't change the string.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 8. Change a string while a slice exists
+
+*Predict*
+
+**What happens when you run this program?**
+
+- Correct: It doesn't compile, because `note` is still borrowed when it changes. *`first` is a slice of `note`, and the last line still uses it. Until then, `push_str` can't borrow `note` mutably.*
+- Wrong: It prints `high`. *The first four bytes do stay the same. But `push_str` may move the string to a new place on the heap, and then `first` would point to freed memory.*
+- Wrong: It doesn't compile, because `start` can't return a slice. *It can. The slice is part of the parameter `text`, so it doesn't point to anything that `start` owns.*
+- Wrong: It panics. *The compiler finds the problem, so the program never runs. The range `..4` is fine, because the string is longer than that.*
+
+A wrong guess is marked, without giving the right one away. Once the guess is right, or its answer was shown, the unit is finished and the app runs the program. It shows the compiler's error, E0502.
+
+### 9. String methods: trim, split and lines
+
+*Lesson*
+
+**`line` is a `String` with a million characters. Which of these copy none of them?**
+
+- Correct: `line.trim()`. *It returns a slice of `line`.*
+- Correct: `&line[..10]`. *A slice is a pointer and a length.*
+- Correct: `for word in line.split_whitespace()`. *Each `word` is a slice of `line`.*
+- Wrong: `line.to_uppercase()`. *It returns a new `String`.*
+- Wrong: `line.to_string()`. *It returns a new `String` with a copy of all characters.*
+
+**How often does the body of `for part in "a,,b".split(',')` run?**
+
+- Correct: 3 times. *The pieces are `a`, an empty string and `b`. `split` cuts at every comma.*
+- Wrong: Twice. *There is also an empty string between the two commas.*
+- Wrong: 4 times. *Two commas are two cuts, and two cuts make three pieces.*
+- Wrong: Once. *The string is cut at each comma.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 10. Return string slices
+
+*Exercise*
+
+If you change nothing: the code compiles, but the tests cannot use it (E0432).
+
+#### Correct: Loop over the words
+
+```rs
+pub fn first_long_word(text: &str, min: usize) -> &str {
+    for word in text.split_whitespace() {
+        if word.len() >= min {
+            return word;
+        }
+    }
+    ""
+}
+
+pub fn longest_word(text: &str) -> &str {
+    let mut longest = "";
+    for word in text.split_whitespace() {
+        if word.len() > longest.len() {
+            longest = word;
+        }
+    }
+    longest
+}
+```
+
+The app should accept it: all 11 tests pass.
+
+#### Wrong: Returning the last long word
+
+```rs
+pub fn first_long_word(text: &str, min: usize) -> &str {
+    let mut found = "";
+    for word in text.split_whitespace() {
+        if word.len() >= min {
+            found = word;
+        }
+    }
+    found
+}
+
+pub fn longest_word(text: &str) -> &str {
+    let mut longest = "";
+    for word in text.split_whitespace() {
+        if word.len() > longest.len() {
+            longest = word;
+        }
+    }
+    longest
+}
+```
+
+The app should reject it: 4 of 11 tests fail: “First long word counts bytes”, “First long word finds the first match”, “First long word ignores extra spaces”, “First long word works for every length”.
+
+Why it is wrong: The loop doesn't stop at the first match, so a later word overwrites `found`.
+
+#### Wrong: Asking for a longer word
+
+```rs
+pub fn first_long_word(text: &str, min: usize) -> &str {
+    for word in text.split_whitespace() {
+        if word.len() > min {
+            return word;
+        }
+    }
+    ""
+}
+
+pub fn longest_word(text: &str) -> &str {
+    let mut longest = "";
+    for word in text.split_whitespace() {
+        if word.len() > longest.len() {
+            longest = word;
+        }
+    }
+    longest
+}
+```
+
+The app should reject it: 3 of 11 tests fail: “First long word counts bytes”, “First long word finds the first match”, “First long word works for every length”.
+
+Why it is wrong: `>` leaves out a word with exactly `min` bytes. The task says *at least*.
+
+#### Wrong: Returning the last of the longest words
+
+```rs
+pub fn first_long_word(text: &str, min: usize) -> &str {
+    for word in text.split_whitespace() {
+        if word.len() >= min {
+            return word;
+        }
+    }
+    ""
+}
+
+pub fn longest_word(text: &str) -> &str {
+    let mut longest = "";
+    for word in text.split_whitespace() {
+        if word.len() >= longest.len() {
+            longest = word;
+        }
+    }
+    longest
+}
+```
+
+The app should reject it: 2 of 11 tests fail: “Longest word keeps every sign”, “Longest word returns the first of several”.
+
+Why it is wrong: With `>=`, a word of the same length replaces the earlier one.
+
+#### Wrong: Returning a `String`
+
+```rs
+pub fn first_long_word(text: &str, min: usize) -> &str {
+    for word in text.split_whitespace() {
+        if word.len() >= min {
+            return word;
+        }
+    }
+    ""
+}
+
+pub fn longest_word(text: &str) -> String {
+    let mut longest = "";
+    for word in text.split_whitespace() {
+        if word.len() > longest.len() {
+            longest = word;
+        }
+    }
+    longest.to_string()
+}
+```
+
+The app should reject it: the code compiles, but the tests cannot use it (E0308).
+
+Why it is wrong: The task asks for a slice. A `String` allocates a heap buffer that isn't needed here.
+
+### 11. Split a line into fields
+
+*Exercise*
+
+If you change nothing: the code compiles, but the tests cannot use it (E0432).
+
+#### Correct: Trim and convert each part
+
+```rs
+pub fn fields(line: &str) -> Vec<String> {
+    let mut fields = Vec::new();
+    for field in line.split(',') {
+        fields.push(field.trim().to_string());
+    }
+    fields
+}
+```
+
+The app should accept it: all 3 tests pass.
+
+#### Wrong: Not trimming the parts
+
+```rs
+pub fn fields(line: &str) -> Vec<String> {
+    let mut fields = Vec::new();
+    for field in line.split(',') {
+        fields.push(field.to_string());
+    }
+    fields
+}
+```
+
+The app should reject it: 3 of 3 tests fail: “Fields keeps empty ones”, “Fields returns a list of strings”, “Fields works for every size”.
+
+Why it is wrong: `split(',')` leaves the space after each comma.
+
+#### Wrong: Pushing slices
+
+```rs
+pub fn fields(line: &str) -> Vec<String> {
+    let mut fields = Vec::new();
+    for field in line.split(',') {
+        fields.push(field.trim());
+    }
+    fields
+}
+```
+
+The app should reject it: it does not compile, with error E0308.
+
+Why it is wrong: `trim` returns a `&str`, and the vector stores `String`s.
+
+### 12. String methods: search and replace
+
+*Lesson*
+
+**`a` is a `String` with the value `high`. Which of these lines let you still use `a` afterwards?**
+
+- Correct: `let b = format!("{a} tide");`. *`format!` only borrows its arguments.*
+- Correct: `let b = a.replace('h', "H");`. *`replace` borrows `a` and returns a new `String`.*
+- Correct: `let b = a.to_string() + " tide";`. *`+` moves the copy that `to_string` returned, not `a`.*
+- Wrong: `let b = a + " tide";`. *`+` moves the `String` on its left.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 13. Search a log and build file names
+
+*Exercise*
+
+If you change nothing: the code compiles, but the tests cannot use it (E0432).
+
+#### Correct: Call the methods in a row
+
+```rs
+pub fn count_about(log: &str, word: &str) -> usize {
+    let mut count = 0;
+    for line in log.lines() {
+        if line.contains(word) && !line.starts_with('#') {
+            count += 1;
+        }
+    }
+    count
+}
+
+pub fn file_name(title: &str) -> String {
+    let mut name = title.trim().to_lowercase().replace(' ', "-");
+    if !name.ends_with(".txt") {
+        name.push_str(".txt");
+    }
+    name
+}
+```
+
+The app should accept it: all 7 tests pass.
+
+#### Wrong: Counting words instead of lines
+
+```rs
+pub fn count_about(log: &str, word: &str) -> usize {
+    let mut count = 0;
+    for line in log.lines() {
+        if !line.starts_with('#') {
+            count += line.matches(word).count();
+        }
+    }
+    count
+}
+
+pub fn file_name(title: &str) -> String {
+    let mut name = title.trim().to_lowercase().replace(' ', "-");
+    if !name.ends_with(".txt") {
+        name.push_str(".txt");
+    }
+    name
+}
+```
+
+The app should reject it: 1 of 7 tests fails: “Count about counts lines”.
+
+Why it is wrong: The last line of the log contains `tide` twice, but it is one line.
+
+#### Wrong: Skipping every line that contains a #
+
+```rs
+pub fn count_about(log: &str, word: &str) -> usize {
+    let mut count = 0;
+    for line in log.lines() {
+        if line.contains(word) && !line.contains('#') {
+            count += 1;
+        }
+    }
+    count
+}
+
+pub fn file_name(title: &str) -> String {
+    let mut name = title.trim().to_lowercase().replace(' ', "-");
+    if !name.ends_with(".txt") {
+        name.push_str(".txt");
+    }
+    name
+}
+```
+
+The app should reject it: 1 of 7 tests fails: “Count about knows a note by its first character”.
+
+Why it is wrong: Only a `#` at the start makes a line a comment. `tide #1` counts.
+
+#### Wrong: Checking the ending too early
+
+```rs
+pub fn count_about(log: &str, word: &str) -> usize {
+    let mut count = 0;
+    for line in log.lines() {
+        if line.contains(word) && !line.starts_with('#') {
+            count += 1;
+        }
+    }
+    count
+}
+
+pub fn file_name(title: &str) -> String {
+    let title = title.trim();
+    let mut name = title.to_lowercase().replace(' ', "-");
+    if !title.ends_with(".txt") {
+        name.push_str(".txt");
+    }
+    name
+}
+```
+
+The app should reject it: 1 of 7 tests fails: “File name adds the ending only once”.
+
+Why it is wrong: `Tides.TXT` doesn't end with `.txt` before it is converted, so `.txt` is added twice.
+
+#### Wrong: Not using the result of `trim`
+
+```rs
+pub fn count_about(log: &str, word: &str) -> usize {
+    let mut count = 0;
+    for line in log.lines() {
+        if line.contains(word) && !line.starts_with('#') {
+            count += 1;
+        }
+    }
+    count
+}
+
+pub fn file_name(title: &str) -> String {
+    title.trim();
+    let mut name = title.to_lowercase().replace(' ', "-");
+    if !name.ends_with(".txt") {
+        name.push_str(".txt");
+    }
+    name
+}
+```
+
+The app should reject it: 2 of 7 tests fail: “File name adds the ending only once”, “File name follows the rules”.
+
+Why it is wrong: `trim` doesn't change `title`. It returns a slice, and this code ignores it.
+
+#### Question after finishing
+
+**`longest_word` returns a `&str`. Why does `file_name` have to return a `String`?**
+
+- Correct: The file name is a new string that the function owns. *The function would drop it at the end, so a `&str` to it would be a dangling reference. `longest_word` returns part of the caller's string, which still exists.*
+- Wrong: The file name can be longer than the title. *The length doesn't matter. What matters is who owns the string.*
+- Wrong: A `&str` can contain only one word. *A `&str` can refer to any part of a string, or to all of it.*
+- Wrong: A `&str` can't contain lower-case letters. *It can refer to any characters. It just can't change them.*
+
+### 14. UTF-8: bytes and characters
+
+*Lesson*
+
+**Connect each goal to the code for it. Use every answer once.**
+
+- Get the number of bytes goes to: `text.len()`
+- Get the number of characters goes to: `text.chars().count()`
+- Go through the characters one by one goes to: `for c in text.chars()`
+- Go through the bytes one by one goes to: `for b in text.bytes()`
+
+Why: `len()` and `bytes()` are about bytes, and `chars()` is about characters.
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 15. Loop over characters and bytes
+
+*Exercise*
+
+If you change nothing: the code compiles, but the tests cannot use it (E0432).
+
+#### Correct: Check each byte
+
+```rs
+pub fn initials(name: &str) -> String {
+    let mut letters = String::new();
+    let mut after_space = true;
+    for letter in name.chars() {
+        if after_space && letter != ' ' {
+            letters.push(letter);
+        }
+        after_space = letter == ' ';
+    }
+    letters
+}
+
+pub fn is_ascii_only(text: &str) -> bool {
+    for byte in text.bytes() {
+        if byte > 127 {
+            return false;
+        }
+    }
+    true
+}
+```
+
+The app should accept it: all 6 tests pass.
+
+#### Correct: Compare two lengths
+
+```rs
+pub fn initials(name: &str) -> String {
+    let mut letters = String::new();
+    let mut after_space = true;
+    for letter in name.chars() {
+        if after_space && letter != ' ' {
+            letters.push(letter);
+        }
+        after_space = letter == ' ';
+    }
+    letters
+}
+
+pub fn is_ascii_only(text: &str) -> bool {
+    text.len() == text.chars().count()
+}
+```
+
+The app should accept it: all 6 tests pass.
+
+#### Wrong: Slicing the first byte of each word
+
+```rs
+pub fn initials(name: &str) -> String {
+    let mut letters = String::new();
+    for word in name.split_whitespace() {
+        letters.push_str(&word[..1]);
+    }
+    letters
+}
+
+pub fn is_ascii_only(text: &str) -> bool {
+    for byte in text.bytes() {
+        if byte > 127 {
+            return false;
+        }
+    }
+    true
+}
+```
+
+The app should reject it: 2 of 6 tests fail: “Initials works for every size”, “Initials works in other scripts”.
+
+Why it is wrong: `&word[..1]` is one byte. For `Örjan`, it ends inside the `Ö`, so the program panics.
+
+#### Wrong: Never resetting the `bool`
+
+```rs
+pub fn initials(name: &str) -> String {
+    let mut letters = String::new();
+    let mut after_space = true;
+    for letter in name.chars() {
+        if after_space && letter != ' ' {
+            letters.push(letter);
+        }
+    }
+    letters
+}
+
+pub fn is_ascii_only(text: &str) -> bool {
+    for byte in text.bytes() {
+        if byte > 127 {
+            return false;
+        }
+    }
+    true
+}
+```
+
+The app should reject it: 4 of 6 tests fail: “Initials ignores extra spaces”, “Initials takes one character per word”, “Initials works for every size”, “Initials works in other scripts”.
+
+Why it is wrong: `after_space` stays `true`, so every character of the name is added.
+
+#### Wrong: Adding the spaces too
+
+```rs
+pub fn initials(name: &str) -> String {
+    let mut letters = String::new();
+    let mut after_space = true;
+    for letter in name.chars() {
+        if after_space {
+            letters.push(letter);
+        }
+        after_space = letter == ' ';
+    }
+    letters
+}
+
+pub fn is_ascii_only(text: &str) -> bool {
+    for byte in text.bytes() {
+        if byte > 127 {
+            return false;
+        }
+    }
+    true
+}
+```
+
+The app should reject it: 1 of 6 tests fails: “Initials ignores extra spaces”.
+
+Why it is wrong: With two spaces in a row, the second one is also a character after a space.
+
+#### Wrong: Returning in the first iteration
+
+```rs
+pub fn initials(name: &str) -> String {
+    let mut letters = String::new();
+    let mut after_space = true;
+    for letter in name.chars() {
+        if after_space && letter != ' ' {
+            letters.push(letter);
+        }
+        after_space = letter == ' ';
+    }
+    letters
+}
+
+pub fn is_ascii_only(text: &str) -> bool {
+    for byte in text.bytes() {
+        return byte < 128;
+    }
+    true
+}
+```
+
+The app should reject it: 2 of 6 tests fail: “Is ascii only looks at every character”, “Is ascii only works for every character”.
+
+Why it is wrong: The result is `true` only if every byte is below 128, so the loop has to check them all.
+
+### 16. Slice a UTF-8 string safely
+
+*Lesson*
+
+**`text` is a `&str` that a user typed, so it can contain anything. Which of these can never panic?**
+
+- Correct: `&text[..]`. *This is the whole string.*
+- Correct: `&text[text.len()..]`. *This starts at the end of the string, so it is always an empty slice.*
+- Wrong: `&text[..1]`. *It panics if the string is empty, or if its first character takes more than one byte.*
+- Wrong: `&text[..text.len() / 2]`. *The middle of the string can be inside a character.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 17. Bytes or characters?
+
+*Predict*
+
+**What does this program print?**
+
+- Correct: `5 4 rg`. *There are five bytes and four characters. `J` is byte 0, `ö` is stored in the bytes 1 and 2, and `r` is byte 3.*
+- Wrong: `5 4 g`. *Both lengths are right, but the range counts bytes. At which byte does each letter start?*
+- Wrong: `4 4 g`. *`len()` doesn't count characters. How many bytes does each letter take?*
+- Wrong: Nothing, because `&name[3..]` panics. *It would panic if byte 3 were inside a character. Which bytes does the `ö` take?*
+
+A wrong guess is marked, without giving the right one away. Once the guess is right, or its answer was shown, the unit is finished and the app runs the program. It shows its output:
+
+```text
+5 4 rg
+```
+
+### 18. Fix code that counts bytes
+
+*Exercise*
+
+If you change nothing: 5 of 7 tests fail: “Shorten counts characters”, “Shorten leaves short strings alone”, “Shorten works for every text”, “Underlined counts characters”, “Underlined works for every text”.
+
+#### Correct: Count while you loop
+
+```rs
+pub fn shorten(text: &str, max: usize) -> &str {
+    let mut count = 0;
+    for (index, _) in text.char_indices() {
+        if count == max {
+            return &text[..index];
+        }
+        count += 1;
+    }
+    text
+}
+
+pub fn underlined(title: &str) -> String {
+    let line = "=".repeat(title.chars().count());
+    format!("{title}\n{line}")
+}
+```
+
+The app should accept it: all 7 tests pass.
+
+#### Wrong: Checking only the length
+
+```rs
+pub fn shorten(text: &str, max: usize) -> &str {
+    if max >= text.len() {
+        return text;
+    }
+    &text[..max]
+}
+
+pub fn underlined(title: &str) -> String {
+    let line = "=".repeat(title.chars().count());
+    format!("{title}\n{line}")
+}
+```
+
+The app should reject it: 2 of 7 tests fail: “Shorten counts characters”, “Shorten works for every text”.
+
+Why it is wrong: The range no longer goes past the end, but it still counts bytes, so it can end inside a character.
+
+#### Wrong: Returning nothing for short strings
+
+```rs
+pub fn shorten(text: &str, max: usize) -> &str {
+    let mut count = 0;
+    for (index, _) in text.char_indices() {
+        if count == max {
+            return &text[..index];
+        }
+        count += 1;
+    }
+    ""
+}
+
+pub fn underlined(title: &str) -> String {
+    let line = "=".repeat(title.chars().count());
+    format!("{title}\n{line}")
+}
+```
+
+The app should reject it: 2 of 7 tests fail: “Shorten leaves short strings alone”, “Shorten works for every text”.
+
+Why it is wrong: If the loop ends early, the string has at most `max` characters, and the function should return all of it.
+
+#### Wrong: Counting one too many
+
+```rs
+pub fn shorten(text: &str, max: usize) -> &str {
+    let mut count = 0;
+    for (index, _) in text.char_indices() {
+        count += 1;
+        if count == max {
+            return &text[..index];
+        }
+    }
+    text
+}
+
+pub fn underlined(title: &str) -> String {
+    let line = "=".repeat(title.chars().count());
+    format!("{title}\n{line}")
+}
+```
+
+The app should reject it: 4 of 7 tests fail: “Shorten counts characters”, “Shorten leaves short strings alone”, “Shorten works for every text”, “Shorten works in english”.
+
+Why it is wrong: The count increases before the comparison, so the slice is one character too short.
+
+#### Wrong: Returning a `String`
+
+```rs
+pub fn shorten(text: &str, max: usize) -> String {
+    let mut short = String::new();
+    let mut count = 0;
+    for letter in text.chars() {
+        if count < max {
+            short.push(letter);
+        }
+        count += 1;
+    }
+    short
+}
+
+pub fn underlined(title: &str) -> String {
+    let line = "=".repeat(title.chars().count());
+    format!("{title}\n{line}")
+}
+```
+
+The app should reject it: the code compiles, but the tests cannot use it (E0308).
+
+Why it is wrong: The characters are right, but the task asks for a slice of the parameter.
+
+#### Wrong: Ending with a newline
+
+```rs
+pub fn shorten(text: &str, max: usize) -> &str {
+    let mut count = 0;
+    for (index, _) in text.char_indices() {
+        if count == max {
+            return &text[..index];
+        }
+        count += 1;
+    }
+    text
+}
+
+pub fn underlined(title: &str) -> String {
+    let line = "=".repeat(title.chars().count());
+    format!("{title}\n{line}\n")
+}
+```
+
+The app should reject it: 3 of 7 tests fail: “Underlined counts characters”, “Underlined works for every text”, “Underlined works in english”.
+
+Why it is wrong: The task says that there is no newline at the end.
+
+### 19. Quiz: slices and strings
+
+*Quiz*
+
+The pass mark is 8 of 9. Get more than 1 wrong on the first try and the unit should stay unfinished and offer another round. Later tries are possible, but do not count.
+
+1. **Connect each type to what a variable of that type stores. Use every answer once.**
+   
+   - `String` goes to: A pointer, a length and a capacity, and it owns the bytes
+   - `&str` goes to: A pointer to a byte of a string, and a length
+   - `&String` goes to: Only a pointer to a variable that owns a string
+   - `&[i32]` goes to: A pointer to an integer, and a length
+   - `char` goes to: A single character
+   
+   Why: A slice stores its length because it can end anywhere. Only `String` owns memory on the heap and frees it.
+
+2. **What does this print?**
+   
+   ```rust
+   let marks = vec![3, 5, 8, 6];
+   let part = &marks[1..];
+   println!("{} {}", part[1], part.len());
+   ```
+   
+   - Correct: `8 3`. *`part` starts at the 5, so its index 1 is the 8. It has three elements.*
+   - Wrong: `5 3`. *The indexes of a slice start at 0. The 5 is at index 0 of `part`.*
+   - Wrong: `8 4`. *The first element isn't in the slice, so the slice is shorter than the vector.*
+   - Wrong: `5 4`. *A slice has its own indexes and its own length, and both start at its first element.*
+
+3. **A function finds the largest number in a list and doesn't change the list. Which signature works for the most callers?**
+   
+   - Correct: `fn largest(list: &[i32]) -> i32`. *It accepts slices, and references to whole vectors and arrays.*
+   - Wrong: `fn largest(list: &Vec<i32>) -> i32`. *It doesn't accept slices or arrays.*
+   - Wrong: `fn largest(list: Vec<i32>) -> i32`. *It accepts only a whole vector, and it takes ownership of it.*
+   - Wrong: `fn largest(list: &mut [i32]) -> i32`. *It needs a mutable reference, so a caller with a shared reference can't use it.*
+
+4. **Where are the characters of `a`, `b` and `c` stored?**
+   
+   ```rust
+   let a = "tide";
+   let b = String::from(a);
+   let c = &b[1..];
+   ```
+   
+   - Correct: `a`: in static memory. `b` and `c`: in the same heap buffer. *`String::from` copies the characters to the heap, and `c` is a slice of that copy.*
+   - Wrong: `a`: in static memory. `b` and `c`: in two heap buffers. *Creating a slice doesn't copy anything, so `c` has no heap buffer of its own.*
+   - Wrong: All three: in static memory. *`b` is a `String`, and a `String` stores its characters on the heap.*
+   - Wrong: `a`: on the stack. `b` and `c`: on the heap. *The stack contains only the pointer and the length of `a`. The characters are part of the compiled program.*
+
+5. **`text` is a `&str` with a few words in it. Which of these allocate a new string on the heap?**
+   
+   - Correct: `text.replace("high", "low")`. *`replace` returns a new `String`.*
+   - Correct: `text.to_string()`. *This returns a `String` with its own copy of the characters.*
+   - Wrong: `text.trim()`. *The result is a slice of `text`.*
+   - Wrong: `text.lines()`. *Each line is a slice of `text`.*
+   - Wrong: `text.contains("high")`. *This returns a `bool`.*
+
+6. **`name` is a mutable variable of the type `String`. Which of these cause a compiler error?**
+   
+   - Correct: `let first = name[0];`. *A string can't be indexed with a single integer.*
+   - Correct: `let short = &name[..2]; name.push('!'); println!("{short}");`. *`short` borrows from `name`, and it is still used after the change.*
+   - Wrong: `let short = &name[..2]; println!("{short}"); name.push('!');`. *The borrow has ended when `name` changes, so this compiles.*
+   - Wrong: `let count = name.chars().count(); name.push('!'); println!("{count}");`. *`count` is a `usize` and doesn't borrow from `name`.*
+
+7. **In UTF-8, each of the three letters of `γάλ` takes two bytes. What does this line do?**
+   
+   ```rust
+   println!("{}", &"γάλ"[..2]);
+   ```
+   
+   - Correct: It prints `γ`. *The range covers two bytes, and that is exactly the first letter.*
+   - Wrong: It prints `γά`. *The range counts bytes, and these two letters take four.*
+   - Wrong: It panics. *`[..1]` and `[..3]` would panic. After two bytes, the first letter is complete.*
+   - Wrong: It doesn't compile. *You can use a range with a string. Only a single index is a compiler error.*
+
+8. **From “Ownership”: what happens to `list` here?**
+   
+   ```rust
+   let list = vec![4, 7];
+   for depth in list {
+       println!("{depth}");
+   }
+   ```
+   
+   - Correct: It is moved into the loop and dropped when the loop ends. *Without `&`, the loop takes ownership of the vector, so you can't use `list` afterwards.*
+   - Wrong: The loop borrows it, so you can still use it afterwards. *For that, you would write `for depth in &list`.*
+   - Wrong: The loop copies it, so you can still use it afterwards. *A `Vec` isn't `Copy`, because it owns memory on the heap.*
+   - Wrong: It is empty afterwards, and you can push to it again. *`list` has been moved, so the compiler doesn't let you use it.*
+
+9. **From “Borrowing”: `first` is a reference to an element of a vector, and it is used again later. Why does the compiler reject a `push` to the vector before that?**
+   
+   - Correct: `push` may move the elements to a new place on the heap, and then `first` would point to freed memory. *To rule this out, Rust doesn't let you change a value while a shared reference to it is in use.*
+   - Wrong: `push` could overwrite the first element. *It adds an element at the end and doesn't overwrite any.*
+   - Wrong: A vector can only be borrowed once. *There can be any number of shared references at the same time.*
+   - Wrong: `first` owns part of the vector. *A reference never owns anything.*
