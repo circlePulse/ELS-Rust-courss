@@ -113,7 +113,7 @@
     "define-a-struct": "e6d99e6ab010f528",
     "write-a-struct": "758949d872543661",
     "print-and-compare": "beb663300b702830",
-    "struct-in-memory": "2ab1b8f64e150e94",
+    "struct-in-memory": "3b8abcea75b7359f",
     "move-clone-copy": "a2c2f9c4f8a7ac50",
     "derive-for-your-types": "36f68715482481b0",
     "methods": "03341b86723d6b85",

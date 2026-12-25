@@ -15829,7 +15829,7 @@
               {
                 "line": 15,
                 "title": "The end of `main`",
-                "note": "When a struct is dropped, all its fields are dropped. `name` frees its heap buffer, and `seats` has nothing to free.",
+                "note": "When a struct is dropped, all its fields are dropped. The field `name` frees its heap buffer, and `seats` has nothing to free. The variable `name` is only a reference, so it frees nothing.",
                 "output": "Alma 6\n",
                 "scene": {
                   "stack": [
