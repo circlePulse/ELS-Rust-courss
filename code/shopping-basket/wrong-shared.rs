@@ -24,12 +24,12 @@ impl Basket {
         sum
     }
 
-    pub fn receipt(&self) -> String {
-        let mut text = String::new();
+    pub fn contains(&self, name: &str) -> bool {
         for item in &self.items {
-            text.push_str(&format!("{}: {}\n", item.name, item.price));
+            if item.name == name {
+                return true;
+            }
         }
-        text.push_str(&format!("total: {}", self.total()));
-        text
+        false
     }
 }

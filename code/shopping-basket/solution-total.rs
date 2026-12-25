@@ -1,20 +1,15 @@
-struct Item {
-    name: String,
-    price: u32,
-}
-
 pub struct Basket {
-    items: Vec<Item>,
+    names: Vec<String>,
     total: u32,
 }
 
 impl Basket {
     pub fn new() -> Self {
-        Self { items: Vec::new(), total: 0 }
+        Self { names: Vec::new(), total: 0 }
     }
 
     pub fn add(&mut self, name: &str, price: u32) {
-        self.items.push(Item { name: name.to_string(), price });
+        self.names.push(name.to_string());
         self.total += price;
     }
 
@@ -22,12 +17,12 @@ impl Basket {
         self.total
     }
 
-    pub fn receipt(&self) -> String {
-        let mut text = String::new();
-        for item in &self.items {
-            text.push_str(&format!("{}: {}\n", item.name, item.price));
+    pub fn contains(&self, name: &str) -> bool {
+        for item in &self.names {
+            if item == name {
+                return true;
+            }
         }
-        text.push_str(&format!("total: {}", self.total));
-        text
+        false
     }
 }

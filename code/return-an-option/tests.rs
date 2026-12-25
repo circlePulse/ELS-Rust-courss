@@ -1,4 +1,4 @@
-use exercise::{change, index_of, report};
+use exercise::{boat_name, change, index_of};
 
 fn list(names: &[&str]) -> Vec<String> {
     names.iter().map(|name| name.to_string()).collect()
@@ -75,17 +75,27 @@ fn change_works_for_every_length() {
 }
 
 #[test]
-fn report_names_the_change() {
-    for (levels, expected) in CASES {
-        let text: String = report(levels);
-        assert_eq!(text, format!("changed by {expected}"), "report of {levels:?}");
+fn boat_name_ends_at_the_first_comma() {
+    for (line, expected) in [
+        ("Alma, 4 seats", "Alma"), ("Alma,4", "Alma"), ("Alma, 7.5, dark blue", "Alma"), ("A,b", "A"), ("Alma 2,", "Alma 2"),
+        ("Zoë, 12", "Zoë"), ("Zoë,", "Zoë"), ("名前, 3", "名前"), ("Queen of the Sea, 80", "Queen of the Sea"), ("a; b. c, d", "a; b. c"),
+    ] {
+        let name: &str = boat_name(line);
+        assert_eq!(name, expected, "boat_name of {line:?}");
+        assert_eq!(boat_name(&String::from(line)), expected, "boat_name of a String with {line:?}");
     }
 }
 
 #[test]
-fn report_of_too_few_levels() {
-    assert_eq!(report(&[]), "too few levels", "report of an empty list");
-    for level in [-1, 0, 5] {
-        assert_eq!(report(&[level]), "too few levels", "report of [{level}]");
+fn boat_name_without_a_comma_is_the_whole_line() {
+    for line in ["Alma", "Alma 2", "Zoë", "", " ", "Alma; 4 seats", " Alma ", "two\nlines", "名前"] {
+        assert_eq!(boat_name(line), line, "boat_name of {line:?}, which has no comma");
+    }
+}
+
+#[test]
+fn boat_name_keeps_spaces_and_can_be_empty() {
+    for (line, expected) in [(", 4 seats", ""), (",", ""), (",,", ""), (" Alma , 4", " Alma "), (" ,", " ")] {
+        assert_eq!(boat_name(line), expected, "boat_name of {line:?}");
     }
 }

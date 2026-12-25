@@ -15209,7 +15209,7 @@
           "blocks": [
             {
               "type": "prose",
-              "text": "In a tuple, the parts only have numbers. If `boat` is `(\"Alma\", 4, 7.5)`, you have to remember what `boat.1` means. A **struct** is a type of your own in which every part has a name:"
+              "text": "The parts of a tuple have no names, only numbers. If `boat` is `(\"Alma\", 4, 7.5)`, you have to remember what `boat.1` means. A **struct** is a type of your own in which every part has a name:"
             },
             {
               "type": "code",
@@ -15444,7 +15444,7 @@
             },
             {
               "type": "prose",
-              "text": "The message says that `Boat` doesn't implement `Debug`. `Debug` is a **trait**. A trait is something that a type can do, and `Debug` means that you can print it with `{:?}`.\n\nThe `help` shows you the fix. Write `#[derive(Debug)]` in the line above `struct Boat`, and run the program again. `derive` tells the compiler to write the code for this trait, based on the fields.\n\n### One field per line\n\n`{:#?}` prints the same with line breaks, which is easier to read if there are many fields:"
+              "text": "The message says that `Boat` doesn't implement `Debug`. `Debug` is a **trait**. A trait describes something that a type can do. `Debug` stands for printing with `{:?}`.\n\nThe `help` shows you the fix. Write `#[derive(Debug)]` in the line above `struct Boat`, and run the program again. `derive` tells the compiler to write the code for this trait, based on the fields.\n\n### One field per line\n\n`{:#?}` prints the same with line breaks, which is easier to read if there are many fields:"
             },
             {
               "type": "code",
@@ -16098,7 +16098,7 @@
           "blocks": [
             {
               "type": "prose",
-              "text": "A function that belongs to a type is called a **method**. You have used many of them, such as `text.len()`. To add methods to your own type, write them in an `impl` block:"
+              "text": "A function that you call on a value, with a dot, is called a **method**. You have used many of them, such as `text.len()`. To add methods to your own type, write them in an `impl` block:"
             },
             {
               "type": "code",
@@ -16343,7 +16343,7 @@
             },
             {
               "type": "prose",
-              "text": "Whoever uses a `Harbour` calls its methods and never has to know that there is a `Vec` inside.\n\nThe loop needs the `&` in `&self.boats`. Without it, the loop would move the `Vec` out of the harbour, but the method has only borrowed that. Remove the `&` to see the error E0507, which you know from *Moving a value out of a Vec*."
+              "text": "Code that uses a `Harbour` only calls its methods. It doesn't need to know that there is a `Vec` inside.\n\nThe loop needs the `&` in `&self.boats`. Without it, the loop would move the `Vec` out of the harbour, but the method has only borrowed that. Remove the `&` to see the error E0507, which you know from *Moving a value out of a Vec*."
             },
             {
               "type": "check",
@@ -16381,10 +16381,9 @@
           "concepts": [
             "methods",
             "struct",
-            "vec-basic",
-            "format"
+            "vec-basic"
           ],
-          "prompt": "Write a type `Basket` for a shop, with an associated function and three methods. Prices are in cents.\n\n- **`Basket::new()`** returns an empty basket.\n- **`add(name, price)`** puts an item into the basket and returns nothing. `name` is a `&str`, and `price` is a `u32`.\n- **`total()`** returns the sum of all prices, as a `u32`.\n- **`receipt()`** returns a `String` with one line for each item, in the order in which they were added, and a last line with the total. There is no newline at the end.\n\nAfter `basket.add(\"tea\", 350)` and `basket.add(\"bread\", 420)`, the receipt is:\n\n```\ntea: 350\nbread: 420\ntotal: 770\n```\n\nYou choose the fields of `Basket`. The tests don't use them, so they don't need `pub`, but the struct and the four functions do. A second struct for a single item is a good idea.\n\nA name can be any string, and the same item can be added more than once. The total always fits into a `u32`.",
+          "prompt": "Write a type `Basket` for a shop, with an associated function and three methods. Prices are in cents.\n\n- **`Basket::new()`** returns an empty basket.\n- **`add(name, price)`** puts an item into the basket and returns nothing. `name` is a `&str`, and `price` is a `u32`.\n- **`total()`** returns the sum of all prices, as a `u32`.\n- **`contains(name)`** returns whether the basket has an item with exactly this name. `name` is a `&str`.\n\nAfter `basket.add(\"tea\", 350)` and `basket.add(\"bread\", 420)`, `basket.total()` returns `770`, and `basket.contains(\"tea\")` returns `true`.\n\nYou choose the fields of `Basket`. The tests don't use them, so they don't need `pub`, but the struct and the four functions do. A second struct for a single item is a good idea.\n\nA name can be any string. The same item can be added more than once, and then every one of them counts for the total. The total always fits into a `u32`.",
           "files": [
             {
               "path": "src/lib.rs",
@@ -16402,7 +16401,7 @@
             "An item has a name and a price, and a basket has a `Vec` of items. That makes two structs.",
             "For each function, decide first whether it needs `&self`, `&mut self` or no `self` at all.",
             "In a loop over `&self.items`, `item.price` is the price of one item.",
-            "`receipt` works like `report` in *Find the longest String*: append one line after the other to a `String`. For the last line, it can call `self.total()`."
+            "In `contains`, you know the answer as soon as you find the name. When do you know that it isn't there?"
           ],
           "mustReject": [
             {
@@ -16417,13 +16416,13 @@
               ]
             },
             {
-              "title": "A newline at the end",
-              "why": "The task says that there is no newline after the total.",
-              "caughtBy": "receipt_has_a_line_for_each_item",
+              "title": "Letting the last item decide",
+              "why": "The loop goes on after it has found the name, and the next item replaces the answer.",
+              "caughtBy": "contains_finds_every_item",
               "files": [
                 {
                   "path": "src/lib.rs",
-                  "from": "code/shopping-basket/wrong-last-newline.rs"
+                  "from": "code/shopping-basket/wrong-last-item.rs"
                 }
               ]
             },
@@ -16462,8 +16461,8 @@
               ]
             },
             {
-              "title": "Store the total as well",
-              "tradeoff": "`total` is a single field here, so it takes no time, even with thousands of items. But now two fields have to match, and every method that changes the items has to update the total too.",
+              "title": "Store only the names and the total",
+              "tradeoff": "This is shorter, and `total` only has to read a field. But the price of each item is gone, so you couldn't remove an item later or print a receipt.",
               "files": [
                 {
                   "path": "src/lib.rs",
@@ -16487,7 +16486,7 @@
           "blocks": [
             {
               "type": "prose",
-              "text": "A boat can be docked, sailing or in repair. If you store that as a string, the compiler can't find a typo:"
+              "text": "A boat can be docked, sailing or under repair. If you store that as a string, the compiler can't find a typo:"
             },
             {
               "type": "code",
@@ -16517,7 +16516,7 @@
             },
             {
               "type": "prose",
-              "text": "A value of the type `Status` is always exactly one of the three variants. To write a variant, you put the name of the enum and `::` in front of it.\n\nYou derive traits as you do for a struct. `==` checks whether both values are the same variant, and `{:?}` prints the name of the variant. This enum can be `Copy`, because its variants contain no data that owns memory.\n\n### A typo is a compiler error"
+              "text": "A value of the type `Status` is always exactly one of the three variants. To write a variant, you put the name of the enum and `::` in front of it.\n\nYou derive traits as you do for a struct. `==` checks whether both values are the same variant, and `{:?}` prints the name of the variant. This enum can be `Copy`, because its variants contain no data that owns memory.\n\n### A typo is a compiler error\n\nHere the typo is in the name of a variant:"
             },
             {
               "type": "code",
@@ -16600,7 +16599,7 @@
             },
             {
               "type": "prose",
-              "text": "Each line between the braces is an **arm**. On the left of `=>` is the **pattern**, and on the right is the code. If an arm needs several lines, put them in braces.\n\nLike `if`, a `match` has a value. Here that is the string of the arm that ran. So all arms have to return the same type.\n\n### Every variant needs an arm\n\nNow the enum has a fourth variant:"
+              "text": "Each line between the braces is an **arm**. On the left of `=>` is the **pattern**, and on the right is the code. If an arm needs several lines, put them in braces.\n\nLike `if`, a `match` has a value. Here that is the string of the arm that ran. So the values of all arms need the same type.\n\n### Every variant needs an arm\n\nNow the enum has a fourth variant:"
             },
             {
               "type": "code",
@@ -16619,7 +16618,7 @@
             },
             {
               "type": "code",
-              "code": "fn kind_of_day(day: u32) -> String {\n    let kind = match day {\n        6 | 7 => \"weekend\",\n        1..=5 => \"working day\",\n        _ => \"not a day\",\n    };\n    kind.to_string()\n}\n\nfn main() {\n    for day in [3, 7, 12] {\n        println!(\"{day}: {}\", kind_of_day(day));\n    }\n}\n",
+              "code": "fn kind_of_day(day: u32) -> String {\n    match day {\n        6 | 7 => String::from(\"weekend\"),\n        1..=5 => String::from(\"working day\"),\n        _ => String::from(\"not a day\"),\n    }\n}\n\nfn main() {\n    for day in [3, 7, 12] {\n        println!(\"{day}: {}\", kind_of_day(day));\n    }\n}\n",
               "actions": [
                 "run"
               ],
@@ -16630,7 +16629,7 @@
             },
             {
               "type": "prose",
-              "text": "- `|` means *or*. This arm runs for 6 and for 7.\n- `1..=5` is a range, and it includes the 5.\n- `_` fits every value. Here it covers all the integers that the other arms don't.\n\nThe arms are tried from top to bottom, so `_` belongs at the end. If you need the value itself in the last arm, write the name of a new variable instead of `_`, for example `other => println!(\"{other} is not a day\")`."
+              "text": "- `|` means *or*. This arm runs for 6 and for 7.\n- `1..=5` is a range, and it includes the 5.\n- `_` fits every value. Here it covers all the integers that the other arms don't.\n\nThe arms are tried from top to bottom, so `_` belongs at the end.\n\nIf you need the value itself, write the name of a new variable instead of `_`. Replace the last arm with `other => format!(\"{other} is not a day\"),` and run the program again."
             },
             {
               "type": "callout",
@@ -16678,7 +16677,7 @@
                   },
                   {
                     "text": "`match size { Size::Small => 1, _ => \"more\" }`",
-                    "why": "One arm returns an integer and the other a string. All arms need the same type."
+                    "why": "The value of one arm is an integer, and that of the other a string. They need the same type."
                   }
                 ]
               }
@@ -16696,7 +16695,7 @@
             "methods",
             "derive-line"
           ],
-          "prompt": "Write an enum `Direction` with the four variants `North`, `East`, `South` and `West`, in clockwise order. Make it `pub`. Derive what it needs so that it can be printed with `{:?}`, compared with `==`, and copied.\n\nThen write three `pub` methods. Each of them takes plain `self`.\n\n- **`turn_right`** returns the direction after a quarter turn to the right. From `North`, that is `East`, and from `West` it is `North`.\n- **`opposite`** returns the direction on the other side. The opposite of `East` is `West`.\n- **`is_vertical`** returns `true` for `North` and `South`, and `false` for the other two.",
+          "prompt": "Write an enum `Direction` with the four variants `North`, `East`, `South` and `West`, in clockwise order. Make it `pub`. Derive what it needs so that it can be printed with `{:?}`, compared with `==`, and copied.\n\nThen write three `pub` methods. Each of them takes plain `self`.\n\n- **`turn_right`** returns the direction after a quarter turn to the right. From `North`, that is `East`, and from `West` it is `North`.\n- **`opposite`** returns the opposite direction. For `East`, that is `West`.\n- **`is_vertical`** returns `true` for `North` and `South`, and `false` for the other two.",
           "files": [
             {
               "path": "src/lib.rs",
@@ -16798,7 +16797,7 @@
           "blocks": [
             {
               "type": "prose",
-              "text": "A variant can contain data, and each variant can contain something else:"
+              "text": "A variant can contain data, and each variant can contain different data:"
             },
             {
               "type": "code",
@@ -16817,7 +16816,7 @@
             },
             {
               "type": "code",
-              "code": "enum Load {\n    Empty,\n    Passengers(u32),\n    Goods { name: String, tonnes: u32 },\n}\n\nfn title(load: Load) -> String {\n    match load {\n        Load::Empty => String::from(\"nothing\"),\n        Load::Passengers(_) => String::from(\"people\"),\n        Load::Goods { name, .. } => name,\n    }\n}\n\nfn tonnes(load: Load) -> u32 {\n    match load {\n        Load::Empty => 0,\n        Load::Passengers(count) => count / 10,\n        Load::Goods { tonnes, .. } => tonnes,\n    }\n}\n\nfn main() {\n    let sand = Load::Goods { name: String::from(\"sand\"), tonnes: 3 };\n    println!(\"{}\", title(sand));\n    println!(\"{}\", title(Load::Passengers(12)));\n    println!(\"{}\", tonnes(Load::Passengers(40)));\n    println!(\"{}\", tonnes(Load::Empty));\n}\n",
+              "code": "enum Load {\n    Empty,\n    Passengers(u32),\n    Goods { name: String, tonnes: u32 },\n}\n\nfn title(load: Load) -> String {\n    match load {\n        Load::Empty => String::from(\"nothing\"),\n        Load::Passengers(_) => String::from(\"people\"),\n        Load::Goods { name, .. } => name,\n    }\n}\n\nfn tonnes(load: Load) -> u32 {\n    match load {\n        Load::Empty => 0,\n        // ten people weigh about one tonne\n        Load::Passengers(count) => count / 10,\n        Load::Goods { tonnes, .. } => tonnes,\n    }\n}\n\nfn main() {\n    let sand = Load::Goods { name: String::from(\"sand\"), tonnes: 3 };\n    println!(\"{}\", title(sand));\n    println!(\"{}\", title(Load::Passengers(12)));\n    println!(\"{}\", tonnes(Load::Passengers(40)));\n    println!(\"{}\", tonnes(Load::Empty));\n}\n",
               "actions": [
                 "run"
               ],
@@ -16866,7 +16865,7 @@
                   "`name`",
                   "`name` and `tonnes`",
                   "`count`",
-                  "None"
+                  "No variables"
                 ],
                 "pairs": [
                   [
@@ -16875,7 +16874,7 @@
                   ],
                   [
                     "`Load::Passengers(_)`",
-                    "None"
+                    "No variables"
                   ],
                   [
                     "`Load::Goods { name, .. }`",
@@ -17258,7 +17257,7 @@
             },
             {
               "type": "prose",
-              "text": "`people` returns a `u32`, but `count` is a `&u32`. So `*count` reads the integer. You need the `*` for comparisons with an integer as well, such as `*count > 10`. `format!` works with the references directly.\n\n### `match self` with `&mut self`\n\nHere the variables in the patterns are mutable references, so you can change the data inside:"
+              "text": "`people` returns a `u32`, but `count` is a `&u32`. So `*count` reads the integer. You need the `*` for comparisons with an integer as well, such as `*count > 10`. Calculations such as `count * 2` work without it, and so does `format!`.\n\n### `match self` with `&mut self`\n\nHere the variables in the patterns are mutable references, so you can change the data inside:"
             },
             {
               "type": "code",
@@ -17417,7 +17416,7 @@
           "blocks": [
             {
               "type": "prose",
-              "text": "Sometimes there is no value to return. If you remove the last element of an empty `Vec`, for example, there is none. For this, the standard library has the enum `Option`:\n\n```rust\nenum Option<T> {\n    None,\n    Some(T),\n}\n```\n\n`T` stands for any type. So a value of the type `Option<i32>` is either `Some` with an `i32` in it, or `None`. This enum is used so often that you can write `Some` and `None` without `Option::`.\n\n`pop` removes the last element of a `Vec` and returns an `Option`:"
+              "text": "Sometimes there is no value to return. An empty `Vec`, for example, has no last element. For this, the standard library has the enum `Option`:\n\n```rust\nenum Option<T> {\n    None,\n    Some(T),\n}\n```\n\n`T` stands for any type. So a value of the type `Option<i32>` is either `Some` with an `i32` in it, or `None`. This enum is used so often that you can write `Some` and `None` without `Option::`.\n\n`pop` removes the last element of a `Vec` and returns an `Option`:"
             },
             {
               "type": "code",
@@ -17467,22 +17466,38 @@
             },
             {
               "type": "prose",
-              "text": "### Other methods that return an `Option`\n\n`depths[7]` panics if the index is out of bounds. `get` returns an `Option` instead:"
+              "text": "### Other methods that return an `Option`\n\nWith `[]`, an index that is out of bounds causes a panic:"
             },
             {
               "type": "code",
-              "code": "fn main() {\n    let depths = vec![4, 9];\n    println!(\"{:?}\", depths.get(1));\n    println!(\"{:?}\", depths.get(7));\n\n    let boat = \"Alma 4\";\n    println!(\"{:?}\", boat.find(' '));\n    println!(\"{:?}\", boat.find('x'));\n}\n",
+              "code": "fn main() {\n    let depths = vec![4, 9];\n    println!(\"{}\", depths[7]);\n}\n",
               "actions": [
                 "run"
               ],
               "outcome": {
                 "builds": true,
-                "stdout": "Some(9)\nNone\nSome(4)\nNone\n"
+                "crashes": true,
+                "stderrIncludes": "index out of bounds"
               }
             },
             {
               "type": "prose",
-              "text": "- `get` returns a reference to the element, so its type here is `Option<&i32>`.\n- `find` searches a string and returns the index of the byte where the first match starts, as an `Option<usize>`.\n\n### Return an `Option`\n\nYour own functions can do the same:"
+              "text": "The method `get` returns an `Option` instead. Change the line to `println!(\"{:?}\", depths.get(7));` and run the program again. Then try the index 1. The result contains a reference to the element, so its type is `Option<&i32>`.\n\n`find` searches a string. It returns the index of the byte where the first match starts, as an `Option<usize>`:"
+            },
+            {
+              "type": "code",
+              "code": "fn main() {\n    let boat = \"Alma 4\";\n    println!(\"{:?}\", boat.find(' '));\n    println!(\"{:?}\", boat.find('x'));\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "Some(4)\nNone\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "### Return an `Option`\n\nYour own functions can do the same:"
             },
             {
               "type": "code",
@@ -17511,9 +17526,9 @@
                     "why": "`n` has the type `Option<i32>`."
                   },
                   {
-                    "text": "`let found = first_even(&numbers) == None;`",
+                    "text": "`let n = match first_even(&numbers) { Some(n) => n, None => 0 };`",
                     "correct": true,
-                    "why": "You can compare two `Option`s with `==` if their data can be compared. `found` is a `bool`."
+                    "why": "Both arms have an `i32` as their value, so `n` is an `i32`."
                   },
                   {
                     "text": "`let n: i32 = first_even(&numbers);`",
@@ -17536,9 +17551,10 @@
           "concepts": [
             "option",
             "match",
-            "slice"
+            "slice",
+            "str"
           ],
-          "prompt": "Write three `pub` functions, signatures included.\n\n- **`index_of(names, name)`** searches a `&[String]` for a `&str`. It returns the index of the first element that is exactly equal to `name`, as an `Option<usize>`. If there is none, it returns `None`.\n- **`change(levels)`** gets water levels as a `&[i32]`. It returns the last level minus the first, as an `Option<i32>`. With fewer than two levels, there is no change to measure, so it returns `None`.\n- **`report(levels)`** also gets a `&[i32]`. It calls `change` and returns a `String`: `changed by -2` if the change is -2, and `too few levels` if there is none.\n\nFor the levels `[4, 9, 6]`, the change is 2. The levels are from -1000 to 1000.",
+          "prompt": "Write three `pub` functions, signatures included. The first two return an `Option`, and the third one uses one.\n\n- **`index_of(names, name)`** searches a `&[String]` for a `&str`. It returns the index of the first element that is exactly equal to `name`, as an `Option<usize>`. If there is none, it returns `None`.\n- **`change(levels)`** gets water levels as a `&[i32]`. It returns the last level minus the first, as an `Option<i32>`. With fewer than two levels, there is no change to measure, so it returns `None`.\n- **`boat_name(line)`** gets a line such as `Alma, 4 seats` as a `&str`. It returns the part before the first comma as a `&str`, here `Alma`. If there is no comma, it returns the whole line. Don't remove any spaces, and use `find`.\n\nFor the levels `[4, 9, 6]`, the change is 2. The levels are from -1000 to 1000.",
           "files": [
             {
               "path": "src/lib.rs",
@@ -17556,7 +17572,7 @@
             "Every value that you return from `index_of` and `change` is either `None` or `Some(...)`.",
             "In `index_of`, you know the result as soon as you find the name. When do you know that it isn't in the list?",
             "In `change`, check the length first. After that, reading the first and the last element is safe.",
-            "`report` needs one arm for `Some` and one for `None`."
+            "In `boat_name`, `find` returns the index of the comma in a `Some`. The name is the slice that ends there."
           ],
           "mustReject": [
             {
@@ -17593,13 +17609,24 @@
               ]
             },
             {
-              "title": "Printing the Option itself",
-              "why": "`{:?}` prints the variant too, for example `Some(2)`.",
-              "caughtBy": "report_names_the_change",
+              "title": "Slicing with the Option",
+              "why": "`find` returns an `Option<usize>`, and a range needs the integer in it.",
+              "caughtBy": "E0277",
               "files": [
                 {
                   "path": "src/lib.rs",
-                  "from": "code/return-an-option/wrong-prints-option.rs"
+                  "from": "code/return-an-option/wrong-slice-with-option.rs"
+                }
+              ]
+            },
+            {
+              "title": "Forgetting lines without a comma",
+              "why": "The task says that such a line is returned as a whole.",
+              "caughtBy": "boat_name_without_a_comma_is_the_whole_line",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/return-an-option/wrong-no-comma.rs"
                 }
               ]
             }
@@ -18007,7 +18034,7 @@
           "id": "locker",
           "type": "exercise",
           "mode": "write",
-          "title": "Take an item out of a locker",
+          "title": "Write a locker for one item",
           "concepts": [
             "option-take",
             "option",
@@ -18311,7 +18338,7 @@
               "right": [
                 "A method",
                 "An instance",
-                "An associated function without `self`",
+                "An associated function, called on the type",
                 "A field"
               ],
               "pairs": [
@@ -18329,7 +18356,7 @@
                 ],
                 [
                   "`fn new(name: &str) -> Self`",
-                  "An associated function without `self`"
+                  "An associated function, called on the type"
                 ]
               ],
               "why": "You call a method on a value, with a dot. A function without `self` is called on the type, with `::`."
@@ -18482,7 +18509,7 @@
             },
             {
               "id": "better-type",
-              "ask": "A lamp is either off, or on with a brightness from 1 to 100. Which type allows the fewest values that make no sense?",
+              "ask": "A lamp is either off, or on with a brightness from 1 to 100. Which type fits best?",
               "options": [
                 {
                   "text": "`enum Lamp { Off, On { brightness: u32 } }`",
@@ -18505,7 +18532,7 @@
             },
             {
               "id": "earlier-shared-and-changed",
-              "ask": "From “Borrowing”: `boat` is a struct, and `boat.seats += 1;` stands between these two lines. Does the program compile?\n\n```rust\nlet view = &boat;\nprintln!(\"{}\", view.name);\n```",
+              "ask": "From “Borrowing”: `boat` is a mutable variable, and its type is a struct. Does this compile?\n\n```rust\nlet view = &boat;\nboat.seats += 1; // changes another field\nprintln!(\"{}\", view.name);\n```",
               "options": [
                 {
                   "text": "No, because `view` borrows the whole boat and is still used later",
@@ -18521,7 +18548,7 @@
                   "why": "`view` is a reference to the whole struct, so the borrow covers every field."
                 },
                 {
-                  "text": "Yes, if `boat` is `mut`",
+                  "text": "Yes, because `boat` is `mut`",
                   "why": "`mut` is necessary, but it doesn't allow a change while the boat is borrowed."
                 }
               ]

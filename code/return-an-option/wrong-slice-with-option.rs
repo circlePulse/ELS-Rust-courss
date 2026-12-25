@@ -14,6 +14,6 @@ pub fn change(levels: &[i32]) -> Option<i32> {
     Some(levels[levels.len() - 1] - levels[0])
 }
 
-pub fn report(levels: &[i32]) -> String {
-    format!("changed by {:?}", change(levels))
+pub fn boat_name(line: &str) -> &str {
+    &line[..line.find(',')]
 }

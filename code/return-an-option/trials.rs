@@ -19,10 +19,10 @@ pub fn change(levels: &[i32]) -> Option<i32> {
     Some(levels[levels.len() - 1] - levels[0])
 }
 
-pub fn report(levels: &[i32]) -> String {
-    match change(levels) {
-        Some(difference) => format!("changed by {difference}"),
-        None => String::from("too few levels"),
+pub fn boat_name(line: &str) -> &str {
+    match line.find(',') {
+        Some(end) => &line[..end],
+        None => line,
     }
 }
 
@@ -45,10 +45,10 @@ pub fn change(levels: &[i32]) -> Option<i32> {
     Some(levels[levels.len() - 1] - levels[0])
 }
 
-pub fn report(levels: &[i32]) -> String {
-    match change(levels) {
-        Some(difference) => format!("changed by {difference}"),
-        None => String::from("too few levels"),
+pub fn boat_name(line: &str) -> &str {
+    match line.find(',') {
+        Some(end) => &line[..end],
+        None => line,
     }
 }
 
@@ -70,10 +70,10 @@ pub fn change(levels: &[i32]) -> Option<i32> {
     Some(levels[levels.len() - 1] - levels[0])
 }
 
-pub fn report(levels: &[i32]) -> String {
-    match change(levels) {
-        Some(difference) => format!("changed by {difference}"),
-        None => String::from("too few levels"),
+pub fn boat_name(line: &str) -> &str {
+    match line.find(',') {
+        Some(end) => &line[..end],
+        None => line,
     }
 }
 
@@ -95,10 +95,10 @@ pub fn change(levels: &[i32]) -> Option<i32> {
     Some(levels[levels.len() - 1] - levels[0])
 }
 
-pub fn report(levels: &[i32]) -> String {
-    match change(levels) {
-        Some(difference) => format!("changed by {difference}"),
-        None => String::from("too few levels"),
+pub fn boat_name(line: &str) -> &str {
+    match line.find(',') {
+        Some(end) => &line[..end],
+        None => line,
     }
 }
 
@@ -114,10 +114,10 @@ pub fn change(levels: &[i32]) -> Option<i32> {
     Some(levels[levels.len() - 1] - levels[0])
 }
 
-pub fn report(levels: &[i32]) -> String {
-    match change(levels) {
-        Some(difference) => format!("changed by {difference}"),
-        None => String::from("too few levels"),
+pub fn boat_name(line: &str) -> &str {
+    match line.find(',') {
+        Some(end) => &line[..end],
+        None => line,
     }
 }
 
@@ -138,10 +138,10 @@ pub fn change(levels: &[i32]) -> Option<i32> {
     Some(levels[levels.len() - 1] - levels[0])
 }
 
-pub fn report(levels: &[i32]) -> String {
-    match change(levels) {
-        Some(difference) => format!("changed by {difference}"),
-        None => String::from("too few levels"),
+pub fn boat_name(line: &str) -> &str {
+    match line.find(',') {
+        Some(end) => &line[..end],
+        None => line,
     }
 }
 
@@ -163,10 +163,10 @@ pub fn change(levels: &[i32]) -> Option<i32> {
     }
 }
 
-pub fn report(levels: &[i32]) -> String {
-    match change(levels) {
-        Some(difference) => format!("changed by {difference}"),
-        None => String::from("too few levels"),
+pub fn boat_name(line: &str) -> &str {
+    match line.find(',') {
+        Some(end) => &line[..end],
+        None => line,
     }
 }
 
@@ -187,10 +187,10 @@ pub fn change(levels: &[i32]) -> Option<i32> {
     }
 }
 
-pub fn report(levels: &[i32]) -> String {
-    match change(levels) {
-        Some(difference) => format!("changed by {difference}"),
-        None => String::from("too few levels"),
+pub fn boat_name(line: &str) -> &str {
+    match line.find(',') {
+        Some(end) => &line[..end],
+        None => line,
     }
 }
 
@@ -214,10 +214,10 @@ pub fn change(levels: &[i32]) -> Option<i32> {
     }
 }
 
-pub fn report(levels: &[i32]) -> String {
-    match change(levels) {
-        Some(difference) => format!("changed by {difference}"),
-        None => String::from("too few levels"),
+pub fn boat_name(line: &str) -> &str {
+    match line.find(',') {
+        Some(end) => &line[..end],
+        None => line,
     }
 }
 
@@ -238,10 +238,10 @@ pub fn change(levels: &[i32]) -> Option<i32> {
     }
 }
 
-pub fn report(levels: &[i32]) -> String {
-    match change(levels) {
-        Some(difference) => format!("changed by {difference}"),
-        None => String::from("too few levels"),
+pub fn boat_name(line: &str) -> &str {
+    match line.find(',') {
+        Some(end) => &line[..end],
+        None => line,
     }
 }
 
@@ -261,14 +261,14 @@ pub fn change(levels: &[i32]) -> Option<i32> {
     Some(last - first)
 }
 
-pub fn report(levels: &[i32]) -> String {
-    match change(levels) {
-        Some(difference) => format!("changed by {difference}"),
-        None => String::from("too few levels"),
+pub fn boat_name(line: &str) -> &str {
+    match line.find(',') {
+        Some(end) => &line[..end],
+        None => line,
     }
 }
 
-// === accept: if let in report
+// === accept: if let in boat_name
 pub fn index_of(names: &[String], name: &str) -> Option<usize> {
     for i in 0..names.len() {
         if names[i] == name {
@@ -285,11 +285,132 @@ pub fn change(levels: &[i32]) -> Option<i32> {
     Some(levels[levels.len() - 1] - levels[0])
 }
 
-pub fn report(levels: &[i32]) -> String {
-    if let Some(difference) = change(levels) {
-        return format!("changed by {}", difference);
+pub fn boat_name(line: &str) -> &str {
+    if let Some(end) = line.find(',') {
+        return &line[..end];
     }
-    "too few levels".to_string()
+    line
+}
+
+// === accept: split
+pub fn index_of(names: &[String], name: &str) -> Option<usize> {
+    for i in 0..names.len() {
+        if names[i] == name {
+            return Some(i);
+        }
+    }
+    None
+}
+
+pub fn change(levels: &[i32]) -> Option<i32> {
+    if levels.len() < 2 {
+        return None;
+    }
+    Some(levels[levels.len() - 1] - levels[0])
+}
+
+pub fn boat_name(line: &str) -> &str {
+    match line.split(',').next() {
+        Some(name) => name,
+        None => "",
+    }
+}
+
+// === accept: split_once
+pub fn index_of(names: &[String], name: &str) -> Option<usize> {
+    for i in 0..names.len() {
+        if names[i] == name {
+            return Some(i);
+        }
+    }
+    None
+}
+
+pub fn change(levels: &[i32]) -> Option<i32> {
+    if levels.len() < 2 {
+        return None;
+    }
+    Some(levels[levels.len() - 1] - levels[0])
+}
+
+pub fn boat_name(line: &str) -> &str {
+    match line.split_once(',') {
+        Some((name, _)) => name,
+        None => line,
+    }
+}
+
+// === accept: unwrap_or
+pub fn index_of(names: &[String], name: &str) -> Option<usize> {
+    for i in 0..names.len() {
+        if names[i] == name {
+            return Some(i);
+        }
+    }
+    None
+}
+
+pub fn change(levels: &[i32]) -> Option<i32> {
+    if levels.len() < 2 {
+        return None;
+    }
+    Some(levels[levels.len() - 1] - levels[0])
+}
+
+pub fn boat_name(line: &str) -> &str {
+    let end = line.find(',').unwrap_or(line.len());
+    &line[..end]
+}
+
+// === accept: a loop over the bytes
+pub fn index_of(names: &[String], name: &str) -> Option<usize> {
+    for i in 0..names.len() {
+        if names[i] == name {
+            return Some(i);
+        }
+    }
+    None
+}
+
+pub fn change(levels: &[i32]) -> Option<i32> {
+    if levels.len() < 2 {
+        return None;
+    }
+    Some(levels[levels.len() - 1] - levels[0])
+}
+
+pub fn boat_name(line: &str) -> &str {
+    let bytes = line.as_bytes();
+    for i in 0..bytes.len() {
+        if bytes[i] == b',' {
+            return &line[..i];
+        }
+    }
+    line
+}
+
+// === accept: find with a string
+pub fn index_of(names: &[String], name: &str) -> Option<usize> {
+    for i in 0..names.len() {
+        if names[i] == name {
+            return Some(i);
+        }
+    }
+    None
+}
+
+pub fn change(levels: &[i32]) -> Option<i32> {
+    if levels.len() < 2 {
+        return None;
+    }
+    Some(levels[levels.len() - 1] - levels[0])
+}
+
+pub fn boat_name(line: &str) -> &str {
+    match line.find(",") {
+        None => line,
+        Some(comma) => &line[0..comma],
+    }
 }
 
 // === reject: the last index
@@ -310,10 +431,10 @@ pub fn change(levels: &[i32]) -> Option<i32> {
     Some(levels[levels.len() - 1] - levels[0])
 }
 
-pub fn report(levels: &[i32]) -> String {
-    match change(levels) {
-        Some(difference) => format!("changed by {difference}"),
-        None => String::from("too few levels"),
+pub fn boat_name(line: &str) -> &str {
+    match line.find(',') {
+        Some(end) => &line[..end],
+        None => line,
     }
 }
 
@@ -334,10 +455,10 @@ pub fn change(levels: &[i32]) -> Option<i32> {
     Some(levels[levels.len() - 1] - levels[0])
 }
 
-pub fn report(levels: &[i32]) -> String {
-    match change(levels) {
-        Some(difference) => format!("changed by {difference}"),
-        None => String::from("too few levels"),
+pub fn boat_name(line: &str) -> &str {
+    match line.find(',') {
+        Some(end) => &line[..end],
+        None => line,
     }
 }
 
@@ -358,10 +479,10 @@ pub fn change(levels: &[i32]) -> Option<i32> {
     Some(levels[levels.len() - 1] - levels[0])
 }
 
-pub fn report(levels: &[i32]) -> String {
-    match change(levels) {
-        Some(difference) => format!("changed by {difference}"),
-        None => String::from("too few levels"),
+pub fn boat_name(line: &str) -> &str {
+    match line.find(',') {
+        Some(end) => &line[..end],
+        None => line,
     }
 }
 
@@ -382,10 +503,10 @@ pub fn change(levels: &[i32]) -> Option<i32> {
     Some(levels[levels.len() - 1] - levels[0])
 }
 
-pub fn report(levels: &[i32]) -> String {
-    match change(levels) {
-        Some(difference) => format!("changed by {difference}"),
-        None => String::from("too few levels"),
+pub fn boat_name(line: &str) -> &str {
+    match line.find(',') {
+        Some(end) => &line[..end],
+        None => line,
     }
 }
 
@@ -406,10 +527,10 @@ pub fn change(levels: &[i32]) -> Option<i32> {
     Some(levels[levels.len() - 1] - levels[0])
 }
 
-pub fn report(levels: &[i32]) -> String {
-    match change(levels) {
-        Some(difference) => format!("changed by {difference}"),
-        None => String::from("too few levels"),
+pub fn boat_name(line: &str) -> &str {
+    match line.find(',') {
+        Some(end) => &line[..end],
+        None => line,
     }
 }
 
@@ -430,10 +551,10 @@ pub fn change(levels: &[i32]) -> Option<i32> {
     Some(levels[levels.len() - 1] - levels[0])
 }
 
-pub fn report(levels: &[i32]) -> String {
-    match change(levels) {
-        Some(difference) => format!("changed by {difference}"),
-        None => String::from("too few levels"),
+pub fn boat_name(line: &str) -> &str {
+    match line.find(',') {
+        Some(end) => &line[..end],
+        None => line,
     }
 }
 
@@ -454,10 +575,10 @@ pub fn change(levels: &[i32]) -> Option<i32> {
     Some(levels[levels.len() - 1] - levels[0])
 }
 
-pub fn report(levels: &[i32]) -> String {
-    match change(levels) {
-        Some(difference) => format!("changed by {difference}"),
-        None => String::from("too few levels"),
+pub fn boat_name(line: &str) -> &str {
+    match line.find(',') {
+        Some(end) => &line[..end],
+        None => line,
     }
 }
 
@@ -478,10 +599,10 @@ pub fn change(levels: &[i32]) -> Option<i32> {
     Some(levels[levels.len() - 1] - levels[0])
 }
 
-pub fn report(levels: &[i32]) -> String {
-    match change(levels) {
-        Some(difference) => format!("changed by {difference}"),
-        None => String::from("too few levels"),
+pub fn boat_name(line: &str) -> &str {
+    match line.find(',') {
+        Some(end) => &line[..end],
+        None => line,
     }
 }
 
@@ -502,10 +623,10 @@ pub fn change(levels: &[i32]) -> Option<i32> {
     Some(levels[0] - levels[levels.len() - 1])
 }
 
-pub fn report(levels: &[i32]) -> String {
-    match change(levels) {
-        Some(difference) => format!("changed by {difference}"),
-        None => String::from("too few levels"),
+pub fn boat_name(line: &str) -> &str {
+    match line.find(',') {
+        Some(end) => &line[..end],
+        None => line,
     }
 }
 
@@ -526,10 +647,10 @@ pub fn change(levels: &[i32]) -> Option<i32> {
     Some((levels[levels.len() - 1] - levels[0]).abs())
 }
 
-pub fn report(levels: &[i32]) -> String {
-    match change(levels) {
-        Some(difference) => format!("changed by {difference}"),
-        None => String::from("too few levels"),
+pub fn boat_name(line: &str) -> &str {
+    match line.find(',') {
+        Some(end) => &line[..end],
+        None => line,
     }
 }
 
@@ -550,10 +671,10 @@ pub fn change(levels: &[i32]) -> Option<i32> {
     Some(levels[levels.len() - 1] - levels[0])
 }
 
-pub fn report(levels: &[i32]) -> String {
-    match change(levels) {
-        Some(difference) => format!("changed by {difference}"),
-        None => String::from("too few levels"),
+pub fn boat_name(line: &str) -> &str {
+    match line.find(',') {
+        Some(end) => &line[..end],
+        None => line,
     }
 }
 
@@ -574,10 +695,10 @@ pub fn change(levels: &[i32]) -> Option<i32> {
     Some(levels[levels.len() - 1] - levels[0])
 }
 
-pub fn report(levels: &[i32]) -> String {
-    match change(levels) {
-        Some(difference) => format!("changed by {difference}"),
-        None => String::from("too few levels"),
+pub fn boat_name(line: &str) -> &str {
+    match line.find(',') {
+        Some(end) => &line[..end],
+        None => line,
     }
 }
 
@@ -599,10 +720,10 @@ pub fn change(levels: &[i32]) -> Option<i32> {
     if difference == 0 { None } else { Some(difference) }
 }
 
-pub fn report(levels: &[i32]) -> String {
-    match change(levels) {
-        Some(difference) => format!("changed by {difference}"),
-        None => String::from("too few levels"),
+pub fn boat_name(line: &str) -> &str {
+    match line.find(',') {
+        Some(end) => &line[..end],
+        None => line,
     }
 }
 
@@ -623,10 +744,10 @@ pub fn change(levels: &[i32]) -> Option<i32> {
     Some(levels[1] - levels[0])
 }
 
-pub fn report(levels: &[i32]) -> String {
-    match change(levels) {
-        Some(difference) => format!("changed by {difference}"),
-        None => String::from("too few levels"),
+pub fn boat_name(line: &str) -> &str {
+    match line.find(',') {
+        Some(end) => &line[..end],
+        None => line,
     }
 }
 
@@ -647,10 +768,10 @@ pub fn change(levels: &[i32]) -> Option<i32> {
     Some(levels.iter().max().unwrap() - levels.iter().min().unwrap())
 }
 
-pub fn report(levels: &[i32]) -> String {
-    match change(levels) {
-        Some(difference) => format!("changed by {difference}"),
-        None => String::from("too few levels"),
+pub fn boat_name(line: &str) -> &str {
+    match line.find(',') {
+        Some(end) => &line[..end],
+        None => line,
     }
 }
 
@@ -671,14 +792,14 @@ pub fn change(levels: &[i32]) -> Option<i32> {
     Some(levels[levels.len() - 1] - levels[0])
 }
 
-pub fn report(levels: &[i32]) -> String {
-    match change(levels) {
-        Some(difference) => format!("changed by {difference}"),
-        None => String::from("too few levels"),
+pub fn boat_name(line: &str) -> &str {
+    match line.find(',') {
+        Some(end) => &line[..end],
+        None => line,
     }
 }
 
-// === reject: prints the Option
+// === reject: with the comma
 pub fn index_of(names: &[String], name: &str) -> Option<usize> {
     for i in 0..names.len() {
         if names[i] == name {
@@ -695,8 +816,107 @@ pub fn change(levels: &[i32]) -> Option<i32> {
     Some(levels[levels.len() - 1] - levels[0])
 }
 
-pub fn report(levels: &[i32]) -> String {
-    format!("changed by {:?}", change(levels))
+pub fn boat_name(line: &str) -> &str {
+    match line.find(',') {
+        Some(end) => &line[..=end],
+        None => line,
+    }
+}
+
+// === reject: what follows the comma
+pub fn index_of(names: &[String], name: &str) -> Option<usize> {
+    for i in 0..names.len() {
+        if names[i] == name {
+            return Some(i);
+        }
+    }
+    None
+}
+
+pub fn change(levels: &[i32]) -> Option<i32> {
+    if levels.len() < 2 {
+        return None;
+    }
+    Some(levels[levels.len() - 1] - levels[0])
+}
+
+pub fn boat_name(line: &str) -> &str {
+    match line.find(',') {
+        Some(end) => &line[end + 1..],
+        None => line,
+    }
+}
+
+// === reject: ends at the last comma
+pub fn index_of(names: &[String], name: &str) -> Option<usize> {
+    for i in 0..names.len() {
+        if names[i] == name {
+            return Some(i);
+        }
+    }
+    None
+}
+
+pub fn change(levels: &[i32]) -> Option<i32> {
+    if levels.len() < 2 {
+        return None;
+    }
+    Some(levels[levels.len() - 1] - levels[0])
+}
+
+pub fn boat_name(line: &str) -> &str {
+    match line.rfind(',') {
+        Some(end) => &line[..end],
+        None => line,
+    }
+}
+
+// === reject: nothing without a comma
+pub fn index_of(names: &[String], name: &str) -> Option<usize> {
+    for i in 0..names.len() {
+        if names[i] == name {
+            return Some(i);
+        }
+    }
+    None
+}
+
+pub fn change(levels: &[i32]) -> Option<i32> {
+    if levels.len() < 2 {
+        return None;
+    }
+    Some(levels[levels.len() - 1] - levels[0])
+}
+
+pub fn boat_name(line: &str) -> &str {
+    match line.find(',') {
+        Some(end) => &line[..end],
+        None => "",
+    }
+}
+
+// === reject: ends at a space
+pub fn index_of(names: &[String], name: &str) -> Option<usize> {
+    for i in 0..names.len() {
+        if names[i] == name {
+            return Some(i);
+        }
+    }
+    None
+}
+
+pub fn change(levels: &[i32]) -> Option<i32> {
+    if levels.len() < 2 {
+        return None;
+    }
+    Some(levels[levels.len() - 1] - levels[0])
+}
+
+pub fn boat_name(line: &str) -> &str {
+    match line.find(' ') {
+        Some(end) => &line[..end],
+        None => line,
+    }
 }
 
 // === reject: unwraps
@@ -716,6 +936,82 @@ pub fn change(levels: &[i32]) -> Option<i32> {
     Some(levels[levels.len() - 1] - levels[0])
 }
 
-pub fn report(levels: &[i32]) -> String {
-    format!("changed by {}", change(levels).unwrap())
+pub fn boat_name(line: &str) -> &str {
+    &line[..line.find(',').unwrap()]
+}
+
+// === reject: counts characters
+pub fn index_of(names: &[String], name: &str) -> Option<usize> {
+    for i in 0..names.len() {
+        if names[i] == name {
+            return Some(i);
+        }
+    }
+    None
+}
+
+pub fn change(levels: &[i32]) -> Option<i32> {
+    if levels.len() < 2 {
+        return None;
+    }
+    Some(levels[levels.len() - 1] - levels[0])
+}
+
+pub fn boat_name(line: &str) -> &str {
+    let mut count = 0;
+    for letter in line.chars() {
+        if letter == ',' {
+            return &line[..count];
+        }
+        count += 1;
+    }
+    line
+}
+
+// === reject: trims the name
+pub fn index_of(names: &[String], name: &str) -> Option<usize> {
+    for i in 0..names.len() {
+        if names[i] == name {
+            return Some(i);
+        }
+    }
+    None
+}
+
+pub fn change(levels: &[i32]) -> Option<i32> {
+    if levels.len() < 2 {
+        return None;
+    }
+    Some(levels[levels.len() - 1] - levels[0])
+}
+
+pub fn boat_name(line: &str) -> &str {
+    match line.find(',') {
+        Some(end) => line[..end].trim(),
+        None => line,
+    }
+}
+
+// === reject: a comma at the start does not count
+pub fn index_of(names: &[String], name: &str) -> Option<usize> {
+    for i in 0..names.len() {
+        if names[i] == name {
+            return Some(i);
+        }
+    }
+    None
+}
+
+pub fn change(levels: &[i32]) -> Option<i32> {
+    if levels.len() < 2 {
+        return None;
+    }
+    Some(levels[levels.len() - 1] - levels[0])
+}
+
+pub fn boat_name(line: &str) -> &str {
+    match line.find(',') {
+        Some(0) | None => line,
+        Some(end) => &line[..end],
+    }
 }

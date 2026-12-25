@@ -15,9 +15,9 @@ pub fn change(levels: &[i32]) -> Option<i32> {
     Some(levels[levels.len() - 1] - levels[0])
 }
 
-pub fn report(levels: &[i32]) -> String {
-    match change(levels) {
-        Some(difference) => format!("changed by {difference}"),
-        None => String::from("too few levels"),
+pub fn boat_name(line: &str) -> &str {
+    match line.find(',') {
+        Some(end) => &line[..end],
+        None => line,
     }
 }

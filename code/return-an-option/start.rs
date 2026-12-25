@@ -1,1 +1,1 @@
-// Write index_of, change and report here.
+// Write index_of, change and boat_name here.
