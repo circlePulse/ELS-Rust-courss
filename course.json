@@ -17,6 +17,10 @@
     {
       "id": "memory",
       "title": "Part 2: Memory"
+    },
+    {
+      "id": "everyday",
+      "title": "Part 3: Everyday Rust"
     }
   ],
   "modules": [
@@ -15186,6 +15190,3394 @@
           "trials": {
             "from": "code/clinic-full-examination/trials.rs"
           }
+        }
+      ]
+    },
+    {
+      "id": "structs-and-enums",
+      "part": "everyday",
+      "title": "Structs and enums",
+      "goal": "Model data with your own types, so that every case is handled and invalid states can't be written.",
+      "units": [
+        {
+          "id": "define-a-struct",
+          "type": "lesson",
+          "title": "Structs",
+          "concepts": [
+            "struct"
+          ],
+          "blocks": [
+            {
+              "type": "prose",
+              "text": "The parts of a tuple have no names, only numbers. If `boat` is `(\"Alma\", 4, 7.5)`, you have to remember what `boat.1` means. A **struct** is a type of your own in which every part has a name:"
+            },
+            {
+              "type": "code",
+              "code": "struct Boat {\n    name: String,\n    seats: u32,\n}\n\nfn main() {\n    let boat = Boat {\n        name: String::from(\"Alma\"),\n        seats: 4,\n    };\n    println!(\"{} has {} seats\", boat.name, boat.seats);\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "Alma has 4 seats\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "`struct Boat` defines the type. You write it outside of the functions. Its parts are called **fields**, and each field has a name and a type.\n\n`Boat { ... }` in `main` creates a value of this type, which is called an **instance**. You read a field with a dot and its name.\n\n### Every field needs a value\n\nRust never fills in a value that you left out:"
+            },
+            {
+              "type": "code",
+              "code": "struct Boat {\n    name: String,\n    seats: u32,\n}\n\nfn main() {\n    let boat = Boat {\n        name: String::from(\"Alma\"),\n    };\n    println!(\"{} has {} seats\", boat.name, boat.seats);\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": false,
+                "errorCode": "E0063"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "The error names the missing field. Add it and run the program again. You can write the fields in any order.\n\n### Change a field\n\nTo change a field, the variable has to be `mut`:"
+            },
+            {
+              "type": "code",
+              "code": "struct Boat {\n    name: String,\n    seats: u32,\n}\n\nfn main() {\n    let mut boat = Boat {\n        name: String::from(\"Alma\"),\n        seats: 4,\n    };\n    boat.seats += 2;\n    println!(\"{} has {} seats\", boat.name, boat.seats);\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "Alma has 6 seats\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "`mut` applies to the whole instance. You can't make a single field mutable.\n\n### Structs and functions\n\nA struct is a type like any other, so a function can return one, or take a reference to one:"
+            },
+            {
+              "type": "code",
+              "code": "struct Boat {\n    name: String,\n    seats: u32,\n}\n\nfn new_boat(name: &str, seats: u32) -> Boat {\n    Boat { name: name.to_string(), seats }\n}\n\nfn add_seats(boat: &mut Boat, more: u32) {\n    boat.seats += more;\n}\n\nfn main() {\n    let mut boat = new_boat(\"Alma\", 4);\n    add_seats(&mut boat, 2);\n    println!(\"{} has {} seats\", boat.name, boat.seats);\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "Alma has 6 seats\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "- `seats` in `new_boat` is short for `seats: seats`. You can use this whenever a variable has the same name as the field.\n- `boat.seats += more` needs no `*`, because the dot follows the reference for you."
+            },
+            {
+              "type": "callout",
+              "tone": "note",
+              "text": "In the exercises, the tests are in another file. For them to use a struct, it needs `pub`, and so does each field that they read: `pub struct Boat { pub name: String, pub seats: u32 }`."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "which-field-lines",
+                "ask": "`boat` is an instance of `Boat`, created with `let boat = ...`, without `mut`. Which of these lines compile?",
+                "options": [
+                  {
+                    "text": "`let seats = boat.seats;`",
+                    "correct": true,
+                    "why": "This reads a field, and a `u32` is copied."
+                  },
+                  {
+                    "text": "`let name = &boat.name;`",
+                    "correct": true,
+                    "why": "You can borrow a single field."
+                  },
+                  {
+                    "text": "`boat.seats = 6;`",
+                    "why": "`boat` isn't `mut`, so none of its fields can change."
+                  },
+                  {
+                    "text": "`let seats = boat.1;`",
+                    "why": "The fields of this struct have names, not numbers."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "write-a-struct",
+          "type": "exercise",
+          "mode": "write",
+          "title": "Define a struct",
+          "concepts": [
+            "struct",
+            "functions",
+            "mut-ref"
+          ],
+          "prompt": "Write a type for ferries and three functions that use it. Write everything yourself and make it `pub`, including the fields.\n\n## `Ferry`\n\nA `Ferry` has three fields: `name`, a `String`, and `seats` and `passengers`, which are both `u32`.\n\n## `new_ferry`\n\n`new_ferry(name, seats)` returns a `Ferry` without any passengers. `name` is a `&str`.\n\n## `free_seats`\n\n`free_seats(ferry)` borrows a ferry and returns how many of its seats are free. With 10 seats and 7 passengers, that is `3`. There are never more passengers than seats.\n\n## `board`\n\n`board(ferry, people)` lets people board until the ferry is full. It returns how many of them have to stay behind. If a ferry has 10 seats and 7 passengers, `board(&mut ferry, 5)` returns `2`, and the ferry has 10 passengers afterwards. If there is room for everyone, the result is `0`.\n\n`seats` and `people` are from 0 to 1000.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/write-a-struct/start.rs",
+              "editable": true
+            }
+          ],
+          "tests": [
+            {
+              "path": "tests/ferry.rs",
+              "from": "code/write-a-struct/tests.rs"
+            }
+          ],
+          "hints": [
+            "A definition looks like `pub struct Name { pub field: Type, ... }`. The three functions need the type, so write it first.",
+            "`new_ferry` returns a `Ferry { ... }` with a value for each field. The field `name` needs a `String`.",
+            "In `board`, the parameter is a `&mut Ferry`, so `ferry.passengers += 1;` changes the caller's ferry.",
+            "In `board`, compare the number of people with the number of free seats. What happens in each of the two cases?"
+          ],
+          "mustReject": [
+            {
+              "title": "Turning everybody away",
+              "why": "If there isn't room for everyone, some of them can still board. The task says that people board until the ferry is full.",
+              "caughtBy": "board_with_too_many_people",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/write-a-struct/wrong-nobody-boards.rs"
+                }
+              ]
+            },
+            {
+              "title": "Returning the wrong group",
+              "why": "The function returns how many people boarded, and the task asks for those who stay behind.",
+              "caughtBy": "board_with_too_many_people",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/write-a-struct/wrong-the-other-group.rs"
+                }
+              ]
+            },
+            {
+              "title": "Private fields",
+              "why": "Without `pub`, the tests can't read the fields.",
+              "caughtBy": "E0616",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/write-a-struct/wrong-private.rs"
+                }
+              ]
+            },
+            {
+              "title": "Leaving out a field",
+              "why": "Every field needs a value, even if it is 0.",
+              "caughtBy": "E0063",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/write-a-struct/wrong-missing-field.rs"
+                }
+              ]
+            },
+            {
+              "title": "Borrowing to read only",
+              "why": "Through a `&Ferry`, the function can't change any fields.",
+              "caughtBy": "E0594",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/write-a-struct/wrong-shared.rs"
+                }
+              ]
+            }
+          ],
+          "solutions": [
+            {
+              "title": "Compare with the free seats",
+              "tradeoff": "Each case has its own lines, so it is easy to check that both are right.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/write-a-struct/solution-if.rs"
+                }
+              ]
+            },
+            {
+              "title": "Calculate how many can board",
+              "tradeoff": "`min` returns the smaller number: either all the people or all the free seats. Then both cases need the same two lines.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/write-a-struct/solution-min.rs"
+                }
+              ]
+            }
+          ],
+          "trials": {
+            "from": "code/write-a-struct/trials.rs"
+          }
+        },
+        {
+          "id": "print-and-compare",
+          "type": "lesson",
+          "title": "Print and compare structs",
+          "concepts": [
+            "derive-line",
+            "debug-print"
+          ],
+          "blocks": [
+            {
+              "type": "prose",
+              "text": "You can print the fields of a struct, but not the struct itself:"
+            },
+            {
+              "type": "code",
+              "code": "struct Boat {\n    name: String,\n    seats: u32,\n}\n\nfn main() {\n    let boat = Boat { name: String::from(\"Alma\"), seats: 4 };\n    println!(\"{} has {} seats\", boat.name, boat.seats);\n    println!(\"{boat:?}\");\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": false,
+                "errorCode": "E0277"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "The message says that `Boat` doesn't implement `Debug`. `Debug` is a **trait**. A trait describes something that a type can do. `Debug` stands for printing with `{:?}`.\n\nThe `help` shows you the fix. Write `#[derive(Debug)]` in the line above `struct Boat`, and run the program again. `derive` tells the compiler to write the code for this trait, based on the fields.\n\n### One field per line\n\n`{:#?}` prints the same with line breaks, which is easier to read if there are many fields:"
+            },
+            {
+              "type": "code",
+              "code": "#[derive(Debug)]\nstruct Boat {\n    name: String,\n    seats: u32,\n}\n\nfn main() {\n    let boat = Boat { name: String::from(\"Alma\"), seats: 4 };\n    println!(\"{} has {} seats\", boat.name, boat.seats);\n    println!(\"{boat:#?}\");\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "Alma has 4 seats\nBoat {\n    name: \"Alma\",\n    seats: 4,\n}\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "### Compare two instances\n\nTo compare structs with `==` and `!=`, derive the trait `PartialEq`. You can list several traits in one line:"
+            },
+            {
+              "type": "code",
+              "code": "#[derive(Debug, PartialEq)]\nstruct Position {\n    x: i32,\n    y: i32,\n}\n\nfn main() {\n    let buoy = Position { x: 3, y: 5 };\n    let boat = Position { x: 3, y: 4 };\n    println!(\"{}\", buoy == boat);\n    println!(\"{}\", buoy == Position { x: 3, y: 5 });\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "false\ntrue\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "Two instances are equal if all their fields are equal. Remove `PartialEq` and run the program again to see the error.\n\nYou can only derive a trait if every field has it too. That is the case for numbers, strings, and a `Vec` or a tuple of those."
+            },
+            {
+              "type": "callout",
+              "tone": "note",
+              "text": "`assert_eq!` compares two values and prints them if they differ. So if a test compares your structs, they need `Debug` and `PartialEq`."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "what-is-missing",
+                "ask": "The compiler rejects `if start == end`, where both are of the type `Position`. It says that the binary operation `==` cannot be applied to type `Position`. What is missing?",
+                "options": [
+                  {
+                    "text": "`PartialEq` in the `derive` line of `Position`",
+                    "correct": true,
+                    "why": "`PartialEq` is the trait for `==` and `!=`."
+                  },
+                  {
+                    "text": "`Debug` in the `derive` line of `Position`",
+                    "why": "`Debug` is the trait for printing with `{:?}`."
+                  },
+                  {
+                    "text": "An `&` in front of `start` and `end`",
+                    "why": "This compares two references, and Rust then compares the values they refer to. That needs the same trait."
+                  },
+                  {
+                    "text": "`pub` in front of the fields",
+                    "why": "`pub` makes a field visible to other files. It has nothing to do with `==`."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "struct-in-memory",
+          "type": "trace",
+          "title": "A struct in memory",
+          "concepts": [
+            "struct",
+            "move",
+            "stack-frames"
+          ],
+          "intro": "A struct is one value that contains others. Step through the program and watch where its fields are stored.",
+          "code": "struct Boat {\n    name: String,\n    seats: u32,\n}\n\nfn main() {\n    let boat = Boat {\n        name: String::from(\"Alma\"),\n        seats: 4,\n    };\n    let mut sold = boat;\n    sold.seats = 6;\n    let name = &sold.name;\n    println!(\"{name} {}\", sold.seats);\n}\n",
+          "diagram": {
+            "kind": "memory",
+            "proof": {
+              "path": "tests/proof.rs",
+              "from": "code/struct-in-memory/proof.rs"
+            },
+            "steps": [
+              {
+                "line": 6,
+                "title": "`main` starts",
+                "note": "No variable has a value yet. A definition such as `struct Boat` is only for the compiler and takes no memory while the program runs.",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": []
+                    }
+                  ]
+                }
+              },
+              {
+                "line": 7,
+                "title": "One value, two fields",
+                "note": "Both fields are stored together in the frame of `main`. `name` is a `String` like any other, so its characters are on the heap.",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": [
+                        {
+                          "id": "boat",
+                          "name": "boat",
+                          "type": "Boat",
+                          "fields": [
+                            {
+                              "id": "boat-name",
+                              "name": "name",
+                              "value": "len 4, cap 4",
+                              "pointsTo": "h"
+                            },
+                            {
+                              "id": "boat-seats",
+                              "name": "seats",
+                              "value": "4"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ],
+                  "heap": [
+                    {
+                      "id": "h",
+                      "label": "4 bytes",
+                      "value": "Alma"
+                    }
+                  ]
+                }
+              },
+              {
+                "line": 11,
+                "title": "The struct moves",
+                "note": "A `Boat` isn't `Copy`, so `sold` is the owner now. Only the part on the stack was copied: the pointer, length and capacity of `name`, and the number in `seats`.",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": [
+                        {
+                          "id": "boat",
+                          "name": "boat",
+                          "type": "Boat",
+                          "fields": [
+                            {
+                              "id": "boat-name",
+                              "name": "name",
+                              "value": "len 4, cap 4"
+                            },
+                            {
+                              "id": "boat-seats",
+                              "name": "seats",
+                              "value": "4"
+                            }
+                          ],
+                          "state": "moved"
+                        },
+                        {
+                          "id": "sold",
+                          "name": "sold",
+                          "type": "Boat",
+                          "fields": [
+                            {
+                              "id": "sold-name",
+                              "name": "name",
+                              "value": "len 4, cap 4",
+                              "pointsTo": "h"
+                            },
+                            {
+                              "id": "sold-seats",
+                              "name": "seats",
+                              "value": "4"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ],
+                  "heap": [
+                    {
+                      "id": "h",
+                      "label": "4 bytes",
+                      "value": "Alma"
+                    }
+                  ]
+                }
+              },
+              {
+                "line": 12,
+                "title": "One field changes",
+                "note": "`sold` is `mut`, so its fields can change. The other field stays as it is.",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": [
+                        {
+                          "id": "boat",
+                          "name": "boat",
+                          "type": "Boat",
+                          "fields": [
+                            {
+                              "id": "boat-name",
+                              "name": "name",
+                              "value": "len 4, cap 4"
+                            },
+                            {
+                              "id": "boat-seats",
+                              "name": "seats",
+                              "value": "4"
+                            }
+                          ],
+                          "state": "moved"
+                        },
+                        {
+                          "id": "sold",
+                          "name": "sold",
+                          "type": "Boat",
+                          "fields": [
+                            {
+                              "id": "sold-name",
+                              "name": "name",
+                              "value": "len 4, cap 4",
+                              "pointsTo": "h"
+                            },
+                            {
+                              "id": "sold-seats",
+                              "name": "seats",
+                              "value": "6"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ],
+                  "heap": [
+                    {
+                      "id": "h",
+                      "label": "4 bytes",
+                      "value": "Alma"
+                    }
+                  ]
+                }
+              },
+              {
+                "line": 13,
+                "title": "A reference to a field",
+                "note": "The variable `name` points to one field inside `sold`, not to the whole struct.",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": [
+                        {
+                          "id": "boat",
+                          "name": "boat",
+                          "type": "Boat",
+                          "fields": [
+                            {
+                              "id": "boat-name",
+                              "name": "name",
+                              "value": "len 4, cap 4"
+                            },
+                            {
+                              "id": "boat-seats",
+                              "name": "seats",
+                              "value": "4"
+                            }
+                          ],
+                          "state": "moved"
+                        },
+                        {
+                          "id": "sold",
+                          "name": "sold",
+                          "type": "Boat",
+                          "fields": [
+                            {
+                              "id": "sold-name",
+                              "name": "name",
+                              "value": "len 4, cap 4",
+                              "pointsTo": "h"
+                            },
+                            {
+                              "id": "sold-seats",
+                              "name": "seats",
+                              "value": "6"
+                            }
+                          ]
+                        },
+                        {
+                          "id": "name",
+                          "name": "name",
+                          "type": "&String",
+                          "pointsTo": {
+                            "to": "sold-name",
+                            "kind": "shared"
+                          }
+                        }
+                      ]
+                    }
+                  ],
+                  "heap": [
+                    {
+                      "id": "h",
+                      "label": "4 bytes",
+                      "value": "Alma"
+                    }
+                  ]
+                }
+              },
+              {
+                "line": 14,
+                "title": "The output",
+                "note": "Reading through the reference and reading another field of `sold` are both fine.",
+                "output": "Alma 6\n",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": [
+                        {
+                          "id": "boat",
+                          "name": "boat",
+                          "type": "Boat",
+                          "fields": [
+                            {
+                              "id": "boat-name",
+                              "name": "name",
+                              "value": "len 4, cap 4"
+                            },
+                            {
+                              "id": "boat-seats",
+                              "name": "seats",
+                              "value": "4"
+                            }
+                          ],
+                          "state": "moved"
+                        },
+                        {
+                          "id": "sold",
+                          "name": "sold",
+                          "type": "Boat",
+                          "fields": [
+                            {
+                              "id": "sold-name",
+                              "name": "name",
+                              "value": "len 4, cap 4",
+                              "pointsTo": "h"
+                            },
+                            {
+                              "id": "sold-seats",
+                              "name": "seats",
+                              "value": "6"
+                            }
+                          ]
+                        },
+                        {
+                          "id": "name",
+                          "name": "name",
+                          "type": "&String",
+                          "pointsTo": {
+                            "to": "sold-name",
+                            "kind": "shared"
+                          }
+                        }
+                      ]
+                    }
+                  ],
+                  "heap": [
+                    {
+                      "id": "h",
+                      "label": "4 bytes",
+                      "value": "Alma"
+                    }
+                  ]
+                }
+              },
+              {
+                "line": 15,
+                "title": "The end of `main`",
+                "note": "When a struct is dropped, all its fields are dropped. The field `name` frees its heap buffer, and `seats` has nothing to free. The variable `name` is only a reference, so it frees nothing.",
+                "output": "Alma 6\n",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": [
+                        {
+                          "id": "boat",
+                          "name": "boat",
+                          "type": "Boat",
+                          "fields": [
+                            {
+                              "id": "boat-name",
+                              "name": "name",
+                              "value": "len 4, cap 4"
+                            },
+                            {
+                              "id": "boat-seats",
+                              "name": "seats",
+                              "value": "4"
+                            }
+                          ],
+                          "state": "moved"
+                        },
+                        {
+                          "id": "sold",
+                          "name": "sold",
+                          "type": "Boat",
+                          "fields": [
+                            {
+                              "id": "sold-name",
+                              "name": "name",
+                              "value": "len 4, cap 4"
+                            },
+                            {
+                              "id": "sold-seats",
+                              "name": "seats",
+                              "value": "6"
+                            }
+                          ],
+                          "state": "dropped"
+                        },
+                        {
+                          "id": "name",
+                          "name": "name",
+                          "type": "&String",
+                          "state": "dropped"
+                        }
+                      ]
+                    }
+                  ],
+                  "heap": [
+                    {
+                      "id": "h",
+                      "label": "4 bytes",
+                      "value": "Alma",
+                      "state": "freed"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "move-clone-copy",
+          "type": "lesson",
+          "title": "Move, clone and copy structs",
+          "concepts": [
+            "move",
+            "clone",
+            "copy",
+            "derive-line"
+          ],
+          "blocks": [
+            {
+              "type": "prose",
+              "text": "An `i32` is copied when you assign it. A struct with two of them isn't:"
+            },
+            {
+              "type": "code",
+              "code": "struct Position {\n    x: i32,\n    y: i32,\n}\n\nfn main() {\n    let start = Position { x: 3, y: 5 };\n    let now = start;\n    println!(\"{} {}\", start.x, now.y);\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": false,
+                "errorCode": "E0382"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "A type of your own is moved, even if it contains only numbers. The message gives the reason: `Position` does not implement the `Copy` trait.\n\nTo change that, write `#[derive(Clone, Copy)]` above `struct Position`, and run the program again. Now `let now = start;` copies the struct, and so does passing it to a function. `Copy` only works together with `Clone`, so always write both.\n\n### Not every struct can be `Copy`\n\nA field can have any type, even another struct. `trip.start.x` reads a field of a field. This `Trip` contains a `Position`, but also a `String`:"
+            },
+            {
+              "type": "code",
+              "code": "#[derive(Clone, Copy)]\nstruct Position {\n    x: i32,\n    y: i32,\n}\n\n#[derive(Clone, Copy)]\nstruct Trip {\n    name: String,\n    start: Position,\n}\n\nfn main() {\n    let trip = Trip {\n        name: String::from(\"Round the island\"),\n        start: Position { x: 3, y: 5 },\n    };\n    let again = trip;\n    println!(\"{}: {} {}\", again.name, trip.start.x, trip.start.y);\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": false,
+                "errorCode": "E0204"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "A copy of a `Trip` would have the same pointer to the characters of `name`. Then the heap buffer would have two owners. So a struct can only be `Copy` if all its fields are.\n\n`Clone` alone is fine. Remove `Copy` from the line above `Trip`, change the assignment to `let again = trip.clone();`, and run the program again. `clone` clones every field, so `again` has its own `String`."
+            },
+            {
+              "type": "callout",
+              "tone": "rule",
+              "text": "Derive `Clone` and `Copy` for small structs that contain only `Copy` values, such as a position. For all others, derive `Clone` if you need a second instance."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "which-can-be-copy",
+                "ask": "Which of these structs can derive `Copy`?",
+                "options": [
+                  {
+                    "text": "`struct Size { width: f64, height: f64 }`",
+                    "correct": true,
+                    "why": "Both fields are `Copy`."
+                  },
+                  {
+                    "text": "`struct Seat { row: u32, letter: char }`",
+                    "correct": true,
+                    "why": "`u32` and `char` are both `Copy`."
+                  },
+                  {
+                    "text": "`struct Guest { name: String, age: u32 }`",
+                    "why": "A `String` owns memory on the heap, so it isn't `Copy`."
+                  },
+                  {
+                    "text": "`struct Depths { all: Vec<i32> }`",
+                    "why": "A `Vec` owns memory on the heap too, although its elements are `Copy`."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "derive-for-your-types",
+          "type": "exercise",
+          "mode": "write",
+          "title": "Derive traits for your structs",
+          "concepts": [
+            "derive-line",
+            "struct",
+            "copy",
+            "clone"
+          ],
+          "prompt": "Write two structs and two functions. Everything has to be `pub`, including the fields.\n\n## `Position`\n\nA `Position` has two fields, `x` and `y`, both `i32`. Derive what it needs so that you can print it with `{:?}`, compare it with `==`, and still use it after `let b = a;`.\n\n## `Route`\n\nA `Route` has a `name`, which is a `String`, and a `start` and an `end`, which are both a `Position`. You should be able to print, compare and clone it.\n\n## `way_back`\n\n`way_back(route)` borrows a route and returns a new one with the same name, in which the start and the end are swapped.\n\n## `is_round_trip`\n\n`is_round_trip(route)` borrows a route and returns whether it ends where it started.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/derive-for-your-types/start.rs",
+              "editable": true
+            }
+          ],
+          "tests": [
+            {
+              "path": "tests/route.rs",
+              "from": "code/derive-for-your-types/tests.rs"
+            }
+          ],
+          "hints": [
+            "You need three different abilities for `Position`: printing, comparing and copying. *Print and compare structs* and *Move, clone and copy structs* show the traits for them.",
+            "`Route` contains a `String`. Which of the traits is impossible for it?",
+            "In `way_back`, `route` is only borrowed. So you can copy its positions, but not move its name.",
+            "`is_round_trip` can compare the two positions with `==`."
+          ],
+          "mustReject": [
+            {
+              "title": "Deriving `Copy` for `Route`",
+              "why": "A `Route` contains a `String`, which isn't `Copy`, so the route can't be either.",
+              "caughtBy": "E0204",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/derive-for-your-types/wrong-copy-route.rs"
+                }
+              ]
+            },
+            {
+              "title": "Forgetting `Copy` for `Position`",
+              "why": "Then `way_back` would have to move the positions out of a route that it has only borrowed.",
+              "caughtBy": "E0507",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/derive-for-your-types/wrong-no-copy.rs"
+                }
+              ]
+            },
+            {
+              "title": "Moving the name out",
+              "why": "`route` is borrowed, so its `String` can't be moved into the new route. Clone it.",
+              "caughtBy": "E0507",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/derive-for-your-types/wrong-move-name.rs"
+                }
+              ]
+            },
+            {
+              "title": "Keeping the direction",
+              "why": "The start of the way back is the end of the original route.",
+              "caughtBy": "way_back_swaps_start_and_end",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/derive-for-your-types/wrong-same-direction.rs"
+                }
+              ]
+            },
+            {
+              "title": "Comparing only `x`",
+              "why": "Two positions with the same `x` can still have a different `y`.",
+              "caughtBy": "is_round_trip_compares_start_and_end",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/derive-for-your-types/wrong-only-x.rs"
+                }
+              ]
+            }
+          ],
+          "solutions": [
+            {
+              "title": "Create a new route from the old fields",
+              "tradeoff": "The positions are copied and the name is cloned, so the original route stays as it is.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/derive-for-your-types/solution-fields.rs"
+                }
+              ]
+            },
+            {
+              "title": "Clone the route and change it",
+              "tradeoff": "This is shorter if a struct has many fields and only a few of them change. It also clones the fields that are replaced right after, which hardly matters here.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/derive-for-your-types/solution-clone.rs"
+                }
+              ]
+            }
+          ],
+          "trials": {
+            "from": "code/derive-for-your-types/trials.rs"
+          }
+        },
+        {
+          "id": "methods",
+          "type": "lesson",
+          "title": "Methods",
+          "concepts": [
+            "methods",
+            "move"
+          ],
+          "blocks": [
+            {
+              "type": "prose",
+              "text": "A function that you call on a value, with a dot, is called a **method**. You have used many of them, such as `text.len()`. To add methods to your own type, write them in an `impl` block:"
+            },
+            {
+              "type": "code",
+              "code": "struct Boat {\n    name: String,\n    seats: u32,\n}\n\nimpl Boat {\n    fn describe(&self) -> String {\n        format!(\"{} with {} seats\", self.name, self.seats)\n    }\n}\n\nfn main() {\n    let boat = Boat { name: String::from(\"Alma\"), seats: 4 };\n    println!(\"{}\", boat.describe());\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "Alma with 4 seats\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "`self` is the value in front of the dot, here `boat`. `&self` means that the method borrows it, like a parameter `boat: &Boat`. To read a field inside the method, you always write `self.` in front of it.\n\nAdd a second method, `is_large`, to the same block. It should return whether the boat has more than 10 seats. Then print `boat.is_large()` in `main`.\n\n### `&mut self` to change the value\n\nThis method tries to change a field:"
+            },
+            {
+              "type": "code",
+              "code": "struct Boat {\n    name: String,\n    seats: u32,\n}\n\nimpl Boat {\n    fn add_seats(&self, more: u32) {\n        self.seats += more;\n    }\n}\n\nfn main() {\n    let mut boat = Boat { name: String::from(\"Alma\"), seats: 4 };\n    boat.add_seats(2);\n    println!(\"{} has {} seats\", boat.name, boat.seats);\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": false,
+                "errorCode": "E0594"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "`&self` is a shared reference, so the method can only read. Change it to `&mut self` and run the program again.\n\nThe call stays the same. `boat.add_seats(2)` creates the reference that the method needs, here `&mut boat`. That is why `boat` has to be `mut`.\n\n### `self` to take ownership\n\nWith plain `self`, the call moves the value into the method:"
+            },
+            {
+              "type": "code",
+              "code": "struct Boat {\n    name: String,\n    seats: u32,\n}\n\nimpl Boat {\n    fn into_name(self) -> String {\n        self.name\n    }\n}\n\nfn main() {\n    let boat = Boat { name: String::from(\"Alma\"), seats: 4 };\n    let name = boat.into_name();\n    println!(\"{name} has {} seats\", boat.seats);\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": false,
+                "errorCode": "E0382"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "`into_name` owns the boat, so it can move one field out and return it, without a clone. The other fields are dropped when the method returns. So `main` can't use `boat` after the call.\n\nThe message says that `boat` moved *due to this method call*. Fix the program: store the number of seats in a variable before the call."
+            },
+            {
+              "type": "callout",
+              "tone": "rule",
+              "text": "The first parameter says what a method does with the value: `&self` reads it, `&mut self` changes it, and `self` takes ownership of it. Use `&self` unless the method needs more."
+            },
+            {
+              "type": "callout",
+              "tone": "contrast",
+              "text": "In most high-level languages, a class contains both the data and the methods, and it can inherit from another class. In Rust, the fields are in the `struct` and the methods in the `impl` block, and there is no inheritance."
+            },
+            {
+              "type": "check",
+              "question": {
+                "kind": "connect",
+                "id": "kinds-of-self",
+                "ask": "`ticket` is a mutable variable of the type `Ticket`, which isn't `Copy`. Connect each method to what is true after you call it on `ticket`.",
+                "left": [
+                  "`fn price(&self) -> u32`",
+                  "`fn extend(&mut self, days: u32)`",
+                  "`fn into_owner(self) -> String`"
+                ],
+                "right": [
+                  "You can't use `ticket` any more",
+                  "`ticket` is the same as before",
+                  "You can still use `ticket`, but its fields may have changed"
+                ],
+                "pairs": [
+                  [
+                    "`fn price(&self) -> u32`",
+                    "`ticket` is the same as before"
+                  ],
+                  [
+                    "`fn extend(&mut self, days: u32)`",
+                    "You can still use `ticket`, but its fields may have changed"
+                  ],
+                  [
+                    "`fn into_owner(self) -> String`",
+                    "You can't use `ticket` any more"
+                  ]
+                ],
+                "why": "A shared reference can only read, a mutable one can change the value, and plain `self` moves it into the method."
+              }
+            }
+          ]
+        },
+        {
+          "id": "write-methods",
+          "type": "exercise",
+          "mode": "write",
+          "title": "Write methods",
+          "concepts": [
+            "methods",
+            "move",
+            "vec-basic"
+          ],
+          "prompt": "A `Playlist` stores the titles of its songs. `current` is the index of the song that is playing. There is always at least one song, and `current` is always in bounds.\n\nWrite an `impl` block with three methods. Start each of them with `pub fn`, and choose for each one whether it takes `&self`, `&mut self` or `self`.\n\n- **`current_song`** returns the title of the song that is playing, as a `&str`.\n- **`skip`** goes on to the next song. After the last song, it starts again with the first one. It returns nothing.\n- **`into_songs`** takes ownership of the playlist and returns its `Vec<String>`. Move the original `Vec` out, and don't clone anything.\n\nIf `songs` is `[\"Yesterday\", \"Dreams\"]` and `current` is `1`, then `current_song` returns `\"Dreams\"`, and `skip` sets `current` to `0`.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/write-methods/start.rs",
+              "editable": true
+            }
+          ],
+          "tests": [
+            {
+              "path": "tests/playlist.rs",
+              "from": "code/write-methods/tests.rs"
+            }
+          ],
+          "hints": [
+            "The block starts with `impl Playlist {`, and the three functions are inside it. The `impl` itself needs no `pub`.",
+            "Which method only reads, which one changes a field, and which one ends with the playlist being gone?",
+            "In `skip`, increase the index first. How do you notice that it is out of bounds now?",
+            "`into_songs` owns the playlist, so its body can be a single field."
+          ],
+          "mustReject": [
+            {
+              "title": "Not starting over",
+              "why": "After the last song, `current` is out of bounds, and `current_song` would panic.",
+              "caughtBy": "skip_starts_over_after_the_last_song",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/write-methods/wrong-out-of-bounds.rs"
+                }
+              ]
+            },
+            {
+              "title": "Starting over too early",
+              "why": "The last song is skipped every time.",
+              "caughtBy": "skip_goes_to_the_next_song",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/write-methods/wrong-too-early.rs"
+                }
+              ]
+            },
+            {
+              "title": "Reading through `&self` only",
+              "why": "`skip` changes a field, so it needs `&mut self`.",
+              "caughtBy": "E0594",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/write-methods/wrong-shared.rs"
+                }
+              ]
+            },
+            {
+              "title": "Cloning the songs",
+              "why": "The method owns the playlist, so it can return the `Vec` itself.",
+              "caughtBy": "into_songs_moves_the_original_vec",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/write-methods/wrong-clone.rs"
+                }
+              ]
+            },
+            {
+              "title": "Leaving out `self.`",
+              "why": "A method always has to say whose field it means.",
+              "caughtBy": "E0425",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/write-methods/wrong-no-self.rs"
+                }
+              ]
+            }
+          ],
+          "solutions": [
+            {
+              "title": "Check for the end after each step",
+              "tradeoff": "`skip` first goes on and then checks whether the index is still in bounds.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/write-methods/solution-if.rs"
+                }
+              ]
+            },
+            {
+              "title": "Use the remainder",
+              "tradeoff": "Dividing an index by the length leaves the index itself as the remainder. Only the length itself leaves 0, which is the first song.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/write-methods/solution-remainder.rs"
+                }
+              ]
+            }
+          ],
+          "trials": {
+            "from": "code/write-methods/trials.rs"
+          }
+        },
+        {
+          "id": "associated-functions",
+          "type": "lesson",
+          "title": "Associated functions and new",
+          "concepts": [
+            "methods"
+          ],
+          "blocks": [
+            {
+              "type": "prose",
+              "text": "A function in an `impl` block doesn't need a `self` parameter. Then you call it on the type, with `::`, as in `String::from(\"Alma\")`. The most common use is to create an instance, and that function is usually called `new`:"
+            },
+            {
+              "type": "code",
+              "code": "struct Boat {\n    name: String,\n    seats: u32,\n}\n\nimpl Boat {\n    fn new(name: &str, seats: u32) -> Self {\n        Self { name: name.to_string(), seats }\n    }\n}\n\nfn main() {\n    let boat = Boat::new(\"Alma\", 4);\n    println!(\"{} has {} seats\", boat.name, boat.seats);\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "Alma has 4 seats\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "A function like this is called an **associated function**. `Self`, with a capital S, is another name for the type of the `impl` block, so here it means `Boat`.\n\nThe name `new` is only a convention. It has no special meaning in Rust, and a type can have several functions that create an instance.\n\n### A struct that starts empty\n\nIf a struct contains a `Vec`, `new` often needs no parameters:"
+            },
+            {
+              "type": "code",
+              "code": "struct Boat {\n    seats: u32,\n}\n\nstruct Harbour {\n    boats: Vec<Boat>,\n}\n\nimpl Harbour {\n    fn new() -> Self {\n        Self { boats: Vec::new() }\n    }\n\n    fn arrive(&mut self, seats: u32) {\n        self.boats.push(Boat { seats });\n    }\n\n    fn largest(&self) -> u32 {\n        let mut most = 0;\n        for boat in &self.boats {\n            most = most.max(boat.seats);\n        }\n        most\n    }\n}\n\nfn main() {\n    let mut harbour = Harbour::new();\n    harbour.arrive(4);\n    harbour.arrive(12);\n    println!(\"{} seats\", harbour.largest());\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "12 seats\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "Code that uses a `Harbour` only calls its methods. It doesn't need to know that there is a `Vec` inside.\n\nThe loop needs the `&` in `&self.boats`. Without it, the loop would move the `Vec` out of the harbour, but the method has only borrowed that. Remove the `&` to see the error E0507, which you know from *Moving a value out of a Vec*."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "which-call",
+                "ask": "A type has this function. How do you call it?\n\n```rust\nimpl Timer {\n    fn start(minutes: u32) -> Self\n}\n```",
+                "options": [
+                  {
+                    "text": "`Timer::start(5)`",
+                    "correct": true,
+                    "why": "The function has no `self` parameter, so you call it on the type."
+                  },
+                  {
+                    "text": "`timer.start(5)`",
+                    "why": "The dot needs a value in front of it, and the function has no `self` that could receive it."
+                  },
+                  {
+                    "text": "`Self::start(5)` in `main`",
+                    "why": "`Self` only has a meaning inside an `impl` block. `main` is outside of it."
+                  },
+                  {
+                    "text": "`start(5)`",
+                    "why": "The function belongs to the type, so you have to name the type."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "shopping-basket",
+          "type": "exercise",
+          "mode": "write",
+          "title": "Write a shopping basket",
+          "concepts": [
+            "methods",
+            "struct",
+            "vec-basic"
+          ],
+          "prompt": "Write a type `Basket` for a shop, with an associated function and three methods. Prices are in cents.\n\n- **`Basket::new()`** returns an empty basket.\n- **`add(name, price)`** puts an item into the basket and returns nothing. `name` is a `&str`, and `price` is a `u32`.\n- **`total()`** returns the sum of all prices, as a `u32`.\n- **`contains(name)`** returns whether the basket has an item with exactly this name. `name` is a `&str`.\n\nAfter `basket.add(\"tea\", 350)` and `basket.add(\"bread\", 420)`, `basket.total()` returns `770`, and `basket.contains(\"tea\")` returns `true`.\n\nYou choose the fields of `Basket`. The tests don't use them, so they don't need `pub`, but the struct and the four functions do. A second struct for a single item is a good idea.\n\nA name can be any string. The same item can be added more than once, and each one counts toward the total. The total always fits into a `u32`.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/shopping-basket/start.rs",
+              "editable": true
+            }
+          ],
+          "tests": [
+            {
+              "path": "tests/basket.rs",
+              "from": "code/shopping-basket/tests.rs"
+            }
+          ],
+          "hints": [
+            "An item has a name and a price, and a basket has a `Vec` of items. That makes two structs.",
+            "For each function, decide first whether it needs `&self`, `&mut self` or no `self` at all.",
+            "In a loop over `&self.items`, `item.price` is the price of one item.",
+            "In `contains`, you know the answer as soon as you find the name. When do you know that it isn't there?"
+          ],
+          "mustReject": [
+            {
+              "title": "Forgetting the older items",
+              "why": "`sum = item.price` replaces the sum in every iteration, so only the last price is left.",
+              "caughtBy": "total_adds_up_the_prices",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/shopping-basket/wrong-last-price.rs"
+                }
+              ]
+            },
+            {
+              "title": "Letting the last item decide",
+              "why": "The loop goes on after it has found the name, and the next item replaces the answer.",
+              "caughtBy": "contains_finds_every_item",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/shopping-basket/wrong-last-item.rs"
+                }
+              ]
+            },
+            {
+              "title": "Moving the items out",
+              "why": "`self` is only borrowed in `total`, so the loop can't take ownership of the `Vec`.",
+              "caughtBy": "E0507",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/shopping-basket/wrong-moved-items.rs"
+                }
+              ]
+            },
+            {
+              "title": "Adding through `&self`",
+              "why": "`add` changes the basket, so it needs `&mut self`.",
+              "caughtBy": "E0596",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/shopping-basket/wrong-shared.rs"
+                }
+              ]
+            }
+          ],
+          "solutions": [
+            {
+              "title": "A Vec of items",
+              "tradeoff": "This is the usual way. The items are the only data, and the total is calculated from them when it is needed.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/shopping-basket/solution-items.rs"
+                }
+              ]
+            },
+            {
+              "title": "Store only the names and the total",
+              "tradeoff": "This is shorter, and `total` only has to read a field. But the price of each item is gone, so you couldn't remove an item later or print a receipt.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/shopping-basket/solution-total.rs"
+                }
+              ]
+            }
+          ],
+          "trials": {
+            "from": "code/shopping-basket/trials.rs"
+          }
+        },
+        {
+          "id": "enums",
+          "type": "lesson",
+          "title": "Enums",
+          "concepts": [
+            "enum",
+            "derive-line"
+          ],
+          "blocks": [
+            {
+              "type": "prose",
+              "text": "A boat can be docked, sailing or under repair. If you store that as a string, the compiler can't find a typo:"
+            },
+            {
+              "type": "code",
+              "code": "fn can_leave(status: &str) -> bool {\n    status == \"docked\"\n}\n\nfn main() {\n    println!(\"{}\", can_leave(\"docked\"));\n    println!(\"{}\", can_leave(\"dokced\"));\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "true\nfalse\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "The program compiles, and the second answer is wrong.\n\nAn **enum** is a type for which you list all possible values. These values are called **variants**:"
+            },
+            {
+              "type": "code",
+              "code": "#[derive(Debug, Clone, Copy, PartialEq)]\nenum Status {\n    Docked,\n    Sailing,\n    Repair,\n}\n\nfn can_leave(status: Status) -> bool {\n    status == Status::Docked\n}\n\nfn main() {\n    let all = [Status::Docked, Status::Sailing, Status::Repair];\n    for status in all {\n        println!(\"{status:?}: {}\", can_leave(status));\n    }\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "Docked: true\nSailing: false\nRepair: false\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "A value of the type `Status` is always exactly one of the three variants. To write a variant, you put the name of the enum and `::` in front of it.\n\nYou derive traits as you do for a struct. `==` checks whether both values are the same variant, and `{:?}` prints the name of the variant. This enum can be `Copy`, because its variants contain no data that owns memory.\n\n### A typo is a compiler error\n\nHere the typo is in the name of a variant:"
+            },
+            {
+              "type": "code",
+              "code": "#[derive(Clone, Copy, PartialEq)]\nenum Status {\n    Docked,\n    Sailing,\n    Repair,\n}\n\nfn can_leave(status: Status) -> bool {\n    status == Status::Docked\n}\n\nfn main() {\n    println!(\"{}\", can_leave(Status::Dokced));\n    println!(\"{}\", can_leave(Status::Sailing));\n    println!(\"{}\", can_leave(Status::Repair));\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": false,
+                "errorCode": "E0599"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "The message even suggests the right name. Fix the typo and run the program again.\n\n### An enum as a field\n\nAn enum is a type like any other, so a field can have it:"
+            },
+            {
+              "type": "code",
+              "code": "#[derive(Debug)]\nenum Status {\n    Docked,\n    Sailing,\n}\n\nstruct Boat {\n    name: String,\n    status: Status,\n}\n\nfn main() {\n    let mut boat = Boat {\n        name: String::from(\"Alma\"),\n        status: Status::Docked,\n    };\n    println!(\"{} is {:?}\", boat.name, boat.status);\n    boat.status = Status::Sailing;\n    println!(\"{} is {:?}\", boat.name, boat.status);\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "Alma is Docked\nAlma is Sailing\n"
+              }
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "which-status-calls",
+                "ask": "`can_leave` has the parameter `status: Status`, and `boat` has a field `status` of the same type. `Status` is `Copy`. Which of these calls compile?",
+                "options": [
+                  {
+                    "text": "`can_leave(Status::Repair)`",
+                    "correct": true,
+                    "why": "This is one of the variants, written with the name of the enum."
+                  },
+                  {
+                    "text": "`can_leave(boat.status)`",
+                    "correct": true,
+                    "why": "The field has the right type, and its value is copied."
+                  },
+                  {
+                    "text": "`can_leave(\"Repair\")`",
+                    "why": "A string isn't a `Status`, even if it has the same letters as a variant."
+                  },
+                  {
+                    "text": "`can_leave(Repair)`",
+                    "why": "The name of the enum is missing: `Status::Repair`."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "match",
+          "type": "lesson",
+          "title": "match",
+          "concepts": [
+            "match",
+            "enum"
+          ],
+          "blocks": [
+            {
+              "type": "prose",
+              "text": "`match` compares a value with several patterns and runs the code next to the first one that fits:"
+            },
+            {
+              "type": "code",
+              "code": "enum Status {\n    Docked,\n    Sailing,\n    Repair,\n}\n\nfn main() {\n    for status in [Status::Docked, Status::Sailing, Status::Repair] {\n        let place = match status {\n            Status::Docked => \"in the harbour\",\n            Status::Sailing => \"at sea\",\n            Status::Repair => \"in the workshop\",\n        };\n        println!(\"{place}\");\n    }\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "in the harbour\nat sea\nin the workshop\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "Each line between the braces is an **arm**. On the left of `=>` is the **pattern**, and on the right is the code. If an arm needs several lines, put them in braces.\n\nLike `if`, a `match` has a value. Here that is the string of the arm that ran. So the values of all arms need the same type.\n\n### Every variant needs an arm\n\nNow the enum has a fourth variant:"
+            },
+            {
+              "type": "code",
+              "code": "enum Status {\n    Docked,\n    Sailing,\n    Repair,\n    Towed,\n}\n\nfn main() {\n    let all = [Status::Docked, Status::Sailing, Status::Repair, Status::Towed];\n    for status in all {\n        let place = match status {\n            Status::Docked => \"in the harbour\",\n            Status::Sailing => \"at sea\",\n            Status::Repair => \"in the workshop\",\n        };\n        println!(\"{place}\");\n    }\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": false,
+                "errorCode": "E0004"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "*Non-exhaustive* means that the arms don't cover all values. The message names the missing variant. Add an arm for it and run the program again.\n\nThis check is a big advantage of enums. When you add a variant to a large program, the compiler shows you every `match` that you have to update.\n\n### Match on integers\n\n`match` also works with other types, such as integers:"
+            },
+            {
+              "type": "code",
+              "code": "fn kind_of_day(day: u32) -> String {\n    match day {\n        6 | 7 => String::from(\"weekend\"),\n        1..=5 => String::from(\"working day\"),\n        _ => String::from(\"not a day\"),\n    }\n}\n\nfn main() {\n    for day in [3, 7, 12] {\n        println!(\"{day}: {}\", kind_of_day(day));\n    }\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "3: working day\n7: weekend\n12: not a day\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "- `|` means *or*. This arm runs for 6 and for 7.\n- `1..=5` is a range, and it includes the 5.\n- `_` fits every value. Here it covers all the integers that the other arms don't.\n\nThe arms are tried from top to bottom, so `_` belongs at the end.\n\nIf you need the value itself, write the name of a new variable instead of `_`. Replace the last arm with `other => format!(\"{other} is not a day\"),` and run the program again."
+            },
+            {
+              "type": "callout",
+              "tone": "rule",
+              "text": "For your own enums, avoid `_` and list the variants with `|`. A `_` would also cover a variant that you add later, and then the compiler couldn't tell you about it."
+            },
+            {
+              "type": "prose",
+              "text": "### `match` in a method\n\nAn enum can have methods too. You write them in an `impl` block, as for a struct:"
+            },
+            {
+              "type": "code",
+              "code": "#[derive(Clone, Copy)]\nenum Status {\n    Docked,\n    Sailing,\n    Repair,\n}\n\nimpl Status {\n    fn can_leave(self) -> bool {\n        match self {\n            Status::Docked => true,\n            Status::Sailing | Status::Repair => false,\n        }\n    }\n}\n\nfn main() {\n    let first = Status::Docked;\n    println!(\"{} {}\", first.can_leave(), first.can_leave());\n    println!(\"{}\", Status::Sailing.can_leave());\n    println!(\"{}\", Status::Repair.can_leave());\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "true true\nfalse\nfalse\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "The method takes plain `self`, but `main` can still use `first` after the call. `Status` is `Copy`, so the method gets a copy. That is common for small `Copy` types."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "which-match-compiles",
+                "ask": "`size` has the type `Size`, an enum with the variants `Small`, `Medium` and `Large`. Which of these compile?",
+                "options": [
+                  {
+                    "text": "`match size { Size::Small => 1, _ => 2 }`",
+                    "correct": true,
+                    "why": "`_` covers the other two variants."
+                  },
+                  {
+                    "text": "`match size { Size::Large => 3, Size::Small | Size::Medium => 1 }`",
+                    "correct": true,
+                    "why": "All three variants have an arm, and the order doesn't matter here."
+                  },
+                  {
+                    "text": "`match size { Size::Small => 1, Size::Large => 3 }`",
+                    "why": "There is no arm for `Size::Medium`."
+                  },
+                  {
+                    "text": "`match size { Size::Small => 1, _ => \"more\" }`",
+                    "why": "The value of one arm is an integer, and that of the other a string. They need the same type."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "compass",
+          "type": "exercise",
+          "mode": "write",
+          "title": "Match on a direction",
+          "concepts": [
+            "enum",
+            "match",
+            "methods",
+            "derive-line"
+          ],
+          "prompt": "Write an enum `Direction` with the four variants `North`, `East`, `South` and `West`, in clockwise order. Make it `pub`. Derive what it needs so that it can be printed with `{:?}`, compared with `==`, and copied.\n\nThen write three `pub` methods. Each of them takes plain `self`.\n\n- **`turn_right`** returns the direction after a quarter turn to the right. From `North`, that is `East`, and from `West` it is `North`.\n- **`opposite`** returns the opposite direction. For `East`, that is `West`.\n- **`is_vertical`** returns `true` for `North` and `South`, and `false` for the other two.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/compass/start.rs",
+              "editable": true
+            }
+          ],
+          "tests": [
+            {
+              "path": "tests/direction.rs",
+              "from": "code/compass/tests.rs"
+            }
+          ],
+          "hints": [
+            "The derive line needs four traits. *Enums* shows one with the same four.",
+            "In `turn_right`, `match self` has one arm for each variant, and each arm returns another variant.",
+            "In `is_vertical`, two variants can share an arm. *match* shows how."
+          ],
+          "mustReject": [
+            {
+              "title": "Leaving out an arm",
+              "why": "The compiler names the variant that isn't covered.",
+              "caughtBy": "E0004",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/compass/wrong-missing-arm.rs"
+                }
+              ]
+            },
+            {
+              "title": "Leaving out the name of the enum",
+              "why": "`East` alone isn't known here. It has to be `Direction::East`.",
+              "caughtBy": "E0425",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/compass/wrong-no-enum-name.rs"
+                }
+              ]
+            },
+            {
+              "title": "Leaving out `Copy`",
+              "why": "Then every method uses up the direction.",
+              "caughtBy": "E0277",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/compass/wrong-no-copy.rs"
+                }
+              ]
+            },
+            {
+              "title": "Turning left",
+              "why": "From `North`, a turn to the right leads to `East`.",
+              "caughtBy": "turn_right_goes_round_the_compass",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/compass/wrong-left.rs"
+                }
+              ]
+            }
+          ],
+          "solutions": [
+            {
+              "title": "A `match` in every method",
+              "tradeoff": "Each method can be checked by reading its arms.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/compass/solution-match.rs"
+                }
+              ]
+            },
+            {
+              "title": "Two right turns for the opposite",
+              "tradeoff": "`opposite` uses the method that already exists, so there are fewer arms to get wrong. It works because `turn_right` returns a `Direction`, which has the same method again.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/compass/solution-two-turns.rs"
+                }
+              ]
+            }
+          ],
+          "trials": {
+            "from": "code/compass/trials.rs"
+          }
+        },
+        {
+          "id": "variants-with-data",
+          "type": "lesson",
+          "title": "Variants with data",
+          "concepts": [
+            "enum-data",
+            "match"
+          ],
+          "blocks": [
+            {
+              "type": "prose",
+              "text": "Variants can contain data, and not every variant needs the same kind:"
+            },
+            {
+              "type": "code",
+              "code": "enum Load {\n    Empty,\n    Passengers(u32),\n    Goods { name: String, tonnes: u32 },\n}\n\nfn describe(load: Load) -> String {\n    match load {\n        Load::Empty => String::from(\"empty\"),\n        Load::Passengers(count) => format!(\"{count} people\"),\n        Load::Goods { name, tonnes } => format!(\"{tonnes} t of {name}\"),\n    }\n}\n\nfn main() {\n    let sand = Load::Goods { name: String::from(\"sand\"), tonnes: 3 };\n    println!(\"{}\", describe(sand));\n    println!(\"{}\", describe(Load::Passengers(12)));\n    println!(\"{}\", describe(Load::Empty));\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "3 t of sand\n12 people\nempty\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "- `Empty` contains no data.\n- `Passengers(u32)` contains one integer without a name, as in a tuple. Several values are possible too: `Passengers(u32, u32)`.\n- `Goods { ... }` has fields with names, as in a struct.\n\nAll three are values of the same type, `Load`. So `describe` accepts any of them.\n\nThe patterns look like the variants, but with names of variables in place of the values. `Load::Passengers(count)` creates the variable `count` with the integer from the variant. For fields with names, the pattern uses these names. Each variable exists only in its own arm.\n\n### Leave out what you don't need\n\nIf you don't need a value, write `_` in its place. `..` leaves out all fields that you haven't listed:"
+            },
+            {
+              "type": "code",
+              "code": "enum Load {\n    Empty,\n    Passengers(u32),\n    Goods { name: String, tonnes: u32 },\n}\n\nfn title(load: Load) -> String {\n    match load {\n        Load::Empty => String::from(\"nothing\"),\n        Load::Passengers(_) => String::from(\"people\"),\n        Load::Goods { name, .. } => name,\n    }\n}\n\nfn tonnes(load: Load) -> u32 {\n    match load {\n        Load::Empty => 0,\n        // ten people weigh about one tonne\n        Load::Passengers(count) => count / 10,\n        Load::Goods { tonnes, .. } => tonnes,\n    }\n}\n\nfn main() {\n    let sand = Load::Goods { name: String::from(\"sand\"), tonnes: 3 };\n    println!(\"{}\", title(sand));\n    println!(\"{}\", title(Load::Passengers(12)));\n    println!(\"{}\", tonnes(Load::Passengers(40)));\n    println!(\"{}\", tonnes(Load::Empty));\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "sand\npeople\n4\n0\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "### You can't read the data without a pattern\n\nThis program tries to use a dot, as for a struct:"
+            },
+            {
+              "type": "code",
+              "code": "enum Load {\n    Empty,\n    Goods { name: String, tonnes: u32 },\n}\n\nfn main() {\n    let mut load = Load::Empty;\n    println!(\"{}\", load.tonnes);\n    load = Load::Goods { name: String::from(\"sand\"), tonnes: 3 };\n    println!(\"{}\", load.tonnes);\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": false,
+                "errorCode": "E0609"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "A `Load` doesn't always have a field `tonnes`. In the first line that prints, it is `Empty`. In an arm for `Goods`, it is certain that the data exists, so that is where you can use it."
+            },
+            {
+              "type": "callout",
+              "tone": "contrast",
+              "text": "In many high-level languages, an enum is only a list of names. Data that exists only in some cases goes into optional fields or subclasses, and you have to remember when you may read it."
+            },
+            {
+              "type": "check",
+              "question": {
+                "kind": "connect",
+                "id": "pattern-variables",
+                "ask": "Connect each pattern to the variables that it creates.",
+                "left": [
+                  "`Load::Passengers(count)`",
+                  "`Load::Passengers(_)`",
+                  "`Load::Goods { name, .. }`",
+                  "`Load::Goods { name, tonnes }`"
+                ],
+                "right": [
+                  "`name`",
+                  "`name` and `tonnes`",
+                  "`count`",
+                  "No variables"
+                ],
+                "pairs": [
+                  [
+                    "`Load::Passengers(count)`",
+                    "`count`"
+                  ],
+                  [
+                    "`Load::Passengers(_)`",
+                    "No variables"
+                  ],
+                  [
+                    "`Load::Goods { name, .. }`",
+                    "`name`"
+                  ],
+                  [
+                    "`Load::Goods { name, tonnes }`",
+                    "`name` and `tonnes`"
+                  ]
+                ],
+                "why": "Every name in a pattern creates a variable. `_` and `..` leave something out, so they create none."
+              }
+            }
+          ]
+        },
+        {
+          "id": "enum-in-memory",
+          "type": "trace",
+          "title": "An enum in memory",
+          "concepts": [
+            "enum-data",
+            "enum-memory",
+            "drop"
+          ],
+          "intro": "`load` contains one variant after the other. Step through the program and watch how much room each of them needs.",
+          "code": "#[derive(Debug)]\nenum Load {\n    Empty,\n    Passengers(u32),\n    Goods { name: String, kg: u32 },\n}\n\nfn main() {\n    let mut load = Load::Empty;\n    println!(\"{load:?}\");\n    load = Load::Goods {\n        name: String::from(\"sand\"),\n        kg: 300,\n    };\n    println!(\"{load:?}\");\n    load = Load::Passengers(12);\n    println!(\"{load:?}\");\n}\n",
+          "diagram": {
+            "kind": "memory",
+            "proof": {
+              "path": "tests/proof.rs",
+              "from": "code/enum-in-memory/proof.rs"
+            },
+            "steps": [
+              {
+                "line": 8,
+                "title": "`main` starts",
+                "note": "No variable has a value yet. As with a struct, the definition of the enum takes no memory.",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": []
+                    }
+                  ]
+                }
+              },
+              {
+                "line": 9,
+                "title": "Empty",
+                "note": "The value stores which variant it is. A `Load` also has room for the data of its largest variant, `Goods`. `Empty` has no data, so all the room for data is unused.",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": [
+                        {
+                          "id": "load",
+                          "name": "load",
+                          "type": "Load",
+                          "fields": [
+                            {
+                              "id": "load-which",
+                              "name": "variant",
+                              "value": "Empty"
+                            },
+                            {
+                              "id": "load-free",
+                              "state": "unused"
+                            },
+                            {
+                              "id": "load-room",
+                              "state": "unused"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "line": 10,
+                "title": "The first output",
+                "note": "`{:?}` prints the variant, and its data if there is any.",
+                "output": "Empty\n",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": [
+                        {
+                          "id": "load",
+                          "name": "load",
+                          "type": "Load",
+                          "fields": [
+                            {
+                              "id": "load-which",
+                              "name": "variant",
+                              "value": "Empty"
+                            },
+                            {
+                              "id": "load-free",
+                              "state": "unused"
+                            },
+                            {
+                              "id": "load-room",
+                              "state": "unused"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "line": 11,
+                "title": "Goods in the same place",
+                "note": "The new variant replaces the old one in the same memory. `load` doesn't grow, because there was enough room from the start. The characters of `name` are on the heap, as always.",
+                "output": "Empty\n",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": [
+                        {
+                          "id": "load",
+                          "name": "load",
+                          "type": "Load",
+                          "fields": [
+                            {
+                              "id": "load-which",
+                              "name": "variant",
+                              "value": "Goods"
+                            },
+                            {
+                              "id": "load-a",
+                              "name": "name",
+                              "value": "len 4, cap 4",
+                              "pointsTo": "h"
+                            },
+                            {
+                              "id": "load-b",
+                              "name": "kg",
+                              "value": "300"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ],
+                  "heap": [
+                    {
+                      "id": "h",
+                      "label": "4 bytes",
+                      "value": "sand"
+                    }
+                  ]
+                }
+              },
+              {
+                "line": 15,
+                "title": "The second output",
+                "note": "Now `load` contains data, but its type is still `Load`.",
+                "output": "Empty\nGoods { name: \"sand\", kg: 300 }\n",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": [
+                        {
+                          "id": "load",
+                          "name": "load",
+                          "type": "Load",
+                          "fields": [
+                            {
+                              "id": "load-which",
+                              "name": "variant",
+                              "value": "Goods"
+                            },
+                            {
+                              "id": "load-a",
+                              "name": "name",
+                              "value": "len 4, cap 4",
+                              "pointsTo": "h"
+                            },
+                            {
+                              "id": "load-b",
+                              "name": "kg",
+                              "value": "300"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ],
+                  "heap": [
+                    {
+                      "id": "h",
+                      "label": "4 bytes",
+                      "value": "sand"
+                    }
+                  ]
+                }
+              },
+              {
+                "line": 16,
+                "title": "Passengers",
+                "note": "The assignment drops the old variant first, and with it the `String`. That frees the heap buffer. `Passengers` needs only a little of the room, and the rest is unused.",
+                "output": "Empty\nGoods { name: \"sand\", kg: 300 }\n",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": [
+                        {
+                          "id": "load",
+                          "name": "load",
+                          "type": "Load",
+                          "fields": [
+                            {
+                              "id": "load-which",
+                              "name": "variant",
+                              "value": "Passengers"
+                            },
+                            {
+                              "id": "load-count",
+                              "name": "0",
+                              "value": "12"
+                            },
+                            {
+                              "id": "load-room",
+                              "state": "unused"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ],
+                  "heap": [
+                    {
+                      "id": "h",
+                      "label": "4 bytes",
+                      "value": "sand",
+                      "state": "freed"
+                    }
+                  ]
+                }
+              },
+              {
+                "line": 17,
+                "title": "The third output",
+                "note": "`load` still takes as much memory on the stack as at the start.",
+                "output": "Empty\nGoods { name: \"sand\", kg: 300 }\nPassengers(12)\n",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": [
+                        {
+                          "id": "load",
+                          "name": "load",
+                          "type": "Load",
+                          "fields": [
+                            {
+                              "id": "load-which",
+                              "name": "variant",
+                              "value": "Passengers"
+                            },
+                            {
+                              "id": "load-count",
+                              "name": "0",
+                              "value": "12"
+                            },
+                            {
+                              "id": "load-room",
+                              "state": "unused"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ],
+                  "heap": [
+                    {
+                      "id": "h",
+                      "label": "4 bytes",
+                      "value": "sand",
+                      "state": "freed"
+                    }
+                  ]
+                }
+              },
+              {
+                "line": 18,
+                "title": "The end of `main`",
+                "note": "`load` is dropped. This variant owns nothing on the heap, so there is nothing to free.",
+                "output": "Empty\nGoods { name: \"sand\", kg: 300 }\nPassengers(12)\n",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": [
+                        {
+                          "id": "load",
+                          "name": "load",
+                          "type": "Load",
+                          "fields": [
+                            {
+                              "id": "load-which",
+                              "name": "variant",
+                              "value": "Passengers"
+                            },
+                            {
+                              "id": "load-count",
+                              "name": "0",
+                              "value": "12"
+                            },
+                            {
+                              "id": "load-room",
+                              "state": "unused"
+                            }
+                          ],
+                          "state": "dropped"
+                        }
+                      ]
+                    }
+                  ],
+                  "heap": [
+                    {
+                      "id": "h",
+                      "label": "4 bytes",
+                      "value": "sand",
+                      "state": "freed"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "match-borrowed",
+          "type": "lesson",
+          "title": "Match a borrowed value",
+          "concepts": [
+            "match-ref",
+            "enum-data",
+            "mut-ref"
+          ],
+          "blocks": [
+            {
+              "type": "prose",
+              "text": "A `match` can move the data out of a value:"
+            },
+            {
+              "type": "code",
+              "code": "#[derive(Debug)]\nenum Load {\n    Empty,\n    Goods { name: String, tonnes: u32 },\n}\n\nfn main() {\n    let all = [\n        Load::Goods { name: String::from(\"sand\"), tonnes: 3 },\n        Load::Empty,\n    ];\n    for load in all {\n        match load {\n            Load::Empty => println!(\"empty\"),\n            Load::Goods { name, tonnes } => println!(\"{tonnes} t of {name}\"),\n        }\n        println!(\"{load:?}\");\n    }\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": false,
+                "errorCode": "E0382"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "The pattern creates the variable `name` and moves the `String` into it. After the `match`, `load` isn't complete any more, so you can't print it.\n\nThe `help` suggests the older way, with the keyword `ref`. Today, you usually match on a reference instead. Change `match load` to `match &load`, and run the program again.\n\nWith `&load`, nothing moves. Each variable in the pattern is a reference to the data inside: `name` is a `&String`, and `tonnes` is a `&u32`.\n\n### `match self` with `&self`\n\nIn a method with `&self`, `self` is already a reference. So `match self` needs no `&`:"
+            },
+            {
+              "type": "code",
+              "code": "enum Load {\n    Empty,\n    Passengers(u32),\n    Goods { name: String, tonnes: u32 },\n}\n\nimpl Load {\n    fn people(&self) -> u32 {\n        match self {\n            Load::Passengers(count) => *count,\n            Load::Empty | Load::Goods { .. } => 0,\n        }\n    }\n\n    fn describe(&self) -> String {\n        match self {\n            Load::Empty => String::from(\"empty\"),\n            Load::Passengers(count) => format!(\"{count} people\"),\n            Load::Goods { name, tonnes } => format!(\"{tonnes} t of {name}\"),\n        }\n    }\n}\n\nfn main() {\n    let sand = Load::Goods { name: String::from(\"sand\"), tonnes: 3 };\n    println!(\"{}: {}\", sand.describe(), sand.people());\n    let group = Load::Passengers(12);\n    println!(\"{}: {}\", group.describe(), group.people());\n    println!(\"{}\", Load::Empty.describe());\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "3 t of sand: 0\n12 people: 12\nempty\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "`people` returns a `u32`, but `count` is a `&u32`. So `*count` reads the integer. You need the `*` for comparisons with an integer as well, such as `*count > 10`. Calculations such as `count * 2` work without it, and so does `format!`.\n\n### `match self` with `&mut self`\n\nHere the variables in the patterns are mutable references, so you can change the data inside:"
+            },
+            {
+              "type": "code",
+              "code": "enum Load {\n    Empty,\n    Passengers(u32),\n}\n\nimpl Load {\n    fn board(&mut self, people: u32) {\n        match self {\n            Load::Passengers(count) => *count += people,\n            Load::Empty => {}\n        }\n    }\n\n    fn print(&self) {\n        match self {\n            Load::Passengers(count) => println!(\"{count} people\"),\n            Load::Empty => println!(\"empty\"),\n        }\n    }\n}\n\nfn main() {\n    let mut group = Load::Passengers(12);\n    group.board(3);\n    group.print();\n    let mut empty = Load::Empty;\n    empty.board(3);\n    empty.print();\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "15 people\nempty\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "An arm that should do nothing gets empty braces, `{}`."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "type-in-the-pattern",
+                "ask": "Which type does `name` have in this method?\n\n```rust\nfn title(&self) -> String {\n    match self {\n        Load::Goods { name, .. } => name.clone(),\n        Load::Empty => String::new(),\n    }\n}\n```",
+                "options": [
+                  {
+                    "text": "`&String`",
+                    "correct": true,
+                    "why": "`self` is a reference, so the variables in the pattern are references too. That is why the method has to clone the name to return it."
+                  },
+                  {
+                    "text": "`String`",
+                    "why": "Then the `String` would move out of a value that the method has only borrowed."
+                  },
+                  {
+                    "text": "`&mut String`",
+                    "why": "That would be the type with `&mut self`."
+                  },
+                  {
+                    "text": "`Load`",
+                    "why": "`name` is the data inside the variant, not the whole value."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "tickets",
+          "type": "exercise",
+          "mode": "write",
+          "title": "Write an enum for tickets",
+          "concepts": [
+            "enum-data",
+            "match-ref",
+            "methods"
+          ],
+          "prompt": "A ferry sells three kinds of tickets. Write a `pub` enum `Ticket` for them:\n\n- `Single` contains no data.\n- `Group` contains the number of people, a `u32` without a name.\n- `Season` has two fields: `owner`, a `String`, and `days`, a `u32`.\n\nThen write three `pub` methods. `price` and `label` only read the ticket.\n\n- **`price()`** returns the price as a `u32`. A single ticket costs 5. A group pays 4 for each person. A season ticket costs 2 for each day, but never more than 100.\n- **`label()`** returns a `String`, such as `Single`, `Group of 6` or `Ada, 30 days`. It is always `days`, even for 1 day.\n- **`extend(more)`** adds `more` days to a season ticket and returns nothing. It doesn't change the other tickets. `more` is a `u32`.\n\nThe numbers of people and days are from 1 to 1000. `more` is from 0 to 1000.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/tickets/start.rs",
+              "editable": true
+            }
+          ],
+          "tests": [
+            {
+              "path": "tests/ticket.rs",
+              "from": "code/tickets/tests.rs"
+            }
+          ],
+          "hints": [
+            "The three variants look like those of `Load` in *Variants with data*.",
+            "`match self` works in all three methods. In `price`, one of the patterns needs only `days`. What do you write for the other field?",
+            "For a season ticket, calculate the price for all days first. Then 100 is the limit, and `min` returns the smaller of two numbers.",
+            "In `extend`, `days` in the pattern is a `&mut u32`. *Match a borrowed value* shows how to change the value it points to."
+          ],
+          "mustReject": [
+            {
+              "title": "Changing the reference",
+              "why": "`days` is a reference. Without the `*`, Rust would have to add an integer to the reference itself.",
+              "caughtBy": "E0368",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/tickets/wrong-no-star.rs"
+                }
+              ]
+            },
+            {
+              "title": "Matching through `&self`",
+              "why": "`extend` changes the ticket, so it needs `&mut self`.",
+              "caughtBy": "E0594",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/tickets/wrong-shared.rs"
+                }
+              ]
+            },
+            {
+              "title": "Leaving out the limit",
+              "why": "A season ticket never costs more than 100.",
+              "caughtBy": "price_of_a_season_ticket",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/tickets/wrong-no-limit.rs"
+                }
+              ]
+            },
+            {
+              "title": "A pattern without all fields",
+              "why": "If you don't list all fields, the pattern needs `..`.",
+              "caughtBy": "E0027",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/tickets/wrong-no-dots.rs"
+                }
+              ]
+            },
+            {
+              "title": "Taking the ticket",
+              "why": "After `label`, the ticket would be gone.",
+              "caughtBy": "E0382",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/tickets/wrong-takes-ticket.rs"
+                }
+              ]
+            }
+          ],
+          "solutions": [
+            {
+              "title": "One `match` for each method",
+              "tradeoff": "All three methods work the same way. If there is a fourth kind of ticket later, the compiler shows you all three places.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/tickets/solution-match.rs"
+                }
+              ]
+            }
+          ],
+          "trials": {
+            "from": "code/tickets/trials.rs"
+          }
+        },
+        {
+          "id": "option",
+          "type": "lesson",
+          "title": "Option",
+          "concepts": [
+            "option",
+            "match"
+          ],
+          "blocks": [
+            {
+              "type": "prose",
+              "text": "Sometimes there is no value to return. An empty `Vec`, for example, has no last element. For this, the standard library has the enum `Option`:\n\n```rust\nenum Option<T> {\n    None,\n    Some(T),\n}\n```\n\n`T` stands for any type. So a value of the type `Option<i32>` is either `Some` with an `i32` in it, or `None`. This enum is used so often that you can write `Some` and `None` without `Option::`.\n\n`pop` removes the last element of a `Vec` and returns an `Option`:"
+            },
+            {
+              "type": "code",
+              "code": "fn main() {\n    let mut depths = vec![4, 9];\n    println!(\"{:?}\", depths.pop());\n    println!(\"{:?}\", depths.pop());\n    println!(\"{:?}\", depths.pop());\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "Some(9)\nSome(4)\nNone\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "### An `Option<i32>` isn't an `i32`\n\nThis program tries to calculate with the result:"
+            },
+            {
+              "type": "code",
+              "code": "fn main() {\n    let mut depths = vec![4, 9];\n    let last = depths.pop();\n    println!(\"{} metres\", last + 1);\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": false,
+                "errorCode": "E0369"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "The compiler can't add 1 to a value that might be `None`. To get to the integer, use a `match`. Then you also have to say what happens without a value:"
+            },
+            {
+              "type": "code",
+              "code": "fn main() {\n    let mut depths = vec![4, 9];\n    let last = depths.pop();\n    match last {\n        Some(depth) => println!(\"{} metres\", depth + 1),\n        None => println!(\"no depth\"),\n    }\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "10 metres\n"
+              }
+            },
+            {
+              "type": "callout",
+              "tone": "contrast",
+              "text": "In many high-level languages, any variable can be null, and a program crashes if you forget to check. Rust has no null. If a value can be missing, its type says so, and the compiler makes you handle both cases."
+            },
+            {
+              "type": "prose",
+              "text": "### Other methods that return an `Option`\n\nWith `[]`, an index that is out of bounds causes a panic:"
+            },
+            {
+              "type": "code",
+              "code": "fn main() {\n    let depths = vec![4, 9];\n    println!(\"{}\", depths[7]);\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "crashes": true,
+                "stderrIncludes": "index out of bounds"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "The method `get` returns an `Option` instead. Change the line to `println!(\"{:?}\", depths.get(7));` and run the program again. Then try the index 1. The result contains a reference to the element, so its type is `Option<&i32>`.\n\n`find` searches a string. It returns the index of the byte where the first match starts, as an `Option<usize>`:"
+            },
+            {
+              "type": "code",
+              "code": "fn main() {\n    let boat = \"Alma 4\";\n    println!(\"{:?}\", boat.find(' '));\n    println!(\"{:?}\", boat.find('x'));\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "Some(4)\nNone\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "### Return an `Option`\n\nYour own functions can do the same:"
+            },
+            {
+              "type": "code",
+              "code": "fn first_even(numbers: &[i32]) -> Option<i32> {\n    for number in numbers {\n        if number % 2 == 0 {\n            return Some(*number);\n        }\n    }\n    None\n}\n\nfn main() {\n    println!(\"{:?}\", first_even(&[3, 8, 6]));\n    println!(\"{:?}\", first_even(&[3, 5]));\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "Some(8)\nNone\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "The return type tells every caller that there may be no result. In *Write methods*, a `Playlist` always had to contain a song. With the return type `Option<&str>`, `current_song` could return `None` for an empty one."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "use-an-option",
+                "ask": "`first_even(&numbers)` returns an `Option<i32>`. Which of these compile?",
+                "options": [
+                  {
+                    "text": "`let n = first_even(&numbers);`",
+                    "correct": true,
+                    "why": "`n` has the type `Option<i32>`."
+                  },
+                  {
+                    "text": "`let n = match first_even(&numbers) { Some(n) => n, None => 0 };`",
+                    "correct": true,
+                    "why": "Both arms have an `i32` as their value, so `n` is an `i32`."
+                  },
+                  {
+                    "text": "`let n: i32 = first_even(&numbers);`",
+                    "why": "The types don't match. An `Option<i32>` isn't an `i32`."
+                  },
+                  {
+                    "text": "`let n = first_even(&numbers) * 2;`",
+                    "why": "You can't calculate with an `Option`, because it might be `None`."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "return-an-option",
+          "type": "exercise",
+          "mode": "write",
+          "title": "Return an Option",
+          "concepts": [
+            "option",
+            "match",
+            "slice",
+            "str"
+          ],
+          "prompt": "Write three `pub` functions, signatures included. The first two return an `Option`, and the third one uses one.\n\n- **`index_of(names, name)`** searches a `&[String]` for a `&str`. It returns the index of the first element that is exactly equal to `name`, as an `Option<usize>`. If there is none, it returns `None`.\n- **`change(levels)`** gets water levels as a `&[i32]`. It returns the last level minus the first, as an `Option<i32>`. With fewer than two levels, there is no change to measure, so it returns `None`.\n- **`boat_name(line)`** gets a line such as `Alma, 4 seats` as a `&str`. It returns the part before the first comma as a `&str`, here `Alma`. If there is no comma, it returns the whole line. Don't remove any spaces, and use `find`.\n\nFor the levels `[4, 9, 6]`, the change is 2. The levels are from -1000 to 1000.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/return-an-option/start.rs",
+              "editable": true
+            }
+          ],
+          "tests": [
+            {
+              "path": "tests/option.rs",
+              "from": "code/return-an-option/tests.rs"
+            }
+          ],
+          "hints": [
+            "Every value that you return from `index_of` and `change` is either `None` or `Some(...)`.",
+            "In `index_of`, you know the result as soon as you find the name. When do you know that it isn't in the list?",
+            "In `change`, check the length first. After that, reading the first and the last element is safe.",
+            "In `boat_name`, `find` returns the index of the comma in a `Some`. The name is the slice that ends there."
+          ],
+          "mustReject": [
+            {
+              "title": "Returning the plain index",
+              "why": "The return type is an `Option`, so the index has to be inside a `Some`.",
+              "caughtBy": "E0308",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/return-an-option/wrong-plain-index.rs"
+                }
+              ]
+            },
+            {
+              "title": "Finding the last one",
+              "why": "The loop goes on after it has found the name, so a later element replaces the index.",
+              "caughtBy": "index_of_returns_the_first_index",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/return-an-option/wrong-last-index.rs"
+                }
+              ]
+            },
+            {
+              "title": "Checking only for an empty list",
+              "why": "With one level, the first is also the last. The result would be `Some(0)`.",
+              "caughtBy": "change_needs_two_levels",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/return-an-option/wrong-one-level.rs"
+                }
+              ]
+            },
+            {
+              "title": "Slicing with the Option",
+              "why": "`find` returns an `Option<usize>`, and a range needs the integer in it.",
+              "caughtBy": "E0277",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/return-an-option/wrong-slice-with-option.rs"
+                }
+              ]
+            },
+            {
+              "title": "Forgetting lines without a comma",
+              "why": "The task says that such a line is returned as a whole.",
+              "caughtBy": "boat_name_without_a_comma_is_the_whole_line",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/return-an-option/wrong-no-comma.rs"
+                }
+              ]
+            }
+          ],
+          "solutions": [
+            {
+              "title": "Return as soon as the answer is known",
+              "tradeoff": "`index_of` ends at the first match. The `None` after the loop is only reached if there was no match.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/return-an-option/solution-return.rs"
+                }
+              ]
+            }
+          ],
+          "trials": {
+            "from": "code/return-an-option/trials.rs"
+          }
+        },
+        {
+          "id": "if-let-and-unwrap",
+          "type": "lesson",
+          "title": "if let, unwrap_or and unwrap",
+          "concepts": [
+            "if-let",
+            "unwrap",
+            "option"
+          ],
+          "blocks": [
+            {
+              "type": "prose",
+              "text": "A `match` on an `Option` always works, but there are shorter ways. If you want to run code only for `Some`, use `if let`:"
+            },
+            {
+              "type": "code",
+              "code": "struct Contact {\n    name: String,\n    phone: Option<String>,\n}\n\nfn print(contact: &Contact) {\n    if let Some(phone) = &contact.phone {\n        println!(\"{}: {phone}\", contact.name);\n    } else {\n        println!(\"{}: no phone\", contact.name);\n    }\n}\n\nfn main() {\n    let phone = Some(String::from(\"555-0134\"));\n    print(&Contact { name: String::from(\"Ada\"), phone });\n    print(&Contact { name: String::from(\"Bo\"), phone: None });\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "Ada: 555-0134\nBo: no phone\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "`if let` is followed by a pattern, `=` and a value. If the pattern fits, the first block runs, and it can use the variables from the pattern. Otherwise, the `else` block runs. You can leave out the `else`.\n\n`&contact.phone` has an `&` for the same reason as `match &load`: the `String` stays in the contact, and `phone` is a reference to it.\n\n### `unwrap_or`: a value for `None`\n\n`unwrap_or` returns the value from `Some`, or the one that you pass if there is none:"
+            },
+            {
+              "type": "code",
+              "code": "fn main() {\n    let discounts = [Some(10), None];\n    for discount in discounts {\n        println!(\"{}\", 80 - discount.unwrap_or(0));\n    }\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "70\n80\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "The result is an `i32`, not an `Option<i32>`, so you can calculate with it.\n\n### `unwrap`: panic for `None`\n\n`unwrap` returns the value from `Some` as well. But for `None`, it panics:"
+            },
+            {
+              "type": "code",
+              "code": "fn main() {\n    let mut depths = vec![4];\n    println!(\"{}\", depths.pop().unwrap());\n    println!(\"{}\", depths.pop().unwrap());\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "crashes": true,
+                "stderrIncludes": "called `Option::unwrap()` on a `None` value"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "`expect` does the same, but you choose the message. Replace the second `unwrap()` with `expect(\"there should be two depths\")`, and run the program again."
+            },
+            {
+              "type": "callout",
+              "tone": "rule",
+              "text": "If `None` can happen, handle it with `match`, `if let` or `unwrap_or`. Use `unwrap` and `expect` only where `None` would be a mistake in the program, and in tests or small experiments."
+            },
+            {
+              "type": "check",
+              "question": {
+                "kind": "connect",
+                "id": "which-for-none",
+                "ask": "`seat` is a variable of the type `Option<u32>`, and it is `None`. Connect each expression or statement to what happens.",
+                "left": [
+                  "`seat.unwrap_or(1)`",
+                  "`seat.unwrap()`",
+                  "`if let Some(n) = seat { println!(\"{n}\"); }`",
+                  "`seat + 1`"
+                ],
+                "right": [
+                  "The program panics",
+                  "The program doesn't compile",
+                  "The result is 1",
+                  "Nothing happens, and the program continues"
+                ],
+                "pairs": [
+                  [
+                    "`seat.unwrap_or(1)`",
+                    "The result is 1"
+                  ],
+                  [
+                    "`seat.unwrap()`",
+                    "The program panics"
+                  ],
+                  [
+                    "`if let Some(n) = seat { println!(\"{n}\"); }`",
+                    "Nothing happens, and the program continues"
+                  ],
+                  [
+                    "`seat + 1`",
+                    "The program doesn't compile"
+                  ]
+                ],
+                "why": "Only `unwrap` and `expect` panic. The compiler doesn't let you calculate with the `Option` itself."
+              }
+            }
+          ]
+        },
+        {
+          "id": "remove-the-unwraps",
+          "type": "exercise",
+          "mode": "fix",
+          "title": "Replace every unwrap",
+          "concepts": [
+            "option",
+            "if-let",
+            "unwrap"
+          ],
+          "prompt": "This code for a shop panics as soon as something is missing. Repair `final_price` and `label`, so that they never panic. Leave the structs, the signatures and `find` as they are.\n\n- **`final_price()`** returns the price minus the discount. Without a discount, it returns the full price. A discount can be as large as the price, but never larger.\n- **`label(name)`** returns a string with the name and the final price of the item. If the item has a note, the note follows in brackets. If the shop has no item with this name, the string says so. No two items have the same name.\n\nThe label has one of these forms:\n\n```\nRope: 90 (last one)\nLamp: 350\nSail: not in stock\n```\n\nA note can be an empty string. It still counts as a note, so the label then ends with `()`.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/remove-the-unwraps/start.rs",
+              "editable": true
+            }
+          ],
+          "tests": [
+            {
+              "path": "tests/shop.rs",
+              "from": "code/remove-the-unwraps/tests.rs"
+            }
+          ],
+          "hints": [
+            "In `final_price`, a missing discount has the same effect as a discount of 0.",
+            "`label` has three cases, because both the item and its note can be missing. Start with the item.",
+            "`item` is only borrowed. *if let, unwrap_or and unwrap* shows how to read a `String` inside an `Option` without moving it."
+          ],
+          "mustReject": [
+            {
+              "title": "Moving the note out",
+              "why": "`item` is borrowed, so the `String` can't move out of it. Match on a reference: `&item.note`.",
+              "caughtBy": "E0507",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/remove-the-unwraps/wrong-moves-note.rs"
+                }
+              ]
+            },
+            {
+              "title": "Using the wrong default",
+              "why": "Without a discount, the price stays the same. So the value to subtract is 0.",
+              "caughtBy": "final_price_without_a_discount",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/remove-the-unwraps/wrong-default.rs"
+                }
+              ]
+            },
+            {
+              "title": "An empty string for a missing note",
+              "why": "Then the brackets are printed even without a note.",
+              "caughtBy": "label_without_a_note",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/remove-the-unwraps/wrong-empty-brackets.rs"
+                }
+              ]
+            },
+            {
+              "title": "Repairing only one function",
+              "why": "`label` still panics if there is no such item.",
+              "caughtBy": "label_for_a_missing_item",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/remove-the-unwraps/wrong-still-unwraps.rs"
+                }
+              ]
+            }
+          ],
+          "solutions": [
+            {
+              "title": "A `match` for the item, `if let` for the note",
+              "tradeoff": "All three cases are next to each other, each with its own `format!`.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/remove-the-unwraps/solution-match.rs"
+                }
+              ]
+            },
+            {
+              "title": "Append the note",
+              "tradeoff": "The part that both labels share is written only once. The note is added at the end if there is one.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/remove-the-unwraps/solution-append.rs"
+                }
+              ]
+            }
+          ],
+          "trials": {
+            "from": "code/remove-the-unwraps/trials.rs"
+          }
+        },
+        {
+          "id": "take-from-an-option",
+          "type": "lesson",
+          "title": "Take a value out of an Option",
+          "concepts": [
+            "option-take",
+            "option",
+            "mut-ref"
+          ],
+          "blocks": [
+            {
+              "type": "prose",
+              "text": "A berth is a place for one boat, and it can be empty. When the boat leaves, `leave` should return its name:"
+            },
+            {
+              "type": "code",
+              "code": "struct Berth {\n    boat: Option<String>,\n}\n\nimpl Berth {\n    fn leave(&mut self) -> Option<String> {\n        self.boat\n    }\n}\n\nfn main() {\n    let mut berth = Berth { boat: Some(String::from(\"Alma\")) };\n    println!(\"{:?}\", berth.leave());\n    println!(\"{:?}\", berth.boat);\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": false,
+                "errorCode": "E0507"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "The method has only borrowed the berth. If the `String` moved out, the field would have no valid value any more.\n\nThe method `take` solves this. It moves the value out and puts `None` in its place. Change the line to `self.boat.take()` and run the program again.\n\nThe diagram shows the same with a variable `boat` and the line `let left = boat.take();`:"
+            },
+            {
+              "type": "diagram",
+              "diagram": {
+                "kind": "memory",
+                "program": {
+                  "path": "src/main.rs",
+                  "from": "code/take-from-an-option/program.rs"
+                },
+                "steps": [
+                  {
+                    "title": "Before `take`",
+                    "note": "`boat` contains `Some`, and the `String` in it owns the characters on the heap.",
+                    "scene": {
+                      "stack": [
+                        {
+                          "frame": "main",
+                          "slots": [
+                            {
+                              "id": "boat",
+                              "name": "boat",
+                              "type": "Option<String>",
+                              "fields": [
+                                {
+                                  "id": "boat-which",
+                                  "name": "variant",
+                                  "value": "Some"
+                                },
+                                {
+                                  "id": "boat-0",
+                                  "name": "0",
+                                  "value": "len 4, cap 4",
+                                  "pointsTo": "h"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ],
+                      "heap": [
+                        {
+                          "id": "h",
+                          "label": "4 bytes",
+                          "value": "Alma"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "title": "After `take`",
+                    "note": "`left` is the result of `take`. The `String` has moved there, and nothing on the heap was copied. `boat` contains `None`, which is a valid value.",
+                    "scene": {
+                      "stack": [
+                        {
+                          "frame": "main",
+                          "slots": [
+                            {
+                              "id": "boat",
+                              "name": "boat",
+                              "type": "Option<String>",
+                              "fields": [
+                                {
+                                  "id": "boat-which",
+                                  "name": "variant",
+                                  "value": "None"
+                                },
+                                {
+                                  "id": "boat-free",
+                                  "state": "unused"
+                                }
+                              ]
+                            },
+                            {
+                              "id": "left",
+                              "name": "left",
+                              "type": "Option<String>",
+                              "fields": [
+                                {
+                                  "id": "left-which",
+                                  "name": "variant",
+                                  "value": "Some"
+                                },
+                                {
+                                  "id": "left-0",
+                                  "name": "0",
+                                  "value": "len 4, cap 4",
+                                  "pointsTo": "h"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ],
+                      "heap": [
+                        {
+                          "id": "h",
+                          "label": "4 bytes",
+                          "value": "Alma"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "type": "prose",
+              "text": "### Is there a value?\n\n`is_some` and `is_none` return a `bool`. They only look at the `Option`, so nothing moves. And to put a value in, you assign a new `Some`:"
+            },
+            {
+              "type": "code",
+              "code": "struct Berth {\n    boat: Option<String>,\n}\n\nimpl Berth {\n    fn arrive(&mut self, name: &str) -> bool {\n        if self.boat.is_some() {\n            return false;\n        }\n        self.boat = Some(name.to_string());\n        true\n    }\n}\n\nfn main() {\n    let mut berth = Berth { boat: None };\n    println!(\"{}\", berth.arrive(\"Alma\"));\n    println!(\"{}\", berth.arrive(\"Bo\"));\n    println!(\"{:?}\", berth.boat);\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "true\nfalse\nSome(\"Alma\")\n"
+              }
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "take-twice",
+                "ask": "What does this print?\n\n```rust\nlet mut boat = Some(String::from(\"Alma\"));\nlet first = boat.take();\nlet second = boat.take();\nprintln!(\"{first:?} {second:?}\");\n```",
+                "options": [
+                  {
+                    "text": "`Some(\"Alma\") None`",
+                    "correct": true,
+                    "why": "The first `take` leaves `None` in `boat`, and the second one takes that."
+                  },
+                  {
+                    "text": "`Some(\"Alma\") Some(\"Alma\")`",
+                    "why": "`take` doesn't clone. The `String` has moved into `first`."
+                  },
+                  {
+                    "text": "Nothing, because the second line with `take` panics",
+                    "why": "`take` never panics. For `None`, it returns `None`."
+                  },
+                  {
+                    "text": "Nothing, because `boat` has been moved",
+                    "why": "`take` only borrows `boat`, as a mutable reference. After the call, `boat` is still valid."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "locker",
+          "type": "exercise",
+          "mode": "write",
+          "title": "Write a locker for one item",
+          "concepts": [
+            "option-take",
+            "option",
+            "methods",
+            "move"
+          ],
+          "prompt": "Write a `pub` struct `Locker` for a locker that has room for one item. An item is a `String`. You choose the fields. All four functions have to be `pub`.\n\n- **`Locker::new()`** returns an empty locker.\n- **`put(item)`** takes a `String`. If the locker is empty, it puts the item in and returns `None`. If the locker is full, nothing changes, and it returns the new item in a `Some`.\n- **`describe()`** only reads. It returns the `String` `Inside: umbrella` if there is an umbrella in the locker, and `The locker is empty.` if there is nothing.\n- **`take_out()`** returns the item as an `Option<String>`, and the locker is empty afterwards. If there is no item, it returns `None`.\n\nDon't clone any items. The empty string is an item too.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/locker/start.rs",
+              "editable": true
+            }
+          ],
+          "tests": [
+            {
+              "path": "tests/locker.rs",
+              "from": "code/locker/tests.rs"
+            }
+          ],
+          "hints": [
+            "The locker contains an item or nothing. Which type have you used for that in the last lessons?",
+            "In `put`, check first whether there is an item. Only one of the two cases changes the field.",
+            "`describe` may only borrow the item. *Match a borrowed value* shows how.",
+            "`take_out` has a `&mut self`, so it can't move the field out directly. *Take a value out of an Option* has the method you need."
+          ],
+          "mustReject": [
+            {
+              "title": "Moving the field out",
+              "why": "`self` is only borrowed. `take` moves the value out and leaves `None`.",
+              "caughtBy": "E0507",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/locker/wrong-moves-field.rs"
+                }
+              ]
+            },
+            {
+              "title": "Cloning the item",
+              "why": "The locker is still full afterwards.",
+              "caughtBy": "take_out_empties_the_locker",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/locker/wrong-clone.rs"
+                }
+              ]
+            },
+            {
+              "title": "Replacing the item",
+              "why": "If the locker is full, the item inside has to stay there. Here it is dropped.",
+              "caughtBy": "put_into_a_full_locker_returns_the_new_item",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/locker/wrong-replaces.rs"
+                }
+              ]
+            },
+            {
+              "title": "Losing the new item",
+              "why": "The caller gave the item away and needs it back.",
+              "caughtBy": "put_into_a_full_locker_returns_the_new_item",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/locker/wrong-loses-item.rs"
+                }
+              ]
+            },
+            {
+              "title": "Matching without a reference",
+              "why": "The `String` would move out of a locker that is only borrowed.",
+              "caughtBy": "E0507",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/locker/wrong-match-moves.rs"
+                }
+              ]
+            }
+          ],
+          "solutions": [
+            {
+              "title": "A field with an `Option<String>`",
+              "tradeoff": "`None` means that the locker is empty, so no second field is needed to say so.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/locker/solution-option.rs"
+                }
+              ]
+            }
+          ],
+          "trials": {
+            "from": "code/locker/trials.rs"
+          }
+        },
+        {
+          "id": "invalid-states",
+          "type": "lesson",
+          "title": "Make invalid states impossible",
+          "concepts": [
+            "invalid-states",
+            "enum-data",
+            "match"
+          ],
+          "blocks": [
+            {
+              "type": "prose",
+              "text": "A struct can allow values that make no sense. This door is open and locked at the same time:"
+            },
+            {
+              "type": "code",
+              "code": "struct Door {\n    open: bool,\n    locked: bool,\n}\n\nfn main() {\n    let door = Door { open: true, locked: true };\n    println!(\"open: {}, locked: {}\", door.open, door.locked);\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "open: true, locked: true\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "Two `bool` fields have four combinations, but a door has only three states: open, closed, or closed and locked. Every function that uses a `Door` has to think about the fourth one.\n\nWith an enum, the fourth one doesn't exist. And the code of the lock can be stored in the only variant that needs it:"
+            },
+            {
+              "type": "code",
+              "code": "#[derive(Debug)]\nenum Door {\n    Open,\n    Closed,\n    Locked { code: u32 },\n}\n\nimpl Door {\n    fn lock(self, code: u32) -> Door {\n        match self {\n            Door::Closed => Door::Locked { code },\n            other => other,\n        }\n    }\n\n    fn unlock(self, attempt: u32) -> Door {\n        match self {\n            Door::Locked { code } => {\n                if code == attempt {\n                    Door::Closed\n                } else {\n                    Door::Locked { code }\n                }\n            }\n            other => other,\n        }\n    }\n}\n\nfn main() {\n    let door = Door::Closed.lock(1234);\n    let door = door.unlock(9999);\n    println!(\"{door:?}\");\n    let door = door.unlock(1234);\n    println!(\"{door:?}\");\n    println!(\"{:?}\", Door::Open.lock(1234));\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "Locked { code: 1234 }\nClosed\nOpen\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "`lock` and `unlock` take the door and return the new one, so the old state can't be used any more.\n\nIn the last arm, `other` is the whole door, and the method returns it unchanged. An open door stays open if you try to lock it."
+            },
+            {
+              "type": "callout",
+              "tone": "rule",
+              "text": "If a struct has several `bool` fields, or fields that only matter in some cases, list the states that really exist. Often an enum with these states is the better type."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "impossible-orders",
+                "ask": "A shop stores three `bool` fields for each order: `paid`, `shipped` and `cancelled`. Orders are only shipped after they were paid, and shipped orders can't be cancelled. Which combinations must never happen?",
+                "options": [
+                  {
+                    "text": "`shipped` is `true`, and `paid` is `false`",
+                    "correct": true,
+                    "why": "Only a paid order can be shipped. But nothing in the struct prevents this."
+                  },
+                  {
+                    "text": "`shipped` and `cancelled` are both `true`",
+                    "correct": true,
+                    "why": "A shipped order can't be cancelled, and the struct doesn't prevent this either."
+                  },
+                  {
+                    "text": "`paid` and `cancelled` are both `true`",
+                    "why": "The customer can pay and then cancel before the order is shipped."
+                  },
+                  {
+                    "text": "All three are `false`",
+                    "why": "That is a new order, which isn't paid yet."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "order-as-enum",
+          "type": "exercise",
+          "mode": "fix",
+          "title": "An order without invalid states",
+          "concepts": [
+            "invalid-states",
+            "enum-data",
+            "match"
+          ],
+          "prompt": "This `Order` has three `bool` fields, so an order can be shipped without being paid, or shipped and cancelled at the same time. Replace the struct with an enum, and rewrite the four methods for it.\n\nThe enum has the variants `Open`, `Paid`, `Shipped`, which has a field `tracking` of the type `String`, and `Cancelled`. Keep the `derive` line and the signatures of the methods. `mut self` means that the method can change its own `self`. With the enum, you no longer need this `mut`.\n\nEach method that takes `self` returns the order in its new state:\n\n- **`pay()`** changes an open order to a paid one.\n- **`ship(tracking)`** changes a paid order to a shipped one with this number.\n- **`cancel()`** changes an open or a paid order to a cancelled one.\n\nIn all other cases, the order stays as it is. A shipped order also keeps its number.\n\n- **`status()`** returns the same strings as before: `open`, `paid`, `cancelled`, or for the number A17 `shipped as A17`.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/order-as-enum/start.rs",
+              "editable": true
+            }
+          ],
+          "tests": [
+            {
+              "path": "tests/order.rs",
+              "from": "code/order-as-enum/tests.rs"
+            }
+          ],
+          "hints": [
+            "Start with the enum, and compare it with `Door` in *Make invalid states impossible*. One of the variants has a field.",
+            "`pay` needs only two arms: one for the order that changes, and one for all the others.",
+            "In `status`, `self` is a reference, so the variable in the pattern is one too. `format!` can use it directly."
+          ],
+          "mustReject": [
+            {
+              "title": "Shipping an open order",
+              "why": "Only a paid order can be shipped.",
+              "caughtBy": "ship_leaves_other_orders_alone",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/order-as-enum/wrong-ships-open.rs"
+                }
+              ]
+            },
+            {
+              "title": "Cancelling everything",
+              "why": "A shipped order can't be cancelled any more.",
+              "caughtBy": "cancel_leaves_other_orders_alone",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/order-as-enum/wrong-cancels-all.rs"
+                }
+              ]
+            },
+            {
+              "title": "Leaving out the arm for the others",
+              "why": "The compiler wants an arm for every variant, even if nothing changes.",
+              "caughtBy": "E0004",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/order-as-enum/wrong-no-other.rs"
+                }
+              ]
+            },
+            {
+              "title": "Leaving out the number",
+              "why": "The variant `Shipped` can't exist without its field.",
+              "caughtBy": "E0063",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/order-as-enum/wrong-no-number.rs"
+                }
+              ]
+            }
+          ],
+          "solutions": [
+            {
+              "title": "One arm for what changes, `other` for the rest",
+              "tradeoff": "The first arm says which orders the method changes. If you add a variant later, `other` covers it without a message from the compiler, so check these methods then.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/order-as-enum/solution-other.rs"
+                }
+              ]
+            },
+            {
+              "title": "List every variant",
+              "tradeoff": "This is longer, but after a new variant, the compiler shows you all four methods.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/order-as-enum/solution-all.rs"
+                }
+              ]
+            }
+          ],
+          "trials": {
+            "from": "code/order-as-enum/trials.rs"
+          }
+        },
+        {
+          "id": "structs-quiz",
+          "type": "quiz",
+          "title": "Quiz: structs and enums",
+          "concepts": [
+            "struct",
+            "enum-data",
+            "match",
+            "option"
+          ],
+          "passAt": 0.8,
+          "questions": [
+            {
+              "kind": "connect",
+              "id": "struct-words",
+              "ask": "`Boat` is a struct with an `impl` block. Connect each piece of code to what it is.",
+              "left": [
+                "`Boat { name, seats }`",
+                "`boat.seats`",
+                "`fn describe(&self) -> String`",
+                "`fn new(name: &str) -> Self`"
+              ],
+              "right": [
+                "A method",
+                "An instance",
+                "An associated function, called on the type",
+                "A field"
+              ],
+              "pairs": [
+                [
+                  "`Boat { name, seats }`",
+                  "An instance"
+                ],
+                [
+                  "`boat.seats`",
+                  "A field"
+                ],
+                [
+                  "`fn describe(&self) -> String`",
+                  "A method"
+                ],
+                [
+                  "`fn new(name: &str) -> Self`",
+                  "An associated function, called on the type"
+                ]
+              ],
+              "why": "You call a method on a value, with a dot. A function without `self` is called on the type, with `::`."
+            },
+            {
+              "id": "which-self",
+              "ask": "A method `rename` replaces the `name` of a `Boat`. The caller still needs the boat afterwards. Which signature fits?",
+              "options": [
+                {
+                  "text": "`fn rename(&mut self, name: String)`",
+                  "correct": true,
+                  "why": "The method changes the caller's boat, and the caller keeps it."
+                },
+                {
+                  "text": "`fn rename(&self, name: String)`",
+                  "why": "Through a shared reference, the method can't change a field."
+                },
+                {
+                  "text": "`fn rename(self, name: String)`",
+                  "why": "The boat would move into the method, and it would be dropped at the end."
+                },
+                {
+                  "text": "`fn rename(name: String)`",
+                  "why": "Without `self`, the function doesn't know which boat it should change."
+                }
+              ]
+            },
+            {
+              "id": "struct-copy",
+              "ask": "What happens in the last line?\n\n```rust\n#[derive(Clone)]\nstruct Size {\n    width: u32,\n    height: u32,\n}\n\nlet small = Size { width: 2, height: 3 };\nlet other = small;\nprintln!(\"{} {}\", small.width, other.height);\n```",
+              "options": [
+                {
+                  "text": "It is a compiler error, because `small` has been moved",
+                  "correct": true,
+                  "why": "The struct derives only `Clone`. Without `Copy`, the assignment moves it."
+                },
+                {
+                  "text": "It prints `2 3`, because `u32` is `Copy`",
+                  "why": "The fields are `Copy`, but the struct is only `Copy` if you derive that."
+                },
+                {
+                  "text": "It prints `2 3`, because `Clone` copies the struct",
+                  "why": "`Clone` only adds the method `clone`. You would have to call it."
+                },
+                {
+                  "text": "It is a compiler error, because `Debug` is missing",
+                  "why": "The line prints two integers, not the struct."
+                }
+              ]
+            },
+            {
+              "id": "which-is-exhaustive",
+              "ask": "`Load` has the variants `Empty`, `Passengers(u32)` and `Goods { name: String, tonnes: u32 }`. Which `match` on a `load` of this type compiles?",
+              "options": [
+                {
+                  "text": "`match load { Load::Passengers(n) => n, Load::Empty | Load::Goods { .. } => 0 }`",
+                  "correct": true,
+                  "why": "All three variants are covered, and `..` leaves out both fields."
+                },
+                {
+                  "text": "`match load { Load::Goods { tonnes, .. } => tonnes, _ => 0 }`",
+                  "correct": true,
+                  "why": "`_` covers the other two variants."
+                },
+                {
+                  "text": "`match load { Load::Passengers(n) => n, Load::Goods { tonnes, .. } => tonnes }`",
+                  "why": "There is no arm for `Load::Empty`."
+                },
+                {
+                  "text": "`match load { Load::Goods { tonnes } => tonnes, _ => 0 }`",
+                  "why": "The pattern doesn't list `name`, so it needs `..`."
+                }
+              ]
+            },
+            {
+              "id": "enum-size",
+              "ask": "A variable `load` contains `Load::Empty`. How much memory does it take on the stack, compared with `Load::Goods { name, tonnes }`?",
+              "options": [
+                {
+                  "text": "The same amount",
+                  "correct": true,
+                  "why": "Every `Load` has room for the largest variant. So another variant can be stored in the same place."
+                },
+                {
+                  "text": "None, because `Empty` has no data",
+                  "why": "The value still stores which variant it is, and the room for the other variants is there too."
+                },
+                {
+                  "text": "Only as much as it takes to store the variant",
+                  "why": "All values of a type have the same size on the stack."
+                },
+                {
+                  "text": "The same amount, and also an empty buffer on the heap",
+                  "why": "Only the `String` in `Goods` owns memory on the heap."
+                }
+              ]
+            },
+            {
+              "id": "borrowed-pattern",
+              "ask": "In a method with `&mut self`, there is this arm. What does `*` do?\n\n```rust\nLoad::Passengers(count) => *count += 1,\n```",
+              "options": [
+                {
+                  "text": "It follows the reference, so the integer inside `self` changes",
+                  "correct": true,
+                  "why": "`count` is a `&mut u32`, because `self` is a mutable reference."
+                },
+                {
+                  "text": "It copies the integer, and only the copy changes",
+                  "why": "`*count += 1` changes the integer that the reference points to."
+                },
+                {
+                  "text": "It moves the integer out of `self`",
+                  "why": "Nothing moves. The integer stays inside the variant."
+                },
+                {
+                  "text": "Nothing, you could leave it out",
+                  "why": "Then you would try to add 1 to the reference itself, which is a compiler error."
+                }
+              ]
+            },
+            {
+              "kind": "connect",
+              "id": "option-tools",
+              "ask": "`seat` is a mutable variable of the type `Option<u32>`, and it is `Some(7)`. Connect each expression to its result, and to what `seat` is afterwards.",
+              "left": [
+                "`seat.unwrap_or(1)`",
+                "`seat.is_some()`",
+                "`seat.take()`"
+              ],
+              "right": [
+                "`Some(7)`, and `seat` is `None`",
+                "`true`, and `seat` is still `Some(7)`",
+                "`7`, and `seat` is still `Some(7)`"
+              ],
+              "pairs": [
+                [
+                  "`seat.unwrap_or(1)`",
+                  "`7`, and `seat` is still `Some(7)`"
+                ],
+                [
+                  "`seat.is_some()`",
+                  "`true`, and `seat` is still `Some(7)`"
+                ],
+                [
+                  "`seat.take()`",
+                  "`Some(7)`, and `seat` is `None`"
+                ]
+              ],
+              "why": "`unwrap_or` needs its second value only for `None`. An `Option<u32>` is `Copy`, so `unwrap_or` doesn't use it up. Only `take` changes the variable."
+            },
+            {
+              "id": "better-type",
+              "ask": "A lamp is either off, or on with a brightness from 1 to 100. Which type fits best?",
+              "options": [
+                {
+                  "text": "`enum Lamp { Off, On { brightness: u32 } }`",
+                  "correct": true,
+                  "why": "A lamp that is off has no brightness. Only a brightness outside of 1 to 100 is still possible."
+                },
+                {
+                  "text": "`struct Lamp { on: bool, brightness: u32 }`",
+                  "why": "A lamp could be off and have a brightness of 80."
+                },
+                {
+                  "text": "`struct Lamp { on: bool, off: bool, brightness: u32 }`",
+                  "why": "A lamp could be on and off at the same time."
+                },
+                {
+                  "text": "`struct Lamp { state: String, brightness: u32 }`",
+                  "why": "The string could be anything, even with a typo."
+                }
+              ]
+            },
+            {
+              "id": "earlier-shared-and-changed",
+              "ask": "From “Borrowing”: `boat` is a mutable variable, and its type is a struct. Does this compile?\n\n```rust\nlet view = &boat;\nboat.seats += 1; // changes another field\nprintln!(\"{}\", view.name);\n```",
+              "options": [
+                {
+                  "text": "No, because `view` borrows the whole boat and is still used later",
+                  "correct": true,
+                  "why": "While a shared reference is in use, the value can't change. That includes all its fields."
+                },
+                {
+                  "text": "No, because a struct can't change any more once it has been borrowed",
+                  "why": "A borrow ends after the last use of the reference. After the `println!`, you could change the field."
+                },
+                {
+                  "text": "Yes, because `view` only reads `name`",
+                  "why": "`view` is a reference to the whole struct, so the borrow covers every field."
+                },
+                {
+                  "text": "Yes, because `boat` is `mut`",
+                  "why": "`mut` is necessary, but it doesn't allow a change while the boat is borrowed."
+                }
+              ]
+            },
+            {
+              "id": "earlier-slices",
+              "ask": "From “Slices and strings”: a struct has the field `songs: Vec<String>`. Which return type lets a method with `&self` return the first two songs without a copy?",
+              "options": [
+                {
+                  "text": "`&[String]`",
+                  "correct": true,
+                  "why": "A slice points to the elements in the `Vec`, so nothing is copied."
+                },
+                {
+                  "text": "`[String; 2]`",
+                  "why": "The array would own two strings, so they would have to be cloned."
+                },
+                {
+                  "text": "`Vec<String>`",
+                  "why": "A new `Vec` would need its own strings."
+                },
+                {
+                  "text": "`&String`",
+                  "why": "This is a reference to a single string."
+                }
+              ]
+            }
+          ]
         }
       ]
     }

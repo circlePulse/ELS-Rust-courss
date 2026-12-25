@@ -792,7 +792,7 @@ A wrong answer is marked, without giving the right one away. The unit is finishe
 
 *Exercise*
 
-If you change nothing: the code compiles, but the tests cannot use it (E0432).
+If you change nothing: the code compiles, but the tests cannot use it (larger_finds_the_larger_number, larger_works_for_equal_numbers, larger_works_for_every_i32, E0432).
 
 #### Correct: One function uses the other
 
@@ -4312,7 +4312,7 @@ A wrong answer is marked, without giving the right one away. The unit is finishe
 
 *Exercise*
 
-If you change nothing: the code compiles, but the tests cannot use it (E0432).
+If you change nothing: the code compiles, but the tests cannot use it (swap_exchanges_two_numbers, swap_works_for_any_two_numbers, E0432).
 
 #### Correct: Dereference each reference
 
@@ -4425,7 +4425,7 @@ A wrong answer is marked, without giving the right one away. The unit is finishe
 
 *Exercise*
 
-If you change nothing: the code compiles, but the tests cannot use it (E0432).
+If you change nothing: the code compiles, but the tests cannot use it (limit_all_lowers_what_is_too_high, limit_all_works_for_every_limit, limit_all_works_for_every_size, raise_all_changes_the_list_itself, raise_all_works_for_every_amount, raise_all_works_for_every_size, E0432).
 
 #### Correct: Loop over mutable references
 
@@ -5343,7 +5343,7 @@ At the last step, the program output should read:
 
 *Exercise*
 
-If you change nothing: the code compiles, but the tests cannot use it (E0432).
+If you change nothing: the code compiles, but the tests cannot use it (rises_counts_the_days_with_more_water, rises_works_for_every_size, rises_works_for_short_lists, E0432).
 
 #### Correct: Add up every part
 
@@ -5806,7 +5806,7 @@ A wrong answer is marked, without giving the right one away. The unit is finishe
 
 *Exercise*
 
-If you change nothing: the code compiles, but the tests cannot use it (E0432).
+If you change nothing: the code compiles, but the tests cannot use it (first_long_word_can_find_nothing, first_long_word_counts_bytes, first_long_word_finds_the_first_match, first_long_word_ignores_extra_spaces, first_long_word_works_for_every_length, E0432).
 
 #### Correct: Loop over the words
 
@@ -7900,3 +7900,2727 @@ Why it is wrong: `&sign[..]` still refers to `sign`, and `sign` is freed when th
 - `let next = &room[0];` goes to: One address, and `room` can't change while it is in use
 
 Why: A clone costs memory, a move takes the value from its owner, and a borrow restricts the owner while it lasts.
+
+## Structs and enums
+
+### 1. Structs
+
+*Lesson*
+
+**`boat` is an instance of `Boat`, created with `let boat = ...`, without `mut`. Which of these lines compile?**
+
+- Correct: `let seats = boat.seats;`. *This reads a field, and a `u32` is copied.*
+- Correct: `let name = &boat.name;`. *You can borrow a single field.*
+- Wrong: `boat.seats = 6;`. *`boat` isn't `mut`, so none of its fields can change.*
+- Wrong: `let seats = boat.1;`. *The fields of this struct have names, not numbers.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 2. Define a struct
+
+*Exercise*
+
+If you change nothing: the code compiles, but the tests cannot use it (E0432).
+
+#### Correct: Compare with the free seats
+
+```rs
+pub struct Ferry {
+    pub name: String,
+    pub seats: u32,
+    pub passengers: u32,
+}
+
+pub fn new_ferry(name: &str, seats: u32) -> Ferry {
+    Ferry { name: name.to_string(), seats, passengers: 0 }
+}
+
+pub fn free_seats(ferry: &Ferry) -> u32 {
+    ferry.seats - ferry.passengers
+}
+
+pub fn board(ferry: &mut Ferry, people: u32) -> u32 {
+    let free = free_seats(ferry);
+    if people <= free {
+        ferry.passengers += people;
+        return 0;
+    }
+    ferry.passengers = ferry.seats;
+    people - free
+}
+```
+
+The app should accept it: all 7 tests pass.
+
+#### Correct: Calculate how many can board
+
+```rs
+pub struct Ferry {
+    pub name: String,
+    pub seats: u32,
+    pub passengers: u32,
+}
+
+pub fn new_ferry(name: &str, seats: u32) -> Ferry {
+    Ferry { name: name.to_string(), seats, passengers: 0 }
+}
+
+pub fn free_seats(ferry: &Ferry) -> u32 {
+    ferry.seats - ferry.passengers
+}
+
+pub fn board(ferry: &mut Ferry, people: u32) -> u32 {
+    let boarding = people.min(free_seats(ferry));
+    ferry.passengers += boarding;
+    people - boarding
+}
+```
+
+The app should accept it: all 7 tests pass.
+
+#### Wrong: Turning everybody away
+
+```rs
+pub struct Ferry {
+    pub name: String,
+    pub seats: u32,
+    pub passengers: u32,
+}
+
+pub fn new_ferry(name: &str, seats: u32) -> Ferry {
+    Ferry { name: name.to_string(), seats, passengers: 0 }
+}
+
+pub fn free_seats(ferry: &Ferry) -> u32 {
+    ferry.seats - ferry.passengers
+}
+
+pub fn board(ferry: &mut Ferry, people: u32) -> u32 {
+    let free = free_seats(ferry);
+    if people <= free {
+        ferry.passengers += people;
+        return 0;
+    }
+    people - free
+}
+```
+
+The app should reject it: 3 of 7 tests fail: “Board several times”, “Board with too many people”, “Board works for every size”.
+
+Why it is wrong: If there isn't room for everyone, some of them can still board. The task says that people board until the ferry is full.
+
+#### Wrong: Returning the wrong group
+
+```rs
+pub struct Ferry {
+    pub name: String,
+    pub seats: u32,
+    pub passengers: u32,
+}
+
+pub fn new_ferry(name: &str, seats: u32) -> Ferry {
+    Ferry { name: name.to_string(), seats, passengers: 0 }
+}
+
+pub fn free_seats(ferry: &Ferry) -> u32 {
+    ferry.seats - ferry.passengers
+}
+
+pub fn board(ferry: &mut Ferry, people: u32) -> u32 {
+    let free = free_seats(ferry);
+    if people <= free {
+        ferry.passengers += people;
+        return 0;
+    }
+    ferry.passengers = ferry.seats;
+    free
+}
+```
+
+The app should reject it: 3 of 7 tests fail: “Board several times”, “Board with too many people”, “Board works for every size”.
+
+Why it is wrong: The function returns how many people boarded, and the task asks for those who stay behind.
+
+#### Wrong: Private fields
+
+```rs
+pub struct Ferry {
+    name: String,
+    seats: u32,
+    passengers: u32,
+}
+
+pub fn new_ferry(name: &str, seats: u32) -> Ferry {
+    Ferry { name: name.to_string(), seats, passengers: 0 }
+}
+
+pub fn free_seats(ferry: &Ferry) -> u32 {
+    ferry.seats - ferry.passengers
+}
+
+pub fn board(ferry: &mut Ferry, people: u32) -> u32 {
+    let free = free_seats(ferry);
+    if people <= free {
+        ferry.passengers += people;
+        return 0;
+    }
+    ferry.passengers = ferry.seats;
+    people - free
+}
+```
+
+The app should reject it: the code compiles, but the tests cannot use it (E0616, E0616, E0616, E0616, E0616, E0616, E0616, E0616).
+
+Why it is wrong: Without `pub`, the tests can't read the fields.
+
+#### Wrong: Leaving out a field
+
+```rs
+pub struct Ferry {
+    pub name: String,
+    pub seats: u32,
+    pub passengers: u32,
+}
+
+pub fn new_ferry(name: &str, seats: u32) -> Ferry {
+    Ferry { name: name.to_string(), seats }
+}
+
+pub fn free_seats(ferry: &Ferry) -> u32 {
+    ferry.seats - ferry.passengers
+}
+
+pub fn board(ferry: &mut Ferry, people: u32) -> u32 {
+    let free = free_seats(ferry);
+    if people <= free {
+        ferry.passengers += people;
+        return 0;
+    }
+    ferry.passengers = ferry.seats;
+    people - free
+}
+```
+
+The app should reject it: it does not compile, with error E0063.
+
+Why it is wrong: Every field needs a value, even if it is 0.
+
+#### Wrong: Borrowing to read only
+
+```rs
+pub struct Ferry {
+    pub name: String,
+    pub seats: u32,
+    pub passengers: u32,
+}
+
+pub fn new_ferry(name: &str, seats: u32) -> Ferry {
+    Ferry { name: name.to_string(), seats, passengers: 0 }
+}
+
+pub fn free_seats(ferry: &Ferry) -> u32 {
+    ferry.seats - ferry.passengers
+}
+
+pub fn board(ferry: &Ferry, people: u32) -> u32 {
+    let free = free_seats(ferry);
+    if people <= free {
+        ferry.passengers += people;
+        return 0;
+    }
+    ferry.passengers = ferry.seats;
+    people - free
+}
+```
+
+The app should reject it: it does not compile, with error E0594, E0594.
+
+Why it is wrong: Through a `&Ferry`, the function can't change any fields.
+
+### 3. Print and compare structs
+
+*Lesson*
+
+**The compiler rejects `if start == end`, where both are of the type `Position`. It says that the binary operation `==` cannot be applied to type `Position`. What is missing?**
+
+- Correct: `PartialEq` in the `derive` line of `Position`. *`PartialEq` is the trait for `==` and `!=`.*
+- Wrong: `Debug` in the `derive` line of `Position`. *`Debug` is the trait for printing with `{:?}`.*
+- Wrong: An `&` in front of `start` and `end`. *This compares two references, and Rust then compares the values they refer to. That needs the same trait.*
+- Wrong: `pub` in front of the fields. *`pub` makes a field visible to other files. It has nothing to do with `==`.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 4. A struct in memory
+
+*Trace*
+
+Step to the end with **Next** or **Play**. The unit is finished at step 7 of 7, not before. Then press **Back**: each step should look the same as on the way forward.
+
+At the last step, the program output should read:
+
+```text
+Alma 6
+```
+
+### 5. Move, clone and copy structs
+
+*Lesson*
+
+**Which of these structs can derive `Copy`?**
+
+- Correct: `struct Size { width: f64, height: f64 }`. *Both fields are `Copy`.*
+- Correct: `struct Seat { row: u32, letter: char }`. *`u32` and `char` are both `Copy`.*
+- Wrong: `struct Guest { name: String, age: u32 }`. *A `String` owns memory on the heap, so it isn't `Copy`.*
+- Wrong: `struct Depths { all: Vec<i32> }`. *A `Vec` owns memory on the heap too, although its elements are `Copy`.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 6. Derive traits for your structs
+
+*Exercise*
+
+If you change nothing: the code compiles, but the tests cannot use it (E0432).
+
+#### Correct: Create a new route from the old fields
+
+```rs
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Position {
+    pub x: i32,
+    pub y: i32,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct Route {
+    pub name: String,
+    pub start: Position,
+    pub end: Position,
+}
+
+pub fn way_back(route: &Route) -> Route {
+    Route {
+        name: route.name.clone(),
+        start: route.end,
+        end: route.start,
+    }
+}
+
+pub fn is_round_trip(route: &Route) -> bool {
+    route.start == route.end
+}
+```
+
+The app should accept it: all 7 tests pass.
+
+#### Correct: Clone the route and change it
+
+```rs
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Position {
+    pub x: i32,
+    pub y: i32,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct Route {
+    pub name: String,
+    pub start: Position,
+    pub end: Position,
+}
+
+pub fn way_back(route: &Route) -> Route {
+    let mut back = route.clone();
+    back.start = route.end;
+    back.end = route.start;
+    back
+}
+
+pub fn is_round_trip(route: &Route) -> bool {
+    route.start == route.end
+}
+```
+
+The app should accept it: all 7 tests pass.
+
+#### Wrong: Deriving `Copy` for `Route`
+
+```rs
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Position {
+    pub x: i32,
+    pub y: i32,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Route {
+    pub name: String,
+    pub start: Position,
+    pub end: Position,
+}
+
+pub fn way_back(route: &Route) -> Route {
+    Route {
+        name: route.name.clone(),
+        start: route.end,
+        end: route.start,
+    }
+}
+
+pub fn is_round_trip(route: &Route) -> bool {
+    route.start == route.end
+}
+```
+
+The app should reject it: it does not compile, with error E0204.
+
+Why it is wrong: A `Route` contains a `String`, which isn't `Copy`, so the route can't be either.
+
+#### Wrong: Forgetting `Copy` for `Position`
+
+```rs
+#[derive(Debug, Clone, PartialEq)]
+pub struct Position {
+    pub x: i32,
+    pub y: i32,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct Route {
+    pub name: String,
+    pub start: Position,
+    pub end: Position,
+}
+
+pub fn way_back(route: &Route) -> Route {
+    Route {
+        name: route.name.clone(),
+        start: route.end,
+        end: route.start,
+    }
+}
+
+pub fn is_round_trip(route: &Route) -> bool {
+    route.start == route.end
+}
+```
+
+The app should reject it: it does not compile, with error E0507, E0507.
+
+Why it is wrong: Then `way_back` would have to move the positions out of a route that it has only borrowed.
+
+#### Wrong: Moving the name out
+
+```rs
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Position {
+    pub x: i32,
+    pub y: i32,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct Route {
+    pub name: String,
+    pub start: Position,
+    pub end: Position,
+}
+
+pub fn way_back(route: &Route) -> Route {
+    Route {
+        name: route.name,
+        start: route.end,
+        end: route.start,
+    }
+}
+
+pub fn is_round_trip(route: &Route) -> bool {
+    route.start == route.end
+}
+```
+
+The app should reject it: it does not compile, with error E0507.
+
+Why it is wrong: `route` is borrowed, so its `String` can't be moved into the new route. Clone it.
+
+#### Wrong: Keeping the direction
+
+```rs
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Position {
+    pub x: i32,
+    pub y: i32,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct Route {
+    pub name: String,
+    pub start: Position,
+    pub end: Position,
+}
+
+pub fn way_back(route: &Route) -> Route {
+    Route {
+        name: route.name.clone(),
+        start: route.start,
+        end: route.end,
+    }
+}
+
+pub fn is_round_trip(route: &Route) -> bool {
+    route.start == route.end
+}
+```
+
+The app should reject it: 2 of 7 tests fail: “Way back swaps start and end”, “Way back twice is the same route”.
+
+Why it is wrong: The start of the way back is the end of the original route.
+
+#### Wrong: Comparing only `x`
+
+```rs
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Position {
+    pub x: i32,
+    pub y: i32,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct Route {
+    pub name: String,
+    pub start: Position,
+    pub end: Position,
+}
+
+pub fn way_back(route: &Route) -> Route {
+    Route {
+        name: route.name.clone(),
+        start: route.end,
+        end: route.start,
+    }
+}
+
+pub fn is_round_trip(route: &Route) -> bool {
+    route.start.x == route.end.x
+}
+```
+
+The app should reject it: 1 of 7 tests fails: “Is round trip compares start and end”.
+
+Why it is wrong: Two positions with the same `x` can still have a different `y`.
+
+### 7. Methods
+
+*Lesson*
+
+**`ticket` is a mutable variable of the type `Ticket`, which isn't `Copy`. Connect each method to what is true after you call it on `ticket`.**
+
+- `fn price(&self) -> u32` goes to: `ticket` is the same as before
+- `fn extend(&mut self, days: u32)` goes to: You can still use `ticket`, but its fields may have changed
+- `fn into_owner(self) -> String` goes to: You can't use `ticket` any more
+
+Why: A shared reference can only read, a mutable one can change the value, and plain `self` moves it into the method.
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 8. Write methods
+
+*Exercise*
+
+If you change nothing: the code compiles, but the tests cannot use it (E0599, E0599, E0599, E0599, E0599, E0599, E0599, E0599, E0599, E0599, E0599, E0599, E0599).
+
+#### Correct: Check for the end after each step
+
+```rs
+pub struct Playlist {
+    pub songs: Vec<String>,
+    pub current: usize,
+}
+
+impl Playlist {
+    pub fn current_song(&self) -> &str {
+        &self.songs[self.current]
+    }
+
+    pub fn skip(&mut self) {
+        self.current += 1;
+        if self.current == self.songs.len() {
+            self.current = 0;
+        }
+    }
+
+    pub fn into_songs(self) -> Vec<String> {
+        self.songs
+    }
+}
+```
+
+The app should accept it: all 8 tests pass.
+
+#### Correct: Use the remainder
+
+```rs
+pub struct Playlist {
+    pub songs: Vec<String>,
+    pub current: usize,
+}
+
+impl Playlist {
+    pub fn current_song(&self) -> &str {
+        &self.songs[self.current]
+    }
+
+    pub fn skip(&mut self) {
+        self.current = (self.current + 1) % self.songs.len();
+    }
+
+    pub fn into_songs(self) -> Vec<String> {
+        self.songs
+    }
+}
+```
+
+The app should accept it: all 8 tests pass.
+
+#### Wrong: Not starting over
+
+```rs
+pub struct Playlist {
+    pub songs: Vec<String>,
+    pub current: usize,
+}
+
+impl Playlist {
+    pub fn current_song(&self) -> &str {
+        &self.songs[self.current]
+    }
+
+    pub fn skip(&mut self) {
+        self.current += 1;
+    }
+
+    pub fn into_songs(self) -> Vec<String> {
+        self.songs
+    }
+}
+```
+
+The app should reject it: 3 of 8 tests fail: “Skip goes on when titles repeat”, “Skip starts over after the last song”, “Skip works for every length”.
+
+Why it is wrong: After the last song, `current` is out of bounds, and `current_song` would panic.
+
+#### Wrong: Starting over too early
+
+```rs
+pub struct Playlist {
+    pub songs: Vec<String>,
+    pub current: usize,
+}
+
+impl Playlist {
+    pub fn current_song(&self) -> &str {
+        &self.songs[self.current]
+    }
+
+    pub fn skip(&mut self) {
+        self.current += 1;
+        if self.current == self.songs.len() - 1 {
+            self.current = 0;
+        }
+    }
+
+    pub fn into_songs(self) -> Vec<String> {
+        self.songs
+    }
+}
+```
+
+The app should reject it: 4 of 8 tests fail: “Skip goes on when titles repeat”, “Skip goes to the next song”, “Skip starts over after the last song”, “Skip works for every length”.
+
+Why it is wrong: The last song is skipped every time.
+
+#### Wrong: Reading through `&self` only
+
+```rs
+pub struct Playlist {
+    pub songs: Vec<String>,
+    pub current: usize,
+}
+
+impl Playlist {
+    pub fn current_song(&self) -> &str {
+        &self.songs[self.current]
+    }
+
+    pub fn skip(&self) {
+        self.current += 1;
+        if self.current == self.songs.len() {
+            self.current = 0;
+        }
+    }
+
+    pub fn into_songs(self) -> Vec<String> {
+        self.songs
+    }
+}
+```
+
+The app should reject it: it does not compile, with error E0594, E0594.
+
+Why it is wrong: `skip` changes a field, so it needs `&mut self`.
+
+#### Wrong: Cloning the songs
+
+```rs
+pub struct Playlist {
+    pub songs: Vec<String>,
+    pub current: usize,
+}
+
+impl Playlist {
+    pub fn current_song(&self) -> &str {
+        &self.songs[self.current]
+    }
+
+    pub fn skip(&mut self) {
+        self.current += 1;
+        if self.current == self.songs.len() {
+            self.current = 0;
+        }
+    }
+
+    pub fn into_songs(self) -> Vec<String> {
+        self.songs.clone()
+    }
+}
+```
+
+The app should reject it: 1 of 8 tests fails: “Into songs moves the original vec”.
+
+Why it is wrong: The method owns the playlist, so it can return the `Vec` itself.
+
+#### Wrong: Leaving out `self.`
+
+```rs
+pub struct Playlist {
+    pub songs: Vec<String>,
+    pub current: usize,
+}
+
+impl Playlist {
+    pub fn current_song(&self) -> &str {
+        &songs[current]
+    }
+
+    pub fn skip(&mut self) {
+        self.current += 1;
+        if self.current == self.songs.len() {
+            self.current = 0;
+        }
+    }
+
+    pub fn into_songs(self) -> Vec<String> {
+        self.songs
+    }
+}
+```
+
+The app should reject it: it does not compile, with error E0425, E0425.
+
+Why it is wrong: A method always has to say whose field it means.
+
+### 9. Associated functions and new
+
+*Lesson*
+
+**A type has this function. How do you call it?**
+
+```rust
+impl Timer {
+    fn start(minutes: u32) -> Self
+}
+```
+
+- Correct: `Timer::start(5)`. *The function has no `self` parameter, so you call it on the type.*
+- Wrong: `timer.start(5)`. *The dot needs a value in front of it, and the function has no `self` that could receive it.*
+- Wrong: `Self::start(5)` in `main`. *`Self` only has a meaning inside an `impl` block. `main` is outside of it.*
+- Wrong: `start(5)`. *The function belongs to the type, so you have to name the type.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 10. Write a shopping basket
+
+*Exercise*
+
+If you change nothing: the code compiles, but the tests cannot use it (E0432).
+
+#### Correct: A Vec of items
+
+```rs
+struct Item {
+    name: String,
+    price: u32,
+}
+
+pub struct Basket {
+    items: Vec<Item>,
+}
+
+impl Basket {
+    pub fn new() -> Self {
+        Self { items: Vec::new() }
+    }
+
+    pub fn add(&mut self, name: &str, price: u32) {
+        self.items.push(Item { name: name.to_string(), price });
+    }
+
+    pub fn total(&self) -> u32 {
+        let mut sum = 0;
+        for item in &self.items {
+            sum += item.price;
+        }
+        sum
+    }
+
+    pub fn contains(&self, name: &str) -> bool {
+        for item in &self.items {
+            if item.name == name {
+                return true;
+            }
+        }
+        false
+    }
+}
+```
+
+The app should accept it: all 8 tests pass.
+
+#### Correct: Store only the names and the total
+
+```rs
+pub struct Basket {
+    names: Vec<String>,
+    total: u32,
+}
+
+impl Basket {
+    pub fn new() -> Self {
+        Self { names: Vec::new(), total: 0 }
+    }
+
+    pub fn add(&mut self, name: &str, price: u32) {
+        self.names.push(name.to_string());
+        self.total += price;
+    }
+
+    pub fn total(&self) -> u32 {
+        self.total
+    }
+
+    pub fn contains(&self, name: &str) -> bool {
+        for item in &self.names {
+            if item == name {
+                return true;
+            }
+        }
+        false
+    }
+}
+```
+
+The app should accept it: all 8 tests pass.
+
+#### Wrong: Forgetting the older items
+
+```rs
+struct Item {
+    name: String,
+    price: u32,
+}
+
+pub struct Basket {
+    items: Vec<Item>,
+}
+
+impl Basket {
+    pub fn new() -> Self {
+        Self { items: Vec::new() }
+    }
+
+    pub fn add(&mut self, name: &str, price: u32) {
+        self.items.push(Item { name: name.to_string(), price });
+    }
+
+    pub fn total(&self) -> u32 {
+        let mut sum = 0;
+        for item in &self.items {
+            sum = item.price;
+        }
+        sum
+    }
+
+    pub fn contains(&self, name: &str) -> bool {
+        for item in &self.items {
+            if item.name == name {
+                return true;
+            }
+        }
+        false
+    }
+}
+```
+
+The app should reject it: 4 of 8 tests fail: “Contains only reads”, “Total adds up the prices”, “Total counts the same item twice”, “Total works for many items”.
+
+Why it is wrong: `sum = item.price` replaces the sum in every iteration, so only the last price is left.
+
+#### Wrong: Letting the last item decide
+
+```rs
+struct Item {
+    name: String,
+    price: u32,
+}
+
+pub struct Basket {
+    items: Vec<Item>,
+}
+
+impl Basket {
+    pub fn new() -> Self {
+        Self { items: Vec::new() }
+    }
+
+    pub fn add(&mut self, name: &str, price: u32) {
+        self.items.push(Item { name: name.to_string(), price });
+    }
+
+    pub fn total(&self) -> u32 {
+        let mut sum = 0;
+        for item in &self.items {
+            sum += item.price;
+        }
+        sum
+    }
+
+    pub fn contains(&self, name: &str) -> bool {
+        let mut found = false;
+        for item in &self.items {
+            found = item.name == name;
+        }
+        found
+    }
+}
+```
+
+The app should reject it: 2 of 8 tests fail: “Contains finds every item”, “Contains only reads”.
+
+Why it is wrong: The loop goes on after it has found the name, and the next item replaces the answer.
+
+#### Wrong: Moving the items out
+
+```rs
+struct Item {
+    name: String,
+    price: u32,
+}
+
+pub struct Basket {
+    items: Vec<Item>,
+}
+
+impl Basket {
+    pub fn new() -> Self {
+        Self { items: Vec::new() }
+    }
+
+    pub fn add(&mut self, name: &str, price: u32) {
+        self.items.push(Item { name: name.to_string(), price });
+    }
+
+    pub fn total(&self) -> u32 {
+        let mut sum = 0;
+        for item in self.items {
+            sum += item.price;
+        }
+        sum
+    }
+
+    pub fn contains(&self, name: &str) -> bool {
+        for item in &self.items {
+            if item.name == name {
+                return true;
+            }
+        }
+        false
+    }
+}
+```
+
+The app should reject it: it does not compile, with error E0507.
+
+Why it is wrong: `self` is only borrowed in `total`, so the loop can't take ownership of the `Vec`.
+
+#### Wrong: Adding through `&self`
+
+```rs
+struct Item {
+    name: String,
+    price: u32,
+}
+
+pub struct Basket {
+    items: Vec<Item>,
+}
+
+impl Basket {
+    pub fn new() -> Self {
+        Self { items: Vec::new() }
+    }
+
+    pub fn add(&self, name: &str, price: u32) {
+        self.items.push(Item { name: name.to_string(), price });
+    }
+
+    pub fn total(&self) -> u32 {
+        let mut sum = 0;
+        for item in &self.items {
+            sum += item.price;
+        }
+        sum
+    }
+
+    pub fn contains(&self, name: &str) -> bool {
+        for item in &self.items {
+            if item.name == name {
+                return true;
+            }
+        }
+        false
+    }
+}
+```
+
+The app should reject it: it does not compile, with error E0596.
+
+Why it is wrong: `add` changes the basket, so it needs `&mut self`.
+
+### 11. Enums
+
+*Lesson*
+
+**`can_leave` has the parameter `status: Status`, and `boat` has a field `status` of the same type. `Status` is `Copy`. Which of these calls compile?**
+
+- Correct: `can_leave(Status::Repair)`. *This is one of the variants, written with the name of the enum.*
+- Correct: `can_leave(boat.status)`. *The field has the right type, and its value is copied.*
+- Wrong: `can_leave("Repair")`. *A string isn't a `Status`, even if it has the same letters as a variant.*
+- Wrong: `can_leave(Repair)`. *The name of the enum is missing: `Status::Repair`.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 12. match
+
+*Lesson*
+
+**`size` has the type `Size`, an enum with the variants `Small`, `Medium` and `Large`. Which of these compile?**
+
+- Correct: `match size { Size::Small => 1, _ => 2 }`. *`_` covers the other two variants.*
+- Correct: `match size { Size::Large => 3, Size::Small | Size::Medium => 1 }`. *All three variants have an arm, and the order doesn't matter here.*
+- Wrong: `match size { Size::Small => 1, Size::Large => 3 }`. *There is no arm for `Size::Medium`.*
+- Wrong: `match size { Size::Small => 1, _ => "more" }`. *The value of one arm is an integer, and that of the other a string. They need the same type.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 13. Match on a direction
+
+*Exercise*
+
+If you change nothing: the code compiles, but the tests cannot use it (E0432).
+
+#### Correct: A `match` in every method
+
+```rs
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Direction {
+    North,
+    East,
+    South,
+    West,
+}
+
+impl Direction {
+    pub fn turn_right(self) -> Direction {
+        match self {
+            Direction::North => Direction::East,
+            Direction::East => Direction::South,
+            Direction::South => Direction::West,
+            Direction::West => Direction::North,
+        }
+    }
+
+    pub fn opposite(self) -> Direction {
+        match self {
+            Direction::North => Direction::South,
+            Direction::East => Direction::West,
+            Direction::South => Direction::North,
+            Direction::West => Direction::East,
+        }
+    }
+
+    pub fn is_vertical(self) -> bool {
+        match self {
+            Direction::North | Direction::South => true,
+            Direction::East | Direction::West => false,
+        }
+    }
+}
+```
+
+The app should accept it: all 6 tests pass.
+
+#### Correct: Two right turns for the opposite
+
+```rs
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Direction {
+    North,
+    East,
+    South,
+    West,
+}
+
+impl Direction {
+    pub fn turn_right(self) -> Direction {
+        match self {
+            Direction::North => Direction::East,
+            Direction::East => Direction::South,
+            Direction::South => Direction::West,
+            Direction::West => Direction::North,
+        }
+    }
+
+    pub fn opposite(self) -> Direction {
+        self.turn_right().turn_right()
+    }
+
+    pub fn is_vertical(self) -> bool {
+        match self {
+            Direction::North | Direction::South => true,
+            Direction::East | Direction::West => false,
+        }
+    }
+}
+```
+
+The app should accept it: all 6 tests pass.
+
+#### Wrong: Leaving out an arm
+
+```rs
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Direction {
+    North,
+    East,
+    South,
+    West,
+}
+
+impl Direction {
+    pub fn turn_right(self) -> Direction {
+        match self {
+            Direction::North => Direction::East,
+            Direction::East => Direction::South,
+            Direction::South => Direction::West,
+        }
+    }
+
+    pub fn opposite(self) -> Direction {
+        match self {
+            Direction::North => Direction::South,
+            Direction::East => Direction::West,
+            Direction::South => Direction::North,
+            Direction::West => Direction::East,
+        }
+    }
+
+    pub fn is_vertical(self) -> bool {
+        match self {
+            Direction::North | Direction::South => true,
+            Direction::East | Direction::West => false,
+        }
+    }
+}
+```
+
+The app should reject it: it does not compile, with error E0004.
+
+Why it is wrong: The compiler names the variant that isn't covered.
+
+#### Wrong: Leaving out the name of the enum
+
+```rs
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Direction {
+    North,
+    East,
+    South,
+    West,
+}
+
+impl Direction {
+    pub fn turn_right(self) -> Direction {
+        match self {
+            Direction::North => East,
+            Direction::East => Direction::South,
+            Direction::South => Direction::West,
+            Direction::West => Direction::North,
+        }
+    }
+
+    pub fn opposite(self) -> Direction {
+        match self {
+            Direction::North => Direction::South,
+            Direction::East => Direction::West,
+            Direction::South => Direction::North,
+            Direction::West => Direction::East,
+        }
+    }
+
+    pub fn is_vertical(self) -> bool {
+        match self {
+            Direction::North | Direction::South => true,
+            Direction::East | Direction::West => false,
+        }
+    }
+}
+```
+
+The app should reject it: it does not compile, with error E0425.
+
+Why it is wrong: `East` alone isn't known here. It has to be `Direction::East`.
+
+#### Wrong: Leaving out `Copy`
+
+```rs
+#[derive(Debug, Clone, PartialEq)]
+pub enum Direction {
+    North,
+    East,
+    South,
+    West,
+}
+
+impl Direction {
+    pub fn turn_right(self) -> Direction {
+        match self {
+            Direction::North => Direction::East,
+            Direction::East => Direction::South,
+            Direction::South => Direction::West,
+            Direction::West => Direction::North,
+        }
+    }
+
+    pub fn opposite(self) -> Direction {
+        match self {
+            Direction::North => Direction::South,
+            Direction::East => Direction::West,
+            Direction::South => Direction::North,
+            Direction::West => Direction::East,
+        }
+    }
+
+    pub fn is_vertical(self) -> bool {
+        match self {
+            Direction::North | Direction::South => true,
+            Direction::East | Direction::West => false,
+        }
+    }
+}
+```
+
+The app should reject it: the code compiles, but the tests cannot use it (E0277, E0508, E0382, E0508, E0382).
+
+Why it is wrong: Then every method uses up the direction.
+
+#### Wrong: Turning left
+
+```rs
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Direction {
+    North,
+    East,
+    South,
+    West,
+}
+
+impl Direction {
+    pub fn turn_right(self) -> Direction {
+        match self {
+            Direction::North => Direction::West,
+            Direction::East => Direction::North,
+            Direction::South => Direction::East,
+            Direction::West => Direction::South,
+        }
+    }
+
+    pub fn opposite(self) -> Direction {
+        match self {
+            Direction::North => Direction::South,
+            Direction::East => Direction::West,
+            Direction::South => Direction::North,
+            Direction::West => Direction::East,
+        }
+    }
+
+    pub fn is_vertical(self) -> bool {
+        match self {
+            Direction::North | Direction::South => true,
+            Direction::East | Direction::West => false,
+        }
+    }
+}
+```
+
+The app should reject it: 1 of 6 tests fails: “Turn right goes round the compass”.
+
+Why it is wrong: From `North`, a turn to the right leads to `East`.
+
+### 14. Variants with data
+
+*Lesson*
+
+**Connect each pattern to the variables that it creates.**
+
+- `Load::Passengers(count)` goes to: `count`
+- `Load::Passengers(_)` goes to: No variables
+- `Load::Goods { name, .. }` goes to: `name`
+- `Load::Goods { name, tonnes }` goes to: `name` and `tonnes`
+
+Why: Every name in a pattern creates a variable. `_` and `..` leave something out, so they create none.
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 15. An enum in memory
+
+*Trace*
+
+Step to the end with **Next** or **Play**. The unit is finished at step 8 of 8, not before. Then press **Back**: each step should look the same as on the way forward.
+
+At the last step, the program output should read:
+
+```text
+Empty
+Goods { name: "sand", kg: 300 }
+Passengers(12)
+```
+
+### 16. Match a borrowed value
+
+*Lesson*
+
+**Which type does `name` have in this method?**
+
+```rust
+fn title(&self) -> String {
+    match self {
+        Load::Goods { name, .. } => name.clone(),
+        Load::Empty => String::new(),
+    }
+}
+```
+
+- Correct: `&String`. *`self` is a reference, so the variables in the pattern are references too. That is why the method has to clone the name to return it.*
+- Wrong: `String`. *Then the `String` would move out of a value that the method has only borrowed.*
+- Wrong: `&mut String`. *That would be the type with `&mut self`.*
+- Wrong: `Load`. *`name` is the data inside the variant, not the whole value.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 17. Write an enum for tickets
+
+*Exercise*
+
+If you change nothing: the code compiles, but the tests cannot use it (E0432).
+
+#### Correct: One `match` for each method
+
+```rs
+pub enum Ticket {
+    Single,
+    Group(u32),
+    Season { owner: String, days: u32 },
+}
+
+impl Ticket {
+    pub fn price(&self) -> u32 {
+        match self {
+            Ticket::Single => 5,
+            Ticket::Group(size) => size * 4,
+            Ticket::Season { days, .. } => (days * 2).min(100),
+        }
+    }
+
+    pub fn label(&self) -> String {
+        match self {
+            Ticket::Single => String::from("Single"),
+            Ticket::Group(size) => format!("Group of {size}"),
+            Ticket::Season { owner, days } => format!("{owner}, {days} days"),
+        }
+    }
+
+    pub fn extend(&mut self, more: u32) {
+        match self {
+            Ticket::Season { days, .. } => *days += more,
+            Ticket::Single | Ticket::Group(_) => {}
+        }
+    }
+}
+```
+
+The app should accept it: all 8 tests pass.
+
+#### Wrong: Changing the reference
+
+```rs
+pub enum Ticket {
+    Single,
+    Group(u32),
+    Season { owner: String, days: u32 },
+}
+
+impl Ticket {
+    pub fn price(&self) -> u32 {
+        match self {
+            Ticket::Single => 5,
+            Ticket::Group(size) => size * 4,
+            Ticket::Season { days, .. } => (days * 2).min(100),
+        }
+    }
+
+    pub fn label(&self) -> String {
+        match self {
+            Ticket::Single => String::from("Single"),
+            Ticket::Group(size) => format!("Group of {size}"),
+            Ticket::Season { owner, days } => format!("{owner}, {days} days"),
+        }
+    }
+
+    pub fn extend(&mut self, more: u32) {
+        match self {
+            Ticket::Season { days, .. } => days += more,
+            Ticket::Single | Ticket::Group(_) => {}
+        }
+    }
+}
+```
+
+The app should reject it: it does not compile, with error E0368.
+
+Why it is wrong: `days` is a reference. Without the `*`, Rust would have to add an integer to the reference itself.
+
+#### Wrong: Matching through `&self`
+
+```rs
+pub enum Ticket {
+    Single,
+    Group(u32),
+    Season { owner: String, days: u32 },
+}
+
+impl Ticket {
+    pub fn price(&self) -> u32 {
+        match self {
+            Ticket::Single => 5,
+            Ticket::Group(size) => size * 4,
+            Ticket::Season { days, .. } => (days * 2).min(100),
+        }
+    }
+
+    pub fn label(&self) -> String {
+        match self {
+            Ticket::Single => String::from("Single"),
+            Ticket::Group(size) => format!("Group of {size}"),
+            Ticket::Season { owner, days } => format!("{owner}, {days} days"),
+        }
+    }
+
+    pub fn extend(&self, more: u32) {
+        match self {
+            Ticket::Season { days, .. } => *days += more,
+            Ticket::Single | Ticket::Group(_) => {}
+        }
+    }
+}
+```
+
+The app should reject it: it does not compile, with error E0594.
+
+Why it is wrong: `extend` changes the ticket, so it needs `&mut self`.
+
+#### Wrong: Leaving out the limit
+
+```rs
+pub enum Ticket {
+    Single,
+    Group(u32),
+    Season { owner: String, days: u32 },
+}
+
+impl Ticket {
+    pub fn price(&self) -> u32 {
+        match self {
+            Ticket::Single => 5,
+            Ticket::Group(size) => size * 4,
+            Ticket::Season { days, .. } => days * 2,
+        }
+    }
+
+    pub fn label(&self) -> String {
+        match self {
+            Ticket::Single => String::from("Single"),
+            Ticket::Group(size) => format!("Group of {size}"),
+            Ticket::Season { owner, days } => format!("{owner}, {days} days"),
+        }
+    }
+
+    pub fn extend(&mut self, more: u32) {
+        match self {
+            Ticket::Season { days, .. } => *days += more,
+            Ticket::Single | Ticket::Group(_) => {}
+        }
+    }
+}
+```
+
+The app should reject it: 1 of 8 tests fails: “Price of a season ticket”.
+
+Why it is wrong: A season ticket never costs more than 100.
+
+#### Wrong: A pattern without all fields
+
+```rs
+pub enum Ticket {
+    Single,
+    Group(u32),
+    Season { owner: String, days: u32 },
+}
+
+impl Ticket {
+    pub fn price(&self) -> u32 {
+        match self {
+            Ticket::Single => 5,
+            Ticket::Group(size) => size * 4,
+            Ticket::Season { days } => (days * 2).min(100),
+        }
+    }
+
+    pub fn label(&self) -> String {
+        match self {
+            Ticket::Single => String::from("Single"),
+            Ticket::Group(size) => format!("Group of {size}"),
+            Ticket::Season { owner, days } => format!("{owner}, {days} days"),
+        }
+    }
+
+    pub fn extend(&mut self, more: u32) {
+        match self {
+            Ticket::Season { days, .. } => *days += more,
+            Ticket::Single | Ticket::Group(_) => {}
+        }
+    }
+}
+```
+
+The app should reject it: it does not compile, with error E0027.
+
+Why it is wrong: If you don't list all fields, the pattern needs `..`.
+
+#### Wrong: Taking the ticket
+
+```rs
+pub enum Ticket {
+    Single,
+    Group(u32),
+    Season { owner: String, days: u32 },
+}
+
+impl Ticket {
+    pub fn price(&self) -> u32 {
+        match self {
+            Ticket::Single => 5,
+            Ticket::Group(size) => size * 4,
+            Ticket::Season { days, .. } => (days * 2).min(100),
+        }
+    }
+
+    pub fn label(self) -> String {
+        match self {
+            Ticket::Single => String::from("Single"),
+            Ticket::Group(size) => format!("Group of {size}"),
+            Ticket::Season { owner, days } => format!("{owner}, {days} days"),
+        }
+    }
+
+    pub fn extend(&mut self, more: u32) {
+        match self {
+            Ticket::Season { days, .. } => *days += more,
+            Ticket::Single | Ticket::Group(_) => {}
+        }
+    }
+}
+```
+
+The app should reject it: the code compiles, but the tests cannot use it (E0382, E0382).
+
+Why it is wrong: After `label`, the ticket would be gone.
+
+### 18. Option
+
+*Lesson*
+
+**`first_even(&numbers)` returns an `Option<i32>`. Which of these compile?**
+
+- Correct: `let n = first_even(&numbers);`. *`n` has the type `Option<i32>`.*
+- Correct: `let n = match first_even(&numbers) { Some(n) => n, None => 0 };`. *Both arms have an `i32` as their value, so `n` is an `i32`.*
+- Wrong: `let n: i32 = first_even(&numbers);`. *The types don't match. An `Option<i32>` isn't an `i32`.*
+- Wrong: `let n = first_even(&numbers) * 2;`. *You can't calculate with an `Option`, because it might be `None`.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 19. Return an Option
+
+*Exercise*
+
+If you change nothing: the code compiles, but the tests cannot use it (E0432).
+
+#### Correct: Return as soon as the answer is known
+
+```rs
+pub fn index_of(names: &[String], name: &str) -> Option<usize> {
+    for i in 0..names.len() {
+        if names[i] == name {
+            return Some(i);
+        }
+    }
+    None
+}
+
+pub fn change(levels: &[i32]) -> Option<i32> {
+    if levels.len() < 2 {
+        return None;
+    }
+    Some(levels[levels.len() - 1] - levels[0])
+}
+
+pub fn boat_name(line: &str) -> &str {
+    match line.find(',') {
+        Some(end) => &line[..end],
+        None => line,
+    }
+}
+```
+
+The app should accept it: all 10 tests pass.
+
+#### Wrong: Returning the plain index
+
+```rs
+pub fn index_of(names: &[String], name: &str) -> Option<usize> {
+    for i in 0..names.len() {
+        if names[i] == name {
+            return i;
+        }
+    }
+    None
+}
+
+pub fn change(levels: &[i32]) -> Option<i32> {
+    if levels.len() < 2 {
+        return None;
+    }
+    Some(levels[levels.len() - 1] - levels[0])
+}
+
+pub fn boat_name(line: &str) -> &str {
+    match line.find(',') {
+        Some(end) => &line[..end],
+        None => line,
+    }
+}
+```
+
+The app should reject it: it does not compile, with error E0308.
+
+Why it is wrong: The return type is an `Option`, so the index has to be inside a `Some`.
+
+#### Wrong: Finding the last one
+
+```rs
+pub fn index_of(names: &[String], name: &str) -> Option<usize> {
+    let mut found = None;
+    for i in 0..names.len() {
+        if names[i] == name {
+            found = Some(i);
+        }
+    }
+    found
+}
+
+pub fn change(levels: &[i32]) -> Option<i32> {
+    if levels.len() < 2 {
+        return None;
+    }
+    Some(levels[levels.len() - 1] - levels[0])
+}
+
+pub fn boat_name(line: &str) -> &str {
+    match line.find(',') {
+        Some(end) => &line[..end],
+        None => line,
+    }
+}
+```
+
+The app should reject it: 1 of 10 tests fails: “Index of returns the first index”.
+
+Why it is wrong: The loop goes on after it has found the name, so a later element replaces the index.
+
+#### Wrong: Checking only for an empty list
+
+```rs
+pub fn index_of(names: &[String], name: &str) -> Option<usize> {
+    for i in 0..names.len() {
+        if names[i] == name {
+            return Some(i);
+        }
+    }
+    None
+}
+
+pub fn change(levels: &[i32]) -> Option<i32> {
+    if levels.len() < 1 {
+        return None;
+    }
+    Some(levels[levels.len() - 1] - levels[0])
+}
+
+pub fn boat_name(line: &str) -> &str {
+    match line.find(',') {
+        Some(end) => &line[..end],
+        None => line,
+    }
+}
+```
+
+The app should reject it: 1 of 10 tests fails: “Change needs two levels”.
+
+Why it is wrong: With one level, the first is also the last. The result would be `Some(0)`.
+
+#### Wrong: Slicing with the Option
+
+```rs
+pub fn index_of(names: &[String], name: &str) -> Option<usize> {
+    for i in 0..names.len() {
+        if names[i] == name {
+            return Some(i);
+        }
+    }
+    None
+}
+
+pub fn change(levels: &[i32]) -> Option<i32> {
+    if levels.len() < 2 {
+        return None;
+    }
+    Some(levels[levels.len() - 1] - levels[0])
+}
+
+pub fn boat_name(line: &str) -> &str {
+    &line[..line.find(',')]
+}
+```
+
+The app should reject it: it does not compile, with error E0277.
+
+Why it is wrong: `find` returns an `Option<usize>`, and a range needs the integer in it.
+
+#### Wrong: Forgetting lines without a comma
+
+```rs
+pub fn index_of(names: &[String], name: &str) -> Option<usize> {
+    for i in 0..names.len() {
+        if names[i] == name {
+            return Some(i);
+        }
+    }
+    None
+}
+
+pub fn change(levels: &[i32]) -> Option<i32> {
+    if levels.len() < 2 {
+        return None;
+    }
+    Some(levels[levels.len() - 1] - levels[0])
+}
+
+pub fn boat_name(line: &str) -> &str {
+    match line.find(',') {
+        Some(end) => &line[..end],
+        None => "",
+    }
+}
+```
+
+The app should reject it: 1 of 10 tests fails: “Boat name without a comma is the whole line”.
+
+Why it is wrong: The task says that such a line is returned as a whole.
+
+### 20. if let, unwrap_or and unwrap
+
+*Lesson*
+
+**`seat` is a variable of the type `Option<u32>`, and it is `None`. Connect each expression or statement to what happens.**
+
+- `seat.unwrap_or(1)` goes to: The result is 1
+- `seat.unwrap()` goes to: The program panics
+- `if let Some(n) = seat { println!("{n}"); }` goes to: Nothing happens, and the program continues
+- `seat + 1` goes to: The program doesn't compile
+
+Why: Only `unwrap` and `expect` panic. The compiler doesn't let you calculate with the `Option` itself.
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 21. Replace every unwrap
+
+*Exercise*
+
+If you change nothing: 5 of 7 tests fail: “Final price without a discount”, “Label for a missing item”, “Label only reads the shop”, “Label with a note”, “Label without a note”.
+
+#### Correct: A `match` for the item, `if let` for the note
+
+```rs
+pub struct Item {
+    pub name: String,
+    pub price: u32,
+    pub discount: Option<u32>,
+    pub note: Option<String>,
+}
+
+pub struct Shop {
+    pub items: Vec<Item>,
+}
+
+impl Item {
+    pub fn final_price(&self) -> u32 {
+        self.price - self.discount.unwrap_or(0)
+    }
+}
+
+impl Shop {
+    pub fn find(&self, name: &str) -> Option<&Item> {
+        for item in &self.items {
+            if item.name == name {
+                return Some(item);
+            }
+        }
+        None
+    }
+
+    pub fn label(&self, name: &str) -> String {
+        match self.find(name) {
+            Some(item) => {
+                let price = item.final_price();
+                if let Some(note) = &item.note {
+                    format!("{name}: {price} ({note})")
+                } else {
+                    format!("{name}: {price}")
+                }
+            }
+            None => format!("{name}: not in stock"),
+        }
+    }
+}
+```
+
+The app should accept it: all 7 tests pass.
+
+#### Correct: Append the note
+
+```rs
+pub struct Item {
+    pub name: String,
+    pub price: u32,
+    pub discount: Option<u32>,
+    pub note: Option<String>,
+}
+
+pub struct Shop {
+    pub items: Vec<Item>,
+}
+
+impl Item {
+    pub fn final_price(&self) -> u32 {
+        self.price - self.discount.unwrap_or(0)
+    }
+}
+
+impl Shop {
+    pub fn find(&self, name: &str) -> Option<&Item> {
+        for item in &self.items {
+            if item.name == name {
+                return Some(item);
+            }
+        }
+        None
+    }
+
+    pub fn label(&self, name: &str) -> String {
+        if let Some(item) = self.find(name) {
+            let mut text = format!("{name}: {}", item.final_price());
+            if let Some(note) = &item.note {
+                text.push_str(&format!(" ({note})"));
+            }
+            return text;
+        }
+        format!("{name}: not in stock")
+    }
+}
+```
+
+The app should accept it: all 7 tests pass.
+
+#### Wrong: Moving the note out
+
+```rs
+pub struct Item {
+    pub name: String,
+    pub price: u32,
+    pub discount: Option<u32>,
+    pub note: Option<String>,
+}
+
+pub struct Shop {
+    pub items: Vec<Item>,
+}
+
+impl Item {
+    pub fn final_price(&self) -> u32 {
+        self.price - self.discount.unwrap_or(0)
+    }
+}
+
+impl Shop {
+    pub fn find(&self, name: &str) -> Option<&Item> {
+        for item in &self.items {
+            if item.name == name {
+                return Some(item);
+            }
+        }
+        None
+    }
+
+    pub fn label(&self, name: &str) -> String {
+        match self.find(name) {
+            Some(item) => {
+                let price = item.final_price();
+                if let Some(note) = item.note {
+                    format!("{name}: {price} ({note})")
+                } else {
+                    format!("{name}: {price}")
+                }
+            }
+            None => format!("{name}: not in stock"),
+        }
+    }
+}
+```
+
+The app should reject it: it does not compile, with error E0507.
+
+Why it is wrong: `item` is borrowed, so the `String` can't move out of it. Match on a reference: `&item.note`.
+
+#### Wrong: Using the wrong default
+
+```rs
+pub struct Item {
+    pub name: String,
+    pub price: u32,
+    pub discount: Option<u32>,
+    pub note: Option<String>,
+}
+
+pub struct Shop {
+    pub items: Vec<Item>,
+}
+
+impl Item {
+    pub fn final_price(&self) -> u32 {
+        self.price - self.discount.unwrap_or(self.price)
+    }
+}
+
+impl Shop {
+    pub fn find(&self, name: &str) -> Option<&Item> {
+        for item in &self.items {
+            if item.name == name {
+                return Some(item);
+            }
+        }
+        None
+    }
+
+    pub fn label(&self, name: &str) -> String {
+        match self.find(name) {
+            Some(item) => {
+                let price = item.final_price();
+                if let Some(note) = &item.note {
+                    format!("{name}: {price} ({note})")
+                } else {
+                    format!("{name}: {price}")
+                }
+            }
+            None => format!("{name}: not in stock"),
+        }
+    }
+}
+```
+
+The app should reject it: 4 of 7 tests fail: “Final price without a discount”, “Label only reads the shop”, “Label with a note”, “Label without a note”.
+
+Why it is wrong: Without a discount, the price stays the same. So the value to subtract is 0.
+
+#### Wrong: An empty string for a missing note
+
+```rs
+pub struct Item {
+    pub name: String,
+    pub price: u32,
+    pub discount: Option<u32>,
+    pub note: Option<String>,
+}
+
+pub struct Shop {
+    pub items: Vec<Item>,
+}
+
+impl Item {
+    pub fn final_price(&self) -> u32 {
+        self.price - self.discount.unwrap_or(0)
+    }
+}
+
+impl Shop {
+    pub fn find(&self, name: &str) -> Option<&Item> {
+        for item in &self.items {
+            if item.name == name {
+                return Some(item);
+            }
+        }
+        None
+    }
+
+    pub fn label(&self, name: &str) -> String {
+        match self.find(name) {
+            Some(item) => {
+                let note = item.note.clone().unwrap_or(String::new());
+                format!("{name}: {} ({note})", item.final_price())
+            }
+            None => format!("{name}: not in stock"),
+        }
+    }
+}
+```
+
+The app should reject it: 2 of 7 tests fail: “Label only reads the shop”, “Label without a note”.
+
+Why it is wrong: Then the brackets are printed even without a note.
+
+#### Wrong: Repairing only one function
+
+```rs
+pub struct Item {
+    pub name: String,
+    pub price: u32,
+    pub discount: Option<u32>,
+    pub note: Option<String>,
+}
+
+pub struct Shop {
+    pub items: Vec<Item>,
+}
+
+impl Item {
+    pub fn final_price(&self) -> u32 {
+        self.price - self.discount.unwrap_or(0)
+    }
+}
+
+impl Shop {
+    pub fn find(&self, name: &str) -> Option<&Item> {
+        for item in &self.items {
+            if item.name == name {
+                return Some(item);
+            }
+        }
+        None
+    }
+
+    pub fn label(&self, name: &str) -> String {
+        let item = self.find(name).unwrap();
+        let price = item.final_price();
+        let note = item.note.clone().unwrap();
+        format!("{name}: {price} ({note})")
+    }
+}
+```
+
+The app should reject it: 3 of 7 tests fail: “Label for a missing item”, “Label only reads the shop”, “Label without a note”.
+
+Why it is wrong: `label` still panics if there is no such item.
+
+### 22. Take a value out of an Option
+
+*Lesson*
+
+**What does this print?**
+
+```rust
+let mut boat = Some(String::from("Alma"));
+let first = boat.take();
+let second = boat.take();
+println!("{first:?} {second:?}");
+```
+
+- Correct: `Some("Alma") None`. *The first `take` leaves `None` in `boat`, and the second one takes that.*
+- Wrong: `Some("Alma") Some("Alma")`. *`take` doesn't clone. The `String` has moved into `first`.*
+- Wrong: Nothing, because the second line with `take` panics. *`take` never panics. For `None`, it returns `None`.*
+- Wrong: Nothing, because `boat` has been moved. *`take` only borrows `boat`, as a mutable reference. After the call, `boat` is still valid.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 23. Write a locker for one item
+
+*Exercise*
+
+If you change nothing: the code compiles, but the tests cannot use it (E0432).
+
+#### Correct: A field with an `Option<String>`
+
+```rs
+pub struct Locker {
+    item: Option<String>,
+}
+
+impl Locker {
+    pub fn new() -> Self {
+        Self { item: None }
+    }
+
+    pub fn put(&mut self, item: String) -> Option<String> {
+        if self.item.is_some() {
+            return Some(item);
+        }
+        self.item = Some(item);
+        None
+    }
+
+    pub fn describe(&self) -> String {
+        match &self.item {
+            Some(item) => format!("Inside: {item}"),
+            None => String::from("The locker is empty."),
+        }
+    }
+
+    pub fn take_out(&mut self) -> Option<String> {
+        self.item.take()
+    }
+}
+```
+
+The app should accept it: all 6 tests pass.
+
+#### Wrong: Moving the field out
+
+```rs
+pub struct Locker {
+    item: Option<String>,
+}
+
+impl Locker {
+    pub fn new() -> Self {
+        Self { item: None }
+    }
+
+    pub fn put(&mut self, item: String) -> Option<String> {
+        if self.item.is_some() {
+            return Some(item);
+        }
+        self.item = Some(item);
+        None
+    }
+
+    pub fn describe(&self) -> String {
+        match &self.item {
+            Some(item) => format!("Inside: {item}"),
+            None => String::from("The locker is empty."),
+        }
+    }
+
+    pub fn take_out(&mut self) -> Option<String> {
+        self.item
+    }
+}
+```
+
+The app should reject it: it does not compile, with error E0507.
+
+Why it is wrong: `self` is only borrowed. `take` moves the value out and leaves `None`.
+
+#### Wrong: Cloning the item
+
+```rs
+pub struct Locker {
+    item: Option<String>,
+}
+
+impl Locker {
+    pub fn new() -> Self {
+        Self { item: None }
+    }
+
+    pub fn put(&mut self, item: String) -> Option<String> {
+        if self.item.is_some() {
+            return Some(item);
+        }
+        self.item = Some(item);
+        None
+    }
+
+    pub fn describe(&self) -> String {
+        match &self.item {
+            Some(item) => format!("Inside: {item}"),
+            None => String::from("The locker is empty."),
+        }
+    }
+
+    pub fn take_out(&mut self) -> Option<String> {
+        self.item.clone()
+    }
+}
+```
+
+The app should reject it: 2 of 6 tests fail: “Put and take out move the original string”, “Take out empties the locker”.
+
+Why it is wrong: The locker is still full afterwards.
+
+#### Wrong: Replacing the item
+
+```rs
+pub struct Locker {
+    item: Option<String>,
+}
+
+impl Locker {
+    pub fn new() -> Self {
+        Self { item: None }
+    }
+
+    pub fn put(&mut self, item: String) -> Option<String> {
+        self.item = Some(item);
+        None
+    }
+
+    pub fn describe(&self) -> String {
+        match &self.item {
+            Some(item) => format!("Inside: {item}"),
+            None => String::from("The locker is empty."),
+        }
+    }
+
+    pub fn take_out(&mut self) -> Option<String> {
+        self.item.take()
+    }
+}
+```
+
+The app should reject it: 2 of 6 tests fail: “Put and take out move the original string”, “Put into a full locker returns the new item”.
+
+Why it is wrong: If the locker is full, the item inside has to stay there. Here it is dropped.
+
+#### Wrong: Losing the new item
+
+```rs
+pub struct Locker {
+    item: Option<String>,
+}
+
+impl Locker {
+    pub fn new() -> Self {
+        Self { item: None }
+    }
+
+    pub fn put(&mut self, item: String) -> Option<String> {
+        if self.item.is_some() {
+            return None;
+        }
+        self.item = Some(item);
+        None
+    }
+
+    pub fn describe(&self) -> String {
+        match &self.item {
+            Some(item) => format!("Inside: {item}"),
+            None => String::from("The locker is empty."),
+        }
+    }
+
+    pub fn take_out(&mut self) -> Option<String> {
+        self.item.take()
+    }
+}
+```
+
+The app should reject it: 2 of 6 tests fail: “Put and take out move the original string”, “Put into a full locker returns the new item”.
+
+Why it is wrong: The caller gave the item away and needs it back.
+
+#### Wrong: Matching without a reference
+
+```rs
+pub struct Locker {
+    item: Option<String>,
+}
+
+impl Locker {
+    pub fn new() -> Self {
+        Self { item: None }
+    }
+
+    pub fn put(&mut self, item: String) -> Option<String> {
+        if self.item.is_some() {
+            return Some(item);
+        }
+        self.item = Some(item);
+        None
+    }
+
+    pub fn describe(&self) -> String {
+        match self.item {
+            Some(item) => format!("Inside: {item}"),
+            None => String::from("The locker is empty."),
+        }
+    }
+
+    pub fn take_out(&mut self) -> Option<String> {
+        self.item.take()
+    }
+}
+```
+
+The app should reject it: it does not compile, with error E0507.
+
+Why it is wrong: The `String` would move out of a locker that is only borrowed.
+
+### 24. Make invalid states impossible
+
+*Lesson*
+
+**A shop stores three `bool` fields for each order: `paid`, `shipped` and `cancelled`. Orders are only shipped after they were paid, and shipped orders can't be cancelled. Which combinations must never happen?**
+
+- Correct: `shipped` is `true`, and `paid` is `false`. *Only a paid order can be shipped. But nothing in the struct prevents this.*
+- Correct: `shipped` and `cancelled` are both `true`. *A shipped order can't be cancelled, and the struct doesn't prevent this either.*
+- Wrong: `paid` and `cancelled` are both `true`. *The customer can pay and then cancel before the order is shipped.*
+- Wrong: All three are `false`. *That is a new order, which isn't paid yet.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 25. An order without invalid states
+
+*Exercise*
+
+If you change nothing: the code compiles, but the tests cannot use it (E0223, E0599, E0599, E0599, E0599, E0599, E0599, E0599, E0599, E0599, E0599, E0599, E0599, E0599, E0599, E0599, E0599, E0599, E0599, E0599, E0599, E0599, E0599, E0599).
+
+#### Correct: One arm for what changes, `other` for the rest
+
+```rs
+#[derive(Debug, PartialEq)]
+pub enum Order {
+    Open,
+    Paid,
+    Shipped { tracking: String },
+    Cancelled,
+}
+
+impl Order {
+    pub fn pay(self) -> Order {
+        match self {
+            Order::Open => Order::Paid,
+            other => other,
+        }
+    }
+
+    pub fn ship(self, tracking: String) -> Order {
+        match self {
+            Order::Paid => Order::Shipped { tracking },
+            other => other,
+        }
+    }
+
+    pub fn cancel(self) -> Order {
+        match self {
+            Order::Open | Order::Paid => Order::Cancelled,
+            other => other,
+        }
+    }
+
+    pub fn status(&self) -> String {
+        match self {
+            Order::Open => String::from("open"),
+            Order::Paid => String::from("paid"),
+            Order::Shipped { tracking } => format!("shipped as {tracking}"),
+            Order::Cancelled => String::from("cancelled"),
+        }
+    }
+}
+```
+
+The app should accept it: all 8 tests pass.
+
+#### Correct: List every variant
+
+```rs
+#[derive(Debug, PartialEq)]
+pub enum Order {
+    Open,
+    Paid,
+    Shipped { tracking: String },
+    Cancelled,
+}
+
+impl Order {
+    pub fn pay(self) -> Order {
+        match self {
+            Order::Open => Order::Paid,
+            Order::Paid => Order::Paid,
+            Order::Shipped { tracking } => Order::Shipped { tracking },
+            Order::Cancelled => Order::Cancelled,
+        }
+    }
+
+    pub fn ship(self, tracking: String) -> Order {
+        match self {
+            Order::Open => Order::Open,
+            Order::Paid => Order::Shipped { tracking },
+            Order::Shipped { tracking } => Order::Shipped { tracking },
+            Order::Cancelled => Order::Cancelled,
+        }
+    }
+
+    pub fn cancel(self) -> Order {
+        match self {
+            Order::Open | Order::Paid => Order::Cancelled,
+            Order::Shipped { tracking } => Order::Shipped { tracking },
+            Order::Cancelled => Order::Cancelled,
+        }
+    }
+
+    pub fn status(&self) -> String {
+        match self {
+            Order::Open => String::from("open"),
+            Order::Paid => String::from("paid"),
+            Order::Shipped { tracking } => format!("shipped as {tracking}"),
+            Order::Cancelled => String::from("cancelled"),
+        }
+    }
+}
+```
+
+The app should accept it: all 8 tests pass.
+
+#### Wrong: Shipping an open order
+
+```rs
+#[derive(Debug, PartialEq)]
+pub enum Order {
+    Open,
+    Paid,
+    Shipped { tracking: String },
+    Cancelled,
+}
+
+impl Order {
+    pub fn pay(self) -> Order {
+        match self {
+            Order::Open => Order::Paid,
+            other => other,
+        }
+    }
+
+    pub fn ship(self, tracking: String) -> Order {
+        match self {
+            Order::Open | Order::Paid => Order::Shipped { tracking },
+            other => other,
+        }
+    }
+
+    pub fn cancel(self) -> Order {
+        match self {
+            Order::Open | Order::Paid => Order::Cancelled,
+            other => other,
+        }
+    }
+
+    pub fn status(&self) -> String {
+        match self {
+            Order::Open => String::from("open"),
+            Order::Paid => String::from("paid"),
+            Order::Shipped { tracking } => format!("shipped as {tracking}"),
+            Order::Cancelled => String::from("cancelled"),
+        }
+    }
+}
+```
+
+The app should reject it: 2 of 8 tests fail: “Ship leaves other orders alone”, “Status after several steps”.
+
+Why it is wrong: Only a paid order can be shipped.
+
+#### Wrong: Cancelling everything
+
+```rs
+#[derive(Debug, PartialEq)]
+pub enum Order {
+    Open,
+    Paid,
+    Shipped { tracking: String },
+    Cancelled,
+}
+
+impl Order {
+    pub fn pay(self) -> Order {
+        match self {
+            Order::Open => Order::Paid,
+            other => other,
+        }
+    }
+
+    pub fn ship(self, tracking: String) -> Order {
+        match self {
+            Order::Paid => Order::Shipped { tracking },
+            other => other,
+        }
+    }
+
+    pub fn cancel(self) -> Order {
+        Order::Cancelled
+    }
+
+    pub fn status(&self) -> String {
+        match self {
+            Order::Open => String::from("open"),
+            Order::Paid => String::from("paid"),
+            Order::Shipped { tracking } => format!("shipped as {tracking}"),
+            Order::Cancelled => String::from("cancelled"),
+        }
+    }
+}
+```
+
+The app should reject it: 2 of 8 tests fail: “Cancel leaves other orders alone”, “Status after several steps”.
+
+Why it is wrong: A shipped order can't be cancelled any more.
+
+#### Wrong: Leaving out the arm for the others
+
+```rs
+#[derive(Debug, PartialEq)]
+pub enum Order {
+    Open,
+    Paid,
+    Shipped { tracking: String },
+    Cancelled,
+}
+
+impl Order {
+    pub fn pay(self) -> Order {
+        match self {
+            Order::Open => Order::Paid,
+        }
+    }
+
+    pub fn ship(self, tracking: String) -> Order {
+        match self {
+            Order::Paid => Order::Shipped { tracking },
+            other => other,
+        }
+    }
+
+    pub fn cancel(self) -> Order {
+        match self {
+            Order::Open | Order::Paid => Order::Cancelled,
+            other => other,
+        }
+    }
+
+    pub fn status(&self) -> String {
+        match self {
+            Order::Open => String::from("open"),
+            Order::Paid => String::from("paid"),
+            Order::Shipped { tracking } => format!("shipped as {tracking}"),
+            Order::Cancelled => String::from("cancelled"),
+        }
+    }
+}
+```
+
+The app should reject it: it does not compile, with error E0004.
+
+Why it is wrong: The compiler wants an arm for every variant, even if nothing changes.
+
+#### Wrong: Leaving out the number
+
+```rs
+#[derive(Debug, PartialEq)]
+pub enum Order {
+    Open,
+    Paid,
+    Shipped { tracking: String },
+    Cancelled,
+}
+
+impl Order {
+    pub fn pay(self) -> Order {
+        match self {
+            Order::Open => Order::Paid,
+            other => other,
+        }
+    }
+
+    pub fn ship(self, tracking: String) -> Order {
+        match self {
+            Order::Paid => Order::Shipped {},
+            other => other,
+        }
+    }
+
+    pub fn cancel(self) -> Order {
+        match self {
+            Order::Open | Order::Paid => Order::Cancelled,
+            other => other,
+        }
+    }
+
+    pub fn status(&self) -> String {
+        match self {
+            Order::Open => String::from("open"),
+            Order::Paid => String::from("paid"),
+            Order::Shipped { tracking } => format!("shipped as {tracking}"),
+            Order::Cancelled => String::from("cancelled"),
+        }
+    }
+}
+```
+
+The app should reject it: it does not compile, with error E0063.
+
+Why it is wrong: The variant `Shipped` can't exist without its field.
+
+### 26. Quiz: structs and enums
+
+*Quiz*
+
+The pass mark is 8 of 10. Get more than 2 wrong on the first try and the unit should stay unfinished and offer another round. Later tries are possible, but do not count.
+
+1. **`Boat` is a struct with an `impl` block. Connect each piece of code to what it is.**
+   
+   - `Boat { name, seats }` goes to: An instance
+   - `boat.seats` goes to: A field
+   - `fn describe(&self) -> String` goes to: A method
+   - `fn new(name: &str) -> Self` goes to: An associated function, called on the type
+   
+   Why: You call a method on a value, with a dot. A function without `self` is called on the type, with `::`.
+
+2. **A method `rename` replaces the `name` of a `Boat`. The caller still needs the boat afterwards. Which signature fits?**
+   
+   - Correct: `fn rename(&mut self, name: String)`. *The method changes the caller's boat, and the caller keeps it.*
+   - Wrong: `fn rename(&self, name: String)`. *Through a shared reference, the method can't change a field.*
+   - Wrong: `fn rename(self, name: String)`. *The boat would move into the method, and it would be dropped at the end.*
+   - Wrong: `fn rename(name: String)`. *Without `self`, the function doesn't know which boat it should change.*
+
+3. **What happens in the last line?**
+   
+   ```rust
+   #[derive(Clone)]
+   struct Size {
+       width: u32,
+       height: u32,
+   }
+   
+   let small = Size { width: 2, height: 3 };
+   let other = small;
+   println!("{} {}", small.width, other.height);
+   ```
+   
+   - Correct: It is a compiler error, because `small` has been moved. *The struct derives only `Clone`. Without `Copy`, the assignment moves it.*
+   - Wrong: It prints `2 3`, because `u32` is `Copy`. *The fields are `Copy`, but the struct is only `Copy` if you derive that.*
+   - Wrong: It prints `2 3`, because `Clone` copies the struct. *`Clone` only adds the method `clone`. You would have to call it.*
+   - Wrong: It is a compiler error, because `Debug` is missing. *The line prints two integers, not the struct.*
+
+4. **`Load` has the variants `Empty`, `Passengers(u32)` and `Goods { name: String, tonnes: u32 }`. Which `match` on a `load` of this type compiles?**
+   
+   - Correct: `match load { Load::Passengers(n) => n, Load::Empty | Load::Goods { .. } => 0 }`. *All three variants are covered, and `..` leaves out both fields.*
+   - Correct: `match load { Load::Goods { tonnes, .. } => tonnes, _ => 0 }`. *`_` covers the other two variants.*
+   - Wrong: `match load { Load::Passengers(n) => n, Load::Goods { tonnes, .. } => tonnes }`. *There is no arm for `Load::Empty`.*
+   - Wrong: `match load { Load::Goods { tonnes } => tonnes, _ => 0 }`. *The pattern doesn't list `name`, so it needs `..`.*
+
+5. **A variable `load` contains `Load::Empty`. How much memory does it take on the stack, compared with `Load::Goods { name, tonnes }`?**
+   
+   - Correct: The same amount. *Every `Load` has room for the largest variant. So another variant can be stored in the same place.*
+   - Wrong: None, because `Empty` has no data. *The value still stores which variant it is, and the room for the other variants is there too.*
+   - Wrong: Only as much as it takes to store the variant. *All values of a type have the same size on the stack.*
+   - Wrong: The same amount, and also an empty buffer on the heap. *Only the `String` in `Goods` owns memory on the heap.*
+
+6. **In a method with `&mut self`, there is this arm. What does `*` do?**
+   
+   ```rust
+   Load::Passengers(count) => *count += 1,
+   ```
+   
+   - Correct: It follows the reference, so the integer inside `self` changes. *`count` is a `&mut u32`, because `self` is a mutable reference.*
+   - Wrong: It copies the integer, and only the copy changes. *`*count += 1` changes the integer that the reference points to.*
+   - Wrong: It moves the integer out of `self`. *Nothing moves. The integer stays inside the variant.*
+   - Wrong: Nothing, you could leave it out. *Then you would try to add 1 to the reference itself, which is a compiler error.*
+
+7. **`seat` is a mutable variable of the type `Option<u32>`, and it is `Some(7)`. Connect each expression to its result, and to what `seat` is afterwards.**
+   
+   - `seat.unwrap_or(1)` goes to: `7`, and `seat` is still `Some(7)`
+   - `seat.is_some()` goes to: `true`, and `seat` is still `Some(7)`
+   - `seat.take()` goes to: `Some(7)`, and `seat` is `None`
+   
+   Why: `unwrap_or` needs its second value only for `None`. An `Option<u32>` is `Copy`, so `unwrap_or` doesn't use it up. Only `take` changes the variable.
+
+8. **A lamp is either off, or on with a brightness from 1 to 100. Which type fits best?**
+   
+   - Correct: `enum Lamp { Off, On { brightness: u32 } }`. *A lamp that is off has no brightness. Only a brightness outside of 1 to 100 is still possible.*
+   - Wrong: `struct Lamp { on: bool, brightness: u32 }`. *A lamp could be off and have a brightness of 80.*
+   - Wrong: `struct Lamp { on: bool, off: bool, brightness: u32 }`. *A lamp could be on and off at the same time.*
+   - Wrong: `struct Lamp { state: String, brightness: u32 }`. *The string could be anything, even with a typo.*
+
+9. **From “Borrowing”: `boat` is a mutable variable, and its type is a struct. Does this compile?**
+   
+   ```rust
+   let view = &boat;
+   boat.seats += 1; // changes another field
+   println!("{}", view.name);
+   ```
+   
+   - Correct: No, because `view` borrows the whole boat and is still used later. *While a shared reference is in use, the value can't change. That includes all its fields.*
+   - Wrong: No, because a struct can't change any more once it has been borrowed. *A borrow ends after the last use of the reference. After the `println!`, you could change the field.*
+   - Wrong: Yes, because `view` only reads `name`. *`view` is a reference to the whole struct, so the borrow covers every field.*
+   - Wrong: Yes, because `boat` is `mut`. *`mut` is necessary, but it doesn't allow a change while the boat is borrowed.*
+
+10. **From “Slices and strings”: a struct has the field `songs: Vec<String>`. Which return type lets a method with `&self` return the first two songs without a copy?**
+   
+   - Correct: `&[String]`. *A slice points to the elements in the `Vec`, so nothing is copied.*
+   - Wrong: `[String; 2]`. *The array would own two strings, so they would have to be cloned.*
+   - Wrong: `Vec<String>`. *A new `Vec` would need its own strings.*
+   - Wrong: `&String`. *This is a reference to a single string.*
