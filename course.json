@@ -15519,7 +15519,7 @@
             "stack-frames"
           ],
           "intro": "A struct is one value that contains others. Step through the program and watch where its fields are stored.",
-          "code": "struct Boat {\n    name: String,\n    seats: u32,\n}\n\nfn main() {\n    let boat = Boat { name: String::from(\"Alma\"), seats: 4 };\n    let mut sold = boat;\n    sold.seats = 6;\n    let label = &sold.name;\n    println!(\"{label} has {} seats\", sold.seats);\n}\n",
+          "code": "struct Boat {\n    name: String,\n    seats: u32,\n}\n\nfn main() {\n    let boat = Boat {\n        name: String::from(\"Alma\"),\n        seats: 4,\n    };\n    let mut sold = boat;\n    sold.seats = 6;\n    let name = &sold.name;\n    println!(\"{name} {}\", sold.seats);\n}\n",
           "diagram": {
             "kind": "memory",
             "proof": {
@@ -15580,7 +15580,7 @@
                 }
               },
               {
-                "line": 8,
+                "line": 11,
                 "title": "The struct moves",
                 "note": "A `Boat` isn't `Copy`, so `sold` is the owner now. Only the part on the stack was copied: the pointer, length and capacity of `name`, and the number in `seats`.",
                 "scene": {
@@ -15637,7 +15637,7 @@
                 }
               },
               {
-                "line": 9,
+                "line": 12,
                 "title": "One field changes",
                 "note": "`sold` is `mut`, so its fields can change. The other field stays as it is.",
                 "scene": {
@@ -15694,9 +15694,9 @@
                 }
               },
               {
-                "line": 10,
+                "line": 13,
                 "title": "A reference to a field",
-                "note": "`label` points to one field inside `sold`, not to the whole struct.",
+                "note": "The variable `name` points to one field inside `sold`, not to the whole struct.",
                 "scene": {
                   "stack": [
                     {
@@ -15739,8 +15739,8 @@
                           ]
                         },
                         {
-                          "id": "label",
-                          "name": "label",
+                          "id": "name",
+                          "name": "name",
                           "type": "&String",
                           "pointsTo": {
                             "to": "sold-name",
@@ -15760,10 +15760,10 @@
                 }
               },
               {
-                "line": 11,
+                "line": 14,
                 "title": "The output",
                 "note": "Reading through the reference and reading another field of `sold` are both fine.",
-                "output": "Alma has 6 seats\n",
+                "output": "Alma 6\n",
                 "scene": {
                   "stack": [
                     {
@@ -15806,8 +15806,8 @@
                           ]
                         },
                         {
-                          "id": "label",
-                          "name": "label",
+                          "id": "name",
+                          "name": "name",
                           "type": "&String",
                           "pointsTo": {
                             "to": "sold-name",
@@ -15827,10 +15827,10 @@
                 }
               },
               {
-                "line": 12,
+                "line": 15,
                 "title": "The end of `main`",
                 "note": "When a struct is dropped, all its fields are dropped. `name` frees its heap buffer, and `seats` has nothing to free.",
-                "output": "Alma has 6 seats\n",
+                "output": "Alma 6\n",
                 "scene": {
                   "stack": [
                     {
@@ -15873,8 +15873,8 @@
                           "state": "dropped"
                         },
                         {
-                          "id": "label",
-                          "name": "label",
+                          "id": "name",
+                          "name": "name",
                           "type": "&String",
                           "state": "dropped"
                         }
@@ -16900,7 +16900,7 @@
             "drop"
           ],
           "intro": "`load` contains one variant after the other. Step through the program and watch how much room each of them needs.",
-          "code": "#[derive(Debug)]\nenum Load {\n    Empty,\n    Passengers(u32),\n    Goods { name: String, tonnes: u32 },\n}\n\nfn main() {\n    let mut load = Load::Passengers(12);\n    println!(\"{load:?}\");\n    load = Load::Goods { name: String::from(\"sand\"), tonnes: 3 };\n    println!(\"{load:?}\");\n    load = Load::Empty;\n    println!(\"{load:?}\");\n}\n",
+          "code": "#[derive(Debug)]\nenum Load {\n    Empty,\n    Passengers(u32),\n    Goods { name: String, kg: u32 },\n}\n\nfn main() {\n    let mut load = Load::Empty;\n    println!(\"{load:?}\");\n    load = Load::Goods {\n        name: String::from(\"sand\"),\n        kg: 300,\n    };\n    println!(\"{load:?}\");\n    load = Load::Passengers(12);\n    println!(\"{load:?}\");\n}\n",
           "diagram": {
             "kind": "memory",
             "proof": {
@@ -16923,8 +16923,8 @@
               },
               {
                 "line": 9,
-                "title": "Passengers",
-                "note": "The value stores which variant it is, and the data of this variant. A `Load` always has room for its largest variant, `Goods`. `Passengers` needs only a little of that, and the rest is unused.",
+                "title": "Empty",
+                "note": "The value stores which variant it is. A `Load` also has room for the data of its largest variant, `Goods`. `Empty` has no data, so all the room for data is unused.",
                 "scene": {
                   "stack": [
                     {
@@ -16938,12 +16938,11 @@
                             {
                               "id": "load-which",
                               "name": "variant",
-                              "value": "Passengers"
+                              "value": "Empty"
                             },
                             {
-                              "id": "load-a",
-                              "name": "0",
-                              "value": "12"
+                              "id": "load-free",
+                              "state": "unused"
                             },
                             {
                               "id": "load-room",
@@ -16959,8 +16958,8 @@
               {
                 "line": 10,
                 "title": "The first output",
-                "note": "`{:?}` prints the variant and its data.",
-                "output": "Passengers(12)\n",
+                "note": "`{:?}` prints the variant, and its data if there is any.",
+                "output": "Empty\n",
                 "scene": {
                   "stack": [
                     {
@@ -16974,12 +16973,11 @@
                             {
                               "id": "load-which",
                               "name": "variant",
-                              "value": "Passengers"
+                              "value": "Empty"
                             },
                             {
-                              "id": "load-a",
-                              "name": "0",
-                              "value": "12"
+                              "id": "load-free",
+                              "state": "unused"
                             },
                             {
                               "id": "load-room",
@@ -16996,7 +16994,7 @@
                 "line": 11,
                 "title": "Goods in the same place",
                 "note": "The new variant replaces the old one in the same memory. `load` doesn't grow, because there was enough room from the start. The characters of `name` are on the heap, as always.",
-                "output": "Passengers(12)\n",
+                "output": "Empty\n",
                 "scene": {
                   "stack": [
                     {
@@ -17020,8 +17018,8 @@
                             },
                             {
                               "id": "load-b",
-                              "name": "tonnes",
-                              "value": "3"
+                              "name": "kg",
+                              "value": "300"
                             }
                           ]
                         }
@@ -17033,146 +17031,15 @@
                       "id": "h",
                       "label": "4 bytes",
                       "value": "sand"
-                    }
-                  ]
-                }
-              },
-              {
-                "line": 12,
-                "title": "The second output",
-                "note": "Now `load` has different data, but its type is still `Load`.",
-                "output": "Passengers(12)\nGoods { name: \"sand\", tonnes: 3 }\n",
-                "scene": {
-                  "stack": [
-                    {
-                      "frame": "main",
-                      "slots": [
-                        {
-                          "id": "load",
-                          "name": "load",
-                          "type": "Load",
-                          "fields": [
-                            {
-                              "id": "load-which",
-                              "name": "variant",
-                              "value": "Goods"
-                            },
-                            {
-                              "id": "load-a",
-                              "name": "name",
-                              "value": "len 4, cap 4",
-                              "pointsTo": "h"
-                            },
-                            {
-                              "id": "load-b",
-                              "name": "tonnes",
-                              "value": "3"
-                            }
-                          ]
-                        }
-                      ]
-                    }
-                  ],
-                  "heap": [
-                    {
-                      "id": "h",
-                      "label": "4 bytes",
-                      "value": "sand"
-                    }
-                  ]
-                }
-              },
-              {
-                "line": 13,
-                "title": "Empty",
-                "note": "The assignment drops the old variant first, and with it the `String`. That frees the heap buffer. `Empty` has no data, so all the room for data is unused.",
-                "output": "Passengers(12)\nGoods { name: \"sand\", tonnes: 3 }\n",
-                "scene": {
-                  "stack": [
-                    {
-                      "frame": "main",
-                      "slots": [
-                        {
-                          "id": "load",
-                          "name": "load",
-                          "type": "Load",
-                          "fields": [
-                            {
-                              "id": "load-which",
-                              "name": "variant",
-                              "value": "Empty"
-                            },
-                            {
-                              "id": "load-a",
-                              "state": "unused"
-                            },
-                            {
-                              "id": "load-room",
-                              "state": "unused"
-                            }
-                          ]
-                        }
-                      ]
-                    }
-                  ],
-                  "heap": [
-                    {
-                      "id": "h",
-                      "label": "4 bytes",
-                      "value": "sand",
-                      "state": "freed"
-                    }
-                  ]
-                }
-              },
-              {
-                "line": 14,
-                "title": "The third output",
-                "note": "An empty `load` still takes as much memory on the stack as before.",
-                "output": "Passengers(12)\nGoods { name: \"sand\", tonnes: 3 }\nEmpty\n",
-                "scene": {
-                  "stack": [
-                    {
-                      "frame": "main",
-                      "slots": [
-                        {
-                          "id": "load",
-                          "name": "load",
-                          "type": "Load",
-                          "fields": [
-                            {
-                              "id": "load-which",
-                              "name": "variant",
-                              "value": "Empty"
-                            },
-                            {
-                              "id": "load-a",
-                              "state": "unused"
-                            },
-                            {
-                              "id": "load-room",
-                              "state": "unused"
-                            }
-                          ]
-                        }
-                      ]
-                    }
-                  ],
-                  "heap": [
-                    {
-                      "id": "h",
-                      "label": "4 bytes",
-                      "value": "sand",
-                      "state": "freed"
                     }
                   ]
                 }
               },
               {
                 "line": 15,
-                "title": "The end of `main`",
-                "note": "`load` is dropped. This variant owns nothing on the heap, so there is nothing to free.",
-                "output": "Passengers(12)\nGoods { name: \"sand\", tonnes: 3 }\nEmpty\n",
+                "title": "The second output",
+                "note": "Now `load` contains data, but its type is still `Load`.",
+                "output": "Empty\nGoods { name: \"sand\", kg: 300 }\n",
                 "scene": {
                   "stack": [
                     {
@@ -17186,11 +17053,145 @@
                             {
                               "id": "load-which",
                               "name": "variant",
-                              "value": "Empty"
+                              "value": "Goods"
                             },
                             {
                               "id": "load-a",
+                              "name": "name",
+                              "value": "len 4, cap 4",
+                              "pointsTo": "h"
+                            },
+                            {
+                              "id": "load-b",
+                              "name": "kg",
+                              "value": "300"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ],
+                  "heap": [
+                    {
+                      "id": "h",
+                      "label": "4 bytes",
+                      "value": "sand"
+                    }
+                  ]
+                }
+              },
+              {
+                "line": 16,
+                "title": "Passengers",
+                "note": "The assignment drops the old variant first, and with it the `String`. That frees the heap buffer. `Passengers` needs only a little of the room, and the rest is unused.",
+                "output": "Empty\nGoods { name: \"sand\", kg: 300 }\n",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": [
+                        {
+                          "id": "load",
+                          "name": "load",
+                          "type": "Load",
+                          "fields": [
+                            {
+                              "id": "load-which",
+                              "name": "variant",
+                              "value": "Passengers"
+                            },
+                            {
+                              "id": "load-count",
+                              "name": "0",
+                              "value": "12"
+                            },
+                            {
+                              "id": "load-room",
                               "state": "unused"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ],
+                  "heap": [
+                    {
+                      "id": "h",
+                      "label": "4 bytes",
+                      "value": "sand",
+                      "state": "freed"
+                    }
+                  ]
+                }
+              },
+              {
+                "line": 17,
+                "title": "The third output",
+                "note": "`load` still takes as much memory on the stack as at the start.",
+                "output": "Empty\nGoods { name: \"sand\", kg: 300 }\nPassengers(12)\n",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": [
+                        {
+                          "id": "load",
+                          "name": "load",
+                          "type": "Load",
+                          "fields": [
+                            {
+                              "id": "load-which",
+                              "name": "variant",
+                              "value": "Passengers"
+                            },
+                            {
+                              "id": "load-count",
+                              "name": "0",
+                              "value": "12"
+                            },
+                            {
+                              "id": "load-room",
+                              "state": "unused"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ],
+                  "heap": [
+                    {
+                      "id": "h",
+                      "label": "4 bytes",
+                      "value": "sand",
+                      "state": "freed"
+                    }
+                  ]
+                }
+              },
+              {
+                "line": 18,
+                "title": "The end of `main`",
+                "note": "`load` is dropped. This variant owns nothing on the heap, so there is nothing to free.",
+                "output": "Empty\nGoods { name: \"sand\", kg: 300 }\nPassengers(12)\n",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": [
+                        {
+                          "id": "load",
+                          "name": "load",
+                          "type": "Load",
+                          "fields": [
+                            {
+                              "id": "load-which",
+                              "name": "variant",
+                              "value": "Passengers"
+                            },
+                            {
+                              "id": "load-count",
+                              "name": "0",
+                              "value": "12"
                             },
                             {
                               "id": "load-room",
@@ -17763,7 +17764,7 @@
             "if-let",
             "unwrap"
           ],
-          "prompt": "This code for a shop panics as soon as something is missing. Repair `final_price` and `label`, so that they never panic. Leave the structs, the signatures and `find` as they are.\n\n- **`final_price()`** returns the price minus the discount. Without a discount, it returns the full price. A discount can be as large as the price, but never larger.\n- **`label(name)`** returns a string with the name and the final price of the product. If the product has a note, the note follows in brackets. If the shop has no product with this name, the string says so. No two products have the same name.\n\nThe label has one of these forms:\n\n```\nRope: 90 (last one)\nLamp: 350\nSail: not in stock\n```\n\nA note can be an empty string. It still counts as a note, so the label then ends with `()`.",
+          "prompt": "This code for a shop panics as soon as something is missing. Repair `final_price` and `label`, so that they never panic. Leave the structs, the signatures and `find` as they are.\n\n- **`final_price()`** returns the price minus the discount. Without a discount, it returns the full price. A discount can be as large as the price, but never larger.\n- **`label(name)`** returns a string with the name and the final price of the item. If the item has a note, the note follows in brackets. If the shop has no item with this name, the string says so. No two items have the same name.\n\nThe label has one of these forms:\n\n```\nRope: 90 (last one)\nLamp: 350\nSail: not in stock\n```\n\nA note can be an empty string. It still counts as a note, so the label then ends with `()`.",
           "files": [
             {
               "path": "src/lib.rs",
@@ -17779,13 +17780,13 @@
           ],
           "hints": [
             "In `final_price`, a missing discount has the same effect as a discount of 0.",
-            "`label` has three cases, because both the product and its note can be missing. Start with the product.",
-            "`product` is only borrowed. *if let, unwrap_or and unwrap* shows how to read a `String` inside an `Option` without moving it."
+            "`label` has three cases, because both the item and its note can be missing. Start with the item.",
+            "`item` is only borrowed. *if let, unwrap_or and unwrap* shows how to read a `String` inside an `Option` without moving it."
           ],
           "mustReject": [
             {
               "title": "Moving the note out",
-              "why": "`product` is borrowed, so the `String` can't move out of it. Match on a reference: `&product.note`.",
+              "why": "`item` is borrowed, so the `String` can't move out of it. Match on a reference: `&item.note`.",
               "caughtBy": "E0507",
               "files": [
                 {
@@ -17818,8 +17819,8 @@
             },
             {
               "title": "Repairing only one function",
-              "why": "`label` still panics if there is no such product.",
-              "caughtBy": "label_for_a_missing_product",
+              "why": "`label` still panics if there is no such item.",
+              "caughtBy": "label_for_a_missing_item",
               "files": [
                 {
                   "path": "src/lib.rs",
@@ -17830,7 +17831,7 @@
           ],
           "solutions": [
             {
-              "title": "A `match` for the product, `if let` for the note",
+              "title": "A `match` for the item, `if let` for the note",
               "tradeoff": "All three cases are next to each other, each with its own `format!`.",
               "files": [
                 {
@@ -17949,7 +17950,7 @@
                                   "value": "None"
                                 },
                                 {
-                                  "id": "boat-0",
+                                  "id": "boat-free",
                                   "state": "unused"
                                 }
                               ]
@@ -18222,7 +18223,7 @@
             "enum-data",
             "match"
           ],
-          "prompt": "This `Order` has three `bool` fields, so an order can be shipped without being paid, or shipped and cancelled at the same time. Replace the struct with an enum, and rewrite the four methods for it.\n\nThe enum has the variants `Open`, `Paid`, `Shipped`, which has a field `tracking` of the type `String`, and `Cancelled`. Keep the `derive` line and the signatures of the methods. `mut self` means that the method can change its own `self`. With the enum, you no longer need this `mut`.\n\nEach method that takes `self` returns the order in its new state:\n\n- **`pay()`** changes an open order to a paid one.\n- **`ship(tracking)`** changes a paid order to a shipped one with this number.\n- **`cancel()`** changes an open or a paid order to a cancelled one.\n\nIn all other cases, the order stays as it is. A shipped order also keeps its number.\n\n- **`status()`** returns the same strings as before: `open`, `paid`, `cancelled`, or for the number A17 `shipped, number A17`.",
+          "prompt": "This `Order` has three `bool` fields, so an order can be shipped without being paid, or shipped and cancelled at the same time. Replace the struct with an enum, and rewrite the four methods for it.\n\nThe enum has the variants `Open`, `Paid`, `Shipped`, which has a field `tracking` of the type `String`, and `Cancelled`. Keep the `derive` line and the signatures of the methods. `mut self` means that the method can change its own `self`. With the enum, you no longer need this `mut`.\n\nEach method that takes `self` returns the order in its new state:\n\n- **`pay()`** changes an open order to a paid one.\n- **`ship(tracking)`** changes a paid order to a shipped one with this number.\n- **`cancel()`** changes an open or a paid order to a cancelled one.\n\nIn all other cases, the order stays as it is. A shipped order also keeps its number.\n\n- **`status()`** returns the same strings as before: `open`, `paid`, `cancelled`, or for the number A17 `shipped as A17`.",
           "files": [
             {
               "path": "src/lib.rs",

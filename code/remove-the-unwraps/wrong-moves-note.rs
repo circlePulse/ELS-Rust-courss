@@ -1,4 +1,4 @@
-pub struct Product {
+pub struct Item {
     pub name: String,
     pub price: u32,
     pub discount: Option<u32>,
@@ -6,20 +6,20 @@ pub struct Product {
 }
 
 pub struct Shop {
-    pub products: Vec<Product>,
+    pub items: Vec<Item>,
 }
 
-impl Product {
+impl Item {
     pub fn final_price(&self) -> u32 {
         self.price - self.discount.unwrap_or(0)
     }
 }
 
 impl Shop {
-    pub fn find(&self, name: &str) -> Option<&Product> {
-        for product in &self.products {
-            if product.name == name {
-                return Some(product);
+    pub fn find(&self, name: &str) -> Option<&Item> {
+        for item in &self.items {
+            if item.name == name {
+                return Some(item);
             }
         }
         None
@@ -27,9 +27,9 @@ impl Shop {
 
     pub fn label(&self, name: &str) -> String {
         match self.find(name) {
-            Some(product) => {
-                let price = product.final_price();
-                if let Some(note) = product.note {
+            Some(item) => {
+                let price = item.final_price();
+                if let Some(note) = item.note {
                     format!("{name}: {price} ({note})")
                 } else {
                     format!("{name}: {price}")

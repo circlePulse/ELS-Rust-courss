@@ -1,7 +1,7 @@
 // More right and wrong answers for the course check to try. Learners never see this file.
 
 // === accept: if let for both
-pub struct Product {
+pub struct Item {
     pub name: String,
     pub price: u32,
     pub discount: Option<u32>,
@@ -9,29 +9,29 @@ pub struct Product {
 }
 
 pub struct Shop {
-    pub products: Vec<Product>,
+    pub items: Vec<Item>,
 }
 
-impl Product {
+impl Item {
     pub fn final_price(&self) -> u32 {
         self.price - self.discount.unwrap_or(0)
     }
 }
 
 impl Shop {
-    pub fn find(&self, name: &str) -> Option<&Product> {
-        for product in &self.products {
-            if product.name == name {
-                return Some(product);
+    pub fn find(&self, name: &str) -> Option<&Item> {
+        for item in &self.items {
+            if item.name == name {
+                return Some(item);
             }
         }
         None
     }
 
     pub fn label(&self, name: &str) -> String {
-        if let Some(product) = self.find(name) {
-            let mut text = format!("{name}: {}", product.final_price());
-            if let Some(note) = &product.note {
+        if let Some(item) = self.find(name) {
+            let mut text = format!("{name}: {}", item.final_price());
+            if let Some(note) = &item.note {
                 text.push_str(&format!(" ({note})"));
             }
             return text;
@@ -41,7 +41,7 @@ impl Shop {
 }
 
 // === accept: match for the discount
-pub struct Product {
+pub struct Item {
     pub name: String,
     pub price: u32,
     pub discount: Option<u32>,
@@ -49,10 +49,10 @@ pub struct Product {
 }
 
 pub struct Shop {
-    pub products: Vec<Product>,
+    pub items: Vec<Item>,
 }
 
-impl Product {
+impl Item {
     pub fn final_price(&self) -> u32 {
         match self.discount {
             Some(discount) => self.price - discount,
@@ -62,10 +62,10 @@ impl Product {
 }
 
 impl Shop {
-    pub fn find(&self, name: &str) -> Option<&Product> {
-        for product in &self.products {
-            if product.name == name {
-                return Some(product);
+    pub fn find(&self, name: &str) -> Option<&Item> {
+        for item in &self.items {
+            if item.name == name {
+                return Some(item);
             }
         }
         None
@@ -73,9 +73,9 @@ impl Shop {
 
     pub fn label(&self, name: &str) -> String {
         match self.find(name) {
-            Some(product) => {
-                let price = product.final_price();
-                if let Some(note) = &product.note {
+            Some(item) => {
+                let price = item.final_price();
+                if let Some(note) = &item.note {
                     format!("{name}: {price} ({note})")
                 } else {
                     format!("{name}: {price}")
@@ -87,7 +87,7 @@ impl Shop {
 }
 
 // === accept: if let for the discount
-pub struct Product {
+pub struct Item {
     pub name: String,
     pub price: u32,
     pub discount: Option<u32>,
@@ -95,10 +95,10 @@ pub struct Product {
 }
 
 pub struct Shop {
-    pub products: Vec<Product>,
+    pub items: Vec<Item>,
 }
 
-impl Product {
+impl Item {
     pub fn final_price(&self) -> u32 {
         if let Some(discount) = self.discount {
             self.price - discount
@@ -109,10 +109,10 @@ impl Product {
 }
 
 impl Shop {
-    pub fn find(&self, name: &str) -> Option<&Product> {
-        for product in &self.products {
-            if product.name == name {
-                return Some(product);
+    pub fn find(&self, name: &str) -> Option<&Item> {
+        for item in &self.items {
+            if item.name == name {
+                return Some(item);
             }
         }
         None
@@ -120,9 +120,9 @@ impl Shop {
 
     pub fn label(&self, name: &str) -> String {
         match self.find(name) {
-            Some(product) => {
-                let price = product.final_price();
-                if let Some(note) = &product.note {
+            Some(item) => {
+                let price = item.final_price();
+                if let Some(note) = &item.note {
                     format!("{name}: {price} ({note})")
                 } else {
                     format!("{name}: {price}")
@@ -134,7 +134,7 @@ impl Shop {
 }
 
 // === accept: two matches
-pub struct Product {
+pub struct Item {
     pub name: String,
     pub price: u32,
     pub discount: Option<u32>,
@@ -142,20 +142,20 @@ pub struct Product {
 }
 
 pub struct Shop {
-    pub products: Vec<Product>,
+    pub items: Vec<Item>,
 }
 
-impl Product {
+impl Item {
     pub fn final_price(&self) -> u32 {
         self.price - self.discount.unwrap_or(0)
     }
 }
 
 impl Shop {
-    pub fn find(&self, name: &str) -> Option<&Product> {
-        for product in &self.products {
-            if product.name == name {
-                return Some(product);
+    pub fn find(&self, name: &str) -> Option<&Item> {
+        for item in &self.items {
+            if item.name == name {
+                return Some(item);
             }
         }
         None
@@ -164,16 +164,16 @@ impl Shop {
     pub fn label(&self, name: &str) -> String {
         match self.find(name) {
             None => format!("{name}: not in stock"),
-            Some(product) => match &product.note {
-                Some(note) => format!("{name}: {} ({note})", product.final_price()),
-                None => format!("{name}: {}", product.final_price()),
+            Some(item) => match &item.note {
+                Some(note) => format!("{name}: {} ({note})", item.final_price()),
+                None => format!("{name}: {}", item.final_price()),
             },
         }
     }
 }
 
-// === accept: the name of the product
-pub struct Product {
+// === accept: the name of the item
+pub struct Item {
     pub name: String,
     pub price: u32,
     pub discount: Option<u32>,
@@ -181,20 +181,20 @@ pub struct Product {
 }
 
 pub struct Shop {
-    pub products: Vec<Product>,
+    pub items: Vec<Item>,
 }
 
-impl Product {
+impl Item {
     pub fn final_price(&self) -> u32 {
         self.price - self.discount.unwrap_or(0)
     }
 }
 
 impl Shop {
-    pub fn find(&self, name: &str) -> Option<&Product> {
-        for product in &self.products {
-            if product.name == name {
-                return Some(product);
+    pub fn find(&self, name: &str) -> Option<&Item> {
+        for item in &self.items {
+            if item.name == name {
+                return Some(item);
             }
         }
         None
@@ -202,10 +202,10 @@ impl Shop {
 
     pub fn label(&self, name: &str) -> String {
         match self.find(name) {
-            Some(product) => {
-                let price = product.final_price();
-                if let Some(note) = &product.note {
-                    format!("{}: {price} ({note})", product.name)
+            Some(item) => {
+                let price = item.final_price();
+                if let Some(note) = &item.note {
+                    format!("{}: {price} ({note})", item.name)
                 } else {
                     format!("{name}: {price}")
                 }
@@ -216,7 +216,7 @@ impl Shop {
 }
 
 // === accept: a clone of the note
-pub struct Product {
+pub struct Item {
     pub name: String,
     pub price: u32,
     pub discount: Option<u32>,
@@ -224,20 +224,20 @@ pub struct Product {
 }
 
 pub struct Shop {
-    pub products: Vec<Product>,
+    pub items: Vec<Item>,
 }
 
-impl Product {
+impl Item {
     pub fn final_price(&self) -> u32 {
         self.price - self.discount.unwrap_or(0)
     }
 }
 
 impl Shop {
-    pub fn find(&self, name: &str) -> Option<&Product> {
-        for product in &self.products {
-            if product.name == name {
-                return Some(product);
+    pub fn find(&self, name: &str) -> Option<&Item> {
+        for item in &self.items {
+            if item.name == name {
+                return Some(item);
             }
         }
         None
@@ -245,9 +245,9 @@ impl Shop {
 
     pub fn label(&self, name: &str) -> String {
         match self.find(name) {
-            Some(product) => {
-                let price = product.final_price();
-                if let Some(note) = product.note.clone() {
+            Some(item) => {
+                let price = item.final_price();
+                if let Some(note) = item.note.clone() {
                     format!("{name}: {price} ({note})")
                 } else {
                     format!("{name}: {price}")
@@ -259,7 +259,7 @@ impl Shop {
 }
 
 // === accept: let else
-pub struct Product {
+pub struct Item {
     pub name: String,
     pub price: u32,
     pub discount: Option<u32>,
@@ -267,31 +267,31 @@ pub struct Product {
 }
 
 pub struct Shop {
-    pub products: Vec<Product>,
+    pub items: Vec<Item>,
 }
 
-impl Product {
+impl Item {
     pub fn final_price(&self) -> u32 {
         self.price - self.discount.unwrap_or(0)
     }
 }
 
 impl Shop {
-    pub fn find(&self, name: &str) -> Option<&Product> {
-        for product in &self.products {
-            if product.name == name {
-                return Some(product);
+    pub fn find(&self, name: &str) -> Option<&Item> {
+        for item in &self.items {
+            if item.name == name {
+                return Some(item);
             }
         }
         None
     }
 
     pub fn label(&self, name: &str) -> String {
-        let Some(product) = self.find(name) else {
+        let Some(item) = self.find(name) else {
             return format!("{name}: not in stock");
         };
-        let price = product.final_price();
-        match &product.note {
+        let price = item.final_price();
+        match &item.note {
             Some(note) => format!("{name}: {price} ({note})"),
             None => format!("{name}: {price}"),
         }
@@ -299,7 +299,7 @@ impl Shop {
 }
 
 // === accept: is_none first, then unwrap
-pub struct Product {
+pub struct Item {
     pub name: String,
     pub price: u32,
     pub discount: Option<u32>,
@@ -307,20 +307,20 @@ pub struct Product {
 }
 
 pub struct Shop {
-    pub products: Vec<Product>,
+    pub items: Vec<Item>,
 }
 
-impl Product {
+impl Item {
     pub fn final_price(&self) -> u32 {
         self.price - self.discount.unwrap_or(0)
     }
 }
 
 impl Shop {
-    pub fn find(&self, name: &str) -> Option<&Product> {
-        for product in &self.products {
-            if product.name == name {
-                return Some(product);
+    pub fn find(&self, name: &str) -> Option<&Item> {
+        for item in &self.items {
+            if item.name == name {
+                return Some(item);
             }
         }
         None
@@ -331,18 +331,18 @@ impl Shop {
         if found.is_none() {
             return format!("{name}: not in stock");
         }
-        let product = found.unwrap();
-        let price = product.final_price();
-        if product.note.is_none() {
+        let item = found.unwrap();
+        let price = item.final_price();
+        if item.note.is_none() {
             return format!("{name}: {price}");
         }
-        let note = product.note.clone().unwrap();
+        let note = item.note.clone().unwrap();
         format!("{name}: {price} ({note})")
     }
 }
 
 // === accept: map
-pub struct Product {
+pub struct Item {
     pub name: String,
     pub price: u32,
     pub discount: Option<u32>,
@@ -350,35 +350,35 @@ pub struct Product {
 }
 
 pub struct Shop {
-    pub products: Vec<Product>,
+    pub items: Vec<Item>,
 }
 
-impl Product {
+impl Item {
     pub fn final_price(&self) -> u32 {
         self.price - self.discount.unwrap_or(0)
     }
 }
 
 impl Shop {
-    pub fn find(&self, name: &str) -> Option<&Product> {
-        for product in &self.products {
-            if product.name == name {
-                return Some(product);
+    pub fn find(&self, name: &str) -> Option<&Item> {
+        for item in &self.items {
+            if item.name == name {
+                return Some(item);
             }
         }
         None
     }
 
     pub fn label(&self, name: &str) -> String {
-        self.find(name).map(|product| {
-            let note = product.note.as_ref().map(|note| format!(" ({note})")).unwrap_or_default();
-            format!("{name}: {}{note}", product.final_price())
+        self.find(name).map(|item| {
+            let note = item.note.as_ref().map(|note| format!(" ({note})")).unwrap_or_default();
+            format!("{name}: {}{note}", item.final_price())
         }).unwrap_or(format!("{name}: not in stock"))
     }
 }
 
 // === accept: a pattern for the fields
-pub struct Product {
+pub struct Item {
     pub name: String,
     pub price: u32,
     pub discount: Option<u32>,
@@ -386,20 +386,20 @@ pub struct Product {
 }
 
 pub struct Shop {
-    pub products: Vec<Product>,
+    pub items: Vec<Item>,
 }
 
-impl Product {
+impl Item {
     pub fn final_price(&self) -> u32 {
         self.price - self.discount.unwrap_or(0)
     }
 }
 
 impl Shop {
-    pub fn find(&self, name: &str) -> Option<&Product> {
-        for product in &self.products {
-            if product.name == name {
-                return Some(product);
+    pub fn find(&self, name: &str) -> Option<&Item> {
+        for item in &self.items {
+            if item.name == name {
+                return Some(item);
             }
         }
         None
@@ -407,17 +407,17 @@ impl Shop {
 
     pub fn label(&self, name: &str) -> String {
         match self.find(name) {
-            Some(Product { note: Some(note), price, discount, .. }) => {
+            Some(Item { note: Some(note), price, discount, .. }) => {
                 format!("{name}: {} ({note})", price - discount.unwrap_or(0))
             }
-            Some(product) => format!("{name}: {}", product.final_price()),
+            Some(item) => format!("{name}: {}", item.final_price()),
             None => format!("{name}: not in stock"),
         }
     }
 }
 
 // === accept: ref in the pattern
-pub struct Product {
+pub struct Item {
     pub name: String,
     pub price: u32,
     pub discount: Option<u32>,
@@ -425,20 +425,20 @@ pub struct Product {
 }
 
 pub struct Shop {
-    pub products: Vec<Product>,
+    pub items: Vec<Item>,
 }
 
-impl Product {
+impl Item {
     pub fn final_price(&self) -> u32 {
         self.price - self.discount.unwrap_or(0)
     }
 }
 
 impl Shop {
-    pub fn find(&self, name: &str) -> Option<&Product> {
-        for product in &self.products {
-            if product.name == name {
-                return Some(product);
+    pub fn find(&self, name: &str) -> Option<&Item> {
+        for item in &self.items {
+            if item.name == name {
+                return Some(item);
             }
         }
         None
@@ -446,9 +446,9 @@ impl Shop {
 
     pub fn label(&self, name: &str) -> String {
         match self.find(name) {
-            Some(product) => {
-                let price = product.final_price();
-                if let Some(ref note) = product.note {
+            Some(item) => {
+                let price = item.final_price();
+                if let Some(ref note) = item.note {
                     format!("{name}: {price} ({note})")
                 } else {
                     format!("{name}: {price}")
@@ -460,7 +460,7 @@ impl Shop {
 }
 
 // === reject: the original code
-pub struct Product {
+pub struct Item {
     pub name: String,
     pub price: u32,
     pub discount: Option<u32>,
@@ -468,34 +468,35 @@ pub struct Product {
 }
 
 pub struct Shop {
-    pub products: Vec<Product>,
+    pub items: Vec<Item>,
 }
 
-impl Product {
+impl Item {
     pub fn final_price(&self) -> u32 {
         self.price - self.discount.unwrap()
     }
 }
 
 impl Shop {
-    pub fn find(&self, name: &str) -> Option<&Product> {
-        for product in &self.products {
-            if product.name == name {
-                return Some(product);
+    pub fn find(&self, name: &str) -> Option<&Item> {
+        for item in &self.items {
+            if item.name == name {
+                return Some(item);
             }
         }
         None
     }
 
     pub fn label(&self, name: &str) -> String {
-        let product = self.find(name).unwrap();
-        let note = product.note.clone().unwrap();
-        format!("{name}: {} ({note})", product.final_price())
+        let item = self.find(name).unwrap();
+        let price = item.final_price();
+        let note = item.note.clone().unwrap();
+        format!("{name}: {price} ({note})")
     }
 }
 
 // === reject: a price of 0 is not in stock
-pub struct Product {
+pub struct Item {
     pub name: String,
     pub price: u32,
     pub discount: Option<u32>,
@@ -503,20 +504,20 @@ pub struct Product {
 }
 
 pub struct Shop {
-    pub products: Vec<Product>,
+    pub items: Vec<Item>,
 }
 
-impl Product {
+impl Item {
     pub fn final_price(&self) -> u32 {
         self.price - self.discount.unwrap_or(0)
     }
 }
 
 impl Shop {
-    pub fn find(&self, name: &str) -> Option<&Product> {
-        for product in &self.products {
-            if product.name == name {
-                return Some(product);
+    pub fn find(&self, name: &str) -> Option<&Item> {
+        for item in &self.items {
+            if item.name == name {
+                return Some(item);
             }
         }
         None
@@ -524,9 +525,9 @@ impl Shop {
 
     pub fn label(&self, name: &str) -> String {
         match self.find(name) {
-            Some(product) if product.final_price() > 0 => {
-                let price = product.final_price();
-                match &product.note {
+            Some(item) if item.final_price() > 0 => {
+                let price = item.final_price();
+                match &item.note {
                     Some(note) => format!("{name}: {price} ({note})"),
                     None => format!("{name}: {price}"),
                 }
@@ -537,7 +538,7 @@ impl Shop {
 }
 
 // === reject: only the discount
-pub struct Product {
+pub struct Item {
     pub name: String,
     pub price: u32,
     pub discount: Option<u32>,
@@ -545,34 +546,35 @@ pub struct Product {
 }
 
 pub struct Shop {
-    pub products: Vec<Product>,
+    pub items: Vec<Item>,
 }
 
-impl Product {
+impl Item {
     pub fn final_price(&self) -> u32 {
         self.price - self.discount.unwrap_or(0)
     }
 }
 
 impl Shop {
-    pub fn find(&self, name: &str) -> Option<&Product> {
-        for product in &self.products {
-            if product.name == name {
-                return Some(product);
+    pub fn find(&self, name: &str) -> Option<&Item> {
+        for item in &self.items {
+            if item.name == name {
+                return Some(item);
             }
         }
         None
     }
 
     pub fn label(&self, name: &str) -> String {
-        let product = self.find(name).unwrap();
-        let note = product.note.clone().unwrap();
-        format!("{name}: {} ({note})", product.final_price())
+        let item = self.find(name).unwrap();
+        let price = item.final_price();
+        let note = item.note.clone().unwrap();
+        format!("{name}: {price} ({note})")
     }
 }
 
 // === reject: a wrong default
-pub struct Product {
+pub struct Item {
     pub name: String,
     pub price: u32,
     pub discount: Option<u32>,
@@ -580,20 +582,20 @@ pub struct Product {
 }
 
 pub struct Shop {
-    pub products: Vec<Product>,
+    pub items: Vec<Item>,
 }
 
-impl Product {
+impl Item {
     pub fn final_price(&self) -> u32 {
         self.price - self.discount.unwrap_or(1)
     }
 }
 
 impl Shop {
-    pub fn find(&self, name: &str) -> Option<&Product> {
-        for product in &self.products {
-            if product.name == name {
-                return Some(product);
+    pub fn find(&self, name: &str) -> Option<&Item> {
+        for item in &self.items {
+            if item.name == name {
+                return Some(item);
             }
         }
         None
@@ -601,9 +603,9 @@ impl Shop {
 
     pub fn label(&self, name: &str) -> String {
         match self.find(name) {
-            Some(product) => {
-                let price = product.final_price();
-                if let Some(note) = &product.note {
+            Some(item) => {
+                let price = item.final_price();
+                if let Some(note) = &item.note {
                     format!("{name}: {price} ({note})")
                 } else {
                     format!("{name}: {price}")
@@ -615,7 +617,7 @@ impl Shop {
 }
 
 // === reject: free without a discount
-pub struct Product {
+pub struct Item {
     pub name: String,
     pub price: u32,
     pub discount: Option<u32>,
@@ -623,20 +625,20 @@ pub struct Product {
 }
 
 pub struct Shop {
-    pub products: Vec<Product>,
+    pub items: Vec<Item>,
 }
 
-impl Product {
+impl Item {
     pub fn final_price(&self) -> u32 {
         self.price - self.discount.unwrap_or(self.price)
     }
 }
 
 impl Shop {
-    pub fn find(&self, name: &str) -> Option<&Product> {
-        for product in &self.products {
-            if product.name == name {
-                return Some(product);
+    pub fn find(&self, name: &str) -> Option<&Item> {
+        for item in &self.items {
+            if item.name == name {
+                return Some(item);
             }
         }
         None
@@ -644,9 +646,9 @@ impl Shop {
 
     pub fn label(&self, name: &str) -> String {
         match self.find(name) {
-            Some(product) => {
-                let price = product.final_price();
-                if let Some(note) = &product.note {
+            Some(item) => {
+                let price = item.final_price();
+                if let Some(note) = &item.note {
                     format!("{name}: {price} ({note})")
                 } else {
                     format!("{name}: {price}")
@@ -658,7 +660,7 @@ impl Shop {
 }
 
 // === reject: ignores the discount
-pub struct Product {
+pub struct Item {
     pub name: String,
     pub price: u32,
     pub discount: Option<u32>,
@@ -666,20 +668,20 @@ pub struct Product {
 }
 
 pub struct Shop {
-    pub products: Vec<Product>,
+    pub items: Vec<Item>,
 }
 
-impl Product {
+impl Item {
     pub fn final_price(&self) -> u32 {
         self.price
     }
 }
 
 impl Shop {
-    pub fn find(&self, name: &str) -> Option<&Product> {
-        for product in &self.products {
-            if product.name == name {
-                return Some(product);
+    pub fn find(&self, name: &str) -> Option<&Item> {
+        for item in &self.items {
+            if item.name == name {
+                return Some(item);
             }
         }
         None
@@ -687,9 +689,9 @@ impl Shop {
 
     pub fn label(&self, name: &str) -> String {
         match self.find(name) {
-            Some(product) => {
-                let price = product.final_price();
-                if let Some(note) = &product.note {
+            Some(item) => {
+                let price = item.final_price();
+                if let Some(note) = &item.note {
                     format!("{name}: {price} ({note})")
                 } else {
                     format!("{name}: {price}")
@@ -701,7 +703,7 @@ impl Shop {
 }
 
 // === reject: empty brackets without a note
-pub struct Product {
+pub struct Item {
     pub name: String,
     pub price: u32,
     pub discount: Option<u32>,
@@ -709,20 +711,20 @@ pub struct Product {
 }
 
 pub struct Shop {
-    pub products: Vec<Product>,
+    pub items: Vec<Item>,
 }
 
-impl Product {
+impl Item {
     pub fn final_price(&self) -> u32 {
         self.price - self.discount.unwrap_or(0)
     }
 }
 
 impl Shop {
-    pub fn find(&self, name: &str) -> Option<&Product> {
-        for product in &self.products {
-            if product.name == name {
-                return Some(product);
+    pub fn find(&self, name: &str) -> Option<&Item> {
+        for item in &self.items {
+            if item.name == name {
+                return Some(item);
             }
         }
         None
@@ -730,9 +732,9 @@ impl Shop {
 
     pub fn label(&self, name: &str) -> String {
         match self.find(name) {
-            Some(product) => {
-                let note = product.note.clone().unwrap_or(String::new());
-                format!("{name}: {} ({note})", product.final_price())
+            Some(item) => {
+                let note = item.note.clone().unwrap_or(String::new());
+                format!("{name}: {} ({note})", item.final_price())
             }
             None => format!("{name}: not in stock"),
         }
@@ -740,7 +742,7 @@ impl Shop {
 }
 
 // === reject: no note at all
-pub struct Product {
+pub struct Item {
     pub name: String,
     pub price: u32,
     pub discount: Option<u32>,
@@ -748,20 +750,20 @@ pub struct Product {
 }
 
 pub struct Shop {
-    pub products: Vec<Product>,
+    pub items: Vec<Item>,
 }
 
-impl Product {
+impl Item {
     pub fn final_price(&self) -> u32 {
         self.price - self.discount.unwrap_or(0)
     }
 }
 
 impl Shop {
-    pub fn find(&self, name: &str) -> Option<&Product> {
-        for product in &self.products {
-            if product.name == name {
-                return Some(product);
+    pub fn find(&self, name: &str) -> Option<&Item> {
+        for item in &self.items {
+            if item.name == name {
+                return Some(item);
             }
         }
         None
@@ -769,14 +771,14 @@ impl Shop {
 
     pub fn label(&self, name: &str) -> String {
         match self.find(name) {
-            Some(product) => format!("{name}: {}", product.final_price()),
+            Some(item) => format!("{name}: {}", item.final_price()),
             None => format!("{name}: not in stock"),
         }
     }
 }
 
 // === reject: an empty note counts as none
-pub struct Product {
+pub struct Item {
     pub name: String,
     pub price: u32,
     pub discount: Option<u32>,
@@ -784,20 +786,20 @@ pub struct Product {
 }
 
 pub struct Shop {
-    pub products: Vec<Product>,
+    pub items: Vec<Item>,
 }
 
-impl Product {
+impl Item {
     pub fn final_price(&self) -> u32 {
         self.price - self.discount.unwrap_or(0)
     }
 }
 
 impl Shop {
-    pub fn find(&self, name: &str) -> Option<&Product> {
-        for product in &self.products {
-            if product.name == name {
-                return Some(product);
+    pub fn find(&self, name: &str) -> Option<&Item> {
+        for item in &self.items {
+            if item.name == name {
+                return Some(item);
             }
         }
         None
@@ -805,9 +807,9 @@ impl Shop {
 
     pub fn label(&self, name: &str) -> String {
         match self.find(name) {
-            Some(product) => {
-                let price = product.final_price();
-                let note = product.note.clone().unwrap_or(String::new());
+            Some(item) => {
+                let price = item.final_price();
+                let note = item.note.clone().unwrap_or(String::new());
                 if note.is_empty() {
                     format!("{name}: {price}")
                 } else {
@@ -819,8 +821,8 @@ impl Shop {
     }
 }
 
-// === reject: an empty string for a missing product
-pub struct Product {
+// === reject: an empty string for a missing item
+pub struct Item {
     pub name: String,
     pub price: u32,
     pub discount: Option<u32>,
@@ -828,20 +830,20 @@ pub struct Product {
 }
 
 pub struct Shop {
-    pub products: Vec<Product>,
+    pub items: Vec<Item>,
 }
 
-impl Product {
+impl Item {
     pub fn final_price(&self) -> u32 {
         self.price - self.discount.unwrap_or(0)
     }
 }
 
 impl Shop {
-    pub fn find(&self, name: &str) -> Option<&Product> {
-        for product in &self.products {
-            if product.name == name {
-                return Some(product);
+    pub fn find(&self, name: &str) -> Option<&Item> {
+        for item in &self.items {
+            if item.name == name {
+                return Some(item);
             }
         }
         None
@@ -849,9 +851,9 @@ impl Shop {
 
     pub fn label(&self, name: &str) -> String {
         match self.find(name) {
-            Some(product) => {
-                let price = product.final_price();
-                if let Some(note) = &product.note {
+            Some(item) => {
+                let price = item.final_price();
+                if let Some(note) = &item.note {
                     format!("{name}: {price} ({note})")
                 } else {
                     format!("{name}: {price}")
@@ -862,8 +864,8 @@ impl Shop {
     }
 }
 
-// === reject: no name for a missing product
-pub struct Product {
+// === reject: no name for a missing item
+pub struct Item {
     pub name: String,
     pub price: u32,
     pub discount: Option<u32>,
@@ -871,20 +873,20 @@ pub struct Product {
 }
 
 pub struct Shop {
-    pub products: Vec<Product>,
+    pub items: Vec<Item>,
 }
 
-impl Product {
+impl Item {
     pub fn final_price(&self) -> u32 {
         self.price - self.discount.unwrap_or(0)
     }
 }
 
 impl Shop {
-    pub fn find(&self, name: &str) -> Option<&Product> {
-        for product in &self.products {
-            if product.name == name {
-                return Some(product);
+    pub fn find(&self, name: &str) -> Option<&Item> {
+        for item in &self.items {
+            if item.name == name {
+                return Some(item);
             }
         }
         None
@@ -892,9 +894,9 @@ impl Shop {
 
     pub fn label(&self, name: &str) -> String {
         match self.find(name) {
-            Some(product) => {
-                let price = product.final_price();
-                if let Some(note) = &product.note {
+            Some(item) => {
+                let price = item.final_price();
+                if let Some(note) = &item.note {
                     format!("{name}: {price} ({note})")
                 } else {
                     format!("{name}: {price}")
@@ -906,7 +908,7 @@ impl Shop {
 }
 
 // === reject: the full price
-pub struct Product {
+pub struct Item {
     pub name: String,
     pub price: u32,
     pub discount: Option<u32>,
@@ -914,20 +916,20 @@ pub struct Product {
 }
 
 pub struct Shop {
-    pub products: Vec<Product>,
+    pub items: Vec<Item>,
 }
 
-impl Product {
+impl Item {
     pub fn final_price(&self) -> u32 {
         self.price - self.discount.unwrap_or(0)
     }
 }
 
 impl Shop {
-    pub fn find(&self, name: &str) -> Option<&Product> {
-        for product in &self.products {
-            if product.name == name {
-                return Some(product);
+    pub fn find(&self, name: &str) -> Option<&Item> {
+        for item in &self.items {
+            if item.name == name {
+                return Some(item);
             }
         }
         None
@@ -935,9 +937,9 @@ impl Shop {
 
     pub fn label(&self, name: &str) -> String {
         match self.find(name) {
-            Some(product) => {
-                let price = product.price;
-                if let Some(note) = &product.note {
+            Some(item) => {
+                let price = item.price;
+                if let Some(note) = &item.note {
                     format!("{name}: {price} ({note})")
                 } else {
                     format!("{name}: {price}")
@@ -949,7 +951,7 @@ impl Shop {
 }
 
 // === reject: takes the note away
-pub struct Product {
+pub struct Item {
     pub name: String,
     pub price: u32,
     pub discount: Option<u32>,
@@ -957,36 +959,36 @@ pub struct Product {
 }
 
 pub struct Shop {
-    pub products: Vec<Product>,
+    pub items: Vec<Item>,
 }
 
-impl Product {
+impl Item {
     pub fn final_price(&self) -> u32 {
         self.price - self.discount.unwrap_or(0)
     }
 }
 
 impl Shop {
-    pub fn find(&self, name: &str) -> Option<&Product> {
-        for product in &self.products {
-            if product.name == name {
-                return Some(product);
+    pub fn find(&self, name: &str) -> Option<&Item> {
+        for item in &self.items {
+            if item.name == name {
+                return Some(item);
             }
         }
         None
     }
 
     pub fn label(&mut self, name: &str) -> String {
-        let mut index = self.products.len();
-        for i in 0..self.products.len() {
-            if self.products[i].name == name {
+        let mut index = self.items.len();
+        for i in 0..self.items.len() {
+            if self.items[i].name == name {
                 index = i;
             }
         }
-        match self.products.get_mut(index) {
-            Some(product) => {
-                let price = product.final_price();
-                if let Some(note) = product.note.take() {
+        match self.items.get_mut(index) {
+            Some(item) => {
+                let price = item.final_price();
+                if let Some(note) = item.note.take() {
                     format!("{name}: {price} ({note})")
                 } else {
                     format!("{name}: {price}")
@@ -998,7 +1000,7 @@ impl Shop {
 }
 
 // === reject: expect
-pub struct Product {
+pub struct Item {
     pub name: String,
     pub price: u32,
     pub discount: Option<u32>,
@@ -1006,27 +1008,27 @@ pub struct Product {
 }
 
 pub struct Shop {
-    pub products: Vec<Product>,
+    pub items: Vec<Item>,
 }
 
-impl Product {
+impl Item {
     pub fn final_price(&self) -> u32 {
         self.price - self.discount.unwrap_or(0)
     }
 }
 
 impl Shop {
-    pub fn find(&self, name: &str) -> Option<&Product> {
-        for product in &self.products {
-            if product.name == name {
-                return Some(product);
+    pub fn find(&self, name: &str) -> Option<&Item> {
+        for item in &self.items {
+            if item.name == name {
+                return Some(item);
             }
         }
         None
     }
 
     pub fn label(&self, name: &str) -> String {
-        let product = self.find(name).expect("the product should be in the shop");
-        format!("{name}: {}", product.final_price())
+        let item = self.find(name).expect("the item should be in the shop");
+        format!("{name}: {}", item.final_price())
     }
 }

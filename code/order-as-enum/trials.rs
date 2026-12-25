@@ -37,7 +37,7 @@ impl Order {
         match self {
             Order::Open => String::from("open"),
             Order::Paid => String::from("paid"),
-            Order::Shipped { tracking } => format!("shipped, number {tracking}"),
+            Order::Shipped { tracking } => format!("shipped as {tracking}"),
             Order::Cancelled => String::from("cancelled"),
         }
     }
@@ -78,7 +78,7 @@ impl Order {
         match self {
             Order::Open => String::from("open"),
             Order::Paid => String::from("paid"),
-            Order::Shipped { tracking } => format!("shipped, number {tracking}"),
+            Order::Shipped { tracking } => format!("shipped as {tracking}"),
             Order::Cancelled => String::from("cancelled"),
         }
     }
@@ -117,7 +117,7 @@ impl Order {
         match self {
             Order::Open => String::from("open"),
             Order::Paid => String::from("paid"),
-            Order::Shipped { tracking } => format!("shipped, number {tracking}"),
+            Order::Shipped { tracking } => format!("shipped as {tracking}"),
             Order::Cancelled => String::from("cancelled"),
         }
     }
@@ -159,7 +159,7 @@ impl Order {
         match self {
             Order::Open => String::from("open"),
             Order::Paid => String::from("paid"),
-            Order::Shipped { tracking } => format!("shipped, number {tracking}"),
+            Order::Shipped { tracking } => format!("shipped as {tracking}"),
             Order::Cancelled => String::from("cancelled"),
         }
     }
@@ -200,7 +200,7 @@ impl Order {
         match self {
             Self::Open => String::from("open"),
             Self::Paid => String::from("paid"),
-            Self::Shipped { tracking } => format!("shipped, number {tracking}"),
+            Self::Shipped { tracking } => format!("shipped as {tracking}"),
             Self::Cancelled => String::from("cancelled"),
         }
     }
@@ -241,7 +241,7 @@ impl Order {
         match self {
             Order::Open => String::from("open"),
             Order::Paid => String::from("paid"),
-            Order::Shipped { tracking } => format!("shipped, number {tracking}"),
+            Order::Shipped { tracking } => format!("shipped as {tracking}"),
             Order::Cancelled => String::from("cancelled"),
         }
     }
@@ -282,7 +282,7 @@ impl Order {
         match self {
             Order::Open => String::from("open"),
             Order::Paid => String::from("paid"),
-            Order::Shipped { tracking } => String::from("shipped, number ") + tracking,
+            Order::Shipped { tracking } => String::from("shipped as ") + tracking,
             Order::Cancelled => String::from("cancelled"),
         }
     }
@@ -321,7 +321,7 @@ impl Order {
 
     pub fn status(&self) -> String {
         if let Order::Shipped { tracking } = self {
-            return format!("shipped, number {}", tracking);
+            return format!("shipped as {}", tracking);
         }
         let text = match self {
             Order::Open => "open",
@@ -367,7 +367,7 @@ impl Order {
         match self {
             Order::Open => String::from("open"),
             Order::Paid => String::from("paid"),
-            Order::Shipped { tracking } => format!("shipped, number {tracking}"),
+            Order::Shipped { tracking } => format!("shipped as {tracking}"),
             Order::Cancelled => String::from("cancelled"),
         }
     }
@@ -408,7 +408,7 @@ impl Order {
         match self {
             Order::Open => String::from("open"),
             Order::Paid => String::from("paid"),
-            Order::Shipped { tracking } => format!("shipped, number {tracking}"),
+            Order::Shipped { tracking } => format!("shipped as {tracking}"),
             Order::Cancelled => String::from("cancelled"),
         }
     }
@@ -449,7 +449,7 @@ impl Order {
         match self {
             Order::Open => String::from("open"),
             Order::Paid => String::from("paid"),
-            Order::Shipped { tracking } => format!("shipped, number {tracking}"),
+            Order::Shipped { tracking } => format!("shipped as {tracking}"),
             Order::Cancelled => String::from("cancelled"),
         }
     }
@@ -485,7 +485,7 @@ impl Order {
         if self.cancelled {
             String::from("cancelled")
         } else if self.shipped {
-            format!("shipped, number {}", self.tracking)
+            format!("shipped as {}", self.tracking)
         } else if self.paid {
             String::from("paid")
         } else {
@@ -526,7 +526,7 @@ impl Order {
         match self {
             Order::Open => String::from("open"),
             Order::Paid => String::from("paid"),
-            Order::Shipped { tracking } => format!("shipped, number {tracking}"),
+            Order::Shipped { tracking } => format!("shipped as {tracking}"),
             Order::Cancelled => String::from("cancelled"),
         }
     }
@@ -567,7 +567,7 @@ impl Order {
         match self {
             Order::Open => String::from("open"),
             Order::Paid => String::from("paid"),
-            Order::Shipped { tracking } => format!("shipped, number {tracking}"),
+            Order::Shipped { tracking } => format!("shipped as {tracking}"),
             Order::Cancelled => String::from("cancelled"),
         }
     }
@@ -605,7 +605,7 @@ impl Order {
         match self {
             Order::Open => String::from("open"),
             Order::Paid => String::from("paid"),
-            Order::Shipped { tracking } => format!("shipped, number {tracking}"),
+            Order::Shipped { tracking } => format!("shipped as {tracking}"),
             Order::Cancelled => String::from("cancelled"),
         }
     }
@@ -646,7 +646,7 @@ impl Order {
         match self {
             Order::Open => String::from("open"),
             Order::Paid => String::from("paid"),
-            Order::Shipped { tracking } => format!("shipped, number {tracking}"),
+            Order::Shipped { tracking } => format!("shipped as {tracking}"),
             Order::Cancelled => String::from("cancelled"),
         }
     }
@@ -684,7 +684,7 @@ impl Order {
         match self {
             Order::Open => String::from("open"),
             Order::Paid => String::from("paid"),
-            Order::Shipped { tracking } => format!("shipped, number {tracking}"),
+            Order::Shipped { tracking } => format!("shipped as {tracking}"),
             Order::Cancelled => String::from("cancelled"),
         }
     }
@@ -725,7 +725,7 @@ impl Order {
         match self {
             Order::Open => String::from("open"),
             Order::Paid => String::from("paid"),
-            Order::Shipped { tracking } => format!("shipped, number {tracking}"),
+            Order::Shipped { tracking } => format!("shipped as {tracking}"),
             Order::Cancelled => String::from("cancelled"),
         }
     }
@@ -766,7 +766,7 @@ impl Order {
         match self {
             Order::Open => String::from("open"),
             Order::Paid => String::from("paid"),
-            Order::Shipped { tracking } => format!("shipped, number {tracking}"),
+            Order::Shipped { tracking } => format!("shipped as {tracking}"),
             Order::Cancelled => String::from("cancelled"),
         }
     }
@@ -808,7 +808,7 @@ impl Order {
         match self {
             Order::Open => String::from("open"),
             Order::Paid => String::from("paid"),
-            Order::Shipped { tracking } => format!("shipped, number {tracking}"),
+            Order::Shipped { tracking } => format!("shipped as {tracking}"),
             Order::Cancelled => String::from("cancelled"),
         }
     }
@@ -852,7 +852,7 @@ impl Order {
         match self {
             Order::Open => String::from("open"),
             Order::Paid => String::from("paid"),
-            Order::Shipped { tracking } => format!("shipped, number {tracking}"),
+            Order::Shipped { tracking } => format!("shipped as {tracking}"),
             Order::Cancelled => String::from("cancelled"),
         }
     }
@@ -934,7 +934,7 @@ impl Order {
         match self {
             Order::Open => String::from("Open"),
             Order::Paid => String::from("paid"),
-            Order::Shipped { tracking } => format!("shipped, number {tracking}"),
+            Order::Shipped { tracking } => format!("shipped as {tracking}"),
             Order::Cancelled => String::from("cancelled"),
         }
     }
@@ -975,7 +975,7 @@ impl Order {
         match self {
             Order::Open => String::from("open"),
             Order::Paid => String::from("paid"),
-            Order::Shipped { tracking } => format!("shipped, number {tracking}"),
+            Order::Shipped { tracking } => format!("shipped as {tracking}"),
             Order::Cancelled => String::from("cancelled"),
         }
     }
@@ -1016,7 +1016,7 @@ impl Order {
         match self {
             Order::Open => String::from("open"),
             Order::Paid => String::from("paid"),
-            Order::Shipped(tracking) => format!("shipped, number {tracking}"),
+            Order::Shipped(tracking) => format!("shipped as {tracking}"),
             Order::Cancelled => String::from("cancelled"),
         }
     }

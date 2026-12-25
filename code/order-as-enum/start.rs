@@ -27,7 +27,7 @@ impl Order {
         if self.cancelled {
             String::from("cancelled")
         } else if self.shipped {
-            format!("shipped, number {}", self.tracking)
+            format!("shipped as {}", self.tracking)
         } else if self.paid {
             String::from("paid")
         } else {

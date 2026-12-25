@@ -1,1 +1,1 @@
-// Write Position, Route, way_back and is_round_trip here.
+// Write the structs and the functions here.

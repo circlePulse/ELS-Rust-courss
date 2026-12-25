@@ -29,7 +29,7 @@ impl Order {
         match self {
             Order::Open => String::from("open"),
             Order::Paid => String::from("paid"),
-            Order::Shipped { tracking } => format!("shipped, number {tracking}"),
+            Order::Shipped { tracking } => format!("shipped as {tracking}"),
             Order::Cancelled => String::from("cancelled"),
         }
     }

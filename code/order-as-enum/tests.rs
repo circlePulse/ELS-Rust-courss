@@ -49,9 +49,9 @@ fn cancel_leaves_other_orders_alone() {
 fn status_names_the_state() {
     let order = shipped("A17");
     let status: String = order.status();
-    assert_eq!(status, "shipped, number A17", "the status of a shipped order");
+    assert_eq!(status, "shipped as A17", "the status of a shipped order");
     assert_eq!(order.status(), status, "the status when you ask for it again");
-    assert_eq!(shipped("").status(), "shipped, number ", "the status of a shipped order with an empty number");
+    assert_eq!(shipped("").status(), "shipped as ", "the status of a shipped order with an empty number");
     assert_eq!(Order::Open.status(), "open", "the status of an open order");
     assert_eq!(Order::Paid.status(), "paid", "the status of a paid order");
     assert_eq!(Order::Cancelled.status(), "cancelled", "the status of a cancelled order");
@@ -59,7 +59,7 @@ fn status_names_the_state() {
 
 #[test]
 fn status_after_several_steps() {
-    assert_eq!(Order::Open.pay().ship("A17".to_string()).cancel().status(), "shipped, number A17", "the status after pay, ship and cancel");
+    assert_eq!(Order::Open.pay().ship("A17".to_string()).cancel().status(), "shipped as A17", "the status after pay, ship and cancel");
     assert_eq!(Order::Open.ship("A17".to_string()).pay().status(), "paid", "the status after ship and pay");
     assert_eq!(Order::Open.cancel().pay().ship("A17".to_string()).status(), "cancelled", "the status after cancel, pay and ship");
 }
