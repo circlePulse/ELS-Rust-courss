@@ -16383,7 +16383,7 @@
             "struct",
             "vec-basic"
           ],
-          "prompt": "Write a type `Basket` for a shop, with an associated function and three methods. Prices are in cents.\n\n- **`Basket::new()`** returns an empty basket.\n- **`add(name, price)`** puts an item into the basket and returns nothing. `name` is a `&str`, and `price` is a `u32`.\n- **`total()`** returns the sum of all prices, as a `u32`.\n- **`contains(name)`** returns whether the basket has an item with exactly this name. `name` is a `&str`.\n\nAfter `basket.add(\"tea\", 350)` and `basket.add(\"bread\", 420)`, `basket.total()` returns `770`, and `basket.contains(\"tea\")` returns `true`.\n\nYou choose the fields of `Basket`. The tests don't use them, so they don't need `pub`, but the struct and the four functions do. A second struct for a single item is a good idea.\n\nA name can be any string. The same item can be added more than once, and then every one of them counts for the total. The total always fits into a `u32`.",
+          "prompt": "Write a type `Basket` for a shop, with an associated function and three methods. Prices are in cents.\n\n- **`Basket::new()`** returns an empty basket.\n- **`add(name, price)`** puts an item into the basket and returns nothing. `name` is a `&str`, and `price` is a `u32`.\n- **`total()`** returns the sum of all prices, as a `u32`.\n- **`contains(name)`** returns whether the basket has an item with exactly this name. `name` is a `&str`.\n\nAfter `basket.add(\"tea\", 350)` and `basket.add(\"bread\", 420)`, `basket.total()` returns `770`, and `basket.contains(\"tea\")` returns `true`.\n\nYou choose the fields of `Basket`. The tests don't use them, so they don't need `pub`, but the struct and the four functions do. A second struct for a single item is a good idea.\n\nA name can be any string. The same item can be added more than once, and each one counts toward the total. The total always fits into a `u32`.",
           "files": [
             {
               "path": "src/lib.rs",
@@ -16797,7 +16797,7 @@
           "blocks": [
             {
               "type": "prose",
-              "text": "A variant can contain data, and each variant can contain different data:"
+              "text": "Variants can contain data, and not every variant needs the same kind:"
             },
             {
               "type": "code",
