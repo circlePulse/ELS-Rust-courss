@@ -780,6 +780,36 @@ impl Basket {
     }
 }
 
+// === reject: all names in one string
+pub struct Basket {
+    names: String,
+    total: u32,
+}
+
+impl Basket {
+    pub fn new() -> Self {
+        Self { names: String::new(), total: 0 }
+    }
+
+    pub fn add(&mut self, name: &str, price: u32) {
+        self.names.push_str(&format!("{name}\n"));
+        self.total += price;
+    }
+
+    pub fn total(&self) -> u32 {
+        self.total
+    }
+
+    pub fn contains(&self, name: &str) -> bool {
+        for line in self.names.split('\n') {
+            if line == name {
+                return true;
+            }
+        }
+        false
+    }
+}
+
 // === reject: looks at the first item only
 struct Item {
     name: String,

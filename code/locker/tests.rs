@@ -61,7 +61,9 @@ fn put_and_take_out_move_the_original_string() {
     let mut locker = Locker::new();
     locker.put(umbrella);
     let refused = locker.put(bag).expect("put should return the new item, because the locker is full");
+    assert_eq!(refused, "bag", "the result of put(\"bag\") when the umbrella is inside");
     assert!(second.is(&refused), "put returned a copy of the item. It should return the original String.");
     let taken = locker.take_out().expect("take_out should return the umbrella");
+    assert_eq!(taken, "umbrella", "take_out after put(\"bag\") was refused");
     assert!(first.is(&taken), "take_out returned a copy. It should return the original String.");
 }

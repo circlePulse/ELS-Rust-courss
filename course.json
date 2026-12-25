@@ -17085,7 +17085,7 @@
               {
                 "line": 13,
                 "title": "Empty",
-                "note": "The assignment drops the old variant first, and with it the `String`. That frees the heap buffer. `Empty` has no data, so all the room is unused.",
+                "note": "The assignment drops the old variant first, and with it the `String`. That frees the heap buffer. `Empty` has no data, so all the room for data is unused.",
                 "output": "Passengers(12)\nGoods { name: \"sand\", tonnes: 3 }\n",
                 "scene": {
                   "stack": [
@@ -17763,7 +17763,7 @@
             "if-let",
             "unwrap"
           ],
-          "prompt": "This code for a shop panics as soon as something is missing. Repair `final_price` and `label`, so that they never panic. Leave the structs, the signatures and `find` as they are.\n\n- **`final_price()`** returns the price minus the discount. Without a discount, it returns the full price. A discount is never larger than the price.\n- **`label(name)`** returns a string with the name and the final price of the product. If the product has a note, the note follows in brackets. If the shop has no product with this name, the string says so.\n\nThe label has one of these forms:\n\n```\nRope: 90 (last one)\nLamp: 350\nSail: not in stock\n```\n\nA note can be an empty string. It still counts as a note, so the label then ends with `()`.",
+          "prompt": "This code for a shop panics as soon as something is missing. Repair `final_price` and `label`, so that they never panic. Leave the structs, the signatures and `find` as they are.\n\n- **`final_price()`** returns the price minus the discount. Without a discount, it returns the full price. A discount can be as large as the price, but never larger.\n- **`label(name)`** returns a string with the name and the final price of the product. If the product has a note, the note follows in brackets. If the shop has no product with this name, the string says so. No two products have the same name.\n\nThe label has one of these forms:\n\n```\nRope: 90 (last one)\nLamp: 350\nSail: not in stock\n```\n\nA note can be an empty string. It still counts as a note, so the label then ends with `()`.",
           "files": [
             {
               "path": "src/lib.rs",

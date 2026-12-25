@@ -54,6 +54,32 @@ pub fn is_round_trip(route: &Route) -> bool {
     route.start == route.end
 }
 
+// === accept: the fields in another order
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Position {
+    pub y: i32,
+    pub x: i32,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct Route {
+    pub end: Position,
+    pub start: Position,
+    pub name: String,
+}
+
+pub fn way_back(route: &Route) -> Route {
+    Route {
+        name: route.name.clone(),
+        start: route.end,
+        end: route.start,
+    }
+}
+
+pub fn is_round_trip(route: &Route) -> bool {
+    route.start == route.end
+}
+
 // === accept: Eq as well
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Position {

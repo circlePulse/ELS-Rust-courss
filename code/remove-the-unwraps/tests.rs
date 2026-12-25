@@ -26,6 +26,7 @@ fn shop() -> Shop {
             product("Rope", 90, None, Some("last one")),
             product("Flag", 120, Some(20), Some("new")),
             product("Hook", 7, None, None),
+            product("Map", 50, Some(50), None),
             product("Zoë's map", 30, Some(0), Some("")),
         ],
     }
@@ -43,6 +44,7 @@ fn label_with_a_note() {
 fn label_without_a_note() {
     assert_eq!(shop().label("Lamp"), "Lamp: 350", "the label for a product without a note, with a discount of 50");
     assert_eq!(shop().label("Hook"), "Hook: 7", "the label for a product without a note or a discount");
+    assert_eq!(shop().label("Map"), "Map: 0", "the label for a product with a price of 50 and a discount of 50");
 }
 
 #[test]
@@ -61,13 +63,13 @@ fn label_only_reads_the_shop() {
             assert_eq!(shop.label(name), expected, "the label for {name:?}, asked for twice");
         }
     }
-    assert_eq!(shop.products.len(), 5, "the number of products afterwards");
+    assert_eq!(shop.products.len(), 6, "the number of products afterwards");
 }
 
 #[test]
 fn find_still_works() {
     let shop = shop();
-    for (i, name) in ["Lamp", "Rope", "Flag", "Hook", "Zoë's map"].into_iter().enumerate() {
+    for (i, name) in ["Lamp", "Rope", "Flag", "Hook", "Map", "Zoë's map"].into_iter().enumerate() {
         let found: Option<&Product> = shop.find(name);
         assert_eq!(found.map(|product| (product.name.as_str(), product.price)), Some((name, shop.products[i].price)), "the name and the price of find({name:?})");
     }

@@ -7,7 +7,9 @@ fn route(name: &str, start: (i32, i32), end: (i32, i32)) -> Route {
 #[test]
 fn position_can_be_printed_and_compared() {
     let a = Position { x: 3, y: -5 };
-    assert_eq!(format!("{a:?}"), "Position { x: 3, y: -5 }", "a position printed with {{:?}}");
+    // derive prints the fields in the order of the definition, and any order is fine
+    let text = format!("{a:?}");
+    assert!(text == "Position { x: 3, y: -5 }" || text == "Position { y: -5, x: 3 }", "A position printed with {{:?}} is {text}. It should show x and y.");
     assert!(a == Position { x: 3, y: -5 }, "Two positions with the same x and y should be equal.");
     assert!(a != Position { x: 3, y: 5 }, "Positions with a different y should not be equal.");
     assert!(a != Position { x: -3, y: -5 }, "Positions with a different x should not be equal.");
@@ -27,7 +29,10 @@ fn position_is_copied() {
 #[test]
 fn route_can_be_printed_compared_and_cloned() {
     let a = route("Ferry", (3, 5), (7, 1));
-    assert_eq!(format!("{a:?}"), "Route { name: \"Ferry\", start: Position { x: 3, y: 5 }, end: Position { x: 7, y: 1 } }", "a route printed with {{:?}}");
+    let text = format!("{a:?}");
+    for field in [String::from("name: \"Ferry\""), format!("start: {:?}", a.start), format!("end: {:?}", a.end)] {
+        assert!(text.starts_with("Route {") && text.contains(&field), "A route printed with {{:?}} is {text}. It should show {field}.");
+    }
     let b = a.clone();
     assert!(a == b, "A clone of a route should be equal to the route.");
     assert!(a != route("Bus", (3, 5), (7, 1)), "Routes with different names should not be equal.");

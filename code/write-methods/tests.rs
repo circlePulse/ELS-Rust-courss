@@ -46,6 +46,15 @@ fn skip_starts_over_after_the_last_song() {
 }
 
 #[test]
+fn skip_goes_on_when_titles_repeat() {
+    let mut list = playlist(&["Dreams", "Dreams", "Africa", "Dreams"], 0);
+    for expected in [1, 2, 3, 0, 1] {
+        list.skip();
+        assert_eq!(list.current, expected, "current after skip, in a list with the same title several times");
+    }
+}
+
+#[test]
 fn skip_works_for_every_length() {
     for size in [1usize, 2, 3, 4, 10, 100, 255, 256, 257, 1000] {
         let titles: Vec<String> = (0..size).map(|n| format!("Song {n}")).collect();

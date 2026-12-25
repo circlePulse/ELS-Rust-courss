@@ -50,7 +50,7 @@ fn total_works_for_many_items() {
 
 #[test]
 fn contains_finds_every_item() {
-    let names = ["tea", "", " ", "crème brûlée", "{name}", " edges ", "C:\\new", "7,5", "bag", "Tea", "green tea"];
+    let names = ["tea", "", " ", "crème brûlée", "{name}", " edges ", "C:\\new", "7,5", "bag", "Tea", "green tea", "two\nlines", "two"];
     let mut basket = Basket::new();
     for i in 0..names.len() {
         assert!(!basket.contains(names[i]), "The basket should not contain {:?} yet.", names[i]);
