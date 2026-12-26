@@ -20815,7 +20815,7 @@
             },
             {
               "type": "prose",
-              "text": "`push_back` appends an element at the end. `pop_front` removes the first element and returns it as an `Option`. There are also `push_front` and `pop_back`.\n\n`len`, `is_empty`, `get`, `contains`, loops and `[]` work as they do for a `Vec`.\n\n### Why nothing has to move\n\nA `VecDeque` also stores its elements in one buffer, but the first element can be anywhere in it:"
+              "text": "`push_back` appends an element at the end. `pop_front` removes the first element and returns it as an `Option`. There are also `push_front` and `pop_back`. `VecDeque::from` turns a `Vec` into a `VecDeque`.\n\n`len`, `is_empty`, `get`, `contains`, loops and `[]` work as they do for a `Vec`.\n\n### Why nothing has to move\n\nA `VecDeque` also stores its elements in one buffer, but the first element can be anywhere in it:"
             },
             {
               "type": "diagram",
@@ -21119,7 +21119,7 @@
             },
             {
               "type": "prose",
-              "text": "`VecDeque::from` turns a `Vec` into a `VecDeque`. To change the value that you took out, write `mut` in the pattern. Each number larger than 1 joins the queue again, reduced by 1. The loop ends when the queue is empty."
+              "text": "To change the value that you took out, write `mut` in the pattern. Each number larger than 1 joins the queue again, reduced by 1. The loop ends when the queue is empty."
             },
             {
               "type": "check",
@@ -21657,7 +21657,7 @@
             },
             {
               "title": "A Vec",
-              "tradeoff": "This needs no import, but `arrive` compares the new name with all others, and `in_order` sorts them again in every call. `contains` would need a `&String`, so `arrive` compares the names in a loop instead of creating a new string for the search. For a few dozen names, that is fine. For a million, it would be slow.",
+              "tradeoff": "This needs no import, but `arrive` compares the new name with all others, and `in_order` sorts them again in every call. For a few dozen names, that is fine. For a million, it would be slow. `contains` would need a `&String`, so `arrive` compares the names in a loop instead of creating a new string for the search.",
               "files": [
                 {
                   "path": "src/lib.rs",
@@ -21719,27 +21719,27 @@
                 "The numbers of all lost books, to check a book that somebody returns"
               ],
               "right": [
-                "`HashSet<u32>`",
-                "`HashMap<u32, String>`",
-                "`VecDeque<String>`",
-                "`BTreeMap<u32, u32>`"
+                "`HashSet`",
+                "`HashMap`",
+                "`VecDeque`",
+                "`BTreeMap`"
               ],
               "pairs": [
                 [
                   "The readers who are waiting for a book, served in the order in which they asked",
-                  "`VecDeque<String>`"
+                  "`VecDeque`"
                 ],
                 [
                   "The title for the number of a book, looked up all day",
-                  "`HashMap<u32, String>`"
+                  "`HashMap`"
                 ],
                 [
                   "The number of books for each year, printed from the oldest year to the newest",
-                  "`BTreeMap<u32, u32>`"
+                  "`BTreeMap`"
                 ],
                 [
                   "The numbers of all lost books, to check a book that somebody returns",
-                  "`HashSet<u32>`"
+                  "`HashSet`"
                 ]
               ],
               "why": "Think about what happens most often: take from the front, look up by key, go through sorted keys, or check whether a value is there."
