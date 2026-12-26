@@ -21970,18 +21970,18 @@
             },
             {
               "type": "code",
-              "code": "fn main() {\n    let text = \"7\";\n    match text.parse::<i32>() {\n        Ok(depth) => println!(\"one deeper is {}\", depth + 1),\n        Err(error) => println!(\"not a depth: {error}\"),\n    }\n}\n",
+              "code": "fn main() {\n    let text = \"7\";\n    match text.parse::<i32>() {\n        Ok(depth) => println!(\"one metre deeper: {}\", depth + 1),\n        Err(error) => println!(\"not a depth: {error}\"),\n    }\n}\n",
               "actions": [
                 "run"
               ],
               "outcome": {
                 "builds": true,
-                "stdout": "one deeper is 8\n"
+                "stdout": "one metre deeper: 8\n"
               }
             },
             {
               "type": "prose",
-              "text": "`parse` can produce many types. The `::<i32>` tells it which one you want. You can leave that out if the compiler can infer the type from somewhere else.\n\nChange `\"7\"` to `\"seven\"` and run the program again. Then try `\"\"`, `\" 7\"` and `\"3000000000\"`. The error is a different one each time, except that `\" 7\"` gives the same as `\"seven\"`: `parse` doesn't ignore spaces. So call `trim` first if there can be any.\n\n`parse` works for other types too, such as `u8`, `f64` and `bool`."
+              "text": "`parse` can produce many types. The `::<i32>` tells it which one you want. You can leave that out if the compiler can infer the type from somewhere else.\n\nChange `\"7\"` to `\"seven\"` and run the program again. Then try `\"\"`, `\" 7\"` and `\"3000000000\"`. You get a different error each time. Only `\" 7\"` gives the same one as `\"seven\"`, because `parse` doesn't ignore spaces. If there can be spaces, call `trim` first.\n\nIf you don't need the error, write `Err(_)`. As in other patterns, `_` stands for a value that you ignore.\n\n`parse` works for other types too, such as `u8`, `f64` and `bool`."
             },
             {
               "type": "prose",
@@ -22139,7 +22139,7 @@
             "result",
             "parse"
           ],
-          "prompt": "A form asks for a name and the number of people. Write three `pub` functions that work with what the user typed, signatures included.\n\n- **`read_people(text)`** gets a `&str` and returns the number of people as a `Result<u32, String>`. It ignores spaces at both ends. The number has to be from 1 to 12.\n- **`check_name(name)`** gets a `&str` and returns a `Result<(), String>`. A name must not be empty or consist only of spaces, and it can have at most 20 characters.\n- **`add_up(texts)`** gets a `&[String]` and returns the sum of all numbers in it, a `u32`. It skips every string that `parse` can't turn into a `u32`.\n\nThe strings in the errors look like this:\n\n```\nnot a valid number: six\nmust be from 1 to 12, not 40\nthe name is missing\n23 characters are too many\n```\n\n*Not a valid number* means that `parse` can't turn the text into a `u32`, and the string contains the text without the spaces at both ends. `read_people(\"40\")` returns the second error. `check_name` counts all characters, also the spaces.\n\nThe sum in `add_up` always fits into a `u32`.",
+          "prompt": "A form asks for a name and the number of people. Write three `pub` functions that work with what the user typed, signatures included.\n\n- **`read_people(text)`** gets a `&str` and returns the number of people as a `Result<u32, String>`. It ignores spaces at both ends. The number has to be from 1 to 12.\n- **`check_name(name)`** gets a `&str` and returns a `Result<(), String>`. A name must not be empty or consist only of spaces, and it can have at most 20 characters.\n- **`add_up(texts)`** gets a `&[String]` and returns the sum of all numbers in it, a `u32`. It skips every string that `parse` can't turn into a `u32`.\n\nThe strings in the errors look like this:\n\n```\nnot a valid number: six\nmust be from 1 to 12, not 40\nthe name is missing\n23 characters are too many\n```\n\n*Not a valid number* means that `parse` can't turn the text into a `u32`, and the string contains the text without the spaces at both ends. `read_people(\"40\")` returns the second error. `check_name` counts all characters, including spaces.\n\nThe sum in `add_up` always fits into a `u32`.",
           "files": [
             {
               "path": "src/lib.rs",
@@ -22269,24 +22269,24 @@
               "type": "check",
               "question": {
                 "id": "lines-that-run",
-                "ask": "What does this program print?\n\n```rust\nfn total(texts: &[&str]) -> Result<u32, ParseIntError> {\n    let mut sum = 0;\n    for text in texts {\n        sum += text.parse::<u32>()?;\n        println!(\"{sum}\");\n    }\n    Ok(sum)\n}\n\nfn main() {\n    let result = total(&[\"2\", \"x\", \"5\"]);\n    println!(\"{}\", result.is_ok());\n}\n```",
+                "ask": "What does this program print?\n\n```rust\nfn add(a: &str, b: &str) -> Result<u32, ParseIntError> {\n    let a = a.parse::<u32>()?;\n    println!(\"{a}\");\n    let b = b.parse::<u32>()?;\n    println!(\"{b}\");\n    Ok(a + b)\n}\n\nfn main() {\n    let result = add(\"2\", \"x\");\n    println!(\"{}\", result.is_ok());\n}\n```",
                 "options": [
                   {
                     "text": "`2` and `false`",
                     "correct": true,
-                    "why": "The second text isn't a number. So the `?` ends the function, not only this iteration."
+                    "why": "The second text isn't a number. So the second `?` ends the function, and the caller gets the `Err`."
                   },
                   {
-                    "text": "`2`, `7` and `true`",
-                    "why": "`?` doesn't skip the wrong text. It returns the error from the function."
+                    "text": "`2`, `0` and `true`",
+                    "why": "`?` never makes up a value. For an `Err`, it returns from the function."
                   },
                   {
-                    "text": "`2`, `7` and `false`",
-                    "why": "The loop doesn't continue after the error. The function has already returned."
+                    "text": "`2` and `true`",
+                    "why": "The caller gets the `Err`, so `is_ok` returns `false`."
                   },
                   {
                     "text": "Only `false`",
-                    "why": "The first iteration has finished before the error appears."
+                    "why": "The first two lines of `add` run before the error appears."
                   }
                 ]
               }
@@ -22302,7 +22302,7 @@
             "result",
             "stack-frames"
           ],
-          "intro": "`cost` returns the price of a trip for `n` people. It calls `seat` first, which books their seats on a boat with only 8. The first call goes well, and the second one fails. Watch which lines still run, and where the error goes.",
+          "intro": "`cost` returns the price of a trip for `n` people. First it calls `seat`, which checks whether there is room for them on a boat with 8 seats. The first call goes well, and the second one fails. Watch which lines still run, and where the error goes.",
           "code": "fn seat(n: u8) -> Result<u8, String> {\n    if n <= 8 {\n        return Ok(n);\n    }\n    Err(String::from(\"too many\"))\n}\n\nfn cost(n: u8) -> Result<u8, String> {\n    let seats = seat(n)?;\n    Ok(seats * 5)\n}\n\nfn main() {\n    let small = cost(4);\n    let large = cost(9);\n    println!(\"{small:?} {large:?}\");\n}\n",
           "diagram": {
             "kind": "memory",
@@ -23004,7 +23004,7 @@
             },
             {
               "type": "prose",
-              "text": "After `let` comes a pattern, as in `if let`. If the value fits, the variables of the pattern exist in the rest of the function. If it doesn't, the block after `else` runs. This block must not reach its end, so it needs a `return`, or, in a loop, a `break` or `continue`. The statement ends with a semicolon.\n\nThis works with an `Option` as well. Go back to the program with `value_of` and write it with `let Some((_, value)) = ... else` instead of `ok_or`. The output should stay the same."
+              "text": "After `let` comes a pattern, as in `if let`. If the value fits, the variables of the pattern exist in the rest of the function. If it doesn't, the block after `else` runs. This block must not reach its end, so it needs a `return`, or, in a loop, a `break` or `continue`. The statement ends with a semicolon.\n\nThis works with an `Option` as well. Go back to the program with `value_of` and write it with `let Some((_, value)) = ... else` instead of `ok_or`. A pattern can contain another one: `Some((_, value))` takes the tuple out of the `Some`, and the second part out of the tuple. The output should stay the same."
             },
             {
               "type": "callout",
@@ -23016,7 +23016,7 @@
               "question": {
                 "kind": "connect",
                 "id": "which-tool",
-                "ask": "These lines are in a function that returns a `Result<u32, String>`. Connect each one to what happens for a `line` without any digits, such as `none`.",
+                "ask": "These lines are in a function that returns a `Result<u32, String>`. Connect each one to what happens if `line` is `none`.",
                 "left": [
                   "`let n = line.parse::<u32>().unwrap_or(1);`",
                   "`let n = line.parse::<u32>().unwrap();`",
@@ -23129,7 +23129,7 @@
             },
             {
               "title": "Unwrap in duration",
-              "why": "A wrong time is a mistake of the user, so the function should return the error.",
+              "why": "A wrong time is the user's mistake, so the function should return the error.",
               "caughtBy": "duration_passes_on_the_errors",
               "files": [
                 {
@@ -23184,7 +23184,7 @@
             },
             {
               "type": "prose",
-              "text": "The program prints the message with the file and the line, and then it ends. `done` is never printed. The arm with `panic!` doesn't need to return a `u32`, because nothing continues after it.\n\n### Whose mistake is it?\n\n- **The program works as planned, but something outside of it doesn't.** A user types a word instead of a number, or a file is missing. That is normal, so return a `Result`.\n- **The code itself is wrong.** Somebody wrote a call such as `days_in(13)`. No message to a user can repair that, only a change in the code. So panic, and the programmer sees the mistake early.\n\n### `assert!` checks a condition\n\nThis function has a mistake that is hard to understand. Run it and read the message:"
+              "text": "The program prints the message with the file and the line, and then it ends. `done` is never printed. The arm with `panic!` doesn't need to return a `u32`, because nothing continues after it.\n\n### Whose mistake is it?\n\n- **The program works as planned, but something outside of it doesn't.** A user types a word instead of a number, or a file is missing. That is normal, so return a `Result`.\n- **The code itself is wrong.** Somebody wrote a call such as `days_in(13)`. No message to a user can repair that, only a change in the code. So panic, and the programmer sees the mistake early.\n\n### `assert!` checks a condition\n\nThis program panics, but the message doesn't say what the real mistake is. Run it and read the message:"
             },
             {
               "type": "code",
@@ -23235,7 +23235,7 @@
                   },
                   {
                     "text": "A calculation in the program results in month 13",
-                    "why": "This is a mistake in the calculation. To continue with a wrong number would only hide it."
+                    "why": "This is a mistake in the calculation. Continuing with a wrong number would only hide it."
                   }
                 ]
               }
@@ -23402,7 +23402,7 @@
             },
             {
               "type": "prose",
-              "text": "Write a line at the start of `main` that creates `notes.txt`, and run the program again."
+              "text": "`main` returns nothing here, so you can't use `?`. Write `fs::write(\"notes.txt\", \"buy rope\\n\").unwrap();` as its first line, and run the program again. In a small experiment like this one, `unwrap` is fine."
             },
             {
               "type": "callout",
@@ -23447,7 +23447,7 @@
             "question-mark",
             "result"
           ],
-          "prompt": "Write two `pub` functions, signatures included. All parameters, including the paths, are `&str`.\n\n- **`add_line(path, line)`** adds a line at the end of a text file, followed by a newline. The old lines stay as they are. If the file doesn't exist yet, the function creates it. For any other error, it returns this error, and nothing in the file is lost. If everything goes well, there is no value to return, so the return type is `io::Result<()>`.\n- **`copy_without_empty_lines(from, to)`** reads the file with the path `from`, and writes all lines that aren't empty to the file with the path `to`. If that file exists already, it is replaced. The function returns how many lines it left out, as an `io::Result<usize>`. If a file can't be read or written, it returns the error. If `from` can't be read, `to` isn't changed or created.\n\nIf `log.txt` contains the lines `high` and `low`, then `add_line(\"log.txt\", \"calm\")` makes `calm` the third line.\n\nA line with only spaces isn't empty. Every line in the files ends with a newline, also the last one. The parameter `line` never contains a newline.",
+          "prompt": "Write two `pub` functions, signatures included. All parameters, including the paths, are `&str`.\n\n- **`add_line(path, line)`** adds a line at the end of a text file, followed by a newline. The old lines stay as they are. If the file doesn't exist yet, the function creates it. For any other error, it returns this error, and nothing in the file is lost. If everything goes well, there is no value to return, so the return type is `io::Result<()>`.\n- **`copy_without_empty_lines(from, to)`** reads the file with the path `from`, and writes all lines that aren't empty to the file with the path `to`. If that file exists already, it is replaced. The function returns how many lines it left out, as an `io::Result<usize>`. If a file can't be read or written, it returns the error. If `from` can't be read, `to` isn't changed or created.\n\nIf `log.txt` contains the lines `high` and `low`, then `add_line(\"log.txt\", \"calm\")` makes `calm` the third line.\n\nA line with only spaces isn't empty. Every line in the files ends with a newline, including the last one. The parameter `line` never contains a newline.",
           "files": [
             {
               "path": "src/lib.rs",
@@ -23567,7 +23567,7 @@
             },
             {
               "type": "prose",
-              "text": "A variant can contain data that the caller needs, such as the limit.\n\nA pattern can contain another pattern. `Err(BoardError::Full)` fits only if the value is an `Err` and the error in it is `Full`. So one `match` covers the success and every error.\n\n### Add another error\n\nFerries don't always run. Add a variant `NotRunning` to the enum, and run the program again. The compiler shows you the `match` that doesn't handle it yet. Add an arm that prints `come back tomorrow`.\n\nThe program compiles now, but `board` never returns the new error, and the compiler warns you about that too.\n\n### What to derive\n\nDerive `Debug` for every error type. `unwrap` and `expect` print the error with `{:?}`, so they need it. If you want to compare errors with `==`, for example in a test, derive `PartialEq` too."
+              "text": "A variant can contain data that the caller needs, such as the limit.\n\nHere, too, one pattern contains another. `Err(BoardError::Full)` fits only if the value is an `Err` and the error in it is `Full`. So one `match` covers the success and every error.\n\n### Add another error\n\nFerries don't always run. Add a variant `NotRunning` to the enum, and run the program again. The compiler shows you the `match` that doesn't handle it yet. Add an arm that prints `come back tomorrow`.\n\nThe program compiles now, but `board` never returns the new error, and the compiler warns you about that too.\n\n### What to derive\n\nDerive `Debug` for every error type. `unwrap` and `expect` print the error with `{:?}`, so they need it. If you want to compare errors with `==`, for example in a test, derive `PartialEq` too."
             },
             {
               "type": "callout",
@@ -23934,7 +23934,7 @@
             },
             {
               "type": "prose",
-              "text": "Write the second `impl` yourself. The error type of `parse` for an `f64` is `ParseFloatError`.\n\n### When `From` isn't enough\n\n`from` gets only the old error. It doesn't know which line of a file or which field of a form was wrong. If your error should contain that, use `let else` or `match` instead, as `parse_boats` did in the last exercise."
+              "text": "Braces in a `use` line import several names from the same module.\n\nWrite the second `impl` yourself. The error type of `parse` for an `f64` is `ParseFloatError`.\n\n### When `From` isn't enough\n\n`from` gets only the old error. It doesn't know which line of a file or which field of a form was wrong. If your error should contain that, use `let else` or `match` instead, as `parse_boats` did in the last exercise."
             },
             {
               "type": "check",
@@ -24163,7 +24163,7 @@
             "entry",
             "btreemap"
           ],
-          "prompt": "A list says at which table each guest sits, with one guest in each line. The types and `parse_line` are ready, and they stay as they are.\n\nWrite `seating(text)`, signature included, and make it `pub`. It gets the whole list as a `&str` and returns a `Result<BTreeMap<u32, Vec<String>>, Vec<LineError>>`.\n\n- If every line is right, the result is a map with the numbers of the tables as keys. The guests of a table are in the order of the list.\n- If any line is wrong, the result contains one `LineError` for each wrong line, in the order of the lines. The first line has the number 1.\n\nA line is wrong if `parse_line` returns a problem for it. It is also wrong if the guest is already in an earlier line. Then the problem is `SameGuest`, and `first` is the number of the line where this guest appeared first. Only right lines count as an earlier line.\n\nFor this list, the errors are `NoComma` in line 2, and `SameGuest { first: 1 }` in line 4:\n\n```\nAda, 4\nBo\nCleo, 4\nAda, 7\n```\n\nIf `Bo, 2` was in line 2 and line 4 was missing, the result would be `2: [\"Bo\"]` and `4: [\"Ada\", \"Cleo\"]`.",
+          "prompt": "A list says at which table each guest sits, with one guest in each line. The types and `parse_line` are ready, and they stay as they are.\n\nWrite `seating(text)`, signature included, and make it `pub`. It gets the whole list as a `&str` and returns a `Result<BTreeMap<u32, Vec<String>>, Vec<LineError>>`.\n\n- If every line is right, the result is a map with the numbers of the tables as keys. The guests of a table are in the order of the list.\n- If any line is wrong, the result contains one `LineError` for each wrong line, in the order of the lines. The first line has the number 1.\n\nA line is wrong if `parse_line` returns a problem for it. It is also wrong if the guest is already on an earlier line. Then the problem is `SameGuest`, and `first` is the number of the line where this guest appeared first. Wrong lines don't count as earlier lines.\n\nFor this list, the errors are `NoComma` in line 2, and `SameGuest { first: 1 }` in line 4:\n\n```\nAda, 4\nBo\nCleo, 4\nAda, 7\n```\n\nIf line 2 were `Bo, 2` and there were no line 4, the result would be `2: [\"Bo\"]` and `4: [\"Ada\", \"Cleo\"]`.",
           "files": [
             {
               "path": "src/lib.rs",
@@ -24277,13 +24277,13 @@
                 "Find a player with a given name in a list. There may be none.",
                 "Read a date that a user typed, and explain what is wrong with it.",
                 "Read a text file and leave it to the caller to handle a failure.",
-                "Calculate with a weekday from 1 to 7 that the program counted itself. It gets an 8."
+                "Return the name of a weekday from 1 to 7. The program calculated the number, and it is 8."
               ],
               "right": [
                 "Panic",
                 "Return an `io::Result`",
                 "Return an `Option`",
-                "Return a `Result` with an own error"
+                "Return a `Result` with an error of your own"
               ],
               "pairs": [
                 [
@@ -24292,18 +24292,18 @@
                 ],
                 [
                   "Read a date that a user typed, and explain what is wrong with it.",
-                  "Return a `Result` with an own error"
+                  "Return a `Result` with an error of your own"
                 ],
                 [
                   "Read a text file and leave it to the caller to handle a failure.",
                   "Return an `io::Result`"
                 ],
                 [
-                  "Calculate with a weekday from 1 to 7 that the program counted itself. It gets an 8.",
+                  "Return the name of a weekday from 1 to 7. The program calculated the number, and it is 8.",
                   "Panic"
                 ]
               ],
-              "why": "If only the value can be missing, an `Option` is enough. If there is a reason to report, use a `Result`. An impossible value is a mistake in the code, so a panic shows it early."
+              "why": "If the value can be missing for only one reason, an `Option` is enough. If there is a reason to report, use a `Result`. An impossible value is a mistake in the code, so a panic shows it early."
             },
             {
               "id": "parse-types",
@@ -24384,7 +24384,7 @@
                 {
                   "text": "After it, `first` exists in the rest of the function",
                   "correct": true,
-                  "why": "That is the difference to `if let`, where the variable exists only inside the block."
+                  "why": "That is the difference from `if let`, where the variable exists only inside the block."
                 },
                 {
                   "text": "For an empty `Vec`, `first` is 0",
@@ -24416,7 +24416,7 @@
                 },
                 {
                   "text": "The file with the settings should always be there",
-                  "why": "Files can be deleted. That is no mistake in the code, so return a `Result`."
+                  "why": "Files can be deleted. That isn't a mistake in the code, so return a `Result`."
                 },
                 {
                   "text": "The user was told to type a number",
