@@ -18650,7 +18650,7 @@
             {
               "type": "callout",
               "tone": "note",
-              "text": "`insert` and `remove` have to move all the elements after the index. In a long `Vec`, that takes time, most of all at index 0. `push` and `pop` work at the end, so they don't move anything."
+              "text": "`insert` and `remove` have to move all the elements after the index. In a long `Vec`, that takes time, most of all at index 0. `push` and `pop` work at the end, so no other element has to shift."
             },
             {
               "type": "prose",
@@ -19528,7 +19528,7 @@
             },
             {
               "type": "prose",
-              "text": "The error says that `Vec<&str>` *is not an iterator*. An **iterator** gives a loop one element after the other. `iter` creates one from the `Vec`. Add it, and run the program again."
+              "text": "The error says that `Vec<&str>` *is not an iterator*. An **iterator** gives a loop one element after the other. `iter` creates one from the `Vec`. Add it, and run the program again. The `help` suggests `into_iter`, but that would move the `Vec` into the loop."
             },
             {
               "type": "check",
@@ -19921,7 +19921,7 @@
                 "steps": [
                   {
                     "title": "Three entries",
-                    "note": "Each entry is stored in the place that follows from the hash of its key. The order in which you inserted them doesn't matter. The map keeps some places free. The diagram shows each entry in a single cell, and leaves out where the characters of the names are stored.",
+                    "note": "Each entry is stored in the place that follows from the hash of its key. The order in which you inserted them doesn't matter. The map always keeps some places free. The diagram shows each entry in a single cell, and leaves out where the characters of the names are stored.",
                     "scene": {
                       "stack": [
                         {
@@ -19940,34 +19940,22 @@
                       "heap": [
                         {
                           "id": "buffer",
-                          "label": "room for more entries",
+                          "label": "4 places",
                           "cells": [
                             {
-                              "id": "p0"
+                              "id": "p0",
+                              "value": "Cleo: 4"
                             },
                             {
                               "id": "p1",
-                              "value": "Cleo: 4"
+                              "value": "Alma: 7"
                             },
                             {
                               "id": "p2"
                             },
                             {
                               "id": "p3",
-                              "value": "Alma: 7"
-                            },
-                            {
-                              "id": "p4"
-                            },
-                            {
-                              "id": "p5"
-                            },
-                            {
-                              "id": "p6",
                               "value": "Bo: 4"
-                            },
-                            {
-                              "id": "p7"
                             }
                           ]
                         }
@@ -19994,7 +19982,7 @@
                               "name": "berth",
                               "type": "Option<&i32>",
                               "pointsTo": {
-                                "to": "p6",
+                                "to": "p3",
                                 "kind": "shared"
                               }
                             }
@@ -20004,34 +19992,22 @@
                       "heap": [
                         {
                           "id": "buffer",
-                          "label": "room for more entries",
+                          "label": "4 places",
                           "cells": [
                             {
-                              "id": "p0"
+                              "id": "p0",
+                              "value": "Cleo: 4"
                             },
                             {
                               "id": "p1",
-                              "value": "Cleo: 4"
+                              "value": "Alma: 7"
                             },
                             {
                               "id": "p2"
                             },
                             {
                               "id": "p3",
-                              "value": "Alma: 7"
-                            },
-                            {
-                              "id": "p4"
-                            },
-                            {
-                              "id": "p5"
-                            },
-                            {
-                              "id": "p6",
                               "value": "Bo: 4"
-                            },
-                            {
-                              "id": "p7"
                             }
                           ]
                         }
@@ -20468,7 +20444,7 @@
             },
             {
               "type": "prose",
-              "text": "- `entry` looks for the key. It takes the key itself and not a reference, because it may have to store it.\n- `or_insert(0)` inserts the value 0 if the key is new. In both cases, it returns a mutable reference to the value in the map.\n- `*count += 1` changes that value.\n\nYou will often see this in a single line. Replace the two lines in the loop with `*counts.entry(boat).or_insert(0) += 1;`, and run the program again.\n\n### Group values\n\nThe values of a map can be lists. This program groups boats by pier:"
+              "text": "- `entry` looks for the key. It takes the key itself, because it may have to store it. Here the keys are string slices. If they are `String`s, write `counts.entry(boat.to_string())`.\n- `or_insert(0)` inserts the value 0 if the key is new. In both cases, it returns a mutable reference to the value in the map.\n- `*count += 1` changes that value.\n\nYou will often see this in a single line. Replace the two lines in the loop with `*counts.entry(boat).or_insert(0) += 1;`, and run the program again.\n\n### Group values\n\nThe values of a map can be lists. This program groups boats by pier:"
             },
             {
               "type": "code",
@@ -21356,7 +21332,7 @@
           ],
           "hints": [
             "`build_index` needs two loops, one inside the other: over the lines, and over the words of each line.",
-            "`enumerate` counts the lines from 0, but the first line has the number 1.",
+            "`enumerate` counts the lines from 0, but the first line has the number 1. `text.lines()` is an iterator already, so it needs no `iter`.",
             "`entry` with `or_insert` returns a mutable reference to the list of a word. Store it in a variable, check whether the list already has this number, and only then push it.",
             "In `words_on`, loop over the map. A loop over a `BTreeMap` already goes through the words in the right order."
           ],
@@ -21832,7 +21808,7 @@
                   "why": "A new letter would start with 1, and then 1 is added. So every count would be 1 too high."
                 },
                 {
-                  "text": "`counts.get(letter) += 1;`",
+                  "text": "`counts.get(&letter) += 1;`",
                   "why": "`get` returns an `Option` with a shared reference. You can't add a number to that."
                 }
               ]

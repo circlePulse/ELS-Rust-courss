@@ -1,5 +1,75 @@
 // More right and wrong answers for the course check to try. Learners never see this file.
 
+// === accept: moves each name to a new list
+use std::collections::HashMap;
+
+pub fn rename(crews: &mut HashMap<String, Vec<String>>, old: &str, new: &str) -> bool {
+    if crews.contains_key(new) { return false; }
+    if let Some(crew) = crews.remove(old) {
+        let mut names = Vec::new();
+        for name in crew { names.push(name); }
+        crews.insert(new.to_string(), names);
+        return true;
+    }
+    false
+}
+
+pub fn sell(stock: &mut HashMap<String, u32>, name: &str, amount: u32) -> bool {
+    if let Some(left) = stock.get_mut(name) {
+        if *left >= amount {
+            *left -= amount;
+            return true;
+        }
+    }
+    false
+}
+
+// === reject: compares as i32
+use std::collections::HashMap;
+
+pub fn rename(
+    crews: &mut HashMap<String, Vec<String>>,
+    old: &str,
+    new: &str,
+) -> bool {
+    if crews.contains_key(new) {
+        return false;
+    }
+    if let Some(crew) = crews.remove(old) {
+        crews.insert(new.to_string(), crew);
+        return true;
+    }
+    false
+}
+
+pub fn sell(stock: &mut HashMap<String, u32>, name: &str, amount: u32) -> bool {
+    if let Some(n) = stock.get_mut(name) { if *n as i32 >= amount as i32 { *n = n.wrapping_sub(amount); return true; } }
+    false
+}
+
+// === reject: compares the difference as i32
+use std::collections::HashMap;
+
+pub fn rename(
+    crews: &mut HashMap<String, Vec<String>>,
+    old: &str,
+    new: &str,
+) -> bool {
+    if crews.contains_key(new) {
+        return false;
+    }
+    if let Some(crew) = crews.remove(old) {
+        crews.insert(new.to_string(), crew);
+        return true;
+    }
+    false
+}
+
+pub fn sell(stock: &mut HashMap<String, u32>, name: &str, amount: u32) -> bool {
+    if let Some(n) = stock.get_mut(name) { let rest = *n as i32 - amount as i32; if rest >= 0 { *n = rest as u32; return true; } }
+    false
+}
+
 // === accept: a match on remove
 use std::collections::HashMap;
 

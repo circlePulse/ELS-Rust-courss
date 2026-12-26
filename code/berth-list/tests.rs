@@ -1,10 +1,11 @@
+#![allow(unused_mut)]
 use exercise::Harbour;
 
 const NAMES: [&str; 9] = ["Alma", "Bo", "alma", "Alma ", "", " ", "Zoë", "名前", "{name}"];
 
 #[test]
 fn new_harbour_is_empty() {
-    let harbour = Harbour::new();
+    let mut harbour = Harbour::new();
     for name in NAMES {
         assert_eq!(harbour.berth_of(name), None, "berth_of {name:?} in a new harbour");
     }
@@ -35,6 +36,28 @@ fn arrive_again_moves_the_boat() {
     assert_eq!(harbour.arrive("Alma", 0), Some(9), "arrive of \"Alma\" at berth 0, when it was at berth 9");
     assert_eq!(harbour.arrive("Alma", 3), Some(0), "arrive of \"Alma\" at berth 3, when it was at berth 0");
     assert_eq!(harbour.berth_of("Bo"), Some(7), "berth_of \"Bo\", after only \"Alma\" moved");
+}
+
+#[test]
+fn leave_after_the_boat_moved() {
+    let mut harbour = Harbour::new();
+    for berth in [4, 9, 9, 2] {
+        harbour.arrive("Alma", berth);
+    }
+    assert!(harbour.leave("Alma"), "leave of \"Alma\" after it moved to other berths should return true");
+    assert_eq!(harbour.berth_of("Alma"), None, "berth_of \"Alma\" after it moved to other berths and then left");
+    assert!(!harbour.leave("Alma"), "leave of \"Alma\" a second time should return false");
+    assert_eq!(harbour.arrive("Alma", 5), None, "arrive of \"Alma\" after it moved to other berths and then left");
+}
+
+#[test]
+fn leave_keeps_the_others_at_the_same_berth() {
+    let mut harbour = Harbour::new();
+    for name in ["Alma", "Bo", "Cleo"] {
+        harbour.arrive(name, 4);
+    }
+    assert!(harbour.leave("Bo"), "leave of \"Bo\", which shares berth 4 with two other boats, should return true");
+    assert_eq!((harbour.berth_of("Alma"), harbour.berth_of("Bo"), harbour.berth_of("Cleo")), (Some(4), None, Some(4)), "berth_of \"Alma\", \"Bo\" and \"Cleo\", which shared berth 4, after only \"Bo\" left");
 }
 
 #[test]
@@ -82,7 +105,7 @@ fn leave_and_come_back() {
 
 #[test]
 fn harbours_work_with_many_boats() {
-    let (mut one, other) = (Harbour::new(), Harbour::new());
+    let (mut one, mut other) = (Harbour::new(), Harbour::new());
     for n in 0..500u32 {
         assert_eq!(one.arrive(&format!("Boat {n}"), n * 3), None, "arrive of boat number {n}");
     }

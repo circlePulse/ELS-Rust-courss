@@ -44,10 +44,11 @@ fn rename_to_a_name_that_is_taken_changes_nothing() {
 #[test]
 fn rename_does_not_clone_the_crew() {
     let mut map = crews();
-    let (list, first) = (track::follow(&map["Alma"]), track::follow(&map["Alma"][0]));
+    let (first, last) = (track::follow(&map["Alma"][0]), track::follow(&map["Alma"][1]));
     assert!(rename(&mut map, "Alma", "Bella"), "rename from \"Alma\" to \"Bella\" should return true");
     let crew = map.get("Bella").expect("After the rename, \"Bella\" should be in the map.");
-    assert!(list.is(crew) && first.is(&crew[0]), "The crew was cloned. Move the original Vec to the new name.");
+    assert_eq!(crew, &["Ada", "Bo"], "the crew of \"Bella\", which was \"Alma\" before");
+    assert!(first.is(&crew[0]) && last.is(&crew[1]), "The crew was cloned. Move the original Vec to the new name.");
 }
 
 fn stock() -> HashMap<String, u32> {
@@ -78,7 +79,7 @@ fn sell_all_of_an_item() {
 
 #[test]
 fn sell_too_many_changes_nothing() {
-    for (name, amount) in [("rope", 6), ("rope", 1000), ("lamp", 2), ("sail", 1), ("nail", 1001)] {
+    for (name, amount) in [("rope", 6), ("rope", 1000), ("lamp", 2), ("sail", 1), ("nail", 1001), ("rope", 3_000_000_000), ("sail", u32::MAX)] {
         let mut map = stock();
         assert!(!sell(&mut map, name, amount), "sell {amount} of {name:?} should return false, because there aren't enough");
         assert_eq!(map, stock(), "the stock after trying to sell {amount} of {name:?}, which is too many");

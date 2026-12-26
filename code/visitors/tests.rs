@@ -1,6 +1,7 @@
+#![allow(unused_mut)]
 use exercise::Visitors;
 
-const NAMES: [&str; 10] = ["Cy", "Ada", "bo", "Bo", "", "Zoë", "Ada ", " ", "名前", "{name}"];
+const NAMES: [&str; 12] = ["Cy", "Ada", "bo", "Bo", "", "Zoë", "Ada ", " ", "名前", "{name}", "Bo, Cy", "Bo\nCy"];
 
 fn sorted(names: &[&str]) -> Vec<String> {
     let mut list: Vec<String> = names.iter().map(|name| name.to_string()).collect();
@@ -10,7 +11,7 @@ fn sorted(names: &[&str]) -> Vec<String> {
 
 #[test]
 fn new_starts_without_visitors() {
-    let visitors = Visitors::new();
+    let mut visitors = Visitors::new();
     let count: usize = visitors.count();
     assert_eq!(count, 0, "count of a new Visitors");
     assert!(visitors.in_order().is_empty(), "in_order of a new Visitors should be empty");

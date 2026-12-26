@@ -1,5 +1,32 @@
 // More right and wrong answers for the course check to try. Learners never see this file.
 
+// === accept: in_order with &mut self
+pub struct Visitors { names: Vec<String> }
+impl Visitors {
+    pub fn new() -> Self { Self { names: vec![] } }
+    pub fn arrive(&mut self, name: &str) -> bool { if self.names.contains(&name.to_string()) { return false; } self.names.push(name.to_string()); true }
+    pub fn count(&self) -> usize { self.names.len() }
+    pub fn in_order(&mut self) -> Vec<String> { self.names.sort(); self.names.clone() }
+}
+
+// === reject: one string with commas
+pub struct Visitors { names: String, n: usize }
+impl Visitors {
+    pub fn new() -> Self { Self { names: String::from(","), n: 0 } }
+    pub fn arrive(&mut self, name: &str) -> bool { if self.names.contains(&format!(",{name},")) { return false; } self.names.push_str(name); self.names.push(','); self.n += 1; true }
+    pub fn count(&self) -> usize { self.n }
+    pub fn in_order(&self) -> Vec<String> { let mut v = Vec::new(); if self.n > 0 { for n in self.names[1..self.names.len() - 1].split(',') { v.push(n.to_string()); } } v.sort(); v }
+}
+
+// === reject: one string with newlines
+pub struct Visitors { names: String, n: usize }
+impl Visitors {
+    pub fn new() -> Self { Self { names: String::from("\n"), n: 0 } }
+    pub fn arrive(&mut self, name: &str) -> bool { if self.names.contains(&format!("\n{name}\n")) { return false; } self.names.push_str(name); self.names.push('\n'); self.n += 1; true }
+    pub fn count(&self) -> usize { self.n }
+    pub fn in_order(&self) -> Vec<String> { let mut v = Vec::new(); if self.n > 0 { for n in self.names[1..self.names.len() - 1].split('\n') { v.push(n.to_string()); } } v.sort(); v }
+}
+
 // === accept: a Vec that is sorted at the end
 pub struct Visitors {
     names: Vec<String>,

@@ -1,5 +1,40 @@
 // More right and wrong answers for the course check to try. Learners never see this file.
 
+// === accept: berth_of with &mut self
+use std::collections::HashMap;
+pub struct Harbour { berths: HashMap<String, u32> }
+impl Harbour {
+    pub fn new() -> Self { let berths = HashMap::new(); Harbour { berths } }
+    pub fn arrive(&mut self, name: &str, new: u32) -> Option<u32> {
+        if let Some(berth) = self.berths.get_mut(name) { let old = *berth; *berth = new; Some(old) }
+        else { self.berths.entry(name.to_string()).or_insert(new); None }
+    }
+    pub fn berth_of(&mut self, name: &str) -> Option<u32> { if self.berths.contains_key(name) { Some(self.berths[name]) } else { None } }
+    pub fn leave(&mut self, name: &str) -> bool {
+        if self.berths.contains_key(name) { self.berths.remove(name); return true; }
+        false
+    }
+}
+
+// === reject: the list keeps old entries, leave removes one
+pub struct Harbour { boats: Vec<(String, u32)> }
+impl Harbour {
+    pub fn new() -> Self { Self { boats: vec![] } }
+    pub fn arrive(&mut self, name: &str, berth: u32) -> Option<u32> { let old = self.berth_of(name); self.boats.insert(0, (name.to_string(), berth)); old }
+    pub fn berth_of(&self, name: &str) -> Option<u32> { for (n, b) in &self.boats { if n == name { return Some(*b); } } None }
+    pub fn leave(&mut self, name: &str) -> bool { for i in 0..self.boats.len() { if self.boats[i].0 == name { self.boats.remove(i); return true; } } false }
+}
+
+// === reject: leave also removes the neighbours at the berth
+use std::collections::HashMap;
+pub struct Harbour { berths: HashMap<String, u32> }
+impl Harbour {
+    pub fn new() -> Self { Self { berths: HashMap::new() } }
+    pub fn arrive(&mut self, name: &str, berth: u32) -> Option<u32> { self.berths.insert(name.to_string(), berth) }
+    pub fn berth_of(&self, name: &str) -> Option<u32> { self.berths.get(name).copied() }
+    pub fn leave(&mut self, name: &str) -> bool { match self.berths.remove(name) { Some(b) => { self.berths.retain(|_, o| *o != b); true } None => false } }
+}
+
 // === accept: a match for the berth
 use std::collections::HashMap;
 
