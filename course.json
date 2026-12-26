@@ -21933,6 +21933,2606 @@
           ]
         }
       ]
+    },
+    {
+      "id": "errors",
+      "part": "everyday",
+      "title": "Errors",
+      "goal": "Report every failure clearly, and panic only when it makes no sense to continue.",
+      "units": [
+        {
+          "id": "result",
+          "type": "lesson",
+          "title": "Result and parse",
+          "concepts": [
+            "result",
+            "parse"
+          ],
+          "blocks": [
+            {
+              "type": "prose",
+              "text": "Whatever a user types, or a program reads from a file, arrives as text. The method `parse` turns a string into a number. Run this program and read the error:"
+            },
+            {
+              "type": "code",
+              "code": "fn main() {\n    let depth: i32 = \"7\".parse();\n    println!(\"{}\", depth + 1);\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": false,
+                "errorCode": "E0308"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "The compiler expected an `i32` but found a `Result`. Not every string is a number, so `parse` can fail. `Result` is an enum of the standard library that covers both outcomes:\n\n```rust\nenum Result<T, E> {\n    Ok(T),\n    Err(E),\n}\n```\n\n`Ok` contains the value, and `Err` contains the **error**, which says what went wrong. `T` and `E` stand for any two types. As with `Option`, you can write `Ok` and `Err` without `Result::`.\n\n### Handle both cases\n\nA `match` gets the value out:"
+            },
+            {
+              "type": "code",
+              "code": "fn main() {\n    let text = \"7\";\n    match text.parse::<i32>() {\n        Ok(depth) => println!(\"one deeper is {}\", depth + 1),\n        Err(error) => println!(\"not a depth: {error}\"),\n    }\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "one deeper is 8\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "`parse` can produce many types. The `::<i32>` tells it which one you want. You can leave that out if the compiler can infer the type from somewhere else.\n\nChange `\"7\"` to `\"seven\"` and run the program again. Then try `\"\"`, `\" 7\"` and `\"3000000000\"`. The error is a different one each time, except that `\" 7\"` gives the same as `\"seven\"`: `parse` doesn't ignore spaces. So call `trim` first if there can be any.\n\n`parse` works for other types too, such as `u8`, `f64` and `bool`."
+            },
+            {
+              "type": "prose",
+              "text": "### What you know from `Option`\n\n`if let`, `unwrap_or`, `unwrap` and `expect` work for a `Result` too:"
+            },
+            {
+              "type": "code",
+              "code": "fn main() {\n    if let Ok(depth) = \"4\".parse::<i32>() {\n        println!(\"{depth}\");\n    }\n    println!(\"{}\", \"many\".parse::<i32>().unwrap_or(0));\n    println!(\"{}\", \"many\".parse::<i32>().unwrap());\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "crashes": true,
+                "stdout": "4\n0\n",
+                "stderrIncludes": "called `Result::unwrap()` on an `Err` value: ParseIntError { kind: InvalidDigit }"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "`unwrap` panics for an `Err`, and the message contains the error, printed with `{:?}`. There are also `is_ok` and `is_err`, which return a `bool`."
+            },
+            {
+              "type": "callout",
+              "tone": "contrast",
+              "text": "In many high-level languages, a function that fails throws an exception, and nothing in its signature warns you. In Rust, the return type says that a function can fail. You can't use the value without saying what happens if there is none."
+            },
+            {
+              "type": "check",
+              "question": {
+                "kind": "connect",
+                "id": "parse-results",
+                "ask": "Connect each expression to its value.",
+                "left": [
+                  "`\"12\".parse::<i32>()`",
+                  "`\"-12\".parse::<u32>()`",
+                  "`\"-12\".parse::<i32>().unwrap_or(0)`",
+                  "`\"1 2\".parse::<i32>().unwrap_or(0)`"
+                ],
+                "right": [
+                  "`-12`",
+                  "`Ok(12)`",
+                  "`0`",
+                  "An `Err`"
+                ],
+                "pairs": [
+                  [
+                    "`\"12\".parse::<i32>()`",
+                    "`Ok(12)`"
+                  ],
+                  [
+                    "`\"-12\".parse::<u32>()`",
+                    "An `Err`"
+                  ],
+                  [
+                    "`\"-12\".parse::<i32>().unwrap_or(0)`",
+                    "`-12`"
+                  ],
+                  [
+                    "`\"1 2\".parse::<i32>().unwrap_or(0)`",
+                    "`0`"
+                  ]
+                ],
+                "why": "A `u32` can't be negative, so `parse` returns an `Err`. The space in `1 2` is an error too. `unwrap_or` returns the number itself, without the `Ok`."
+              }
+            }
+          ]
+        },
+        {
+          "id": "return-a-result",
+          "type": "lesson",
+          "title": "Return a Result",
+          "concepts": [
+            "result"
+          ],
+          "blocks": [
+            {
+              "type": "prose",
+              "text": "Your own functions can return a `Result` as well. This one lets people board a ferry, and it returns the number of seats that are free afterwards. Run it and read the error:"
+            },
+            {
+              "type": "code",
+              "code": "fn board(free: u32, people: u32) -> Result<u32, String> {\n    if people > free {\n        return Err(format!(\"only {free} seats are free\"));\n    }\n    free - people\n}\n\nfn main() {\n    println!(\"{:?}\", board(10, 4));\n    println!(\"{:?}\", board(10, 12));\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": false,
+                "errorCode": "E0308"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "The return type `Result<u32, String>` says: a `u32` if it works, and a `String` with the reason if it doesn't.\n\nThe `return` is fine, but the last line returns a plain `u32`. The value for success has to be inside an `Ok`, and the `help` shows how. Fix the line and run the program again.\n\n### When there is nothing to return\n\nSome functions only do something, or only check something. If they can fail, use `()` as the type of the value:"
+            },
+            {
+              "type": "code",
+              "code": "fn check_boat(boat: &str) -> Result<(), String> {\n    if boat.len() > 6 {\n        return Err(format!(\"{boat} doesn't fit on the sign\"));\n    }\n    Ok(())\n}\n\nfn main() {\n    println!(\"{:?}\", check_boat(\"Alma\"));\n    println!(\"{:?}\", check_boat(\"Esmeralda\"));\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "Ok(())\nErr(\"Esmeralda doesn't fit on the sign\")\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "`Ok(())` contains the empty tuple. It says only that nothing went wrong.\n\nThe caller still has to look at the result. Replace the last `println!` with `check_boat(\"Esmeralda\");` and run the program again. It runs, but the compiler warns you about an *unused `Result` that must be used*. Otherwise you wouldn't notice that the check failed."
+            },
+            {
+              "type": "callout",
+              "tone": "rule",
+              "text": "Return an `Option` if there is only one reason why a value can be missing, and it needs no explanation. Return a `Result` if the caller should find out what went wrong."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "which-lines-fit",
+                "ask": "A function has the return type `Result<u32, String>`. Which of these can be its last line?",
+                "options": [
+                  {
+                    "text": "`Ok(0)`",
+                    "correct": true,
+                    "why": "0 is a `u32`, so this is a valid result."
+                  },
+                  {
+                    "text": "`Err(String::from(\"no seats\"))`",
+                    "correct": true,
+                    "why": "The error has to be a `String`."
+                  },
+                  {
+                    "text": "`\"7\".parse::<u32>().unwrap_or(0)`",
+                    "why": "This is a plain `u32`. It would have to be inside an `Ok`."
+                  },
+                  {
+                    "text": "`Err(\"no seats\")`",
+                    "why": "`\"no seats\"` is a `&str`, but the type of the error is `String`."
+                  },
+                  {
+                    "text": "`Ok(())`",
+                    "why": "This function has to return a `u32`, and `()` isn't one."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "check-the-input",
+          "type": "exercise",
+          "mode": "write",
+          "title": "Check what a user typed",
+          "concepts": [
+            "result",
+            "parse"
+          ],
+          "prompt": "A form asks for a name and the number of people. Write three `pub` functions that work with what the user typed, signatures included.\n\n- **`read_people(text)`** gets a `&str` and returns the number of people as a `Result<u32, String>`. It ignores spaces at both ends. The number has to be from 1 to 12.\n- **`check_name(name)`** gets a `&str` and returns a `Result<(), String>`. A name must not be empty or consist only of spaces, and it can have at most 20 characters.\n- **`add_up(texts)`** gets a `&[String]` and returns the sum of all numbers in it, a `u32`. It skips every string that `parse` can't turn into a `u32`.\n\nThe strings in the errors look like this:\n\n```\nnot a valid number: six\nmust be from 1 to 12, not 40\nthe name is missing\n23 characters are too many\n```\n\n*Not a valid number* means that `parse` can't turn the text into a `u32`, and the string contains the text without the spaces at both ends. `read_people(\"40\")` returns the second error. `check_name` counts all characters, also the spaces.\n\nThe sum in `add_up` always fits into a `u32`.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/check-the-input/start.rs",
+              "editable": true
+            }
+          ],
+          "tests": [
+            {
+              "path": "tests/input.rs",
+              "from": "code/check-the-input/tests.rs"
+            }
+          ],
+          "hints": [
+            "In `read_people`, trim the text first and store the result in a variable. You need it again for the error.",
+            "`read_people` has three outcomes: no valid number, a number outside the range, and a good one. Only the last one is an `Ok`.",
+            "*UTF-8: bytes and characters* shows how to count characters. If the name is fine, there is nothing to return. *Return a Result* shows what to write then.",
+            "In `add_up`, an `Err` isn't a reason to stop. Which of the methods that you know from `Option` fits?"
+          ],
+          "mustReject": [
+            {
+              "title": "Unwrap the number",
+              "why": "`unwrap` panics if the text isn't a number. The caller should get an `Err`.",
+              "caughtBy": "read_people_refuses_what_is_not_a_number",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/check-the-input/wrong-unwrap.rs"
+                }
+              ]
+            },
+            {
+              "title": "Return the plain number",
+              "why": "The function returns a `Result`, so the number has to be inside an `Ok`.",
+              "caughtBy": "E0308",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/check-the-input/wrong-plain.rs"
+                }
+              ]
+            },
+            {
+              "title": "Forget the spaces",
+              "why": "`parse` doesn't ignore spaces, so `\" 4\"` is an error without `trim`.",
+              "caughtBy": "read_people_accepts_1_to_12",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/check-the-input/wrong-no-trim.rs"
+                }
+              ]
+            },
+            {
+              "title": "Count bytes",
+              "why": "`len` returns the number of bytes. In UTF-8, `é` has two.",
+              "caughtBy": "check_name_accepts_up_to_20_characters",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/check-the-input/wrong-bytes.rs"
+                }
+              ]
+            },
+            {
+              "title": "Stop at the first wrong text",
+              "why": "`add_up` should skip it and continue with the next one.",
+              "caughtBy": "add_up_skips_what_is_not_a_number",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/check-the-input/wrong-stop.rs"
+                }
+              ]
+            }
+          ],
+          "solutions": [
+            {
+              "title": "match, return and if let",
+              "tradeoff": "Each function handles the errors in the way that fits: `read_people` replaces the error of `parse` with its own string, and `add_up` ignores it. The pattern `Err(_)` says that this error isn't needed.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/check-the-input/solution.rs"
+                }
+              ]
+            }
+          ],
+          "trials": {
+            "from": "code/check-the-input/trials.rs"
+          }
+        },
+        {
+          "id": "question-mark",
+          "type": "lesson",
+          "title": "The ? operator",
+          "concepts": [
+            "question-mark",
+            "result"
+          ],
+          "blocks": [
+            {
+              "type": "prose",
+              "text": "This function calculates the area of a sail from two strings. If one of them isn't a number, the caller should get the error:"
+            },
+            {
+              "type": "code",
+              "code": "use std::num::ParseIntError;\n\nfn area(width: &str, height: &str) -> Result<u32, ParseIntError> {\n    let width = match width.parse::<u32>() {\n        Ok(number) => number,\n        Err(error) => return Err(error),\n    };\n    let height = match height.parse::<u32>() {\n        Ok(number) => number,\n        Err(error) => return Err(error),\n    };\n    Ok(width * height)\n}\n\nfn main() {\n    println!(\"{:?}\", area(\"4\", \"6\"));\n    println!(\"{:?}\", area(\"4\", \"six\"));\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "Ok(24)\nErr(ParseIntError { kind: InvalidDigit })\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "`ParseIntError` is the type of the error that `parse` returns for integers. It is in `std::num`, so it needs a `use` line.\n\nBoth `match`es do the same: they take the number out of the `Ok`, or return the error to the caller. That is so common that Rust has an operator for it, the question mark. Replace the first `match` with this line:\n\n```rust\nlet width = width.parse::<u32>()?;\n```\n\nThen shorten the second one yourself, and run the program again. The output should stay the same.\n\n### What `?` does\n\n- For `Ok(number)`, the value of the whole expression is `number`, and the function continues.\n- For `Err(error)`, the function ends right there and returns `Err(error)`.\n\nThe value is no longer a `Result`, so you can use it right away, as in `width.parse::<u32>()? * 2`. The last line of `area` still needs its `Ok`, because the function itself returns a `Result`.\n\nIf a function returns `Result<(), String>`, there is no value to use. Then the call and the `?` are a statement of their own, such as `check_boat(name)?;`."
+            },
+            {
+              "type": "callout",
+              "tone": "contrast",
+              "text": "An exception also skips the rest of a function. But there, any call could be the one that throws. In Rust, you see every place where a function can end early, because it has a `?` or a `return`."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "lines-that-run",
+                "ask": "What does this program print?\n\n```rust\nfn total(texts: &[&str]) -> Result<u32, ParseIntError> {\n    let mut sum = 0;\n    for text in texts {\n        sum += text.parse::<u32>()?;\n        println!(\"{sum}\");\n    }\n    Ok(sum)\n}\n\nfn main() {\n    let result = total(&[\"2\", \"x\", \"5\"]);\n    println!(\"{}\", result.is_ok());\n}\n```",
+                "options": [
+                  {
+                    "text": "`2` and `false`",
+                    "correct": true,
+                    "why": "The second text isn't a number. So the `?` ends the function, not only this iteration."
+                  },
+                  {
+                    "text": "`2`, `7` and `true`",
+                    "why": "`?` doesn't skip the wrong text. It returns the error from the function."
+                  },
+                  {
+                    "text": "`2`, `7` and `false`",
+                    "why": "The loop doesn't continue after the error. The function has already returned."
+                  },
+                  {
+                    "text": "Only `false`",
+                    "why": "The first iteration has finished before the error appears."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "error-returns",
+          "type": "trace",
+          "title": "An error returns to main",
+          "concepts": [
+            "question-mark",
+            "result",
+            "stack-frames"
+          ],
+          "intro": "`price` returns the price for `n` people, and it calls `check` first, because a boat has only 8 seats. The first call goes well, and the second one fails. Watch which lines still run, and where the error goes.",
+          "code": "fn check(n: u8) -> Result<u8, String> {\n    if n <= 8 {\n        return Ok(n);\n    }\n    Err(String::from(\"too many\"))\n}\n\nfn price(n: u8) -> Result<u8, String> {\n    let seats = check(n)?;\n    Ok(seats * 5)\n}\n\nfn main() {\n    let small = price(4);\n    let large = price(9);\n    println!(\"{small:?} {large:?}\");\n}\n",
+          "diagram": {
+            "kind": "memory",
+            "steps": [
+              {
+                "line": 13,
+                "title": "`main` starts",
+                "note": "No variable has a value yet.",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": []
+                    }
+                  ]
+                }
+              },
+              {
+                "line": 2,
+                "title": "A call that will succeed",
+                "note": "`main` calls `price(4)`, and `price` calls `check(4)`. Three functions are running, so there are three frames.",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": []
+                    },
+                    {
+                      "frame": "price",
+                      "slots": [
+                        {
+                          "id": "price-n",
+                          "name": "n",
+                          "type": "u8",
+                          "value": "4"
+                        }
+                      ]
+                    },
+                    {
+                      "frame": "check",
+                      "slots": [
+                        {
+                          "id": "check-n",
+                          "name": "n",
+                          "type": "u8",
+                          "value": "4"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "line": 9,
+                "title": "`?` takes the value out",
+                "note": "`check` has returned `Ok(4)`. The `?` takes the 4 out of it, and `seats` gets the number itself. The function continues with the next line.",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": []
+                    },
+                    {
+                      "frame": "price",
+                      "slots": [
+                        {
+                          "id": "price-n",
+                          "name": "n",
+                          "type": "u8",
+                          "value": "4"
+                        },
+                        {
+                          "id": "seats",
+                          "name": "seats",
+                          "type": "u8",
+                          "value": "4"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "line": 14,
+                "title": "`small` is `Ok`",
+                "note": "`price` has returned `Ok(20)`. `small` contains the whole `Result`, because there is no `?` in `main`.",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": [
+                        {
+                          "id": "small",
+                          "name": "small",
+                          "type": "Result<u8, String>",
+                          "fields": [
+                            {
+                              "id": "small-which",
+                              "name": "variant",
+                              "value": "Ok"
+                            },
+                            {
+                              "id": "small-ok",
+                              "name": "0",
+                              "value": "20"
+                            },
+                            {
+                              "id": "small-free",
+                              "state": "unused"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "line": 2,
+                "title": "A call that will fail",
+                "note": "The same three functions are running again. This time, `n` is 9, so the condition is false. `check` creates the `Err` in line 5 and returns it.",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": [
+                        {
+                          "id": "small",
+                          "name": "small",
+                          "type": "Result<u8, String>",
+                          "fields": [
+                            {
+                              "id": "small-which",
+                              "name": "variant",
+                              "value": "Ok"
+                            },
+                            {
+                              "id": "small-ok",
+                              "name": "0",
+                              "value": "20"
+                            },
+                            {
+                              "id": "small-free",
+                              "state": "unused"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "frame": "price",
+                      "slots": [
+                        {
+                          "id": "price-n",
+                          "name": "n",
+                          "type": "u8",
+                          "value": "9"
+                        }
+                      ]
+                    },
+                    {
+                      "frame": "check",
+                      "slots": [
+                        {
+                          "id": "check-n",
+                          "name": "n",
+                          "type": "u8",
+                          "value": "9"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "line": 15,
+                "title": "`price` returns early",
+                "note": "The `?` in line 9 got an `Err`, so `price` returned it to `main` right away. `seats` never got a value, and line 10 didn't run. The `String` moved along with the `Err`, and its characters stayed in the same place on the heap.",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": [
+                        {
+                          "id": "small",
+                          "name": "small",
+                          "type": "Result<u8, String>",
+                          "fields": [
+                            {
+                              "id": "small-which",
+                              "name": "variant",
+                              "value": "Ok"
+                            },
+                            {
+                              "id": "small-ok",
+                              "name": "0",
+                              "value": "20"
+                            },
+                            {
+                              "id": "small-free",
+                              "state": "unused"
+                            }
+                          ]
+                        },
+                        {
+                          "id": "large",
+                          "name": "large",
+                          "type": "Result<u8, String>",
+                          "fields": [
+                            {
+                              "id": "large-which",
+                              "name": "variant",
+                              "value": "Err"
+                            },
+                            {
+                              "id": "large-err",
+                              "name": "0",
+                              "value": "len 8, cap 8",
+                              "pointsTo": "why"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ],
+                  "heap": [
+                    {
+                      "id": "why",
+                      "label": "8 bytes",
+                      "value": "too many"
+                    }
+                  ]
+                }
+              },
+              {
+                "line": 16,
+                "title": "Print both",
+                "note": "`main` has both results and can decide what to do with them. Here it prints them.",
+                "output": "Ok(20) Err(\"too many\")\n",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": [
+                        {
+                          "id": "small",
+                          "name": "small",
+                          "type": "Result<u8, String>",
+                          "fields": [
+                            {
+                              "id": "small-which",
+                              "name": "variant",
+                              "value": "Ok"
+                            },
+                            {
+                              "id": "small-ok",
+                              "name": "0",
+                              "value": "20"
+                            },
+                            {
+                              "id": "small-free",
+                              "state": "unused"
+                            }
+                          ]
+                        },
+                        {
+                          "id": "large",
+                          "name": "large",
+                          "type": "Result<u8, String>",
+                          "fields": [
+                            {
+                              "id": "large-which",
+                              "name": "variant",
+                              "value": "Err"
+                            },
+                            {
+                              "id": "large-err",
+                              "name": "0",
+                              "value": "len 8, cap 8",
+                              "pointsTo": "why"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ],
+                  "heap": [
+                    {
+                      "id": "why",
+                      "label": "8 bytes",
+                      "value": "too many"
+                    }
+                  ]
+                }
+              },
+              {
+                "line": 17,
+                "title": "The end of `main`",
+                "note": "`large` owned the `String` in its `Err`, so it is freed now.",
+                "output": "Ok(20) Err(\"too many\")\n",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": [
+                        {
+                          "id": "small",
+                          "name": "small",
+                          "type": "Result<u8, String>",
+                          "fields": [
+                            {
+                              "id": "small-which",
+                              "name": "variant",
+                              "value": "Ok"
+                            },
+                            {
+                              "id": "small-ok",
+                              "name": "0",
+                              "value": "20"
+                            },
+                            {
+                              "id": "small-free",
+                              "state": "unused"
+                            }
+                          ],
+                          "state": "dropped"
+                        },
+                        {
+                          "id": "large",
+                          "name": "large",
+                          "type": "Result<u8, String>",
+                          "fields": [
+                            {
+                              "id": "large-which",
+                              "name": "variant",
+                              "value": "Err"
+                            },
+                            {
+                              "id": "large-err",
+                              "name": "0",
+                              "value": "len 8, cap 8"
+                            }
+                          ],
+                          "state": "dropped"
+                        }
+                      ]
+                    }
+                  ],
+                  "heap": [
+                    {
+                      "id": "why",
+                      "label": "8 bytes",
+                      "value": "too many",
+                      "state": "freed"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "pass-errors-on",
+          "type": "exercise",
+          "mode": "write",
+          "title": "Pass errors on with ?",
+          "concepts": [
+            "question-mark",
+            "result",
+            "parse"
+          ],
+          "prompt": "## `volume`\n\nWrite `volume(text)`, signature included, and make it `pub`. It gets the sides of a box as a `&str`, such as `4x3x2`, with an `x` between the numbers. It multiplies them and returns the result as a `Result<u32, ParseIntError>`.\n\nThere can be any number of sides, so `7` alone is fine too. If one of them isn't a `u32`, the function returns the error from `parse`. With several wrong ones, it returns the error of the first one. Don't remove any spaces.\n\nThe result always fits into a `u32`.\n\n## `sign_up`\n\nA swimming club has two functions that check a name and an age. Write a `pub` function `sign_up(name, age)` that uses both. The two parameters are `&str`, and it returns a `Result<String, String>`.\n\n- Check the name first. If one of the two functions returns an error, `sign_up` returns the same error.\n- If both are fine, the result is a string such as `Ada swims in group 6`. The number of the group is the age divided by 6, rounded down.\n\nLeave `check_name` and `read_age` as they are.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/pass-errors-on/start.rs",
+              "editable": true
+            }
+          ],
+          "tests": [
+            {
+              "path": "tests/pass.rs",
+              "from": "code/pass-errors-on/tests.rs"
+            }
+          ],
+          "hints": [
+            "In `volume`, loop over the pieces that `split` returns. Which value does the product have to start with?",
+            "In the loop, `?` takes the number out of the `Ok`. The last line of the function still needs an `Ok` of its own.",
+            "`check_name` returns no value, so the call and its `?` are a statement of their own.",
+            "`read_age(age)?` is a `u32`, and dividing integers rounds down."
+          ],
+          "mustReject": [
+            {
+              "title": "Unwrap in the loop",
+              "why": "The program panics if a side isn't a number. With `?`, the caller gets the error.",
+              "caughtBy": "volume_returns_the_first_error",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/pass-errors-on/wrong-unwrap.rs"
+                }
+              ]
+            },
+            {
+              "title": "Forget the last Ok",
+              "why": "`volume` is a `u32`, but the function returns a `Result`.",
+              "caughtBy": "E0308",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/pass-errors-on/wrong-no-ok.rs"
+                }
+              ]
+            },
+            {
+              "title": "Start with 0",
+              "why": "A product that starts with 0 stays 0.",
+              "caughtBy": "volume_multiplies_the_sides",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/pass-errors-on/wrong-zero.rs"
+                }
+              ]
+            },
+            {
+              "title": "Call check_name without ?",
+              "why": "The error is ignored, and the compiler warns you about an unused `Result`.",
+              "caughtBy": "sign_up_passes_on_a_missing_name",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/pass-errors-on/wrong-ignored.rs"
+                }
+              ]
+            },
+            {
+              "title": "Calculate with the Result",
+              "why": "`read_age` returns a `Result`. You can't divide it before you have taken the number out.",
+              "caughtBy": "E0369",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/pass-errors-on/wrong-divide.rs"
+                }
+              ]
+            }
+          ],
+          "solutions": [
+            {
+              "title": "A question mark after every call that can fail",
+              "tradeoff": "Neither function looks at an error itself. The caller gets it unchanged and can decide what to do.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/pass-errors-on/solution.rs"
+                }
+              ]
+            }
+          ],
+          "trials": {
+            "from": "code/pass-errors-on/trials.rs"
+          }
+        },
+        {
+          "id": "where-question-mark",
+          "type": "lesson",
+          "title": "Where you can use ?",
+          "concepts": [
+            "question-mark",
+            "option"
+          ],
+          "blocks": [
+            {
+              "type": "prose",
+              "text": "The `?` returns early if something goes wrong. So it only works in a function that can return the failure. Run this program and read the error:"
+            },
+            {
+              "type": "code",
+              "code": "fn main() {\n    let depth = \"7\".parse::<i32>()?;\n    println!(\"{depth}\");\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": false,
+                "errorCode": "E0277"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "`main` returns nothing here, so there is no way to return an `Err` from it.\n\n### `main` can return a `Result`\n\nThe `help` suggests a return type with `Box<dyn std::error::Error>`. That stands for any kind of error, and *Traits and generics* covers it. This program has only one kind of error, so you can use its own type:\n\n1. Write `use std::num::ParseIntError;` at the top of the file.\n2. Change the first line of `main` to `fn main() -> Result<(), ParseIntError> {`.\n3. Add `Ok(())` as the last line of `main`.\n\nThen the program prints `7`. Replace `\"7\"` with `\"seven\"` and run it again. If `main` returns an `Err`, the program prints `Error:` and the error, as `{:?}` does, and it ends with a failure.\n\n### `?` with an `Option`\n\n`?` also works for an `Option`. For `Some`, you get the value. For `None`, the function returns `None` right away. This function returns how much higher the last level is than the first one:"
+            },
+            {
+              "type": "code",
+              "code": "fn rise(levels: &[i32]) -> Option<i32> {\n    let first = levels.first()?;\n    let last = levels.last()?;\n    Some(last - first)\n}\n\nfn main() {\n    println!(\"{:?}\", rise(&[4, 9, 6]));\n    println!(\"{:?}\", rise(&[]));\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "Some(2)\nNone\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "The last line needs a `Some`, just as it needs an `Ok` in a function with a `Result`.\n\nYou can put a `?` in the middle of a line and call the next method on the value. If `boats.get(2)` returns an `Option<&String>`, then `boats.get(2)?.len()` is the length of that string."
+            },
+            {
+              "type": "callout",
+              "tone": "rule",
+              "text": "The return type of the function decides whether you can use `?`. With a `Result`, the function has to return a `Result`. With an `Option`, it has to return an `Option`."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "question-mark-allowed",
+                "ask": "`text` is a `&str`, and `numbers` is a `&[u32]`. In which of these functions does the `?` compile? Only look at the return type and the line with the `?`.",
+                "options": [
+                  {
+                    "text": "`-> Result<u32, ParseIntError>` with `text.parse::<u32>()?`",
+                    "correct": true,
+                    "why": "The error of `parse` is a `ParseIntError`, and the function can return one."
+                  },
+                  {
+                    "text": "`-> Option<u32>` with `numbers.first()?`",
+                    "correct": true,
+                    "why": "For an empty slice, the function returns `None`."
+                  },
+                  {
+                    "text": "`-> u32` with `text.parse::<u32>()?`",
+                    "why": "If `parse` fails, there is no `u32` to return, and an `Err` doesn't fit."
+                  },
+                  {
+                    "text": "`-> Option<u32>` with `text.parse::<u32>()?`",
+                    "why": "`parse` returns a `Result`, but this function can only return `None` or `Some`."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "misplaced-question-marks",
+          "type": "exercise",
+          "mode": "fix",
+          "title": "Repair misplaced question marks",
+          "concepts": [
+            "question-mark",
+            "option",
+            "result"
+          ],
+          "prompt": "## `extension` and `set_price`\n\nBoth functions use `?`, but their return types don't allow it. Repair them. Here you have to change the return types too, but keep the names and the parameters.\n\n- **`extension(file)`** returns the part of a file name after the first dot. For `tides.csv`, that is `csv`, and for `a.tar.gz` it is `tar.gz`. If there is no dot, it returns `None`.\n- **`set_price(prices, name, text)`** turns the text into a price and stores it in the map. If the text isn't a `u32`, the function returns the error from `parse`, and the map stays the same. If everything goes well, there is no value to return.\n\n## `captain`\n\n`crews` contains the crew of each boat, with the name of the boat as the key. The first name in a crew is the captain.\n\nWrite `captain(crews, boat)` yourself, signature included, and make it `pub`. `crews` is a `&HashMap<String, Vec<String>>`, and `boat` is a `&str`. It returns the name of the captain as an `Option<String>`. If the boat isn't in the map, or if its crew is empty, it returns `None`.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/misplaced-question-marks/start.rs",
+              "editable": true
+            }
+          ],
+          "tests": [
+            {
+              "path": "tests/marks.rs",
+              "from": "code/misplaced-question-marks/tests.rs"
+            }
+          ],
+          "hints": [
+            "For each `?`, ask what the function returns if there is no value. In `extension`, `find` returns an `Option`. In `set_price`, `parse` returns a `Result`.",
+            "After you change the return type, the last line has to fit too. What did `rise` in *Where you can use ?* have there?",
+            "The error type of `parse` for integers needs a `use` line. For a function that returns no value, the last line is `Ok(())`.",
+            "In `captain`, two things can be missing: the boat, and the first name of its crew. `get` and `first` both return an `Option`."
+          ],
+          "mustReject": [
+            {
+              "title": "Unwrap instead of ?",
+              "why": "This compiles, but it panics if there is no dot.",
+              "caughtBy": "extension_without_a_dot",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/misplaced-question-marks/wrong-unwrap.rs"
+                }
+              ]
+            },
+            {
+              "title": "Change only the return type",
+              "why": "The last line still returns a plain `&str`, but it has to be inside a `Some`.",
+              "caughtBy": "E0308",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/misplaced-question-marks/wrong-no-some.rs"
+                }
+              ]
+            },
+            {
+              "title": "Return an Option from set_price",
+              "why": "`parse` returns a `Result`, so `?` needs a function that returns a `Result`.",
+              "caughtBy": "E0277",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/misplaced-question-marks/wrong-option.rs"
+                }
+              ]
+            },
+            {
+              "title": "Forget Ok(())",
+              "why": "Without it, the function returns nothing, but the signature says that it returns a `Result`.",
+              "caughtBy": "E0308",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/misplaced-question-marks/wrong-no-ok.rs"
+                }
+              ]
+            },
+            {
+              "title": "Return a reference to the name",
+              "why": "`first` returns a reference to a string in the map, but the function returns a `String` of its own.",
+              "caughtBy": "E0308",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/misplaced-question-marks/wrong-reference.rs"
+                }
+              ]
+            }
+          ],
+          "solutions": [
+            {
+              "title": "The return type follows the ?",
+              "tradeoff": "`extension` can only say that there is no extension, so an `Option` is enough. `set_price` returns the reason, so it needs a `Result`. In `captain`, each `?` handles one thing that can be missing.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/misplaced-question-marks/solution.rs"
+                }
+              ]
+            }
+          ],
+          "trials": {
+            "from": "code/misplaced-question-marks/trials.rs"
+          }
+        },
+        {
+          "id": "own-error-text",
+          "type": "lesson",
+          "title": "Your own errors: ok_or and let else",
+          "concepts": [
+            "let-else",
+            "ok-or",
+            "question-mark"
+          ],
+          "blocks": [
+            {
+              "type": "prose",
+              "text": "Often, the error that you get isn't the one that you want to return. This lesson reads lines such as `depth=7`, and it returns its own message for each mistake.\n\n### Cut a string in two\n\n`split_once` cuts a string at the first place where a character appears. It returns both parts as a tuple, without the character:"
+            },
+            {
+              "type": "code",
+              "code": "fn main() {\n    println!(\"{:?}\", \"depth=7\".split_once('='));\n    println!(\"{:?}\", \"depth=7=8\".split_once('='));\n    println!(\"{:?}\", \"depth 7\".split_once('='));\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "Some((\"depth\", \"7\"))\nSome((\"depth\", \"7=8\"))\nNone\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "Without the character, there are no two parts, so the result is an `Option`.\n\n### `ok_or`: turn an `Option` into a `Result`\n\nThis function should return an error if there is no `=`. Run the program and read the error:"
+            },
+            {
+              "type": "code",
+              "code": "fn value_of(line: &str) -> Result<&str, String> {\n    let (_, value) = line.split_once('=')?;\n    Ok(value)\n}\n\nfn main() {\n    println!(\"{:?}\", value_of(\"depth=7\"));\n    println!(\"{:?}\", value_of(\"depth 7\"));\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": false,
+                "errorCode": "E0277"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "The function returns a `Result`, so a `None` doesn't fit. The compiler suggests `ok_or`. It turns a `Some` into an `Ok`, and a `None` into an `Err` with the error that you pass.\n\nInsert `.ok_or(String::from(\"there is no =\"))` in front of the `?`, and run the program again.\n\n### `let else`: get the value or leave\n\n`parse` already returns a `Result`, but its error is a `ParseIntError`, and this function returns a `String`. Besides, *invalid digit found in string* doesn't tell the user which string. With `let else`, you return an error of your own:"
+            },
+            {
+              "type": "code",
+              "code": "fn read_depth(value: &str) -> Result<i32, String> {\n    let Ok(depth) = value.parse::<i32>() else {\n        return Err(format!(\"not a depth: {value}\"));\n    };\n    Ok(depth)\n}\n\nfn main() {\n    println!(\"{:?}\", read_depth(\"7\"));\n    println!(\"{:?}\", read_depth(\"deep\"));\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "Ok(7)\nErr(\"not a depth: deep\")\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "After `let` comes a pattern, as in `if let`. If the value fits, the variables of the pattern exist in the rest of the function. If it doesn't, the block after `else` runs. This block must not reach its end, so it needs a `return`, or, in a loop, a `break` or `continue`. The statement ends with a semicolon.\n\nThis works with an `Option` as well. Go back to the program with `value_of` and write it with `let Some((_, value)) = ... else` instead of `ok_or`. The output should stay the same."
+            },
+            {
+              "type": "callout",
+              "tone": "rule",
+              "text": "If the error is already right, use `?`. If you have an `Option`, use `ok_or` and `?`. If you want to replace the error, use `let else`. That throws the original error away, so if you need it for your message, use `match`."
+            },
+            {
+              "type": "check",
+              "question": {
+                "kind": "connect",
+                "id": "which-tool",
+                "ask": "These lines are in a function that returns a `Result<u32, String>`. Connect each one to what happens for a `line` without any digits, such as `none`.",
+                "left": [
+                  "`let n = line.parse::<u32>().unwrap_or(1);`",
+                  "`let n = line.parse::<u32>().unwrap();`",
+                  "`let Ok(n) = line.parse::<u32>() else { return Err(line.to_string()); };`",
+                  "`let n = line.parse::<u32>()?;`"
+                ],
+                "right": [
+                  "The program doesn't compile",
+                  "The function continues, and `n` is 1",
+                  "The function returns `Err(\"none\")`",
+                  "The program panics"
+                ],
+                "pairs": [
+                  [
+                    "`let n = line.parse::<u32>().unwrap_or(1);`",
+                    "The function continues, and `n` is 1"
+                  ],
+                  [
+                    "`let n = line.parse::<u32>().unwrap();`",
+                    "The program panics"
+                  ],
+                  [
+                    "`let Ok(n) = line.parse::<u32>() else { return Err(line.to_string()); };`",
+                    "The function returns `Err(\"none\")`"
+                  ],
+                  [
+                    "`let n = line.parse::<u32>()?;`",
+                    "The program doesn't compile"
+                  ]
+                ],
+                "why": "In the last line, the error is a `ParseIntError`, but the function returns a `String` as its error."
+              }
+            }
+          ]
+        },
+        {
+          "id": "read-a-time",
+          "type": "exercise",
+          "mode": "write",
+          "title": "Read a time",
+          "concepts": [
+            "let-else",
+            "ok-or",
+            "question-mark"
+          ],
+          "prompt": "Write two `pub` functions, signatures included. All parameters are `&str`, and both functions return a `Result<u32, String>`.\n\n- **`minutes(time)`** gets a time such as `2:45` and returns the number of minutes since midnight, here 165. The hour is the part before the first colon, and the minute is everything after it. The hours go from 0 to 23, and the minutes from 0 to 59, so `24:00` isn't a time.\n- **`duration(start, end)`** gets two times and returns how many minutes are between them. If one of them is wrong, it returns the error from `minutes`, and it checks `start` first. If `end` is before `start`, that is an error too.\n\nThe strings in the errors look like this:\n\n```\nthere is no colon in 245\nnot a number: ab\nthere is no time 24:00\nthe end is before the start\n```\n\n`minutes` checks for these mistakes in the same order. *Not a number* means that the hour or the minute isn't a `u32`, and it checks the hour first. For `2:ab`, the function returns the second error. Don't remove any spaces.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/read-a-time/start.rs",
+              "editable": true
+            }
+          ],
+          "tests": [
+            {
+              "path": "tests/times.rs",
+              "from": "code/read-a-time/tests.rs"
+            }
+          ],
+          "hints": [
+            "`split_once` cuts the time in two and returns an `Option`. *Your own errors: ok_or and let else* shows two ways to turn a `None` into an `Err`.",
+            "For the hour and the minute, the error of `parse` isn't the one that you need. So `?` alone isn't enough.",
+            "Check the range after you have both numbers.",
+            "In `duration`, the error from `minutes` is already the right one. Which operator passes it on?"
+          ],
+          "mustReject": [
+            {
+              "title": "Pass on the error of parse",
+              "why": "The error is a `ParseIntError`, but the function returns a `String`.",
+              "caughtBy": "E0277",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/read-a-time/wrong-parse-error.rs"
+                }
+              ]
+            },
+            {
+              "title": "Leave out the return",
+              "why": "The block after `else` must not reach its end.",
+              "caughtBy": "E0308",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/read-a-time/wrong-no-return.rs"
+                }
+              ]
+            },
+            {
+              "title": "Accept 24:00",
+              "why": "The hours go from 0 to 23.",
+              "caughtBy": "minutes_checks_the_range",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/read-a-time/wrong-24.rs"
+                }
+              ]
+            },
+            {
+              "title": "Subtract without a check",
+              "why": "If the end is before the start, the subtraction overflows and panics.",
+              "caughtBy": "duration_refuses_an_end_before_the_start",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/read-a-time/wrong-overflow.rs"
+                }
+              ]
+            },
+            {
+              "title": "Unwrap in duration",
+              "why": "A wrong time is a mistake of the user, so the function should return the error.",
+              "caughtBy": "duration_passes_on_the_errors",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/read-a-time/wrong-unwrap.rs"
+                }
+              ]
+            }
+          ],
+          "solutions": [
+            {
+              "title": "ok_or, let else and ?",
+              "tradeoff": "`split_once` returns an `Option`, so `ok_or` provides the error. For the numbers, `let else` replaces the error of `parse`. In `duration`, `?` is enough, because `minutes` already returns the right error.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/read-a-time/solution.rs"
+                }
+              ]
+            }
+          ],
+          "trials": {
+            "from": "code/read-a-time/trials.rs"
+          }
+        },
+        {
+          "id": "panic-or-result",
+          "type": "lesson",
+          "title": "Panic or Result?",
+          "concepts": [
+            "when-to-panic",
+            "assert",
+            "result"
+          ],
+          "blocks": [
+            {
+              "type": "prose",
+              "text": "A `Result` is for failures that the caller should handle. A panic ends the program. When is that the right thing to do?\n\n### What a panic does\n\nYou have seen panics from `[]`, `unwrap` and integer overflow. The macro `panic!` causes one with your own message:"
+            },
+            {
+              "type": "code",
+              "code": "fn days_in(month: u32) -> u32 {\n    match month {\n        2 => 28,\n        4 | 6 | 9 | 11 => 30,\n        1..=12 => 31,\n        _ => panic!(\"there is no month {month}\"),\n    }\n}\n\nfn main() {\n    println!(\"{}\", days_in(6));\n    println!(\"{}\", days_in(13));\n    println!(\"done\");\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "crashes": true,
+                "stdout": "30\n",
+                "stderrIncludes": "there is no month 13"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "The program prints the message with the file and the line, and then it ends. `done` is never printed. The arm with `panic!` doesn't need to return a `u32`, because nothing continues after it.\n\n### Whose mistake is it?\n\n- **The program works as planned, but something outside of it doesn't.** A user types a word instead of a number, or a file is missing. That is normal, so return a `Result`.\n- **The code itself is wrong.** Somebody wrote a call such as `days_in(13)`. No message to a user can repair that, only a change in the code. So panic, and the programmer sees the mistake early.\n\n### `assert!` checks a condition\n\nThis function has a mistake that is hard to understand. Run it and read the message:"
+            },
+            {
+              "type": "code",
+              "code": "fn average(depths: &[i32]) -> i32 {\n    let mut sum = 0;\n    for depth in depths {\n        sum += depth;\n    }\n    sum / depths.len() as i32\n}\n\nfn main() {\n    println!(\"{}\", average(&[4, 8]));\n    println!(\"{}\", average(&[]));\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "crashes": true,
+                "stdout": "6\n",
+                "stderrIncludes": "attempt to divide by zero"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "The message talks about a division, but the real mistake is the call with an empty slice. You know `assert!` from the tests: it panics if a condition is false. It works in any function. Write this as the first line of `average`, and run the program again:\n\n```rust\nassert!(!depths.is_empty(), \"average needs at least one depth\");\n```\n\nNow the message says what is wrong with the call.\n\n### `expect` for what can't happen\n\nSometimes you know more than the compiler. `\"12\".parse::<u32>()` is always an `Ok`, because the string is in your code. There, `expect` is fine, and its message says why: `.expect(\"12 is a number\")`."
+            },
+            {
+              "type": "callout",
+              "tone": "rule",
+              "text": "Return a `Result` for anything that can go wrong in a correct program. Panic only for mistakes in the code, as early as possible, and with a message that names the mistake."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "panic-or-not",
+                "ask": "In which of these situations should a function return a `Result`, and not panic?",
+                "options": [
+                  {
+                    "text": "A user types `abc` where a price is expected",
+                    "correct": true,
+                    "why": "Users make typos. The program should tell them and ask again."
+                  },
+                  {
+                    "text": "A program can't find the file with its settings",
+                    "correct": true,
+                    "why": "Files can be missing or renamed, even if the code is right."
+                  },
+                  {
+                    "text": "The text that arrived from another computer is incomplete",
+                    "correct": true,
+                    "why": "Connections fail. That isn't a mistake in the code."
+                  },
+                  {
+                    "text": "A function that needs a sorted list is called with an unsorted one",
+                    "why": "The code that calls it is wrong and has to be changed. An `assert!` finds this early."
+                  },
+                  {
+                    "text": "A calculation in the program results in month 13",
+                    "why": "This is a mistake in the calculation. To continue with a wrong number would only hide it."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "percent",
+          "type": "exercise",
+          "mode": "write",
+          "title": "A Percent that is never above 100",
+          "concepts": [
+            "when-to-panic",
+            "assert",
+            "let-else",
+            "methods"
+          ],
+          "prompt": "Write a `pub` struct `Percent` for a percentage from 0 to 100, with three `pub` functions.\n\n- **`Percent::new(value)`** gets a `u32` that was written in the code or calculated by the program. A value above 100 is a mistake in the code, so the function panics, and the message contains the number.\n- **`Percent::parse(text)`** gets a `&str` that a user typed, such as `45%`. It returns a `Result<Percent, String>` and never panics.\n- **`of(amount)`** returns this percentage of an amount. Both are a `u32`, and the result is rounded down. 45% of 200 is 90.\n\n`parse` checks for these mistakes, in this order:\n\n```\nthe % is missing: 45\nnot a number: abc\nmore than 100: 120\n```\n\nThe second one is the error for `abc%`: the string contains only the part in front of the last `%`. Don't remove any spaces.\n\nThere is a method for removing the sign. `strip_suffix` returns the string without its end, as an `Option<&str>`. `\"45%\".strip_suffix('%')` is `Some(\"45\")`, and `\"45\".strip_suffix('%')` is `None`.\n\nLeave the field of `Percent` private, so without `pub`. Then code in other files can create a `Percent` only with `new` or `parse`, and every `Percent` is from 0 to 100. An amount is at most 1,000,000.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/percent/start.rs",
+              "editable": true
+            }
+          ],
+          "tests": [
+            {
+              "path": "tests/percent.rs",
+              "from": "code/percent/tests.rs"
+            }
+          ],
+          "hints": [
+            "In `new`, `assert!` checks the condition. Its message works like the one in `println!`, so it can contain a variable in braces.",
+            "In `parse`, each of the three mistakes has its own check. What fits when you need the value or want to leave with your own error?",
+            "`parse` must not panic. So check the range there before you call `new`.",
+            "In `of`, integer division rounds down. Does it make a difference whether you multiply or divide first?"
+          ],
+          "mustReject": [
+            {
+              "title": "Return a Result from new",
+              "why": "The task asks for a panic, because this value doesn't come from a user. Then callers don't have to handle an error that can't happen in correct code.",
+              "caughtBy": "E0599",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/percent/wrong-result.rs"
+                }
+              ]
+            },
+            {
+              "title": "Let new check what the user typed",
+              "why": "A user can type `120%`. That must not end the program.",
+              "caughtBy": "parse_checks_the_range",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/percent/wrong-parse-panics.rs"
+                }
+              ]
+            },
+            {
+              "title": "Correct the value silently",
+              "why": "With `min`, the program continues with a wrong number, and nobody notices the mistake.",
+              "caughtBy": "new_panics_above_100",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/percent/wrong-min.rs"
+                }
+              ]
+            },
+            {
+              "title": "Divide first",
+              "why": "`99 / 100` is 0 for integers, so the result would be 0 for every amount below 100.",
+              "caughtBy": "of_calculates_a_part",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/percent/wrong-divide.rs"
+                }
+              ]
+            },
+            {
+              "title": "Unwrap the number",
+              "why": "The text comes from a user, so it can be anything.",
+              "caughtBy": "parse_needs_a_number",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/percent/wrong-unwrap.rs"
+                }
+              ]
+            }
+          ],
+          "solutions": [
+            {
+              "title": "assert! in new, let else in parse",
+              "tradeoff": "Both functions check the same limit, but for different reasons. `parse` returns an error, because the user can try again. After its check, the call to `new` can't panic.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/percent/solution.rs"
+                }
+              ]
+            }
+          ],
+          "trials": {
+            "from": "code/percent/trials.rs"
+          }
+        },
+        {
+          "id": "files",
+          "type": "lesson",
+          "title": "Read and write files",
+          "concepts": [
+            "files",
+            "result"
+          ],
+          "blocks": [
+            {
+              "type": "prose",
+              "text": "Almost everything can go wrong with a file: it can be missing, it can belong to somebody else, or the disk can be full. So every function that works with files returns a `Result`."
+            },
+            {
+              "type": "code",
+              "code": "use std::fs;\nuse std::io;\n\nfn main() -> Result<(), io::Error> {\n    fs::write(\"log.txt\", \"high tide\\nlow tide\\n\")?;\n    let text = fs::read_to_string(\"log.txt\")?;\n    for line in text.lines() {\n        println!(\"[{line}]\");\n    }\n    Ok(())\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "[high tide]\n[low tide]\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "- `use std::fs;` imports a **module**, which is a group of functions and types. After that, you call its functions with `fs::` in front.\n- `fs::write` takes a path and the new content. It creates the file, or replaces everything that was in it.\n- `fs::read_to_string` returns the whole content as a `String`.\n- `io::Error` is the type of the error for both.\n\nA path such as `log.txt` starts in the folder in which the program runs.\n\n`io::Result<()>` is short for `Result<(), io::Error>`, and `io::Result<String>` for `Result<String, io::Error>`. You will see this short form in the documentation.\n\n### Say which file it was\n\nChange the name in `read_to_string` to `\"lag.txt\"` and run the program again. The message says that there is no such file, but not which one. So it helps to add the path:"
+            },
+            {
+              "type": "code",
+              "code": "use std::fs;\n\nfn read(path: &str) -> Result<String, String> {\n    match fs::read_to_string(path) {\n        Ok(text) => Ok(text),\n        Err(error) => Err(format!(\"can't read {path}: {error}\")),\n    }\n}\n\nfn main() {\n    println!(\"{:?}\", read(\"lag.txt\"));\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "Err(\"can't read lag.txt: No such file or directory (os error 2)\")\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "The new message contains the original error, so `let else` wouldn't be enough here.\n\n### Find out what went wrong\n\nSometimes a missing file isn't a problem, for example when a program starts for the first time. The method `kind` tells you the reason. It returns an enum, `io::ErrorKind`, and you can compare its variants with `==`:"
+            },
+            {
+              "type": "code",
+              "code": "use std::fs;\nuse std::io;\n\nfn main() {\n    match fs::read_to_string(\"notes.txt\") {\n        Ok(text) => println!(\"{} bytes of notes\", text.len()),\n        Err(error) => {\n            if error.kind() == io::ErrorKind::NotFound {\n                println!(\"there are no notes yet\");\n            } else {\n                println!(\"can't read the notes: {error}\");\n            }\n        }\n    }\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "there are no notes yet\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "Write a line at the start of `main` that creates `notes.txt`, and run the program again."
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "text": "Never treat every error as a missing file. If the file is there but can't be read, a program that starts with an empty text and saves it later destroys the content."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "after-two-writes",
+                "ask": "`log.txt` doesn't exist yet. What does it contain after these two lines, if both succeed?\n\n```rust\nfs::write(\"log.txt\", \"high\\n\")?;\nfs::write(\"log.txt\", \"low\\n\")?;\n```",
+                "options": [
+                  {
+                    "text": "Only `low`",
+                    "correct": true,
+                    "why": "`fs::write` replaces the whole content. To add something, read the file first and write the old and the new text together."
+                  },
+                  {
+                    "text": "`high` and `low`, on two lines",
+                    "why": "`fs::write` doesn't append."
+                  },
+                  {
+                    "text": "Only `high`, and the second line returns an error",
+                    "why": "An existing file isn't an error for `fs::write`. It is replaced."
+                  },
+                  {
+                    "text": "Nothing, because the file was never created",
+                    "why": "`fs::write` creates the file if it doesn't exist."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "add-to-a-file",
+          "type": "exercise",
+          "mode": "write",
+          "title": "Add lines to a file",
+          "concepts": [
+            "files",
+            "question-mark",
+            "result"
+          ],
+          "prompt": "Write two `pub` functions, signatures included. All parameters, including the paths, are `&str`.\n\n- **`add_line(path, line)`** adds a line at the end of a text file, followed by a newline. The old lines stay as they are. If the file doesn't exist yet, the function creates it. For any other error, it returns this error, and nothing in the file is lost. If everything goes well, there is no value to return, so the return type is `io::Result<()>`.\n- **`copy_without_empty_lines(from, to)`** reads the file with the path `from`, and writes all lines that aren't empty to the file with the path `to`. If that file exists already, it is replaced. The function returns how many lines it left out, as an `io::Result<usize>`. If a file can't be read or written, it returns the error. If `from` can't be read, `to` isn't changed or created.\n\nIf `log.txt` contains the lines `high` and `low`, then `add_line(\"log.txt\", \"calm\")` makes `calm` the third line.\n\nA line with only spaces isn't empty. Every line in the files ends with a newline, also the last one. The parameter `line` never contains a newline.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/add-to-a-file/start.rs",
+              "editable": true
+            }
+          ],
+          "tests": [
+            {
+              "path": "tests/files.rs",
+              "from": "code/add-to-a-file/tests.rs"
+            }
+          ],
+          "hints": [
+            "`fs::write` replaces the whole file. So `add_line` needs the old text first, and then it writes the old and the new text together.",
+            "In `add_line`, a missing file isn't a problem, but every other error is. *Read and write files* shows how to tell them apart.",
+            "A `match` has a value. For a missing file, the arm can have an empty `String` as its value. For other errors, it can `return`.",
+            "In `copy_without_empty_lines`, every error goes to the caller unchanged. `lines` returns the lines without their newlines, so add them again."
+          ],
+          "mustReject": [
+            {
+              "title": "Treat every error as an empty file",
+              "why": "A file that isn't valid UTF-8 can't be read either. Then this function replaces its whole content.",
+              "caughtBy": "add_line_never_destroys_a_file",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/add-to-a-file/wrong-every-error.rs"
+                }
+              ]
+            },
+            {
+              "title": "Return every error",
+              "why": "If the file doesn't exist yet, `add_line` should create it.",
+              "caughtBy": "add_line_creates_the_file",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/add-to-a-file/wrong-missing.rs"
+                }
+              ]
+            },
+            {
+              "title": "Write only the new line",
+              "why": "`fs::write` replaces everything that was in the file.",
+              "caughtBy": "add_line_keeps_the_old_lines",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/add-to-a-file/wrong-replace.rs"
+                }
+              ]
+            },
+            {
+              "title": "Ignore the result of fs::write",
+              "why": "If the file can't be written, the caller has to know. The compiler warns you about this too.",
+              "caughtBy": "copy_without_empty_lines_returns_the_errors",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/add-to-a-file/wrong-ignored.rs"
+                }
+              ]
+            },
+            {
+              "title": "Forget the newlines",
+              "why": "`lines` returns the lines without their newlines, so all words end up on one line.",
+              "caughtBy": "copy_without_empty_lines_removes_them",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/add-to-a-file/wrong-newlines.rs"
+                }
+              ]
+            }
+          ],
+          "solutions": [
+            {
+              "title": "Look at the kind of the error",
+              "tradeoff": "`add_line` handles one kind of error itself and returns all others. `copy_without_empty_lines` handles none, so `?` is enough. In the last line of `add_line`, `fs::write` already returns an `io::Result<()>`.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/add-to-a-file/solution.rs"
+                }
+              ]
+            }
+          ],
+          "trials": {
+            "from": "code/add-to-a-file/trials.rs"
+          }
+        },
+        {
+          "id": "error-enum",
+          "type": "lesson",
+          "title": "An enum for errors",
+          "concepts": [
+            "error-type",
+            "enum-data",
+            "match"
+          ],
+          "blocks": [
+            {
+              "type": "prose",
+              "text": "With a `String` as the error, a caller can print what went wrong. But often it should do different things for different errors. To find out which one it got, it would have to compare strings, and that breaks as soon as somebody rewords a message.\n\nAn enum lists everything that can go wrong. Here, cars drive onto a ferry:"
+            },
+            {
+              "type": "code",
+              "code": "enum BoardError {\n    Full,\n    TooHeavy { limit: u32 },\n}\n\nfn board(free: u32, kg: u32) -> Result<u32, BoardError> {\n    if kg > 900 {\n        return Err(BoardError::TooHeavy { limit: 900 });\n    }\n    if free == 0 {\n        return Err(BoardError::Full);\n    }\n    Ok(free - 1)\n}\n\nfn main() {\n    for (free, kg) in [(5, 700), (0, 700), (5, 1200)] {\n        match board(free, kg) {\n            Ok(left) => println!(\"on board, {left} places left\"),\n            Err(BoardError::Full) => println!(\"wait for the next ferry\"),\n            Err(BoardError::TooHeavy { limit }) => {\n                println!(\"take the bridge, the limit is {limit} kg\");\n            }\n        }\n    }\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "on board, 4 places left\nwait for the next ferry\ntake the bridge, the limit is 900 kg\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "A variant can contain data that the caller needs, such as the limit.\n\nA pattern can contain another pattern. `Err(BoardError::Full)` fits only if the value is an `Err` and the error in it is `Full`. So one `match` covers the success and every error.\n\n### Add another error\n\nFerries don't always run. Add a variant `NotRunning` to the enum, and run the program again. The compiler shows you the `match` that doesn't handle it yet. Add an arm that prints `come back tomorrow`.\n\nThe program compiles now, but `board` never returns the new error, and the compiler warns you about that too.\n\n### What to derive\n\nDerive `Debug` for every error type. `unwrap` and `expect` print the error with `{:?}`, so they need it. If you want to compare errors with `==`, for example in a test, derive `PartialEq` too."
+            },
+            {
+              "type": "callout",
+              "tone": "rule",
+              "text": "Use an enum if callers might react differently to different errors. A `String` is enough for a small program that only prints the message."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "why-an-enum",
+                "ask": "`board` could also return its errors as a `String`, such as `the ferry is full`. What does the enum add?",
+                "options": [
+                  {
+                    "text": "A caller can match on the kind of error",
+                    "correct": true,
+                    "why": "It can wait for the next ferry if this one is full, and give up if the car is too heavy."
+                  },
+                  {
+                    "text": "If there is a new error, the compiler shows each `match` that doesn't handle it",
+                    "correct": true,
+                    "why": "A new string would go unnoticed."
+                  },
+                  {
+                    "text": "The error can contain values, such as the limit as a `u32`",
+                    "correct": true,
+                    "why": "With a string, the caller would have to cut the number out of the text."
+                  },
+                  {
+                    "text": "The program can't panic any more",
+                    "why": "An enum has nothing to do with panics. `unwrap` still panics for every `Err`."
+                  },
+                  {
+                    "text": "A message for the user is created automatically",
+                    "why": "The enum has no message. You write one yourself, for example with `Display`."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "reserve-seats",
+          "type": "exercise",
+          "mode": "write",
+          "title": "Reserve seats",
+          "concepts": [
+            "error-type",
+            "enum-data",
+            "option-take"
+          ],
+          "prompt": "A theatre stores a row of seats as a slice with the type `&mut [Option<String>]`. A free seat is `None`, and a seat that is taken contains the name of its owner. `seat` is an index in this slice, a `usize`.\n\nWrite an enum and two functions, signatures included. Everything has to be `pub`.\n\n- **`SeatError`** has three variants: `NoSuchSeat`, `Taken` with a `String`, and `NotTaken`. Derive what it needs so that it can be printed with `{:?}` and compared with `==`.\n- **`reserve(seats, seat, name)`** stores the name, a `&str`, if the seat is free. There is no value to return. If the seat is already taken, the error is `Taken` with the name of the owner, and nothing changes.\n- **`cancel(seats, seat)`** makes a seat free again and returns the name of its owner, as a `String`. If the seat is free already, the error is `NotTaken`.\n\nIf the slice has no seat with this index, both functions return the error `NoSuchSeat`.\n\nThe same person can have several seats. But if somebody reserves a seat that is already their own, that is an error too. A name can be any string, even an empty one.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/reserve-seats/start.rs",
+              "editable": true
+            }
+          ],
+          "tests": [
+            {
+              "path": "tests/seats.rs",
+              "from": "code/reserve-seats/tests.rs"
+            }
+          ],
+          "hints": [
+            "`BoardError` in *An enum for errors* shows how to write the enum. `Taken` contains one value without a name, as in a tuple.",
+            "Check first whether the seat exists. After that, `seats[seat]` can't panic.",
+            "In `reserve`, look at the owner through a reference: `&seats[seat]`. The error needs a `String` of its own, because the owner's name has to stay in the slice.",
+            "In `cancel`, *Take a value out of an Option* has the method for the name. It returns an `Option`, and you know a method that turns this into a `Result`."
+          ],
+          "mustReject": [
+            {
+              "title": "No check for the index",
+              "why": "`seats[seat]` panics if there is no such seat.",
+              "caughtBy": "reserve_needs_a_seat_that_exists",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/reserve-seats/wrong-index.rs"
+                }
+              ]
+            },
+            {
+              "title": "Move the name out",
+              "why": "`seats` is only borrowed, so the name can't move into the error. Clone it.",
+              "caughtBy": "E0508",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/reserve-seats/wrong-move.rs"
+                }
+              ]
+            },
+            {
+              "title": "Return the wrong name",
+              "why": "`Taken` contains the name of the owner, not of the person who wants the seat.",
+              "caughtBy": "reserve_refuses_a_seat_that_is_taken",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/reserve-seats/wrong-name.rs"
+                }
+              ]
+            },
+            {
+              "title": "Leave the name in the seat",
+              "why": "With `clone`, the seat is still taken after `cancel`.",
+              "caughtBy": "cancel_returns_the_name",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/reserve-seats/wrong-clone.rs"
+                }
+              ]
+            },
+            {
+              "title": "Return an Option from cancel",
+              "why": "`take` returns an `Option`, but the function returns a `Result`.",
+              "caughtBy": "E0308",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/reserve-seats/wrong-option.rs"
+                }
+              ]
+            }
+          ],
+          "solutions": [
+            {
+              "title": "Check the index first, then the seat",
+              "tradeoff": "Each error has its own check. In `cancel`, `take` returns `None` for a free seat, and `ok_or` turns that into the right error.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/reserve-seats/solution.rs"
+                }
+              ]
+            }
+          ],
+          "trials": {
+            "from": "code/reserve-seats/trials.rs"
+          }
+        },
+        {
+          "id": "display-error",
+          "type": "lesson",
+          "title": "Display: a message for your error",
+          "concepts": [
+            "display",
+            "error-type"
+          ],
+          "blocks": [
+            {
+              "type": "prose",
+              "text": "An enum is good for the program, but users need a sentence. This program tries to print an error with `{}`:"
+            },
+            {
+              "type": "code",
+              "code": "enum BoardError {\n    Full,\n    TooHeavy { limit: u32 },\n}\n\nfn main() {\n    println!(\"{}\", BoardError::Full);\n    println!(\"{}\", BoardError::TooHeavy { limit: 900 });\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": false,
+                "errorCode": "E0277"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "`{}` needs the trait `Display`, as `{:?}` needs `Debug`. With `derive`, the compiler writes the code for a trait. For `Display` it can't, because only you know what the message should say. So you write it yourself:"
+            },
+            {
+              "type": "code",
+              "code": "use std::fmt;\n\nenum BoardError {\n    Full,\n    TooHeavy { limit: u32 },\n}\n\nimpl fmt::Display for BoardError {\n    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {\n        match self {\n            BoardError::Full => write!(f, \"the ferry is full\"),\n            BoardError::TooHeavy { limit } => {\n                write!(f, \"the car is heavier than {limit} kg\")\n            }\n        }\n    }\n}\n\nfn main() {\n    println!(\"{}\", BoardError::Full);\n    println!(\"{}\", BoardError::TooHeavy { limit: 900 });\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "the ferry is full\nthe car is heavier than 900 kg\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "- `use std::fmt;` imports a module, as `use std::fs;` does.\n- `impl fmt::Display for BoardError` means: this block contains the functions that the trait `Display` asks for, written for the type `BoardError`. You have seen this form with `Drop` in *Scope and drop*.\n- `Display` asks for one function, `fmt`. Its signature is always the same, so you can copy it. `f` is the place where the text goes.\n- `write!` works like `println!`, but it writes to its first argument and adds no newline.\n- `fmt::Result` is short for a `Result` that contains no value. `write!` returns one, so each arm is a single `write!` without a semicolon.\n\nAdd a third variant, `NotRunning`, with a message of its own, and print it in `main`.\n\n### Where the message appears\n\nA type with `Display` works with `{}` everywhere: in `println!`, in `format!`, and in the `write!` of another type. It also gets the method `to_string`, so `BoardError::Full.to_string()` is a `String` with the message."
+            },
+            {
+              "type": "callout",
+              "tone": "rule",
+              "text": "`{}` is for the people who use the program, and `{:?}` is for the ones who write it. So derive `Debug`, and write `Display` by hand."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "display-or-debug",
+                "ask": "`BoardError` has the `Display` from above and also `#[derive(Debug)]`. `result` is `Err(BoardError::Full)`. Which of these contain the text `the ferry is full`?",
+                "options": [
+                  {
+                    "text": "`format!(\"Sorry, {}.\", BoardError::Full)`",
+                    "correct": true,
+                    "why": "`{}` uses your message."
+                  },
+                  {
+                    "text": "`BoardError::Full.to_string()`",
+                    "correct": true,
+                    "why": "`to_string` uses `Display` too."
+                  },
+                  {
+                    "text": "`format!(\"{:?}\", BoardError::Full)`",
+                    "why": "`{:?}` prints the name of the variant, `Full`."
+                  },
+                  {
+                    "text": "The message of the panic from `result.unwrap()`",
+                    "why": "`unwrap` prints the error with `{:?}`, so the message contains `Full`."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "crashing-parser",
+          "type": "exercise",
+          "mode": "fix",
+          "title": "Repair a parser that crashes",
+          "concepts": [
+            "error-type",
+            "display",
+            "let-else",
+            "enumerate"
+          ],
+          "prompt": "This program reads a list of boats, one in each line, such as `Alma, 12`. It panics as soon as a line is wrong. Repair it so that it returns the first problem and the number of its line. The three types at the top are ready, and they stay as they are.\n\n- **`Display` for `Problem`:** write the `impl`. The three messages are below. The `Display` of `LineError` uses them and adds the line.\n- **`parse_line(line)`** returns a `Result<Boat, Problem>`. The name is the part before the first comma, and the number of seats is everything after it. It ignores spaces at both ends of each part. It checks for the problems in the order of the variants. `NotANumber` contains the text after the comma, without the spaces at both ends.\n- **`parse_boats(text)`** returns a `Result<Vec<Boat>, LineError>`. It stops at the first line with a problem. The first line has the number 1. An empty line has no comma, so it is a problem too.\n\nThe messages for a user look like this:\n\n```\nline 4: there is no comma\nline 2: the name is missing\nline 7: not a number: twelve\n```",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/crashing-parser/start.rs",
+              "editable": true
+            }
+          ],
+          "tests": [
+            {
+              "path": "tests/parser.rs",
+              "from": "code/crashing-parser/tests.rs"
+            }
+          ],
+          "hints": [
+            "Start with `Display`, because nothing compiles without it. *Display: a message for your error* shows the form. Each arm needs one `write!`, without the line number.",
+            "In `parse_line`, every `unwrap` stands for one problem. An `Option` and `ok_or` go well together, and `let else` replaces the error of `parse`.",
+            "The program never checked the name. Trim it first, and then check whether anything is left.",
+            "In `parse_boats`, `?` isn't enough, because `parse_line` doesn't know the number of the line. Use a `match`, and create the `LineError` there. `enumerate` counts from 0."
+          ],
+          "mustReject": [
+            {
+              "title": "Use ? in parse_boats",
+              "why": "The error of `parse_line` is a `Problem`, but `parse_boats` returns a `LineError` with the number of the line.",
+              "caughtBy": "E0277",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/crashing-parser/wrong-question-mark.rs"
+                }
+              ]
+            },
+            {
+              "title": "Count the lines from 0",
+              "why": "`enumerate` starts at 0, but the first line has the number 1.",
+              "caughtBy": "parse_boats_returns_the_first_problem",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/crashing-parser/wrong-zero.rs"
+                }
+              ]
+            },
+            {
+              "title": "Accept a missing name",
+              "why": "`split_once` returns an empty string if nothing is in front of the comma. That isn't a `None`.",
+              "caughtBy": "parse_line_needs_a_name",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/crashing-parser/wrong-name.rs"
+                }
+              ]
+            },
+            {
+              "title": "Skip the wrong lines",
+              "why": "The user never learns that some boats are missing.",
+              "caughtBy": "parse_boats_returns_the_first_problem",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/crashing-parser/wrong-skip.rs"
+                }
+              ]
+            },
+            {
+              "title": "The line number in both messages",
+              "why": "`LineError` adds the number already. A `Problem` doesn't know it.",
+              "caughtBy": "E0609",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/crashing-parser/wrong-line.rs"
+                }
+              ]
+            }
+          ],
+          "solutions": [
+            {
+              "title": "Each function reports what it knows",
+              "tradeoff": "`parse_line` knows what is wrong, and `parse_boats` knows where. So the first one returns a `Problem`, and the second one adds the line.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/crashing-parser/solution.rs"
+                }
+              ]
+            }
+          ],
+          "trials": {
+            "from": "code/crashing-parser/trials.rs"
+          }
+        },
+        {
+          "id": "from-error",
+          "type": "lesson",
+          "title": "From: let ? convert the error",
+          "concepts": [
+            "from",
+            "question-mark",
+            "error-type"
+          ],
+          "blocks": [
+            {
+              "type": "prose",
+              "text": "A function often calls others that return different types of errors. But its own signature has only one error type. Run this program and read the error:"
+            },
+            {
+              "type": "code",
+              "code": "use std::num::ParseIntError;\n\nenum SizeError {\n    NotANumber(ParseIntError),\n    TooLarge(u32),\n}\n\nfn read_size(text: &str) -> Result<u32, SizeError> {\n    let size = text.parse::<u32>()?;\n    if size > 50 {\n        return Err(SizeError::TooLarge(size));\n    }\n    Ok(size)\n}\n\nfn main() {\n    for text in [\"42\", \"70\", \"big\"] {\n        match read_size(text) {\n            Ok(size) => println!(\"size {size}\"),\n            Err(SizeError::NotANumber(error)) => println!(\"{text}: {error}\"),\n            Err(SizeError::TooLarge(size)) => println!(\"{size} is too large\"),\n        }\n    }\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": false,
+                "errorCode": "E0277"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "The message says that `?` couldn't convert the error to `SizeError`, because the trait `From<ParseIntError>` is missing. So `?` does more than return the error: it first tries to convert it to the error type of the function. The trait `From` tells it how. Insert this above `read_size`, and run the program again:\n\n```rust\nimpl From<ParseIntError> for SizeError {\n    fn from(error: ParseIntError) -> SizeError {\n        SizeError::NotANumber(error)\n    }\n}\n```\n\n`From<ParseIntError>` names the type that you start with, and `for SizeError` the type that you get. The trait asks for one function, `from`. It takes the old error and returns the new one, here with the old one inside.\n\nYou know this trait already: `String::from(\"Alma\")` calls the `from` that turns a `&str` into a `String`.\n\n### Two kinds of errors\n\nIf a function can get two types of errors, write an `impl` for each of them. The compiler chooses by the type of the error. Here, one is missing:"
+            },
+            {
+              "type": "code",
+              "code": "use std::num::{ParseFloatError, ParseIntError};\n\nenum BoatError {\n    Seats(ParseIntError),\n    Length(ParseFloatError),\n}\n\nimpl From<ParseIntError> for BoatError {\n    fn from(error: ParseIntError) -> BoatError {\n        BoatError::Seats(error)\n    }\n}\n\nfn read_boat(seats: &str, length: &str) -> Result<(u32, f64), BoatError> {\n    let seats = seats.parse::<u32>()?;\n    let length = length.parse::<f64>()?;\n    Ok((seats, length))\n}\n\nfn main() {\n    for (seats, length) in [(\"4\", \"7.5\"), (\"4\", \"long\"), (\"four\", \"7.5\")] {\n        match read_boat(seats, length) {\n            Ok((seats, length)) => println!(\"{seats} seats, {length} m\"),\n            Err(BoatError::Seats(error)) => println!(\"wrong seats: {error}\"),\n            Err(BoatError::Length(error)) => println!(\"wrong length: {error}\"),\n        }\n    }\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": false,
+                "errorCode": "E0277"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "Write the second `impl` yourself. The error type of `parse` for an `f64` is `ParseFloatError`.\n\n### When `From` isn't enough\n\n`from` gets only the old error. It doesn't know which line of a file or which field of a form was wrong. If your error should contain that, use `let else` or `match` instead, as `parse_boats` did in the last exercise."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "what-question-mark-does",
+                "ask": "`read_size` has the return type `Result<u32, SizeError>`, and the `impl From<ParseIntError> for SizeError` exists. What does `text.parse::<u32>()?` do in it if `text` is `big`?",
+                "options": [
+                  {
+                    "text": "It calls `SizeError::from` with the error, and returns the result in an `Err`",
+                    "correct": true,
+                    "why": "First it converts the error, then it returns from the function."
+                  },
+                  {
+                    "text": "It returns the `ParseIntError` unchanged",
+                    "why": "The function promises a `SizeError`, so the error has to be converted."
+                  },
+                  {
+                    "text": "It returns the `u32` 0",
+                    "why": "`?` never makes up a value. For an `Err`, it returns from the function."
+                  },
+                  {
+                    "text": "It panics with the message from `SizeError`",
+                    "why": "`?` never panics. That is what `unwrap` does."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "load-setting",
+          "type": "exercise",
+          "mode": "write",
+          "title": "Load and save a setting",
+          "concepts": [
+            "from",
+            "question-mark",
+            "files",
+            "error-type"
+          ],
+          "prompt": "A program stores the brightness of the screen in a file, as a number from 0 to 100. The enum `SettingError` and its messages are ready. Leave them as they are, and write the rest:\n\n- **Two `impl` blocks for `From`**, so that `?` can convert an `io::Error` to `File`, and a `ParseIntError` to `NotANumber`.\n- **`load(path)`** reads the file and returns the number as a `Result<u32, SettingError>`. It ignores spaces and newlines at both ends of the text. If the number is above 100, the error is `TooLarge` with this number.\n- **`save(path, value)`** writes the number to the file, followed by a newline. There is no value to return, so it returns a `Result<(), SettingError>`. If the number, a `u32`, is above 100, the error is `TooLarge`, and the file isn't changed or created.\n\n`path` is a `&str`. Both functions need `pub`, and you write their signatures yourself. An `impl` block for a trait needs no `pub`.\n\nIf the file contains `40` and a newline, `load` returns `Ok(40)`. If it contains `bright`, the error is `NotANumber` with the error from `parse`.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/load-setting/start.rs",
+              "editable": true
+            }
+          ],
+          "tests": [
+            {
+              "path": "tests/setting.rs",
+              "from": "code/load-setting/tests.rs"
+            }
+          ],
+          "hints": [
+            "Each `impl From` starts with the old type in the angle brackets, and the new type comes after `for`. *From: let ? convert the error* has an example.",
+            "With both `impl` blocks, each `?` in `load` finds the right conversion by itself.",
+            "The file ends with a newline, and `parse` doesn't ignore it.",
+            "In `save`, check the number before you write anything. `fs::write` returns an `io::Result<()>`, and its error has the wrong type for this function. What converts it?"
+          ],
+          "mustReject": [
+            {
+              "title": "Only one From",
+              "why": "`parse` returns a different error than `fs::read_to_string`, so each of them needs its own `impl`.",
+              "caughtBy": "E0277",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/load-setting/wrong-one-from.rs"
+                }
+              ]
+            },
+            {
+              "title": "Forget the newline at the end",
+              "why": "The text is `40` and a newline, and `parse` returns an error for that.",
+              "caughtBy": "load_reads_the_value",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/load-setting/wrong-no-trim.rs"
+                }
+              ]
+            },
+            {
+              "title": "Return the result of fs::write",
+              "why": "Its error is an `io::Error`. Without a `?`, nothing converts it.",
+              "caughtBy": "E0308",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/load-setting/wrong-result.rs"
+                }
+              ]
+            },
+            {
+              "title": "Write first, check later",
+              "why": "The file already contains the wrong number when the function returns the error.",
+              "caughtBy": "save_refuses_a_value_above_100",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/load-setting/wrong-order.rs"
+                }
+              ]
+            },
+            {
+              "title": "Use a default for a missing file",
+              "why": "The task asks for the error `File`. With a default, nobody learns that the setting is gone.",
+              "caughtBy": "load_needs_a_file",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/load-setting/wrong-default.rs"
+                }
+              ]
+            }
+          ],
+          "solutions": [
+            {
+              "title": "Two conversions, then only ?",
+              "tradeoff": "`load` reads like a function in which nothing can go wrong. The `impl` blocks say once how each error is converted, and `save` uses the same ones.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/load-setting/solution.rs"
+                }
+              ]
+            }
+          ],
+          "trials": {
+            "from": "code/load-setting/trials.rs"
+          }
+        },
+        {
+          "id": "all-errors",
+          "type": "lesson",
+          "title": "Stop at the first error, or report all",
+          "concepts": [
+            "collect-errors",
+            "result"
+          ],
+          "blocks": [
+            {
+              "type": "prose",
+              "text": "This function reads a list of numbers and returns the first error:"
+            },
+            {
+              "type": "code",
+              "code": "fn read_all(texts: &[&str]) -> Result<Vec<u32>, String> {\n    let mut numbers = Vec::new();\n    for text in texts {\n        let Ok(number) = text.parse::<u32>() else {\n            return Err(format!(\"not a number: {text}\"));\n        };\n        numbers.push(number);\n    }\n    Ok(numbers)\n}\n\nfn main() {\n    println!(\"{:?}\", read_all(&[\"4\", \"7\"]));\n    println!(\"{:?}\", read_all(&[\"4\", \"x\", \"7\", \"y\"]));\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "Ok([4, 7])\nErr(\"not a number: x\")\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "A user with two mistakes in a form has to send it twice to hear about both of them. In a file with a hundred lines, that is annoying.\n\n### Collect the errors in a second list\n\nThe loop can continue after an error if it only stores it. In the end, the function decides what to return:"
+            },
+            {
+              "type": "code",
+              "code": "fn read_all(texts: &[&str]) -> Result<Vec<u32>, Vec<String>> {\n    let mut numbers = Vec::new();\n    let mut errors = Vec::new();\n    for text in texts {\n        match text.parse::<u32>() {\n            Ok(number) => numbers.push(number),\n            Err(_) => errors.push(format!(\"not a number: {text}\")),\n        }\n    }\n    if errors.is_empty() {\n        Ok(numbers)\n    } else {\n        Err(errors)\n    }\n}\n\nfn main() {\n    println!(\"{:?}\", read_all(&[\"4\", \"7\"]));\n    println!(\"{:?}\", read_all(&[\"4\", \"x\", \"7\", \"y\"]));\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "Ok([4, 7])\nErr([\"not a number: x\", \"not a number: y\"])\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "The error type is now `Vec<String>`. `E` in `Result<T, E>` can be any type, so a list is fine.\n\n### Return the good values too\n\nWith `Result<Vec<u32>, Vec<String>>`, the caller gets either the numbers or the errors. If it should continue with the good ones and also show the errors, return both in a tuple. Try it: change the return type to `(Vec<u32>, Vec<String>)`, and replace the `if` at the end with `(numbers, errors)`.\n\n### Which one to choose\n\n- **Stop at the first error** if the steps depend on each other. If a file can't be read, there is nothing to parse.\n- **Report all errors** if the parts are independent, such as the lines of a file or the fields of a form."
+            },
+            {
+              "type": "check",
+              "question": {
+                "kind": "connect",
+                "id": "which-return-type",
+                "ask": "Connect each job to the return type that fits best.",
+                "left": [
+                  "Look up the name for a number. A missing name needs no explanation.",
+                  "Open a file and read its first line. Without the file, nothing works.",
+                  "Check a form and show every mistake. A form with mistakes isn't used.",
+                  "Read a long list of measurements. Use all good ones and mention the others."
+                ],
+                "right": [
+                  "`Result<Form, Vec<String>>`",
+                  "`Option<String>`",
+                  "`(Vec<f64>, Vec<String>)`",
+                  "`Result<String, io::Error>`"
+                ],
+                "pairs": [
+                  [
+                    "Look up the name for a number. A missing name needs no explanation.",
+                    "`Option<String>`"
+                  ],
+                  [
+                    "Open a file and read its first line. Without the file, nothing works.",
+                    "`Result<String, io::Error>`"
+                  ],
+                  [
+                    "Check a form and show every mistake. A form with mistakes isn't used.",
+                    "`Result<Form, Vec<String>>`"
+                  ],
+                  [
+                    "Read a long list of measurements. Use all good ones and mention the others.",
+                    "`(Vec<f64>, Vec<String>)`"
+                  ]
+                ],
+                "why": "Ask what the caller does next: only notice that nothing is there, handle one error, show all of them, or continue with the good values."
+              }
+            }
+          ]
+        },
+        {
+          "id": "wrong-lines",
+          "type": "exercise",
+          "mode": "write",
+          "title": "Report every wrong line",
+          "concepts": [
+            "collect-errors",
+            "error-type",
+            "entry",
+            "btreemap"
+          ],
+          "prompt": "A list says at which table each guest sits, with one guest in each line. The types and `parse_line` are ready, and they stay as they are.\n\nWrite `seating(text)`, signature included, and make it `pub`. It gets the whole list as a `&str` and returns a `Result<BTreeMap<u32, Vec<String>>, Vec<LineError>>`.\n\n- If every line is right, the result is a map with the numbers of the tables as keys. The guests of a table are in the order of the list.\n- If any line is wrong, the result contains one `LineError` for each wrong line, in the order of the lines. The first line has the number 1.\n\nA line is wrong if `parse_line` returns a problem for it. It is also wrong if the guest is already in an earlier line. Then the problem is `SameGuest`, and `first` is the number of the line where this guest appeared first. Only right lines count as an earlier line.\n\nFor this list, the errors are `NoComma` in line 2, and `SameGuest { first: 1 }` in line 4:\n\n```\nAda, 4\nBo\nCleo, 4\nAda, 7\n```\n\nIf `Bo, 2` was in line 2 and line 4 was missing, the result would be `2: [\"Bo\"]` and `4: [\"Ada\", \"Cleo\"]`.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/wrong-lines/start.rs",
+              "editable": true
+            }
+          ],
+          "tests": [
+            {
+              "path": "tests/seating.rs",
+              "from": "code/wrong-lines/tests.rs"
+            }
+          ],
+          "hints": [
+            "You need two results that grow during the loop: the tables and the errors. *Stop at the first error, or report all* shows how to choose between them at the end.",
+            "`parse_line` returns a tuple in an `Ok`, so the pattern can be `Ok((guest, table))`.",
+            "To find the first line of a guest, remember it for every right line. Which collection finds a number for a name?",
+            "*entry: insert or update* shows how to append to a list in a map, whether the key is new or not."
+          ],
+          "mustReject": [
+            {
+              "title": "Return the first error",
+              "why": "With `return`, the user sees only one of the wrong lines.",
+              "caughtBy": "seating_reports_every_wrong_line",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/wrong-lines/wrong-return.rs"
+                }
+              ]
+            },
+            {
+              "title": "Count the lines from 0",
+              "why": "`enumerate` starts at 0, but the first line has the number 1.",
+              "caughtBy": "seating_reports_every_wrong_line",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/wrong-lines/wrong-zero.rs"
+                }
+              ]
+            },
+            {
+              "title": "Name the previous line of the guest",
+              "why": "`insert` replaces the number of the line. For the third line of a guest, `first` would then be the second one.",
+              "caughtBy": "seating_always_names_the_first_line_of_the_guest",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/wrong-lines/wrong-previous.rs"
+                }
+              ]
+            },
+            {
+              "title": "Use ? on parse_line",
+              "why": "`?` returns a `Problem`, but this function returns a list of errors. And it would stop at the first one.",
+              "caughtBy": "E0277",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/wrong-lines/wrong-question-mark.rs"
+                }
+              ]
+            },
+            {
+              "title": "Use the name after it has moved",
+              "why": "The first map owns the name, so the list of the table needs a clone.",
+              "caughtBy": "E0382",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/wrong-lines/wrong-moved.rs"
+                }
+              ]
+            }
+          ],
+          "solutions": [
+            {
+              "title": "Two collections for the result, one for the search",
+              "tradeoff": "`tables` and `errors` grow side by side, and only the end decides which one is returned. `first_lines` finds the line of a guest without going through the list again.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/wrong-lines/solution.rs"
+                }
+              ]
+            }
+          ],
+          "trials": {
+            "from": "code/wrong-lines/trials.rs"
+          }
+        },
+        {
+          "id": "errors-quiz",
+          "type": "quiz",
+          "title": "Quiz: errors",
+          "concepts": [
+            "result",
+            "question-mark",
+            "when-to-panic",
+            "error-type",
+            "files"
+          ],
+          "passAt": 0.8,
+          "questions": [
+            {
+              "kind": "connect",
+              "id": "option-result-panic",
+              "ask": "Connect each situation to what the function should do.",
+              "left": [
+                "Find a player with a given name in a list. There may be none.",
+                "Read a date that a user typed, and explain what is wrong with it.",
+                "Read a text file and leave it to the caller to handle a failure.",
+                "Calculate with a weekday from 1 to 7 that the program counted itself. It gets an 8."
+              ],
+              "right": [
+                "Panic",
+                "Return an `io::Result`",
+                "Return an `Option`",
+                "Return a `Result` with an own error"
+              ],
+              "pairs": [
+                [
+                  "Find a player with a given name in a list. There may be none.",
+                  "Return an `Option`"
+                ],
+                [
+                  "Read a date that a user typed, and explain what is wrong with it.",
+                  "Return a `Result` with an own error"
+                ],
+                [
+                  "Read a text file and leave it to the caller to handle a failure.",
+                  "Return an `io::Result`"
+                ],
+                [
+                  "Calculate with a weekday from 1 to 7 that the program counted itself. It gets an 8.",
+                  "Panic"
+                ]
+              ],
+              "why": "If only the value can be missing, an `Option` is enough. If there is a reason to report, use a `Result`. An impossible value is a mistake in the code, so a panic shows it early."
+            },
+            {
+              "id": "parse-types",
+              "ask": "`text` is a `&str` with the value `300`. Which of these are an `Ok`?",
+              "options": [
+                {
+                  "text": "`text.parse::<u32>()`",
+                  "correct": true,
+                  "why": "300 fits into a `u32`."
+                },
+                {
+                  "text": "`text.parse::<f64>()`",
+                  "correct": true,
+                  "why": "An integer is also a valid floating-point number."
+                },
+                {
+                  "text": "`text.parse::<u8>()`",
+                  "why": "The largest `u8` is 255, so this is an `Err`."
+                },
+                {
+                  "text": "`text.parse::<bool>()`",
+                  "why": "Only `true` and `false` are valid for a `bool`."
+                }
+              ]
+            },
+            {
+              "id": "trace-the-error",
+              "ask": "What does this program print?\n\n```rust\nfn half(n: u32) -> Result<u32, String> {\n    if n % 2 == 1 {\n        return Err(format!(\"{n} is odd\"));\n    }\n    Ok(n / 2)\n}\n\nfn quarter(n: u32) -> Result<u32, String> {\n    let n = half(n)?;\n    half(n)\n}\n\nfn main() {\n    println!(\"{:?}\", quarter(6));\n}\n```",
+              "options": [
+                {
+                  "text": "`Err(\"3 is odd\")`",
+                  "correct": true,
+                  "why": "The first call returns `Ok(3)`, and the `?` takes the 3 out. The second call fails with 3, and its result is returned as it is."
+                },
+                {
+                  "text": "`Err(\"6 is odd\")`",
+                  "why": "6 is even, so the first call succeeds."
+                },
+                {
+                  "text": "`Ok(3)`",
+                  "why": "3 is only the result of the first call."
+                },
+                {
+                  "text": "Nothing, because the last line of `quarter` needs an `Ok`",
+                  "why": "`half(n)` already is a `Result` of the right type."
+                }
+              ]
+            },
+            {
+              "id": "repair-the-question-mark",
+              "ask": "This function doesn't compile. Which changes repair it?\n\n```rust\nfn first_word(line: &str) -> Result<&str, String> {\n    let end = line.find(' ')?;\n    Ok(&line[..end])\n}\n```",
+              "options": [
+                {
+                  "text": "Write `line.find(' ').ok_or(String::from(\"no space\"))?`",
+                  "correct": true,
+                  "why": "`ok_or` turns the `Option` from `find` into a `Result`."
+                },
+                {
+                  "text": "Change the return type to `Option<&str>`, and `Ok` to `Some`",
+                  "correct": true,
+                  "why": "Then the `?` can return a `None`."
+                },
+                {
+                  "text": "Use `let Some(end) = line.find(' ') else { return Err(String::from(\"no space\")); };`",
+                  "correct": true,
+                  "why": "This needs no `?`."
+                },
+                {
+                  "text": "Remove the `?`",
+                  "why": "Then `end` would be an `Option<usize>`, and a range needs the number."
+                }
+              ]
+            },
+            {
+              "id": "let-else-block",
+              "ask": "`parts` is a `Vec<&str>`. Which statement about this line is true?\n\n```rust\nlet Some(first) = parts.first() else { return 0; };\n```",
+              "options": [
+                {
+                  "text": "After it, `first` exists in the rest of the function",
+                  "correct": true,
+                  "why": "That is the difference to `if let`, where the variable exists only inside the block."
+                },
+                {
+                  "text": "For an empty `Vec`, `first` is 0",
+                  "why": "The function returns 0. `first` never gets a value then."
+                },
+                {
+                  "text": "The block after `else` could also be `{ println!(\"empty\"); }`",
+                  "why": "The block must not reach its end. Without a value for `first`, the function can't continue."
+                },
+                {
+                  "text": "It panics if `parts` is empty",
+                  "why": "It returns from the function."
+                }
+              ]
+            },
+            {
+              "id": "who-is-wrong",
+              "ask": "Which of these are good reasons to use `unwrap`, `expect` or `assert!`?",
+              "options": [
+                {
+                  "text": "In a test, a value should be there",
+                  "correct": true,
+                  "why": "If it isn't, the test should fail, and a panic does that."
+                },
+                {
+                  "text": "A function needs a list with at least one element, and says so in its documentation",
+                  "correct": true,
+                  "why": "A call with an empty list is a mistake in the code. `assert!` finds it early."
+                },
+                {
+                  "text": "The file with the settings should always be there",
+                  "why": "Files can be deleted. That is no mistake in the code, so return a `Result`."
+                },
+                {
+                  "text": "The user was told to type a number",
+                  "why": "Users make typos. The program should ask again and not crash."
+                }
+              ]
+            },
+            {
+              "id": "missing-file",
+              "ask": "A program loads its notes and saves them again later:\n\n```rust\nlet path = \"notes.txt\";\nlet old = fs::read_to_string(path).unwrap_or(String::new());\nfs::write(path, old + \"buy rope\\n\")?;\n```\n\nWhat is the danger?",
+              "options": [
+                {
+                  "text": "If the file exists but can't be read, its content is lost",
+                  "correct": true,
+                  "why": "`unwrap_or` treats every error like a missing file. Then `fs::write` replaces the old notes. Check whether `error.kind()` is `NotFound`."
+                },
+                {
+                  "text": "If the file doesn't exist, the program panics",
+                  "why": "`unwrap_or` never panics. A missing file is the one case that works."
+                },
+                {
+                  "text": "The old notes are always replaced",
+                  "why": "Usually `old` contains the old text, so it is written again."
+                },
+                {
+                  "text": "`fs::write` fails if the file already exists",
+                  "why": "It replaces the content of an existing file."
+                }
+              ]
+            },
+            {
+              "kind": "connect",
+              "id": "which-trait",
+              "ask": "Your enum `LoadError` is the error type of a function. Connect each goal to what you write.",
+              "left": [
+                "Print the error with `{:?}`",
+                "Compare two errors with `==`",
+                "Print a sentence for users with `{}`",
+                "Use `?` after a function that returns an `io::Error`"
+              ],
+              "right": [
+                "`impl fmt::Display for LoadError`",
+                "`#[derive(Debug)]`",
+                "`impl From<io::Error> for LoadError`",
+                "`#[derive(PartialEq)]`"
+              ],
+              "pairs": [
+                [
+                  "Print the error with `{:?}`",
+                  "`#[derive(Debug)]`"
+                ],
+                [
+                  "Compare two errors with `==`",
+                  "`#[derive(PartialEq)]`"
+                ],
+                [
+                  "Print a sentence for users with `{}`",
+                  "`impl fmt::Display for LoadError`"
+                ],
+                [
+                  "Use `?` after a function that returns an `io::Error`",
+                  "`impl From<io::Error> for LoadError`"
+                ]
+              ],
+              "why": "The compiler can derive `Debug` and `PartialEq` from the variants. The sentence for users and the conversion are your decision, so you write them yourself."
+            },
+            {
+              "id": "earlier-match-moves",
+              "ask": "From “Structs and enums”: `result` is a `Result<String, String>`, and you still need it afterwards. Which of these work?",
+              "options": [
+                {
+                  "text": "`match &result { Ok(text) => println!(\"{text}\"), Err(error) => println!(\"{error}\") }`",
+                  "correct": true,
+                  "why": "With `&result`, the variables in the patterns are references."
+                },
+                {
+                  "text": "`if let Ok(text) = &result { println!(\"{text}\"); }`",
+                  "correct": true,
+                  "why": "This only borrows `result` too."
+                },
+                {
+                  "text": "`match result { Ok(text) => println!(\"{text}\"), Err(error) => println!(\"{error}\") }`",
+                  "why": "The patterns move the `String` out of `result`."
+                },
+                {
+                  "text": "`println!(\"{}\", result.unwrap());`",
+                  "why": "`unwrap` takes ownership of the `Result`."
+                }
+              ]
+            },
+            {
+              "id": "earlier-entry",
+              "ask": "From “Collections”: `errors` is a `HashMap<String, u32>` that counts how often each message appears. Which line counts `message`, a `String`?",
+              "options": [
+                {
+                  "text": "`*errors.entry(message).or_insert(0) += 1;`",
+                  "correct": true,
+                  "why": "A new message starts with 0, and then every message adds 1."
+                },
+                {
+                  "text": "`errors.insert(message, 1);`",
+                  "why": "This replaces the old count."
+                },
+                {
+                  "text": "`errors.get_mut(&message).unwrap() += 1;`",
+                  "why": "It needs a `*` in front, and it would still panic for a new message."
+                },
+                {
+                  "text": "`errors.entry(message).or_insert(0) += 1;`",
+                  "why": "`or_insert` returns a reference to the count. To change the number, you need `*`."
+                }
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }
