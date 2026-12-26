@@ -10624,3 +10624,2434 @@ The pass mark is 8 of 10. Get more than 2 wrong on the first try and the unit sh
    - Wrong: `[String; 2]`. *The array would own two strings, so they would have to be cloned.*
    - Wrong: `Vec<String>`. *A new `Vec` would need its own strings.*
    - Wrong: `&String`. *This is a reference to a single string.*
+
+## Collections
+
+### 1. Vec methods: first, last, insert and contains
+
+*Lesson*
+
+**`depths` is a mutable `Vec<i32>` with the elements `[4, 7, 9]`. Connect each line to its effect. Start with the same `Vec` each time.**
+
+- `depths.first()` goes to: Returns `Some(4)`, and `depths` stays the same
+- `depths.remove(0)` goes to: Returns `4`, and `depths` is now `[7, 9]`
+- `depths.pop()` goes to: Returns `Some(9)`, and `depths` is now `[4, 7]`
+- `depths.insert(0, 2)` goes to: Returns nothing, and `depths` is now `[2, 4, 7, 9]`
+
+Why: `first` returns a reference and leaves the element in the `Vec`. `pop` and `remove` take an element out. For an empty `Vec`, `pop` returns `None`, but `remove` panics.
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 2. Sort a Vec
+
+*Lesson*
+
+**`depths` is a mutable `Vec<i32>` with the elements `[9, 4, 7]`. Which of these print `[4, 7, 9]`?**
+
+- Correct: `depths.sort(); println!("{depths:?}");`. *`sort` changes `depths` itself.*
+- Correct: `let mut copy = depths.to_vec(); copy.sort(); println!("{copy:?}");`. *The copy is sorted, and `depths` keeps its order.*
+- Wrong: `depths.to_vec().sort(); println!("{depths:?}");`. *This sorts a copy and drops it. `depths` keeps its order.*
+- Wrong: `let sorted = depths.sort(); println!("{sorted:?}");`. *`sort` returns `()`, so this prints `()`.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 3. Sort, search and insert
+
+*Exercise*
+
+If you change nothing: the code compiles, but the tests cannot use it (E0432).
+
+#### Correct: Sort a copy, search before adding
+
+```rs
+pub fn median(levels: &[i32]) -> Option<i32> {
+    if levels.is_empty() {
+        return None;
+    }
+    let mut sorted = levels.to_vec();
+    sorted.sort();
+    Some(sorted[(sorted.len() - 1) / 2])
+}
+
+pub fn join_queue(queue: &mut Vec<u32>, number: u32, urgent: bool) -> bool {
+    if queue.contains(&number) {
+        return false;
+    }
+    if urgent {
+        queue.insert(0, number);
+    } else {
+        queue.push(number);
+    }
+    true
+}
+
+pub fn next_number(numbers: &[u32]) -> u32 {
+    numbers.last().copied().unwrap_or(0) + 1
+}
+```
+
+The app should accept it: all 11 tests pass.
+
+#### Wrong: Sort the slice itself
+
+```rs
+pub fn median(levels: &[i32]) -> Option<i32> {
+    if levels.is_empty() {
+        return None;
+    }
+    levels.sort();
+    Some(levels[(levels.len() - 1) / 2])
+}
+
+pub fn join_queue(queue: &mut Vec<u32>, number: u32, urgent: bool) -> bool {
+    if queue.contains(&number) {
+        return false;
+    }
+    if urgent {
+        queue.insert(0, number);
+    } else {
+        queue.push(number);
+    }
+    true
+}
+
+pub fn next_number(numbers: &[u32]) -> u32 {
+    numbers.last().copied().unwrap_or(0) + 1
+}
+```
+
+The app should reject it: it does not compile, with error E0596.
+
+Why it is wrong: `levels` is a shared reference, and `sort` has to change the elements.
+
+#### Wrong: No check for an empty list
+
+```rs
+pub fn median(levels: &[i32]) -> Option<i32> {
+    let mut sorted = levels.to_vec();
+    sorted.sort();
+    Some(sorted[(sorted.len() - 1) / 2])
+}
+
+pub fn join_queue(queue: &mut Vec<u32>, number: u32, urgent: bool) -> bool {
+    if queue.contains(&number) {
+        return false;
+    }
+    if urgent {
+        queue.insert(0, number);
+    } else {
+        queue.push(number);
+    }
+    true
+}
+
+pub fn next_number(numbers: &[u32]) -> u32 {
+    numbers.last().copied().unwrap_or(0) + 1
+}
+```
+
+The app should reject it: 1 of 11 tests fails: “Median without levels”.
+
+Why it is wrong: For an empty list, `sorted.len() - 1` would be less than 0, so the program panics.
+
+#### Wrong: The higher of the two
+
+```rs
+pub fn median(levels: &[i32]) -> Option<i32> {
+    if levels.is_empty() {
+        return None;
+    }
+    let mut sorted = levels.to_vec();
+    sorted.sort();
+    Some(sorted[sorted.len() / 2])
+}
+
+pub fn join_queue(queue: &mut Vec<u32>, number: u32, urgent: bool) -> bool {
+    if queue.contains(&number) {
+        return false;
+    }
+    if urgent {
+        queue.insert(0, number);
+    } else {
+        queue.push(number);
+    }
+    true
+}
+
+pub fn next_number(numbers: &[u32]) -> u32 {
+    numbers.last().copied().unwrap_or(0) + 1
+}
+```
+
+The app should reject it: 3 of 11 tests fail: “Median is the level in the middle”, “Median leaves the list as it is”, “Median works for every length”.
+
+Why it is wrong: For 4 levels, `sorted.len() / 2` is 2. The lower one of the two in the middle has the index 1.
+
+#### Wrong: Add the number without a search
+
+```rs
+pub fn median(levels: &[i32]) -> Option<i32> {
+    if levels.is_empty() {
+        return None;
+    }
+    let mut sorted = levels.to_vec();
+    sorted.sort();
+    Some(sorted[(sorted.len() - 1) / 2])
+}
+
+pub fn join_queue(queue: &mut Vec<u32>, number: u32, urgent: bool) -> bool {
+    if urgent {
+        queue.insert(0, number);
+    } else {
+        queue.push(number);
+    }
+    true
+}
+
+pub fn next_number(numbers: &[u32]) -> u32 {
+    numbers.last().copied().unwrap_or(0) + 1
+}
+```
+
+The app should reject it: 2 of 11 tests fail: “Join queue refuses a number that is there”, “Join queue works with a long queue”.
+
+Why it is wrong: A number that is already waiting must not get a second place.
+
+#### Wrong: Search without a reference
+
+```rs
+pub fn median(levels: &[i32]) -> Option<i32> {
+    if levels.is_empty() {
+        return None;
+    }
+    let mut sorted = levels.to_vec();
+    sorted.sort();
+    Some(sorted[(sorted.len() - 1) / 2])
+}
+
+pub fn join_queue(queue: &mut Vec<u32>, number: u32, urgent: bool) -> bool {
+    if queue.contains(number) {
+        return false;
+    }
+    if urgent {
+        queue.insert(0, number);
+    } else {
+        queue.push(number);
+    }
+    true
+}
+
+pub fn next_number(numbers: &[u32]) -> u32 {
+    numbers.last().copied().unwrap_or(0) + 1
+}
+```
+
+The app should reject it: it does not compile, with error E0308.
+
+Why it is wrong: `contains` takes a reference to the value that it compares.
+
+#### Wrong: Unwrap the last number
+
+```rs
+pub fn median(levels: &[i32]) -> Option<i32> {
+    if levels.is_empty() {
+        return None;
+    }
+    let mut sorted = levels.to_vec();
+    sorted.sort();
+    Some(sorted[(sorted.len() - 1) / 2])
+}
+
+pub fn join_queue(queue: &mut Vec<u32>, number: u32, urgent: bool) -> bool {
+    if queue.contains(&number) {
+        return false;
+    }
+    if urgent {
+        queue.insert(0, number);
+    } else {
+        queue.push(number);
+    }
+    true
+}
+
+pub fn next_number(numbers: &[u32]) -> u32 {
+    numbers.last().unwrap() + 1
+}
+```
+
+The app should reject it: 1 of 11 tests fails: “Next number starts with 1”.
+
+Why it is wrong: Before the first ticket, there is no last number, and `unwrap` panics.
+
+#### Question after finishing
+
+**Suppose `median` had the signature `fn median(mut levels: Vec<i32>) -> Option<i32>`. What would be different?**
+
+- Correct: The function could sort `levels` directly, but the caller would lose the `Vec` or have to clone it. *The `Vec` moves into the function. If the caller doesn't need it any more, this saves a copy.*
+- Wrong: The caller's `Vec` would be sorted afterwards. *The caller doesn't have the `Vec` any more. It was moved into the function.*
+- Wrong: Nothing, because `sort` always makes a copy. *`sort` changes the elements in place.*
+- Wrong: It wouldn't compile, because a parameter can't be `mut`. *A parameter can be `mut`, like any other variable.*
+
+### 4. A Vec of Strings in memory
+
+*Trace*
+
+Step to the end with **Next** or **Play**. The unit is finished at step 8 of 8, not before. Then press **Back**: each step should look the same as on the way forward.
+
+At the last step, the program output should read:
+
+```text
+Alma
+Cleo
+```
+
+### 5. iter, iter_mut and enumerate
+
+*Lesson*
+
+**`boats` is a mutable `Vec<Boat>`. Connect the start of each loop to the type of `boat`.**
+
+- `for boat in boats.iter()` goes to: `&Boat`
+- `for boat in &mut boats` goes to: `&mut Boat`
+- `for boat in boats` goes to: `Boat`
+- `for boat in boats.iter().enumerate()` goes to: `(usize, &Boat)`
+
+Why: `iter` and `&` borrow, `iter_mut` and `&mut` borrow mutably, and `boats` alone moves the `Vec` into the loop. Without a tuple pattern, `boat` is the whole tuple from `enumerate`.
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 6. Write one loop of each kind
+
+*Exercise*
+
+If you change nothing: the code compiles, but the tests cannot use it (E0432).
+
+#### Correct: iter, iter_mut and a loop by value
+
+```rs
+pub struct Ticket {
+    pub name: String,
+    pub number: u32,
+}
+
+pub fn days_above(levels: &[i32], limit: i32) -> Vec<usize> {
+    let mut days = Vec::new();
+    for (day, level) in levels.iter().enumerate() {
+        if *level > limit {
+            days.push(day);
+        }
+    }
+    days
+}
+
+pub fn number_tickets(tickets: &mut [Ticket]) {
+    for (i, ticket) in tickets.iter_mut().enumerate() {
+        ticket.number = i as u32 + 1;
+    }
+}
+
+pub fn into_names(tickets: Vec<Ticket>) -> Vec<String> {
+    let mut names = Vec::new();
+    for ticket in tickets {
+        names.push(ticket.name);
+    }
+    names
+}
+```
+
+The app should accept it: all 8 tests pass.
+
+#### Wrong: Number through a shared reference
+
+```rs
+pub struct Ticket {
+    pub name: String,
+    pub number: u32,
+}
+
+pub fn days_above(levels: &[i32], limit: i32) -> Vec<usize> {
+    let mut days = Vec::new();
+    for (day, level) in levels.iter().enumerate() {
+        if *level > limit {
+            days.push(day);
+        }
+    }
+    days
+}
+
+pub fn number_tickets(tickets: &mut [Ticket]) {
+    for (i, ticket) in tickets.iter().enumerate() {
+        ticket.number = i as u32 + 1;
+    }
+}
+
+pub fn into_names(tickets: Vec<Ticket>) -> Vec<String> {
+    let mut names = Vec::new();
+    for ticket in tickets {
+        names.push(ticket.name);
+    }
+    names
+}
+```
+
+The app should reject it: it does not compile, with error E0594.
+
+Why it is wrong: `iter` gives you shared references, and you can't change a ticket through them. `iter_mut` gives you mutable ones.
+
+#### Wrong: Move the name out of a borrowed ticket
+
+```rs
+pub struct Ticket {
+    pub name: String,
+    pub number: u32,
+}
+
+pub fn days_above(levels: &[i32], limit: i32) -> Vec<usize> {
+    let mut days = Vec::new();
+    for (day, level) in levels.iter().enumerate() {
+        if *level > limit {
+            days.push(day);
+        }
+    }
+    days
+}
+
+pub fn number_tickets(tickets: &mut [Ticket]) {
+    for (i, ticket) in tickets.iter_mut().enumerate() {
+        ticket.number = i as u32 + 1;
+    }
+}
+
+pub fn into_names(tickets: Vec<Ticket>) -> Vec<String> {
+    let mut names = Vec::new();
+    for ticket in &tickets {
+        names.push(ticket.name);
+    }
+    names
+}
+```
+
+The app should reject it: it does not compile, with error E0507.
+
+Why it is wrong: `for ticket in &tickets` only borrows each ticket. The loop has to own the tickets to move the names.
+
+#### Wrong: Clone the names
+
+```rs
+pub struct Ticket {
+    pub name: String,
+    pub number: u32,
+}
+
+pub fn days_above(levels: &[i32], limit: i32) -> Vec<usize> {
+    let mut days = Vec::new();
+    for (day, level) in levels.iter().enumerate() {
+        if *level > limit {
+            days.push(day);
+        }
+    }
+    days
+}
+
+pub fn number_tickets(tickets: &mut [Ticket]) {
+    for (i, ticket) in tickets.iter_mut().enumerate() {
+        ticket.number = i as u32 + 1;
+    }
+}
+
+pub fn into_names(tickets: Vec<Ticket>) -> Vec<String> {
+    let mut names = Vec::new();
+    for ticket in &tickets {
+        names.push(ticket.name.clone());
+    }
+    names
+}
+```
+
+The app should reject it: 1 of 8 tests fails: “Into names moves the names”.
+
+Why it is wrong: The result is right, but every name is copied, and the originals are dropped.
+
+#### Wrong: Tickets from 0
+
+```rs
+pub struct Ticket {
+    pub name: String,
+    pub number: u32,
+}
+
+pub fn days_above(levels: &[i32], limit: i32) -> Vec<usize> {
+    let mut days = Vec::new();
+    for (day, level) in levels.iter().enumerate() {
+        if *level > limit {
+            days.push(day);
+        }
+    }
+    days
+}
+
+pub fn number_tickets(tickets: &mut [Ticket]) {
+    for (i, ticket) in tickets.iter_mut().enumerate() {
+        ticket.number = i as u32;
+    }
+}
+
+pub fn into_names(tickets: Vec<Ticket>) -> Vec<String> {
+    let mut names = Vec::new();
+    for ticket in tickets {
+        names.push(ticket.name);
+    }
+    names
+}
+```
+
+The app should reject it: 3 of 8 tests fail: “Number tickets counts from 1”, “Number tickets replaces old numbers”, “Number tickets works for every length”.
+
+Why it is wrong: The index of the first ticket is 0, but its number should be 1.
+
+#### Wrong: Return the levels
+
+```rs
+pub struct Ticket {
+    pub name: String,
+    pub number: u32,
+}
+
+pub fn days_above(levels: &[i32], limit: i32) -> Vec<usize> {
+    let mut days = Vec::new();
+    for (_, level) in levels.iter().enumerate() {
+        if *level > limit {
+            days.push(*level as usize);
+        }
+    }
+    days
+}
+
+pub fn number_tickets(tickets: &mut [Ticket]) {
+    for (i, ticket) in tickets.iter_mut().enumerate() {
+        ticket.number = i as u32 + 1;
+    }
+}
+
+pub fn into_names(tickets: Vec<Ticket>) -> Vec<String> {
+    let mut names = Vec::new();
+    for ticket in tickets {
+        names.push(ticket.name);
+    }
+    names
+}
+```
+
+The app should reject it: 2 of 8 tests fail: “Days above returns the indexes”, “Days above works for long lists”.
+
+Why it is wrong: The result should contain the days, and the day is the index.
+
+### 7. HashMap
+
+*Lesson*
+
+**What does this program print?**
+
+```rust
+let mut seats = HashMap::new();
+seats.insert("Alma", 4);
+seats.insert("Bo", 12);
+seats.insert("Alma", 6);
+println!("{} {:?}", seats.len(), seats.get("Alma"));
+```
+
+- Correct: `2 Some(6)`. *The third `insert` replaces the value for `Alma`, so there are still two entries.*
+- Wrong: `3 Some(4)`. *A key can be in the map only once. The third `insert` replaces the 4.*
+- Wrong: `3 Some(6)`. *The value is right, but replacing it doesn't add an entry.*
+- Wrong: `2 Some(4)`. *The number of entries is right, but `insert` replaces the old value.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 8. Write a berth list
+
+*Exercise*
+
+If you change nothing: the code compiles, but the tests cannot use it (E0432).
+
+#### Correct: A HashMap from names to berths
+
+```rs
+use std::collections::HashMap;
+
+pub struct Harbour {
+    berths: HashMap<String, u32>,
+}
+
+impl Harbour {
+    pub fn new() -> Self {
+        Self { berths: HashMap::new() }
+    }
+
+    pub fn arrive(&mut self, name: &str, berth: u32) -> Option<u32> {
+        self.berths.insert(name.to_string(), berth)
+    }
+
+    pub fn berth_of(&self, name: &str) -> Option<u32> {
+        self.berths.get(name).copied()
+    }
+
+    pub fn leave(&mut self, name: &str) -> bool {
+        self.berths.remove(name).is_some()
+    }
+}
+```
+
+The app should accept it: all 10 tests pass.
+
+#### Wrong: The use line is missing
+
+```rs
+pub struct Harbour {
+    berths: HashMap<String, u32>,
+}
+
+impl Harbour {
+    pub fn new() -> Self {
+        Self { berths: HashMap::new() }
+    }
+
+    pub fn arrive(&mut self, name: &str, berth: u32) -> Option<u32> {
+        self.berths.insert(name.to_string(), berth)
+    }
+
+    pub fn berth_of(&self, name: &str) -> Option<u32> {
+        self.berths.get(name).copied()
+    }
+
+    pub fn leave(&mut self, name: &str) -> bool {
+        self.berths.remove(name).is_some()
+    }
+}
+```
+
+The app should reject it: it does not compile, with error E0425, E0433.
+
+Why it is wrong: `HashMap` has to be imported from `std::collections`.
+
+#### Wrong: Return the reference
+
+```rs
+use std::collections::HashMap;
+
+pub struct Harbour {
+    berths: HashMap<String, u32>,
+}
+
+impl Harbour {
+    pub fn new() -> Self {
+        Self { berths: HashMap::new() }
+    }
+
+    pub fn arrive(&mut self, name: &str, berth: u32) -> Option<u32> {
+        self.berths.insert(name.to_string(), berth)
+    }
+
+    pub fn berth_of(&self, name: &str) -> Option<u32> {
+        self.berths.get(name)
+    }
+
+    pub fn leave(&mut self, name: &str) -> bool {
+        self.berths.remove(name).is_some()
+    }
+}
+```
+
+The app should reject it: it does not compile, with error E0308.
+
+Why it is wrong: `get` returns a reference to the value in the map, but `berth_of` has to return the number.
+
+#### Wrong: Return the new berth
+
+```rs
+use std::collections::HashMap;
+
+pub struct Harbour {
+    berths: HashMap<String, u32>,
+}
+
+impl Harbour {
+    pub fn new() -> Self {
+        Self { berths: HashMap::new() }
+    }
+
+    pub fn arrive(&mut self, name: &str, berth: u32) -> Option<u32> {
+        self.berths.insert(name.to_string(), berth);
+        self.berths.get(name).copied()
+    }
+
+    pub fn berth_of(&self, name: &str) -> Option<u32> {
+        self.berths.get(name).copied()
+    }
+
+    pub fn leave(&mut self, name: &str) -> bool {
+        self.berths.remove(name).is_some()
+    }
+}
+```
+
+The app should reject it: 6 of 10 tests fail: “Arrive again moves the boat”, “Arrive lets boats share a berth”, “Arrive stores the berth”, “Harbours work with many boats”, “Leave after the boat moved”, “Leave and come back”.
+
+Why it is wrong: After `insert`, the map contains only the new berth. The old one is what `insert` returns.
+
+#### Wrong: Index the map
+
+```rs
+use std::collections::HashMap;
+
+pub struct Harbour {
+    berths: HashMap<String, u32>,
+}
+
+impl Harbour {
+    pub fn new() -> Self {
+        Self { berths: HashMap::new() }
+    }
+
+    pub fn arrive(&mut self, name: &str, berth: u32) -> Option<u32> {
+        self.berths.insert(name.to_string(), berth)
+    }
+
+    pub fn berth_of(&self, name: &str) -> Option<u32> {
+        Some(self.berths[name])
+    }
+
+    pub fn leave(&mut self, name: &str) -> bool {
+        self.berths.remove(name).is_some()
+    }
+}
+```
+
+The app should reject it: 6 of 10 tests fail: “Arrive stores the berth”, “Harbours work with many boats”, “Leave after the boat moved”, “Leave keeps the others at the same berth”, “Leave removes only this boat”, “New harbour is empty”.
+
+Why it is wrong: `self.berths[name]` panics if the boat isn't in the harbour.
+
+#### Wrong: Always return true
+
+```rs
+use std::collections::HashMap;
+
+pub struct Harbour {
+    berths: HashMap<String, u32>,
+}
+
+impl Harbour {
+    pub fn new() -> Self {
+        Self { berths: HashMap::new() }
+    }
+
+    pub fn arrive(&mut self, name: &str, berth: u32) -> Option<u32> {
+        self.berths.insert(name.to_string(), berth)
+    }
+
+    pub fn berth_of(&self, name: &str) -> Option<u32> {
+        self.berths.get(name).copied()
+    }
+
+    pub fn leave(&mut self, name: &str) -> bool {
+        self.berths.remove(name);
+        true
+    }
+}
+```
+
+The app should reject it: 3 of 10 tests fail: “Leave after the boat moved”, “Leave of an unknown boat”, “Leave removes only this boat”.
+
+Why it is wrong: `leave` should say whether the boat was there.
+
+### 9. Loop over a HashMap
+
+*Lesson*
+
+**A `HashMap` has three entries. What can you rely on when you loop over it and print each entry?**
+
+- Correct: Each entry is printed exactly once. *The loop goes through all entries, whatever their order is.*
+- Wrong: The entries are in the order in which you inserted them. *The map doesn't store that order. The place of an entry follows from its key.*
+- Wrong: The entries are sorted by key. *The hashes decide the order, and they have nothing to do with the alphabet.*
+- Wrong: The order is the same every time you run the program. *The hashes also depend on a random number, so the order usually changes.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 10. List the entries of a HashMap in order
+
+*Exercise*
+
+If you change nothing: the code compiles, but the tests cannot use it (E0432).
+
+#### Correct: Collect, then sort
+
+```rs
+use std::collections::HashMap;
+
+pub fn frequent(counts: &HashMap<String, u32>, least: u32) -> Vec<String> {
+    let mut words = Vec::new();
+    for (word, count) in counts {
+        if *count >= least {
+            words.push(word.clone());
+        }
+    }
+    words.sort();
+    words
+}
+
+pub fn rarest_first(counts: &HashMap<String, u32>) -> Vec<(u32, String)> {
+    let mut list = Vec::new();
+    for (word, count) in counts {
+        list.push((*count, word.clone()));
+    }
+    list.sort();
+    list
+}
+```
+
+The app should accept it: all 5 tests pass.
+
+#### Wrong: Forget to sort
+
+```rs
+use std::collections::HashMap;
+
+pub fn frequent(counts: &HashMap<String, u32>, least: u32) -> Vec<String> {
+    let mut words = Vec::new();
+    for (word, count) in counts {
+        if *count >= least {
+            words.push(word.clone());
+        }
+    }
+    words
+}
+
+pub fn rarest_first(counts: &HashMap<String, u32>) -> Vec<(u32, String)> {
+    let mut list = Vec::new();
+    for (word, count) in counts {
+        list.push((*count, word.clone()));
+    }
+    list.sort();
+    list
+}
+```
+
+The app should reject it: 2 of 5 tests fail: “Frequent and rarest first work with many words”, “Frequent returns sorted words”.
+
+Why it is wrong: The words come out of the map in an unspecified order, which can be different in every run.
+
+#### Wrong: More than, not at least
+
+```rs
+use std::collections::HashMap;
+
+pub fn frequent(counts: &HashMap<String, u32>, least: u32) -> Vec<String> {
+    let mut words = Vec::new();
+    for (word, count) in counts {
+        if *count > least {
+            words.push(word.clone());
+        }
+    }
+    words.sort();
+    words
+}
+
+pub fn rarest_first(counts: &HashMap<String, u32>) -> Vec<(u32, String)> {
+    let mut list = Vec::new();
+    for (word, count) in counts {
+        list.push((*count, word.clone()));
+    }
+    list.sort();
+    list
+}
+```
+
+The app should reject it: 2 of 5 tests fail: “Frequent and rarest first work with many words”, “Frequent returns sorted words”.
+
+Why it is wrong: A word that appears exactly `least` times belongs to the result.
+
+#### Wrong: Compare a reference with a number
+
+```rs
+use std::collections::HashMap;
+
+pub fn frequent(counts: &HashMap<String, u32>, least: u32) -> Vec<String> {
+    let mut words = Vec::new();
+    for (word, count) in counts {
+        if count >= least {
+            words.push(word.clone());
+        }
+    }
+    words.sort();
+    words
+}
+
+pub fn rarest_first(counts: &HashMap<String, u32>) -> Vec<(u32, String)> {
+    let mut list = Vec::new();
+    for (word, count) in counts {
+        list.push((*count, word.clone()));
+    }
+    list.sort();
+    list
+}
+```
+
+The app should reject it: it does not compile, with error E0308.
+
+Why it is wrong: `count` is a `&u32`, and `least` is a `u32`. `*count` is the number.
+
+#### Wrong: Move the word out of the map
+
+```rs
+use std::collections::HashMap;
+
+pub fn frequent(counts: &HashMap<String, u32>, least: u32) -> Vec<String> {
+    let mut words = Vec::new();
+    for (word, count) in counts {
+        if *count >= least {
+            words.push(*word);
+        }
+    }
+    words.sort();
+    words
+}
+
+pub fn rarest_first(counts: &HashMap<String, u32>) -> Vec<(u32, String)> {
+    let mut list = Vec::new();
+    for (word, count) in counts {
+        list.push((*count, word.clone()));
+    }
+    list.sort();
+    list
+}
+```
+
+The app should reject it: it does not compile, with error E0507.
+
+Why it is wrong: The map is only borrowed, so its strings have to stay where they are.
+
+#### Wrong: The most frequent first
+
+```rs
+use std::collections::HashMap;
+
+pub fn frequent(counts: &HashMap<String, u32>, least: u32) -> Vec<String> {
+    let mut words = Vec::new();
+    for (word, count) in counts {
+        if *count >= least {
+            words.push(word.clone());
+        }
+    }
+    words.sort();
+    words
+}
+
+pub fn rarest_first(counts: &HashMap<String, u32>) -> Vec<(u32, String)> {
+    let mut list = Vec::new();
+    for (word, count) in counts {
+        list.push((*count, word.clone()));
+    }
+    list.sort();
+    list.reverse();
+    list
+}
+```
+
+The app should reject it: 3 of 5 tests fail: “Frequent and rarest first work with many words”, “Rarest first sorts by count and word”, “Rarest first with small maps”.
+
+Why it is wrong: The list should start with the smallest count.
+
+### 11. Change a value in a HashMap
+
+*Lesson*
+
+**`seats` is a mutable `HashMap<String, u32>` that contains `Alma`. Which of these increase the value for `Alma` by 1?**
+
+- Correct: `if let Some(n) = seats.get_mut("Alma") { *n += 1; }`. *`n` is a mutable reference to the value in the map.*
+- Correct: `let n = seats["Alma"]; seats.insert(String::from("Alma"), n + 1);`. *A `u32` is copied, so nothing is borrowed. `insert` replaces the old value.*
+- Wrong: `if let Some(n) = seats.get("Alma") { *n += 1; }`. *`n` is a shared reference, so this doesn't compile.*
+- Wrong: `seats["Alma"] += 1;`. *With `[]`, you can only read a value of a `HashMap`.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 12. Change the entries of a HashMap
+
+*Exercise*
+
+If you change nothing: it does not compile, with error E0502.
+
+#### Correct: Move the crew out with remove
+
+```rs
+use std::collections::HashMap;
+
+pub fn rename(
+    crews: &mut HashMap<String, Vec<String>>,
+    old: &str,
+    new: &str,
+) -> bool {
+    if crews.contains_key(new) {
+        return false;
+    }
+    if let Some(crew) = crews.remove(old) {
+        crews.insert(new.to_string(), crew);
+        return true;
+    }
+    false
+}
+
+pub fn sell(stock: &mut HashMap<String, u32>, name: &str, amount: u32) -> bool {
+    if let Some(left) = stock.get_mut(name) {
+        if *left >= amount {
+            *left -= amount;
+            return true;
+        }
+    }
+    false
+}
+```
+
+The app should accept it: all 9 tests pass.
+
+#### Wrong: Clone the crew first
+
+```rs
+use std::collections::HashMap;
+
+pub fn rename(
+    crews: &mut HashMap<String, Vec<String>>,
+    old: &str,
+    new: &str,
+) -> bool {
+    if crews.contains_key(new) {
+        return false;
+    }
+    if let Some(crew) = crews.get(old).cloned() {
+        crews.remove(old);
+        crews.insert(new.to_string(), crew);
+        return true;
+    }
+    false
+}
+
+pub fn sell(stock: &mut HashMap<String, u32>, name: &str, amount: u32) -> bool {
+    if let Some(left) = stock.get_mut(name) {
+        if *left >= amount {
+            *left -= amount;
+            return true;
+        }
+    }
+    false
+}
+```
+
+The app should reject it: 1 of 9 tests fails: “Rename does not clone the crew”.
+
+Why it is wrong: It compiles, but it copies every name of the crew and then drops the originals.
+
+#### Wrong: Borrow the crew mutably
+
+```rs
+use std::collections::HashMap;
+
+pub fn rename(
+    crews: &mut HashMap<String, Vec<String>>,
+    old: &str,
+    new: &str,
+) -> bool {
+    if crews.contains_key(new) {
+        return false;
+    }
+    if let Some(crew) = crews.get_mut(old) {
+        crews.insert(new.to_string(), crew.clone());
+        crews.remove(old);
+        return true;
+    }
+    false
+}
+
+pub fn sell(stock: &mut HashMap<String, u32>, name: &str, amount: u32) -> bool {
+    if let Some(left) = stock.get_mut(name) {
+        if *left >= amount {
+            *left -= amount;
+            return true;
+        }
+    }
+    false
+}
+```
+
+The app should reject it: it does not compile, with error E0499.
+
+Why it is wrong: `get_mut` borrows the map just as `get` does. `insert` needs a second mutable borrow while `crew` is still in use.
+
+#### Wrong: Overwrite the other boat
+
+```rs
+use std::collections::HashMap;
+
+pub fn rename(
+    crews: &mut HashMap<String, Vec<String>>,
+    old: &str,
+    new: &str,
+) -> bool {
+    if let Some(crew) = crews.remove(old) {
+        crews.insert(new.to_string(), crew);
+        return true;
+    }
+    false
+}
+
+pub fn sell(stock: &mut HashMap<String, u32>, name: &str, amount: u32) -> bool {
+    if let Some(left) = stock.get_mut(name) {
+        if *left >= amount {
+            *left -= amount;
+            return true;
+        }
+    }
+    false
+}
+```
+
+The app should reject it: 1 of 9 tests fails: “Rename to a name that is taken changes nothing”.
+
+Why it is wrong: If the new name is taken, `insert` replaces the crew of that boat.
+
+#### Wrong: Change a copy of the number
+
+```rs
+use std::collections::HashMap;
+
+pub fn rename(
+    crews: &mut HashMap<String, Vec<String>>,
+    old: &str,
+    new: &str,
+) -> bool {
+    if crews.contains_key(new) {
+        return false;
+    }
+    if let Some(crew) = crews.remove(old) {
+        crews.insert(new.to_string(), crew);
+        return true;
+    }
+    false
+}
+
+pub fn sell(stock: &mut HashMap<String, u32>, name: &str, amount: u32) -> bool {
+    let mut left = stock.get(name).copied().unwrap_or(0);
+    if left < amount {
+        return false;
+    }
+    left -= amount;
+    println!("{left} left");
+    true
+}
+```
+
+The app should reject it: 3 of 9 tests fail: “Sell all of an item”, “Sell reduces the stock”, “Sell several times”.
+
+Why it is wrong: `copied` gives you a number of your own. The number in the map stays the same.
+
+#### Wrong: Use entry for an item that may be unknown
+
+```rs
+use std::collections::HashMap;
+
+pub fn rename(
+    crews: &mut HashMap<String, Vec<String>>,
+    old: &str,
+    new: &str,
+) -> bool {
+    if crews.contains_key(new) {
+        return false;
+    }
+    if let Some(crew) = crews.remove(old) {
+        crews.insert(new.to_string(), crew);
+        return true;
+    }
+    false
+}
+
+pub fn sell(stock: &mut HashMap<String, u32>, name: &str, amount: u32) -> bool {
+    let left = stock.entry(name.to_string()).or_insert(0);
+    if *left < amount {
+        return false;
+    }
+    *left -= amount;
+    true
+}
+```
+
+The app should reject it: 1 of 9 tests fails: “Sell an unknown item changes nothing”.
+
+Why it is wrong: `entry` with `or_insert(0)` adds the item to the map, but nothing should change.
+
+#### Wrong: Subtract without a comparison
+
+```rs
+use std::collections::HashMap;
+
+pub fn rename(
+    crews: &mut HashMap<String, Vec<String>>,
+    old: &str,
+    new: &str,
+) -> bool {
+    if crews.contains_key(new) {
+        return false;
+    }
+    if let Some(crew) = crews.remove(old) {
+        crews.insert(new.to_string(), crew);
+        return true;
+    }
+    false
+}
+
+pub fn sell(stock: &mut HashMap<String, u32>, name: &str, amount: u32) -> bool {
+    if let Some(left) = stock.get_mut(name) {
+        *left -= amount;
+        return true;
+    }
+    false
+}
+```
+
+The app should reject it: 3 of 9 tests fail: “Sell all of an item”, “Sell several times”, “Sell too many changes nothing”.
+
+Why it is wrong: A `u32` can't be negative, so the program panics if there aren't enough pieces.
+
+#### Question after finishing
+
+**`crews.remove(old)` also uses the map. Why can `insert` follow it, while `crew` is still needed?**
+
+- Correct: `remove` returns the `Vec` itself, so `crew` doesn't refer to anything in the map. *The borrow for the call to `remove` ends when it returns. After that, `crew` owns the list.*
+- Wrong: `remove` returns a clone of the `Vec`. *Nothing is cloned. The `Vec` moves out of the map.*
+- Wrong: The entry is gone, so the compiler knows that `insert` needs no more room. *The compiler doesn't know how much room there is. It only checks the borrows.*
+- Wrong: `remove` returns a mutable reference. *A reference into the map would still borrow it, and the entry is gone anyway.*
+
+### 13. entry: insert or update
+
+*Lesson*
+
+**What does this program print?**
+
+```rust
+let mut stock = HashMap::new();
+stock.insert("rope", 5);
+*stock.entry("rope").or_insert(0) += 2;
+*stock.entry("lamp").or_insert(1) += 2;
+println!("{:?} {:?}", stock.get("rope"), stock.get("lamp"));
+```
+
+- Correct: `Some(7) Some(3)`. *`rope` is already there, so `or_insert(0)` leaves the 5 as it is. `lamp` is new, so it starts with 1.*
+- Wrong: `Some(2) Some(3)`. *`or_insert` never replaces a value. It only inserts one if the key is new.*
+- Wrong: `Some(7) Some(2)`. *`lamp` starts with the value in `or_insert`, which is 1, and then 2 is added.*
+- Wrong: `Some(5) Some(1)`. *`*... += 2` changes the value in the map, because `or_insert` returns a mutable reference to it.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 14. Count and group with entry
+
+*Exercise*
+
+If you change nothing: the code compiles, but the tests cannot use it (E0432).
+
+#### Correct: entry in both loops
+
+```rs
+use std::collections::HashMap;
+
+pub fn count_words(text: &str) -> HashMap<String, u32> {
+    let mut counts = HashMap::new();
+    for word in text.split_whitespace() {
+        *counts.entry(word.to_string()).or_insert(0) += 1;
+    }
+    counts
+}
+
+pub fn by_length(names: &[String]) -> HashMap<usize, Vec<String>> {
+    let mut groups = HashMap::new();
+    for name in names {
+        groups.entry(name.len()).or_insert(Vec::new()).push(name.clone());
+    }
+    groups
+}
+```
+
+The app should accept it: all 8 tests pass.
+
+#### Wrong: Forget the star
+
+```rs
+use std::collections::HashMap;
+
+pub fn count_words(text: &str) -> HashMap<String, u32> {
+    let mut counts = HashMap::new();
+    for word in text.split_whitespace() {
+        counts.entry(word.to_string()).or_insert(0) += 1;
+    }
+    counts
+}
+
+pub fn by_length(names: &[String]) -> HashMap<usize, Vec<String>> {
+    let mut groups = HashMap::new();
+    for name in names {
+        groups.entry(name.len()).or_insert(Vec::new()).push(name.clone());
+    }
+    groups
+}
+```
+
+The app should reject it: it does not compile, with error E0368.
+
+Why it is wrong: `or_insert` returns a reference to the count. You can't add a number to the reference.
+
+#### Wrong: Start with 1 and add 1
+
+```rs
+use std::collections::HashMap;
+
+pub fn count_words(text: &str) -> HashMap<String, u32> {
+    let mut counts = HashMap::new();
+    for word in text.split_whitespace() {
+        *counts.entry(word.to_string()).or_insert(1) += 1;
+    }
+    counts
+}
+
+pub fn by_length(names: &[String]) -> HashMap<usize, Vec<String>> {
+    let mut groups = HashMap::new();
+    for name in names {
+        groups.entry(name.len()).or_insert(Vec::new()).push(name.clone());
+    }
+    groups
+}
+```
+
+The app should reject it: 4 of 8 tests fail: “Count words counts every word”, “Count words leaves words as they are”, “Count words with spaces and newlines”, “Count words works for long texts”.
+
+Why it is wrong: A new word gets the value from `or_insert`, and then 1 is added. So it has to start with 0.
+
+#### Wrong: Insert in every iteration
+
+```rs
+use std::collections::HashMap;
+
+pub fn count_words(text: &str) -> HashMap<String, u32> {
+    let mut counts = HashMap::new();
+    for word in text.split_whitespace() {
+        counts.insert(word.to_string(), 1);
+    }
+    counts
+}
+
+pub fn by_length(names: &[String]) -> HashMap<usize, Vec<String>> {
+    let mut groups = HashMap::new();
+    for name in names {
+        groups.entry(name.len()).or_insert(Vec::new()).push(name.clone());
+    }
+    groups
+}
+```
+
+The app should reject it: 4 of 8 tests fail: “Count words counts every word”, “Count words leaves words as they are”, “Count words with spaces and newlines”, “Count words works for long texts”.
+
+Why it is wrong: `insert` replaces the old value, so every count stays 1.
+
+#### Wrong: Split at every space
+
+```rs
+use std::collections::HashMap;
+
+pub fn count_words(text: &str) -> HashMap<String, u32> {
+    let mut counts = HashMap::new();
+    for word in text.split(' ') {
+        *counts.entry(word.to_string()).or_insert(0) += 1;
+    }
+    counts
+}
+
+pub fn by_length(names: &[String]) -> HashMap<usize, Vec<String>> {
+    let mut groups = HashMap::new();
+    for name in names {
+        groups.entry(name.len()).or_insert(Vec::new()).push(name.clone());
+    }
+    groups
+}
+```
+
+The app should reject it: 2 of 8 tests fail: “Count words with spaces and newlines”, “Count words works for long texts”.
+
+Why it is wrong: `split(' ')` also returns empty strings, and it doesn't cut at newlines.
+
+#### Wrong: Replace the group
+
+```rs
+use std::collections::HashMap;
+
+pub fn count_words(text: &str) -> HashMap<String, u32> {
+    let mut counts = HashMap::new();
+    for word in text.split_whitespace() {
+        *counts.entry(word.to_string()).or_insert(0) += 1;
+    }
+    counts
+}
+
+pub fn by_length(names: &[String]) -> HashMap<usize, Vec<String>> {
+    let mut groups = HashMap::new();
+    for name in names {
+        groups.insert(name.len(), vec![name.clone()]);
+    }
+    groups
+}
+```
+
+The app should reject it: 4 of 8 tests fail: “By length counts bytes”, “By length groups the names”, “By length keeps the order and repeats”, “By length works for long lists”.
+
+Why it is wrong: `insert` replaces the list, so only the last name of each length is left.
+
+### 15. HashSet
+
+*Lesson*
+
+**`seen` is an empty `HashSet`. What does this print?**
+
+```rust
+for number in [4, 7, 4, 4] {
+    if seen.insert(number) {
+        println!("{number}");
+    }
+}
+```
+
+- Correct: `4` and `7`. *`insert` returns `true` only the first time that a number is inserted.*
+- Wrong: `4` and `4`. *For the second and the third 4, `insert` returns `false`.*
+- Wrong: `4`, `7`, `4` and `4`. *`insert` returns a `bool`, and it is `false` for a number that is already there.*
+- Wrong: The two lines `4` and `7`, but their order is unspecified. *The loop goes through the array, which has a fixed order. Only a loop over the set itself has an unspecified order.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 16. Find repeats with a HashSet
+
+*Exercise*
+
+If you change nothing: the code compiles, but the tests cannot use it (E0432).
+
+#### Correct: Let the set decide
+
+```rs
+use std::collections::HashSet;
+
+pub fn first_repeat(numbers: &[u32]) -> Option<u32> {
+    let mut seen = HashSet::new();
+    for number in numbers {
+        if !seen.insert(*number) {
+            return Some(*number);
+        }
+    }
+    None
+}
+
+#[derive(PartialEq, Eq, Hash)]
+pub struct Position {
+    pub x: i32,
+    pub y: i32,
+}
+
+pub fn visited(path: &str) -> HashSet<Position> {
+    let mut positions = HashSet::new();
+    let mut x = 0;
+    let mut y = 0;
+    positions.insert(Position { x, y });
+    for step in path.chars() {
+        match step {
+            'N' => y += 1,
+            'S' => y -= 1,
+            'E' => x += 1,
+            _ => x -= 1,
+        }
+        positions.insert(Position { x, y });
+    }
+    positions
+}
+```
+
+The app should accept it: all 8 tests pass.
+
+#### Wrong: The first number with a repeat
+
+```rs
+use std::collections::HashSet;
+
+pub fn first_repeat(numbers: &[u32]) -> Option<u32> {
+    for (i, number) in numbers.iter().enumerate() {
+        if numbers[i + 1..].contains(number) {
+            return Some(*number);
+        }
+    }
+    None
+}
+
+#[derive(PartialEq, Eq, Hash)]
+pub struct Position {
+    pub x: i32,
+    pub y: i32,
+}
+
+pub fn visited(path: &str) -> HashSet<Position> {
+    let mut positions = HashSet::new();
+    let mut x = 0;
+    let mut y = 0;
+    positions.insert(Position { x, y });
+    for step in path.chars() {
+        match step {
+            'N' => y += 1,
+            'S' => y -= 1,
+            'E' => x += 1,
+            _ => x -= 1,
+        }
+        positions.insert(Position { x, y });
+    }
+    positions
+}
+```
+
+The app should reject it: 1 of 8 tests fails: “First repeat finds the first repeat”.
+
+Why it is wrong: The task asks where the first repeat appears. In `[4, 7, 9, 7, 4]`, the second 7 comes before the second 4.
+
+#### Wrong: Mix up `true` and `false`
+
+```rs
+use std::collections::HashSet;
+
+pub fn first_repeat(numbers: &[u32]) -> Option<u32> {
+    let mut seen = HashSet::new();
+    for number in numbers {
+        if seen.insert(*number) {
+            return Some(*number);
+        }
+    }
+    None
+}
+
+#[derive(PartialEq, Eq, Hash)]
+pub struct Position {
+    pub x: i32,
+    pub y: i32,
+}
+
+pub fn visited(path: &str) -> HashSet<Position> {
+    let mut positions = HashSet::new();
+    let mut x = 0;
+    let mut y = 0;
+    positions.insert(Position { x, y });
+    for step in path.chars() {
+        match step {
+            'N' => y += 1,
+            'S' => y -= 1,
+            'E' => x += 1,
+            _ => x -= 1,
+        }
+        positions.insert(Position { x, y });
+    }
+    positions
+}
+```
+
+The app should reject it: 3 of 8 tests fail: “First repeat finds the first repeat”, “First repeat without a repeat”, “First repeat works for long lists”.
+
+Why it is wrong: `insert` returns `true` if the number is new, so a repeat is a `false`.
+
+#### Wrong: Position without Hash and Eq
+
+```rs
+use std::collections::HashSet;
+
+pub fn first_repeat(numbers: &[u32]) -> Option<u32> {
+    let mut seen = HashSet::new();
+    for number in numbers {
+        if !seen.insert(*number) {
+            return Some(*number);
+        }
+    }
+    None
+}
+
+#[derive(PartialEq)]
+pub struct Position {
+    pub x: i32,
+    pub y: i32,
+}
+
+pub fn visited(path: &str) -> HashSet<Position> {
+    let mut positions = HashSet::new();
+    let mut x = 0;
+    let mut y = 0;
+    positions.insert(Position { x, y });
+    for step in path.chars() {
+        match step {
+            'N' => y += 1,
+            'S' => y -= 1,
+            'E' => x += 1,
+            _ => x -= 1,
+        }
+    }
+    positions
+}
+```
+
+The app should reject it: it does not compile, with error E0277, E0277.
+
+Why it is wrong: A `HashSet` has to calculate the hash of each value and compare values.
+
+#### Wrong: Forget the start
+
+```rs
+use std::collections::HashSet;
+
+pub fn first_repeat(numbers: &[u32]) -> Option<u32> {
+    let mut seen = HashSet::new();
+    for number in numbers {
+        if !seen.insert(*number) {
+            return Some(*number);
+        }
+    }
+    None
+}
+
+#[derive(PartialEq, Eq, Hash)]
+pub struct Position {
+    pub x: i32,
+    pub y: i32,
+}
+
+pub fn visited(path: &str) -> HashSet<Position> {
+    let mut positions = HashSet::new();
+    let mut x = 0;
+    let mut y = 0;
+    for step in path.chars() {
+        match step {
+            'N' => y += 1,
+            'S' => y -= 1,
+            'E' => x += 1,
+            _ => x -= 1,
+        }
+        positions.insert(Position { x, y });
+    }
+    positions
+}
+```
+
+The app should reject it: 4 of 8 tests fail: “Visited contains the start”, “Visited goes in every direction”, “Visited tells x from y”, “Visited works for long paths”.
+
+Why it is wrong: The robot is at the start before its first step, so this position counts too.
+
+#### Wrong: Only the last position
+
+```rs
+use std::collections::HashSet;
+
+pub fn first_repeat(numbers: &[u32]) -> Option<u32> {
+    let mut seen = HashSet::new();
+    for number in numbers {
+        if !seen.insert(*number) {
+            return Some(*number);
+        }
+    }
+    None
+}
+
+#[derive(PartialEq, Eq, Hash)]
+pub struct Position {
+    pub x: i32,
+    pub y: i32,
+}
+
+pub fn visited(path: &str) -> HashSet<Position> {
+    let mut positions = HashSet::new();
+    let mut x = 0;
+    let mut y = 0;
+    positions.insert(Position { x, y });
+    for step in path.chars() {
+        match step {
+            'N' => y += 1,
+            'S' => y -= 1,
+            'E' => x += 1,
+            _ => x -= 1,
+        }
+    }
+    positions.insert(Position { x, y });
+    positions
+}
+```
+
+The app should reject it: 4 of 8 tests fail: “Visited counts each position once”, “Visited goes in every direction”, “Visited tells x from y”, “Visited works for long paths”.
+
+Why it is wrong: The robot visits a new position after each step, so `insert` belongs inside the loop.
+
+### 17. VecDeque and while let
+
+*Lesson*
+
+**What does this program print?**
+
+```rust
+let mut queue = VecDeque::from(vec!["Ada", "Bo", "Cy"]);
+if let Some(name) = queue.pop_front() {
+    queue.push_back(name);
+}
+println!("{queue:?}");
+```
+
+- Correct: `["Bo", "Cy", "Ada"]`. *`pop_front` removes the first name, and `push_back` appends it at the end.*
+- Wrong: `["Ada", "Bo", "Cy"]`. *That would be the result of `push_front`. `push_back` appends at the end.*
+- Wrong: `["Bo", "Cy"]`. *`Ada` joins the queue again at the end.*
+- Wrong: `["Cy", "Ada", "Bo"]`. *`pop_front` removes the first element, not the last one.*
+
+**Suppose the last program starts with `VecDeque::from(vec![2, 1])`. How often does the block of the `while let` run?**
+
+- Correct: 3 times. *The 2 joins the queue again as a 1. So the loop takes out 2, 1 and 1.*
+- Wrong: 2 times. *The queue starts with two numbers, but the 2 joins it again as a 1.*
+- Wrong: 4 times. *After the last 1, the queue is empty. `pop_front` is called a fourth time, but it returns `None`, and the block doesn't run.*
+- Wrong: Without end, because the queue grows during the loop. *Only a number larger than 1 joins again, and it gets smaller each time. So the queue is empty at some point.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 18. Run a printer queue
+
+*Exercise*
+
+If you change nothing: the code compiles, but the tests cannot use it (E0432).
+
+#### Correct: while let with pop_front
+
+```rs
+use std::collections::VecDeque;
+
+pub struct Job {
+    pub name: String,
+    pub pages: u32,
+}
+
+pub fn finish_order(mut jobs: VecDeque<Job>, per_turn: u32) -> Vec<String> {
+    let mut finished = Vec::new();
+    while let Some(mut job) = jobs.pop_front() {
+        if job.pages > per_turn {
+            job.pages -= per_turn;
+            jobs.push_back(job);
+        } else {
+            finished.push(job.name);
+        }
+    }
+    finished
+}
+```
+
+The app should accept it: all 7 tests pass.
+
+#### Wrong: Loop with for
+
+```rs
+use std::collections::VecDeque;
+
+pub struct Job {
+    pub name: String,
+    pub pages: u32,
+}
+
+pub fn finish_order(mut jobs: VecDeque<Job>, per_turn: u32) -> Vec<String> {
+    let mut finished = Vec::new();
+    for job in &mut jobs {
+        if job.pages > per_turn {
+            jobs.push_back(Job { name: job.name.clone(), pages: job.pages - per_turn });
+        } else {
+            finished.push(job.name.clone());
+        }
+    }
+    finished
+}
+```
+
+The app should reject it: it does not compile, with error E0499.
+
+Why it is wrong: `for` borrows the queue until the loop ends, so nothing can be added to it.
+
+#### Wrong: Subtract first
+
+```rs
+use std::collections::VecDeque;
+
+pub struct Job {
+    pub name: String,
+    pub pages: u32,
+}
+
+pub fn finish_order(mut jobs: VecDeque<Job>, per_turn: u32) -> Vec<String> {
+    let mut finished = Vec::new();
+    while let Some(mut job) = jobs.pop_front() {
+        job.pages -= per_turn;
+        if job.pages > 0 {
+            jobs.push_back(job);
+        } else {
+            finished.push(job.name);
+        }
+    }
+    finished
+}
+```
+
+The app should reject it: 6 of 7 tests fail: “Finish order agrees with counting the turns”, “Finish order sends long jobs to the back”, “Finish order when every job is short”, “Finish order when the pages fit exactly”, “Finish order with one job or none”, “Finish order with repeated names”.
+
+Why it is wrong: If a job has fewer pages than `per_turn`, the result would be negative, and a `u32` can't be.
+
+#### Wrong: An exact fit goes to the back
+
+```rs
+use std::collections::VecDeque;
+
+pub struct Job {
+    pub name: String,
+    pub pages: u32,
+}
+
+pub fn finish_order(mut jobs: VecDeque<Job>, per_turn: u32) -> Vec<String> {
+    let mut finished = Vec::new();
+    while let Some(mut job) = jobs.pop_front() {
+        if job.pages >= per_turn {
+            job.pages -= per_turn;
+            jobs.push_back(job);
+        } else {
+            finished.push(job.name);
+        }
+    }
+    finished
+}
+```
+
+The app should reject it: 2 of 7 tests fail: “Finish order agrees with counting the turns”, “Finish order when the pages fit exactly”.
+
+Why it is wrong: A job with exactly `per_turn` pages is finished in this turn. With 0 pages left, it must not wait again.
+
+#### Wrong: Back to the front
+
+```rs
+use std::collections::VecDeque;
+
+pub struct Job {
+    pub name: String,
+    pub pages: u32,
+}
+
+pub fn finish_order(mut jobs: VecDeque<Job>, per_turn: u32) -> Vec<String> {
+    let mut finished = Vec::new();
+    while let Some(mut job) = jobs.pop_front() {
+        if job.pages > per_turn {
+            job.pages -= per_turn;
+            jobs.push_front(job);
+        } else {
+            finished.push(job.name);
+        }
+    }
+    finished
+}
+```
+
+The app should reject it: 5 of 7 tests fail: “Finish order agrees with counting the turns”, “Finish order sends long jobs to the back”, “Finish order when the pages fit exactly”, “Finish order with large numbers”, “Finish order with repeated names”.
+
+Why it is wrong: Then the same job continues until it is finished, and the others wait.
+
+#### Wrong: Pop from the back
+
+```rs
+use std::collections::VecDeque;
+
+pub struct Job {
+    pub name: String,
+    pub pages: u32,
+}
+
+pub fn finish_order(mut jobs: VecDeque<Job>, per_turn: u32) -> Vec<String> {
+    let mut finished = Vec::new();
+    while let Some(mut job) = jobs.pop_back() {
+        if job.pages > per_turn {
+            job.pages -= per_turn;
+            jobs.push_back(job);
+        } else {
+            finished.push(job.name);
+        }
+    }
+    finished
+}
+```
+
+The app should reject it: 5 of 7 tests fail: “Finish order agrees with counting the turns”, “Finish order sends long jobs to the back”, “Finish order when every job is short”, “Finish order when the pages fit exactly”, “Finish order with repeated names”.
+
+Why it is wrong: `pop_back` takes the job that joined last.
+
+### 19. BTreeMap and BTreeSet
+
+*Lesson*
+
+**`depths` is a `BTreeMap`. What does this print?**
+
+```rust
+depths.insert(9, "east");
+depths.insert(4, "north");
+depths.insert(7, "bay");
+println!("{depths:?}");
+```
+
+- Correct: `{4: "north", 7: "bay", 9: "east"}`. *The entries are sorted by key.*
+- Wrong: `{9: "east", 4: "north", 7: "bay"}`. *The map doesn't remember the order in which you inserted the entries.*
+- Wrong: `{7: "bay", 9: "east", 4: "north"}`. *These are sorted by value. A `BTreeMap` sorts by key.*
+- Wrong: The order is unspecified. *That is true for a `HashMap`. A `BTreeMap` is always sorted.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 20. Write the index of a book
+
+*Exercise*
+
+If you change nothing: the code compiles, but the tests cannot use it (E0432).
+
+#### Correct: entry, then check the list
+
+```rs
+use std::collections::BTreeMap;
+
+pub fn build_index(text: &str) -> BTreeMap<String, Vec<usize>> {
+    let mut book_index = BTreeMap::new();
+    for (i, line) in text.lines().enumerate() {
+        for word in line.split_whitespace() {
+            let lines = book_index.entry(word.to_lowercase()).or_insert(Vec::new());
+            if !lines.contains(&(i + 1)) {
+                lines.push(i + 1);
+            }
+        }
+    }
+    book_index
+}
+
+pub fn words_on(book_index: &BTreeMap<String, Vec<usize>>, line: usize) -> Vec<String> {
+    let mut words = Vec::new();
+    for (word, lines) in book_index {
+        if lines.contains(&line) {
+            words.push(word.clone());
+        }
+    }
+    words
+}
+```
+
+The app should accept it: all 8 tests pass.
+
+#### Wrong: Push a line several times
+
+```rs
+use std::collections::BTreeMap;
+
+pub fn build_index(text: &str) -> BTreeMap<String, Vec<usize>> {
+    let mut book_index = BTreeMap::new();
+    for (i, line) in text.lines().enumerate() {
+        for word in line.split_whitespace() {
+            let lines = book_index.entry(word.to_lowercase()).or_insert(Vec::new());
+            lines.push(i + 1);
+        }
+    }
+    book_index
+}
+
+pub fn words_on(book_index: &BTreeMap<String, Vec<usize>>, line: usize) -> Vec<String> {
+    let mut words = Vec::new();
+    for (word, lines) in book_index {
+        if lines.contains(&line) {
+            words.push(word.clone());
+        }
+    }
+    words
+}
+```
+
+The app should reject it: 2 of 8 tests fail: “Build index ignores upper and lower case”, “Build index lists each line once”.
+
+Why it is wrong: If a word appears twice on a line, the list must still contain this line only once.
+
+#### Wrong: Lines from 0
+
+```rs
+use std::collections::BTreeMap;
+
+pub fn build_index(text: &str) -> BTreeMap<String, Vec<usize>> {
+    let mut book_index = BTreeMap::new();
+    for (i, line) in text.lines().enumerate() {
+        for word in line.split_whitespace() {
+            let lines = book_index.entry(word.to_lowercase()).or_insert(Vec::new());
+            if !lines.contains(&(i)) {
+                lines.push(i);
+            }
+        }
+    }
+    book_index
+}
+
+pub fn words_on(book_index: &BTreeMap<String, Vec<usize>>, line: usize) -> Vec<String> {
+    let mut words = Vec::new();
+    for (word, lines) in book_index {
+        if lines.contains(&line) {
+            words.push(word.clone());
+        }
+    }
+    words
+}
+```
+
+The app should reject it: 6 of 8 tests fail: “Build index counts empty lines”, “Build index ignores upper and lower case”, “Build index lists each line once”, “Build index lists the lines of each word”, “Build index works for long texts”, “Words on works together with index”.
+
+Why it is wrong: `enumerate` starts at 0, but the first line has the number 1.
+
+#### Wrong: Keep upper case
+
+```rs
+use std::collections::BTreeMap;
+
+pub fn build_index(text: &str) -> BTreeMap<String, Vec<usize>> {
+    let mut book_index = BTreeMap::new();
+    for (i, line) in text.lines().enumerate() {
+        for word in line.split_whitespace() {
+            let lines = book_index.entry(word.to_string()).or_insert(Vec::new());
+            if !lines.contains(&(i + 1)) {
+                lines.push(i + 1);
+            }
+        }
+    }
+    book_index
+}
+
+pub fn words_on(book_index: &BTreeMap<String, Vec<usize>>, line: usize) -> Vec<String> {
+    let mut words = Vec::new();
+    for (word, lines) in book_index {
+        if lines.contains(&line) {
+            words.push(word.clone());
+        }
+    }
+    words
+}
+```
+
+The app should reject it: 2 of 8 tests fail: “Build index ignores upper and lower case”, “Words on works together with index”.
+
+Why it is wrong: `The` and `the` are the same word in the index, so convert both to lower case.
+
+#### Wrong: Return a HashMap
+
+```rs
+use std::collections::{BTreeMap, HashMap};
+
+pub fn build_index(text: &str) -> BTreeMap<String, Vec<usize>> {
+    let mut book_index = HashMap::new();
+    for (i, line) in text.lines().enumerate() {
+        for word in line.split_whitespace() {
+            let lines = book_index.entry(word.to_lowercase()).or_insert(Vec::new());
+            if !lines.contains(&(i + 1)) {
+                lines.push(i + 1);
+            }
+        }
+    }
+    book_index
+}
+
+pub fn words_on(book_index: &BTreeMap<String, Vec<usize>>, line: usize) -> Vec<String> {
+    let mut words = Vec::new();
+    for (word, lines) in book_index {
+        if lines.contains(&line) {
+            words.push(word.clone());
+        }
+    }
+    words
+}
+```
+
+The app should reject it: it does not compile, with error E0308.
+
+Why it is wrong: The function has to return a `BTreeMap`, which is a different type.
+
+#### Wrong: Read the list at the place `line`
+
+```rs
+use std::collections::BTreeMap;
+
+pub fn build_index(text: &str) -> BTreeMap<String, Vec<usize>> {
+    let mut book_index = BTreeMap::new();
+    for (i, line) in text.lines().enumerate() {
+        for word in line.split_whitespace() {
+            let lines = book_index.entry(word.to_lowercase()).or_insert(Vec::new());
+            if !lines.contains(&(i + 1)) {
+                lines.push(i + 1);
+            }
+        }
+    }
+    book_index
+}
+
+pub fn words_on(book_index: &BTreeMap<String, Vec<usize>>, line: usize) -> Vec<String> {
+    let mut words = Vec::new();
+    for (word, lines) in book_index {
+        if line < lines.len() && lines[line] == line {
+            words.push(word.clone());
+        }
+    }
+    words
+}
+```
+
+The app should reject it: 2 of 8 tests fail: “Words on returns the words of a line”, “Words on works together with index”.
+
+Why it is wrong: `lines[line]` reads the element at this place in the list. The question is whether the list contains the number.
+
+#### Question after finishing
+
+**Suppose the values were a `BTreeSet<usize>` instead of a `Vec<usize>`. What would be different in `build_index`?**
+
+- Correct: The check for a line that is already there would not be necessary. *A set contains each value once, so `insert` can be called for every word.*
+- Wrong: The words would no longer be sorted. *The words are the keys, and the `BTreeMap` still sorts those.*
+- Wrong: The numbers would no longer be sorted. *A `BTreeSet` keeps its values in order.*
+- Wrong: `entry` would no longer work. *`entry` works for every type of value. `or_insert` would insert an empty set.*
+
+### 21. Choose a collection
+
+*Lesson*
+
+**Connect each job to the collection that fits best.**
+
+- Print jobs, which are printed in the order in which they arrive goes to: `VecDeque`
+- The phone number for each name, looked up very often goes to: `HashMap`
+- The words of a dictionary with their meanings, printed from A to Z goes to: `BTreeMap`
+- The numbers of all tickets that have already been used goes to: `HashSet`
+- The water level of each day of a year, read by the number of the day goes to: `Vec`
+
+Why: The jobs differ in what they do most: take from the front, look up a key, go through sorted keys, check whether a value is there, or read by index.
+
+**A program stores the guests of a party in a `Vec<String>`, and a guest must not be on the list twice. What changes with a `HashSet<String>`?**
+
+- Correct: The program no longer has to search the list before it adds a guest. *`insert` does nothing if the name is already there, and it returns `false`, so you know.*
+- Correct: It is faster to check whether somebody is invited, if the list is long. *The set finds the name by its hash. A `Vec` compares one name after the other.*
+- Wrong: The guests stay in the order in which they were added. *That is true for the `Vec`. The order of a `HashSet` is unspecified.*
+- Wrong: The guests are sorted by name. *That would be a `BTreeSet`.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 22. Keep a list of visitors
+
+*Exercise*
+
+If you change nothing: the code compiles, but the tests cannot use it (E0432).
+
+#### Correct: A BTreeSet
+
+```rs
+use std::collections::BTreeSet;
+
+pub struct Visitors {
+    names: BTreeSet<String>,
+}
+
+impl Visitors {
+    pub fn new() -> Self {
+        Self { names: BTreeSet::new() }
+    }
+
+    pub fn arrive(&mut self, name: &str) -> bool {
+        self.names.insert(name.to_string())
+    }
+
+    pub fn count(&self) -> usize {
+        self.names.len()
+    }
+
+    pub fn in_order(&self) -> Vec<String> {
+        let mut list = Vec::new();
+        for name in &self.names {
+            list.push(name.clone());
+        }
+        list
+    }
+}
+```
+
+The app should accept it: all 5 tests pass.
+
+#### Correct: A Vec
+
+```rs
+pub struct Visitors {
+    names: Vec<String>,
+}
+
+impl Visitors {
+    pub fn new() -> Self {
+        Self { names: Vec::new() }
+    }
+
+    pub fn arrive(&mut self, name: &str) -> bool {
+        for other in &self.names {
+            if other == name {
+                return false;
+            }
+        }
+        self.names.push(name.to_string());
+        true
+    }
+
+    pub fn count(&self) -> usize {
+        self.names.len()
+    }
+
+    pub fn in_order(&self) -> Vec<String> {
+        let mut list = self.names.clone();
+        list.sort();
+        list
+    }
+}
+```
+
+The app should accept it: all 5 tests pass.
+
+#### Wrong: Return the names in the order of arrival
+
+```rs
+pub struct Visitors {
+    names: Vec<String>,
+}
+
+impl Visitors {
+    pub fn new() -> Self {
+        Self { names: Vec::new() }
+    }
+
+    pub fn arrive(&mut self, name: &str) -> bool {
+        for other in &self.names {
+            if other == name {
+                return false;
+            }
+        }
+        self.names.push(name.to_string());
+        true
+    }
+
+    pub fn count(&self) -> usize {
+        self.names.len()
+    }
+
+    pub fn in_order(&self) -> Vec<String> {
+        self.names.clone()
+    }
+}
+```
+
+The app should reject it: 2 of 5 tests fail: “In order returns sorted names”, “Visitors can be many”.
+
+Why it is wrong: A `Vec` keeps the order in which the names were added. For the result, they have to be sorted.
+
+#### Wrong: A HashSet without sorting
+
+```rs
+use std::collections::HashSet;
+
+pub struct Visitors {
+    names: HashSet<String>,
+}
+
+impl Visitors {
+    pub fn new() -> Self {
+        Self { names: HashSet::new() }
+    }
+
+    pub fn arrive(&mut self, name: &str) -> bool {
+        self.names.insert(name.to_string())
+    }
+
+    pub fn count(&self) -> usize {
+        self.names.len()
+    }
+
+    pub fn in_order(&self) -> Vec<String> {
+        let mut list = Vec::new();
+        for name in &self.names {
+            list.push(name.clone());
+        }
+        list
+    }
+}
+```
+
+The app should reject it: 2 of 5 tests fail: “In order returns sorted names”, “Visitors can be many”.
+
+Why it is wrong: A `HashSet` returns its values in an unspecified order.
+
+#### Wrong: Add every name
+
+```rs
+pub struct Visitors {
+    names: Vec<String>,
+}
+
+impl Visitors {
+    pub fn new() -> Self {
+        Self { names: Vec::new() }
+    }
+
+    pub fn arrive(&mut self, name: &str) -> bool {
+        self.names.push(name.to_string());
+        true
+    }
+
+    pub fn count(&self) -> usize {
+        self.names.len()
+    }
+
+    pub fn in_order(&self) -> Vec<String> {
+        let mut list = self.names.clone();
+        list.sort();
+        list
+    }
+}
+```
+
+The app should reject it: 3 of 5 tests fail: “Arrive returns false for a known name”, “In order returns sorted names”, “Visitors can be many”.
+
+Why it is wrong: A name that is already there must not be added again.
+
+#### Wrong: Move the set out of the struct
+
+```rs
+use std::collections::BTreeSet;
+
+pub struct Visitors {
+    names: BTreeSet<String>,
+}
+
+impl Visitors {
+    pub fn new() -> Self {
+        Self { names: BTreeSet::new() }
+    }
+
+    pub fn arrive(&mut self, name: &str) -> bool {
+        self.names.insert(name.to_string())
+    }
+
+    pub fn count(&self) -> usize {
+        self.names.len()
+    }
+
+    pub fn in_order(&self) -> Vec<String> {
+        let mut list = Vec::new();
+        for name in self.names {
+            list.push(name.clone());
+        }
+        list
+    }
+}
+```
+
+The app should reject it: it does not compile, with error E0507.
+
+Why it is wrong: `in_order` has only borrowed the struct, so the loop has to borrow the set.
+
+#### Question after finishing
+
+**A `HashSet` works too, if `in_order` sorts the names. When is that better than a `BTreeSet`?**
+
+- Correct: If `arrive` is called very often, and `in_order` rarely. *A `HashSet` usually finds a name faster. It only needs the extra time for sorting when somebody wants the list.*
+- Wrong: If `in_order` is called very often, and `arrive` rarely. *Then the names would be sorted again in every call. A `BTreeSet` always has them in order.*
+- Wrong: If the same name arrives several times. *Both sets contain each name only once.*
+- Wrong: Always, because a `HashSet` is sorted as well. *The order of a `HashSet` is unspecified.*
+
+### 23. Quiz: collections
+
+*Quiz*
+
+The pass mark is 8 of 10. Get more than 2 wrong on the first try and the unit should stay unfinished and offer another round. Later tries are possible, but do not count.
+
+1. **A library stores different things. Connect each one to the type that fits best.**
+   
+   - The readers who are waiting for a book, served in the order in which they asked goes to: `VecDeque`
+   - The title for the number of a book, looked up all day goes to: `HashMap`
+   - The number of books for each year, printed from the oldest year to the newest goes to: `BTreeMap`
+   - The numbers of all lost books, to check a book that somebody returns goes to: `HashSet`
+   
+   Why: Think about what happens most often: take from the front, look up by key, go through sorted keys, or check whether a value is there.
+
+2. **`scores` is a mutable `Vec<u32>`. Someone writes `let ranking = scores.sort();`. What is the result?**
+   
+   - Correct: `scores` is sorted, and `ranking` is `()`. *`sort` changes the `Vec` itself and returns nothing.*
+   - Wrong: `ranking` is a sorted copy, and `scores` stays the same. *For that, you would call `to_vec` or `clone` first, and sort the copy.*
+   - Wrong: `ranking` is the sorted `Vec`, and `scores` has been moved. *`sort` only borrows the `Vec` mutably.*
+   - Wrong: The program doesn't compile. *It compiles, but `ranking` is useless.*
+
+3. **`boats` is a mutable `Vec<Boat>`, and you still need all boats after the loop. Which loop can add 1 to the field `seats` of each boat?**
+   
+   - Correct: `for boat in &mut boats { boat.seats += 1; }`. *Each `boat` is a mutable reference to an element of the `Vec`.*
+   - Correct: `for boat in boats.iter_mut() { boat.seats += 1; }`. *`iter_mut` does the same as `&mut`.*
+   - Wrong: `for boat in boats.iter() { boat.seats += 1; }`. *`iter` gives you shared references, so this doesn't compile.*
+   - Wrong: `for mut boat in boats { boat.seats += 1; }`. *This moves the `Vec` into the loop, and the changed boats are dropped.*
+
+4. **What does this program print?**
+   
+   ```rust
+   let mut ages = HashMap::new();
+   ages.insert("Ada", 36);
+   let old = ages.insert("Ada", 37);
+   println!("{} {old:?}", ages.len());
+   ```
+   
+   - Correct: `1 Some(36)`. *The key is there already, so `insert` replaces the value and returns the old one.*
+   - Wrong: `2 None`. *Each key is in the map only once.*
+   - Wrong: `1 Some(37)`. *`insert` returns the value that was there before.*
+   - Wrong: `1 None`. *`insert` returns `None` only if the key is new.*
+
+5. **A map with the type `HashMap<char, u32>` counts the letters of a word. Which line belongs in the loop `for letter in word.chars()`?**
+   
+   - Correct: `*counts.entry(letter).or_insert(0) += 1;`. *A new letter starts with 0, and then every letter adds 1.*
+   - Wrong: `counts.insert(letter, 1);`. *This replaces the old count, so each one would stay 1.*
+   - Wrong: `*counts.entry(letter).or_insert(1) += 1;`. *A new letter would start with 1, and then 1 is added. So every count would be 1 too high.*
+   - Wrong: `counts.get(&letter) += 1;`. *`get` returns an `Option` with a shared reference. You can't add a number to that.*
+
+6. **Why doesn't this compile?**
+   
+   ```rust
+   let price = prices.get("tea");
+   prices.remove("milk");
+   println!("{price:?}");
+   ```
+   
+   - Correct: `price` borrows the map, and it is still used after the `remove`. *A reference to one value borrows the whole map, as with a `Vec`. With `.copied()`, `price` would be a number of its own.*
+   - Wrong: `get` has moved the value out of the map. *`get` returns a reference. The value stays in the map.*
+   - Wrong: `remove` returns a value that isn't used. *That is allowed. The value is dropped.*
+   - Wrong: `milk` might not be in the map. *Then `remove` returns `None`. That is not an error.*
+
+7. **You want to use your own struct `Seat { row: u32, letter: char }` as the key of a `HashMap`. What does it need?**
+   
+   - Correct: `#[derive(PartialEq, Eq, Hash)]`. *The map calculates the hash of a key and compares keys that could be the same.*
+   - Wrong: `#[derive(Debug, Clone)]`. *These are useful for printing and copying, but a map doesn't need them.*
+   - Wrong: A field with a number that no other seat has. *The keys are compared by all their fields. Two seats are the same if both fields are equal.*
+   - Wrong: Nothing, because `u32` and `char` can already be keys. *The struct doesn't get the traits from its fields by itself. You have to derive them.*
+
+8. **Which of these always print the elements in the same order?**
+   
+   - Correct: A loop over a `Vec`. *It goes from the first index to the last one.*
+   - Correct: A loop over a `BTreeMap`. *It goes through the keys in ascending order.*
+   - Wrong: A loop over a `HashMap`. *Its order is unspecified, and it is usually different every time you run the program.*
+   - Wrong: A loop over a `HashSet`. *It works like a `HashMap`, so its order is unspecified too.*
+
+9. **From “Borrowing”: `last` is the result of `queue.last()`, and it is still needed further down. Which of these can you do with the `Vec` before that?**
+   
+   - Correct: Read an element, such as `queue[0]`. *`last` contains a shared reference, and reading is allowed at the same time.*
+   - Wrong: Call `queue.push(5)`. *`push` needs a mutable borrow, and the elements might move to a larger buffer.*
+   - Wrong: Call `queue.sort()`. *`sort` changes the order of the elements, so it needs a mutable borrow too.*
+   - Wrong: Move it with `let other = queue;`. *A value can't move while a reference to it is still needed.*
+
+10. **From “Structs and enums”: `stock.get("rope")` returns an `Option<&u32>`. Which of these print the number, and 0 if there is no entry?**
+   
+   - Correct: `println!("{}", stock.get("rope").copied().unwrap_or(0));`. *`copied` turns it into an `Option<u32>`, and `unwrap_or` provides the 0.*
+   - Correct: `match stock.get("rope") { Some(n) => println!("{n}"), None => println!("0") }`. *The `match` handles both cases.*
+   - Wrong: `println!("{}", stock.get("rope").unwrap());`. *This panics if there is no entry.*
+   - Wrong: `println!("{:?}", stock.get("rope"));`. *This prints `Some(5)` or `None`, not just the number.*
