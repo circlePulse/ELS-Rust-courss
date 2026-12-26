@@ -18580,6 +18580,3353 @@
           ]
         }
       ]
+    },
+    {
+      "id": "collections",
+      "part": "everyday",
+      "title": "Collections",
+      "goal": "Choose the right collection for a job, and find, count and change its elements without borrow errors.",
+      "units": [
+        {
+          "id": "vec-ends",
+          "type": "lesson",
+          "title": "Vec methods: first, last, insert and contains",
+          "concepts": [
+            "vec-full",
+            "option"
+          ],
+          "blocks": [
+            {
+              "type": "prose",
+              "text": "You know `push`, `pop`, `get` and `remove`. A few more methods cover most of what you do with a `Vec`.\n\n### The first and the last element\n\n`depths[0]` panics if the `Vec` is empty. `first` and `last` return an `Option` instead, like `get`:"
+            },
+            {
+              "type": "code",
+              "code": "fn main() {\n    let depths = vec![4, 7, 9];\n    println!(\"{:?}\", depths.first());\n    println!(\"{:?}\", depths.last());\n    let empty: Vec<i32> = Vec::new();\n    println!(\"{:?}\", empty.last());\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "Some(4)\nSome(9)\nNone\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "The element stays in the `Vec`, so you get a reference to it. The type is `Option<&i32>`.\n\nOften you need the number itself, for example to return it. `copied` turns an `Option<&i32>` into an `Option<i32>`:"
+            },
+            {
+              "type": "code",
+              "code": "fn last_depth(depths: &[i32]) -> i32 {\n    depths.last().copied().unwrap_or(0)\n}\n\nfn main() {\n    println!(\"{}\", last_depth(&[4, 7, 9]));\n    println!(\"{}\", last_depth(&[]));\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "9\n0\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "`copied` works for every `Copy` type. An `Option<&String>` has the method `cloned` instead, which clones the string.\n\n### Insert an element\n\n`push` always appends at the end. With `insert`, you choose the index:"
+            },
+            {
+              "type": "code",
+              "code": "fn main() {\n    let mut depths = vec![4, 9];\n    depths.insert(1, 7);\n    println!(\"{depths:?}\");\n    depths.insert(5, 12);\n    println!(\"{depths:?}\");\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "crashes": true,
+                "stdout": "[4, 7, 9]\n",
+                "stderrIncludes": "insertion index (is 5) should be <= len (is 3)"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "The first `insert` puts 7 at index 1. The 9 was there before, and it shifts one place toward the end.\n\nThe second `insert` panics, because a `Vec` can't have gaps. The index can be at most the length. Change the 5 to 3 and run the program again. Now the new element goes to the end, as with `push`."
+            },
+            {
+              "type": "callout",
+              "tone": "note",
+              "text": "`insert` and `remove` have to move all the elements after the index. In a long `Vec`, that takes time, and most of all at index 0. `push` and `pop` work at the end, so they don't move anything."
+            },
+            {
+              "type": "prose",
+              "text": "### Is it in the list?\n\n`contains` returns whether an element is in the `Vec`:"
+            },
+            {
+              "type": "code",
+              "code": "fn main() {\n    let tickets = vec![31, 12, 7];\n    println!(\"{}\", tickets.contains(&12));\n    println!(\"{}\", tickets.contains(&13));\n    println!(\"{}\", tickets.is_empty());\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "true\nfalse\nfalse\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "`contains` takes a reference, because it only compares. If the number is in a variable, write `tickets.contains(&number)`.\n\n`is_empty` does the same as `len() == 0`, and it is easier to read.\n\nYou can call all of these on a slice too, except `insert`. A slice can't grow."
+            },
+            {
+              "type": "check",
+              "question": {
+                "kind": "connect",
+                "id": "ends-results",
+                "ask": "`depths` is a mutable `Vec<i32>` with the elements `[4, 7, 9]`. Connect each line to its effect. Start with the same `Vec` each time.",
+                "left": [
+                  "`depths.first()`",
+                  "`depths.remove(0)`",
+                  "`depths.pop()`",
+                  "`depths.insert(0, 2)`"
+                ],
+                "right": [
+                  "Returns `4`, and `depths` is now `[7, 9]`",
+                  "Returns nothing, and `depths` is now `[2, 4, 7, 9]`",
+                  "Returns `Some(4)`, and `depths` stays the same",
+                  "Returns `Some(9)`, and `depths` is now `[4, 7]`"
+                ],
+                "pairs": [
+                  [
+                    "`depths.first()`",
+                    "Returns `Some(4)`, and `depths` stays the same"
+                  ],
+                  [
+                    "`depths.remove(0)`",
+                    "Returns `4`, and `depths` is now `[7, 9]`"
+                  ],
+                  [
+                    "`depths.pop()`",
+                    "Returns `Some(9)`, and `depths` is now `[4, 7]`"
+                  ],
+                  [
+                    "`depths.insert(0, 2)`",
+                    "Returns nothing, and `depths` is now `[2, 4, 7, 9]`"
+                  ]
+                ],
+                "why": "`first` returns a reference and leaves the element in the `Vec`. `pop` and `remove` take an element out. For an empty `Vec`, `pop` returns `None`, but `remove` panics."
+              }
+            }
+          ]
+        },
+        {
+          "id": "sort-a-vec",
+          "type": "lesson",
+          "title": "Sort a Vec",
+          "concepts": [
+            "sort",
+            "vec-full"
+          ],
+          "blocks": [
+            {
+              "type": "prose",
+              "text": "`sort` puts the elements of a `Vec` in ascending order:"
+            },
+            {
+              "type": "code",
+              "code": "fn main() {\n    let mut depths = vec![9, 4, 7];\n    depths.sort();\n    println!(\"{depths:?}\");\n\n    let mut boats = vec![\"bo\", \"Cleo\", \"Alma\"];\n    boats.sort();\n    println!(\"{boats:?}\");\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "[4, 7, 9]\n[\"Alma\", \"Cleo\", \"bo\"]\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "Strings are compared byte by byte. In ASCII, all capital letters come before the lower-case ones, so `bo` is last.\n\n### `sort` returns nothing\n\nIn this program, `sorted` isn't a list. Run it and look at the output:"
+            },
+            {
+              "type": "code",
+              "code": "fn main() {\n    let mut depths = vec![9, 4, 7];\n    let sorted = depths.sort();\n    println!(\"{sorted:?}\");\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "()\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "`sort` changes the `Vec` itself. Like every function without a return type, it returns `()`, an empty tuple. Repair the program so that it prints the sorted list.\n\n### Sort a copy\n\nA function with a `&[i32]` can't sort the slice, because it can only read it. `to_vec` creates a new `Vec` with a copy of all the elements, and you can sort that one:"
+            },
+            {
+              "type": "code",
+              "code": "fn sorted(depths: &[i32]) -> Vec<i32> {\n    let mut copy = depths.to_vec();\n    copy.sort();\n    copy\n}\n\nfn main() {\n    let depths = vec![9, 4, 7];\n    println!(\"{:?}\", sorted(&depths));\n    println!(\"{depths:?}\");\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "[4, 7, 9]\n[9, 4, 7]\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "### Sort floating-point numbers\n\nThis program doesn't compile. Run it and read the first line of the error:"
+            },
+            {
+              "type": "code",
+              "code": "fn main() {\n    let mut depths = vec![7.5, 4.0, 9.2];\n    depths.sort();\n    println!(\"{depths:?}\");\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": false,
+                "errorCode": "E0277"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "`sort` only works for types with the trait `Ord`, short for *order*. It means that any two values can be compared. That isn't true for `f64`, because of the special value `NaN`, *not a number*. It is the result of `0.0 / 0.0`, for example, and it is neither smaller than, larger than nor equal to any number.\n\nSo for `f64`, you have to say how to compare two values. Replace `depths.sort();` with `depths.sort_by(f64::total_cmp);` and run the program again. You pass the function `f64::total_cmp` to `sort_by`, which calls it for every comparison. It has a place in the order for `NaN` too."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "sorted-or-not",
+                "ask": "`depths` is a mutable `Vec<i32>` with the elements `[9, 4, 7]`. Which of these print `[4, 7, 9]`?",
+                "options": [
+                  {
+                    "text": "`depths.sort(); println!(\"{depths:?}\");`",
+                    "correct": true,
+                    "why": "`sort` changes `depths` itself."
+                  },
+                  {
+                    "text": "`let mut copy = depths.to_vec(); copy.sort(); println!(\"{copy:?}\");`",
+                    "correct": true,
+                    "why": "The copy is sorted, and `depths` keeps its order."
+                  },
+                  {
+                    "text": "`depths.to_vec().sort(); println!(\"{depths:?}\");`",
+                    "why": "This sorts a copy and drops it. `depths` keeps its order."
+                  },
+                  {
+                    "text": "`let sorted = depths.sort(); println!(\"{sorted:?}\");`",
+                    "why": "`sort` returns `()`, so this prints `()`."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "sorted-lists",
+          "type": "exercise",
+          "mode": "write",
+          "title": "Sort, search and insert",
+          "concepts": [
+            "sort",
+            "vec-full",
+            "option"
+          ],
+          "prompt": "Write three `pub` functions, signatures included.\n\n- **`median(levels)`** gets water levels as a `&[i32]`, in any order. It returns the level that is in the middle when they are sorted, as an `Option<i32>`. If the number of levels is even, there are two in the middle, and it returns the lower one. Without any levels, it returns `None`.\n- **`join_queue(queue, number, urgent)`** adds a `u32` to a queue, which is a `&mut Vec<u32>`. `urgent` is a `bool`. An urgent number goes to the start of the queue, and any other number to the end. The function then returns `true`. If the number is already in the queue, nothing changes, and it returns `false`.\n- **`next_number(numbers)`** gets the ticket numbers so far as a `&[u32]`. It returns the number for the next ticket, a `u32`: the last number plus 1. If there are no numbers yet, it returns 1.\n\n`median(&[9, 4, 7])` is `Some(7)`, and `median(&[12, 4, 9, 7])` is also `Some(7)`.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/sorted-lists/start.rs",
+              "editable": true
+            }
+          ],
+          "tests": [
+            {
+              "path": "tests/lists.rs",
+              "from": "code/sorted-lists/tests.rs"
+            }
+          ],
+          "hints": [
+            "`median` has only borrowed the levels, so it can't sort them. *Sort a Vec* shows what to do instead.",
+            "For 3 levels, the middle one has the index 1. For 4 levels, the lower of the two has the index 1 as well. Integer division gives you one formula for both.",
+            "In `join_queue`, check first whether the number is already there. After that, only the place is different for urgent numbers.",
+            "In `next_number`, `last` returns an `Option<&u32>`. Which value do you need for `None`, so that adding 1 is right in both cases?"
+          ],
+          "mustReject": [
+            {
+              "title": "Sort the slice itself",
+              "why": "`levels` is a shared reference, and `sort` has to change the elements.",
+              "caughtBy": "E0596",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/sorted-lists/wrong-sort-slice.rs"
+                }
+              ]
+            },
+            {
+              "title": "No check for an empty list",
+              "why": "For an empty list, `sorted.len() - 1` would be less than 0, so the program panics.",
+              "caughtBy": "median_without_levels",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/sorted-lists/wrong-no-check.rs"
+                }
+              ]
+            },
+            {
+              "title": "The higher of the two",
+              "why": "For 4 levels, `sorted.len() / 2` is 2. The lower one of the two in the middle has the index 1.",
+              "caughtBy": "median_is_the_level_in_the_middle",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/sorted-lists/wrong-higher.rs"
+                }
+              ]
+            },
+            {
+              "title": "Add the number without a search",
+              "why": "A number that is already waiting must not get a second place.",
+              "caughtBy": "join_queue_refuses_a_number_that_is_there",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/sorted-lists/wrong-twice.rs"
+                }
+              ]
+            },
+            {
+              "title": "Search without a reference",
+              "why": "`contains` takes a reference to the value that it compares.",
+              "caughtBy": "E0308",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/sorted-lists/wrong-no-reference.rs"
+                }
+              ]
+            },
+            {
+              "title": "Unwrap the last number",
+              "why": "Before the first ticket, there is no last number, and `unwrap` panics.",
+              "caughtBy": "next_number_starts_with_1",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/sorted-lists/wrong-unwrap.rs"
+                }
+              ]
+            }
+          ],
+          "solutions": [
+            {
+              "title": "Sort a copy, search before adding",
+              "tradeoff": "`median` copies the whole list, because the caller's list has to keep its order. `next_number` uses 0 for an empty list, so adding 1 is right in both cases.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/sorted-lists/solution-copy.rs"
+                }
+              ]
+            }
+          ],
+          "followUp": [
+            {
+              "id": "median-cost",
+              "ask": "Suppose `median` had the signature `fn median(mut levels: Vec<i32>) -> Option<i32>`. What would be different?",
+              "options": [
+                {
+                  "text": "The function could sort `levels` directly, but the caller would lose the `Vec` or have to clone it",
+                  "correct": true,
+                  "why": "The `Vec` moves into the function. If the caller doesn't need it any more, this saves a copy."
+                },
+                {
+                  "text": "The caller's `Vec` would be sorted afterwards",
+                  "why": "The caller doesn't have the `Vec` any more. It was moved into the function."
+                },
+                {
+                  "text": "Nothing, because `sort` always makes a copy",
+                  "why": "`sort` changes the elements in place."
+                },
+                {
+                  "text": "It wouldn't compile, because a parameter can't be `mut`",
+                  "why": "A parameter can be `mut`, like any other variable."
+                }
+              ]
+            }
+          ],
+          "trials": {
+            "from": "code/sorted-lists/trials.rs"
+          }
+        },
+        {
+          "id": "vec-of-strings",
+          "type": "trace",
+          "title": "A Vec of Strings in memory",
+          "concepts": [
+            "vec-full",
+            "growth",
+            "borrow-end"
+          ],
+          "intro": "The elements of this `Vec` own memory themselves. Watch what moves when the `Vec` needs more room, and what doesn't.",
+          "code": "fn main() {\n    let mut boats = vec![\n        String::from(\"Alma\"),\n        String::from(\"Bo\"),\n    ];\n    let first = &boats[0];\n    println!(\"{first}\");\n    boats.push(String::from(\"Cleo\"));\n    let last = &boats[2];\n    println!(\"{last}\");\n}\n",
+          "diagram": {
+            "kind": "memory",
+            "proof": {
+              "path": "tests/proof.rs",
+              "from": "code/vec-of-strings/proof.rs"
+            },
+            "steps": [
+              {
+                "line": 1,
+                "title": "`main` starts",
+                "note": "No variable has a value yet.",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": []
+                    }
+                  ]
+                }
+              },
+              {
+                "line": 2,
+                "title": "Strings inside a buffer",
+                "note": "`boats` owns a buffer with two elements. Each element is a `String`: a pointer, a length and a capacity. The characters are in other buffers, one for each `String`.",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": [
+                        {
+                          "id": "boats",
+                          "name": "boats",
+                          "type": "Vec<String>",
+                          "value": "len 2, cap 2",
+                          "pointsTo": "old"
+                        }
+                      ]
+                    }
+                  ],
+                  "heap": [
+                    {
+                      "id": "old",
+                      "label": "2 strings",
+                      "cells": [
+                        {
+                          "id": "old-0",
+                          "value": "len 4, cap 4",
+                          "pointsTo": "alma"
+                        },
+                        {
+                          "id": "old-1",
+                          "value": "len 2, cap 2",
+                          "pointsTo": "bo"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "alma",
+                      "label": "4 bytes",
+                      "value": "Alma"
+                    },
+                    {
+                      "id": "bo",
+                      "label": "2 bytes",
+                      "value": "Bo"
+                    }
+                  ]
+                }
+              },
+              {
+                "line": 6,
+                "title": "A reference to an element",
+                "note": "`first` points into the buffer of the `Vec`, to the first `String`. It doesn't point to the characters.",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": [
+                        {
+                          "id": "boats",
+                          "name": "boats",
+                          "type": "Vec<String>",
+                          "value": "len 2, cap 2",
+                          "pointsTo": "old"
+                        },
+                        {
+                          "id": "first",
+                          "name": "first",
+                          "type": "&String",
+                          "pointsTo": {
+                            "to": "old-0",
+                            "kind": "shared"
+                          }
+                        }
+                      ]
+                    }
+                  ],
+                  "heap": [
+                    {
+                      "id": "old",
+                      "label": "2 strings",
+                      "cells": [
+                        {
+                          "id": "old-0",
+                          "value": "len 4, cap 4",
+                          "pointsTo": "alma"
+                        },
+                        {
+                          "id": "old-1",
+                          "value": "len 2, cap 2",
+                          "pointsTo": "bo"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "alma",
+                      "label": "4 bytes",
+                      "value": "Alma"
+                    },
+                    {
+                      "id": "bo",
+                      "label": "2 bytes",
+                      "value": "Bo"
+                    }
+                  ]
+                }
+              },
+              {
+                "line": 7,
+                "title": "The first output",
+                "note": "This is the last time that the program uses `first`, so the borrow ends here.",
+                "output": "Alma\n",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": [
+                        {
+                          "id": "boats",
+                          "name": "boats",
+                          "type": "Vec<String>",
+                          "value": "len 2, cap 2",
+                          "pointsTo": "old"
+                        },
+                        {
+                          "id": "first",
+                          "name": "first",
+                          "type": "&String",
+                          "pointsTo": {
+                            "to": "old-0",
+                            "kind": "shared"
+                          }
+                        }
+                      ]
+                    }
+                  ],
+                  "heap": [
+                    {
+                      "id": "old",
+                      "label": "2 strings",
+                      "cells": [
+                        {
+                          "id": "old-0",
+                          "value": "len 4, cap 4",
+                          "pointsTo": "alma"
+                        },
+                        {
+                          "id": "old-1",
+                          "value": "len 2, cap 2",
+                          "pointsTo": "bo"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "alma",
+                      "label": "4 bytes",
+                      "value": "Alma"
+                    },
+                    {
+                      "id": "bo",
+                      "label": "2 bytes",
+                      "value": "Bo"
+                    }
+                  ]
+                }
+              },
+              {
+                "line": 8,
+                "title": "The Vec grows",
+                "note": "There was no room for a third element, so the two `String`s moved to a larger buffer, and the old one was freed. Only their pointers, lengths and capacities were copied. The characters stayed where they were.",
+                "output": "Alma\n",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": [
+                        {
+                          "id": "boats",
+                          "name": "boats",
+                          "type": "Vec<String>",
+                          "value": "len 3, cap 4",
+                          "pointsTo": "new"
+                        }
+                      ]
+                    }
+                  ],
+                  "heap": [
+                    {
+                      "id": "old",
+                      "label": "2 strings",
+                      "cells": [
+                        {
+                          "id": "old-0",
+                          "value": "len 4, cap 4"
+                        },
+                        {
+                          "id": "old-1",
+                          "value": "len 2, cap 2"
+                        }
+                      ],
+                      "state": "freed"
+                    },
+                    {
+                      "id": "new",
+                      "label": "3 strings",
+                      "cells": [
+                        {
+                          "id": "new-0",
+                          "value": "len 4, cap 4",
+                          "pointsTo": "alma"
+                        },
+                        {
+                          "id": "new-1",
+                          "value": "len 2, cap 2",
+                          "pointsTo": "bo"
+                        },
+                        {
+                          "id": "new-2",
+                          "value": "len 4, cap 4",
+                          "pointsTo": "cleo"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "alma",
+                      "label": "4 bytes",
+                      "value": "Alma"
+                    },
+                    {
+                      "id": "bo",
+                      "label": "2 bytes",
+                      "value": "Bo"
+                    },
+                    {
+                      "id": "cleo",
+                      "label": "4 bytes",
+                      "value": "Cleo"
+                    }
+                  ]
+                }
+              },
+              {
+                "line": 9,
+                "title": "A reference to the new element",
+                "note": "`last` points into the new buffer. While `last` is in use, nothing can be pushed.",
+                "output": "Alma\n",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": [
+                        {
+                          "id": "boats",
+                          "name": "boats",
+                          "type": "Vec<String>",
+                          "value": "len 3, cap 4",
+                          "pointsTo": "new"
+                        },
+                        {
+                          "id": "last",
+                          "name": "last",
+                          "type": "&String",
+                          "pointsTo": {
+                            "to": "new-2",
+                            "kind": "shared"
+                          }
+                        }
+                      ]
+                    }
+                  ],
+                  "heap": [
+                    {
+                      "id": "old",
+                      "label": "2 strings",
+                      "cells": [
+                        {
+                          "id": "old-0",
+                          "value": "len 4, cap 4"
+                        },
+                        {
+                          "id": "old-1",
+                          "value": "len 2, cap 2"
+                        }
+                      ],
+                      "state": "freed"
+                    },
+                    {
+                      "id": "new",
+                      "label": "3 strings",
+                      "cells": [
+                        {
+                          "id": "new-0",
+                          "value": "len 4, cap 4",
+                          "pointsTo": "alma"
+                        },
+                        {
+                          "id": "new-1",
+                          "value": "len 2, cap 2",
+                          "pointsTo": "bo"
+                        },
+                        {
+                          "id": "new-2",
+                          "value": "len 4, cap 4",
+                          "pointsTo": "cleo"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "alma",
+                      "label": "4 bytes",
+                      "value": "Alma"
+                    },
+                    {
+                      "id": "bo",
+                      "label": "2 bytes",
+                      "value": "Bo"
+                    },
+                    {
+                      "id": "cleo",
+                      "label": "4 bytes",
+                      "value": "Cleo"
+                    }
+                  ]
+                }
+              },
+              {
+                "line": 10,
+                "title": "The second output",
+                "note": "Printing only reads, so nothing changes.",
+                "output": "Alma\nCleo\n",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": [
+                        {
+                          "id": "boats",
+                          "name": "boats",
+                          "type": "Vec<String>",
+                          "value": "len 3, cap 4",
+                          "pointsTo": "new"
+                        },
+                        {
+                          "id": "last",
+                          "name": "last",
+                          "type": "&String",
+                          "pointsTo": {
+                            "to": "new-2",
+                            "kind": "shared"
+                          }
+                        }
+                      ]
+                    }
+                  ],
+                  "heap": [
+                    {
+                      "id": "old",
+                      "label": "2 strings",
+                      "cells": [
+                        {
+                          "id": "old-0",
+                          "value": "len 4, cap 4"
+                        },
+                        {
+                          "id": "old-1",
+                          "value": "len 2, cap 2"
+                        }
+                      ],
+                      "state": "freed"
+                    },
+                    {
+                      "id": "new",
+                      "label": "3 strings",
+                      "cells": [
+                        {
+                          "id": "new-0",
+                          "value": "len 4, cap 4",
+                          "pointsTo": "alma"
+                        },
+                        {
+                          "id": "new-1",
+                          "value": "len 2, cap 2",
+                          "pointsTo": "bo"
+                        },
+                        {
+                          "id": "new-2",
+                          "value": "len 4, cap 4",
+                          "pointsTo": "cleo"
+                        }
+                      ]
+                    },
+                    {
+                      "id": "alma",
+                      "label": "4 bytes",
+                      "value": "Alma"
+                    },
+                    {
+                      "id": "bo",
+                      "label": "2 bytes",
+                      "value": "Bo"
+                    },
+                    {
+                      "id": "cleo",
+                      "label": "4 bytes",
+                      "value": "Cleo"
+                    }
+                  ]
+                }
+              },
+              {
+                "line": 11,
+                "title": "The end of `main`",
+                "note": "`boats` is dropped. It first drops its three elements, which frees their characters, and then it frees its own buffer.",
+                "output": "Alma\nCleo\n",
+                "scene": {
+                  "stack": [
+                    {
+                      "frame": "main",
+                      "slots": [
+                        {
+                          "id": "boats",
+                          "name": "boats",
+                          "type": "Vec<String>",
+                          "value": "len 3, cap 4",
+                          "state": "dropped"
+                        }
+                      ]
+                    }
+                  ],
+                  "heap": [
+                    {
+                      "id": "old",
+                      "label": "2 strings",
+                      "cells": [
+                        {
+                          "id": "old-0",
+                          "value": "len 4, cap 4"
+                        },
+                        {
+                          "id": "old-1",
+                          "value": "len 2, cap 2"
+                        }
+                      ],
+                      "state": "freed"
+                    },
+                    {
+                      "id": "new",
+                      "label": "3 strings",
+                      "cells": [
+                        {
+                          "id": "new-0",
+                          "value": "len 4, cap 4"
+                        },
+                        {
+                          "id": "new-1",
+                          "value": "len 2, cap 2"
+                        },
+                        {
+                          "id": "new-2",
+                          "value": "len 4, cap 4"
+                        }
+                      ],
+                      "state": "freed"
+                    },
+                    {
+                      "id": "alma",
+                      "label": "4 bytes",
+                      "value": "Alma",
+                      "state": "freed"
+                    },
+                    {
+                      "id": "bo",
+                      "label": "2 bytes",
+                      "value": "Bo",
+                      "state": "freed"
+                    },
+                    {
+                      "id": "cleo",
+                      "label": "4 bytes",
+                      "value": "Cleo",
+                      "state": "freed"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "iter-and-enumerate",
+          "type": "lesson",
+          "title": "iter, iter_mut and enumerate",
+          "concepts": [
+            "loop-modes",
+            "enumerate"
+          ],
+          "blocks": [
+            {
+              "type": "prose",
+              "text": "A `for` loop can change the elements of a `Vec`, read them, or take ownership of them. This program does all three, one after the other:"
+            },
+            {
+              "type": "code",
+              "code": "struct Boat {\n    name: String,\n    seats: u32,\n}\n\nfn main() {\n    let mut boats = vec![\n        Boat { name: String::from(\"Alma\"), seats: 4 },\n        Boat { name: String::from(\"Bo\"), seats: 12 },\n    ];\n    for boat in &mut boats {\n        boat.seats += 2;\n    }\n    for boat in &boats {\n        println!(\"{} has {} seats\", boat.name, boat.seats);\n    }\n    let mut names = Vec::new();\n    for boat in boats {\n        names.push(boat.name);\n    }\n    println!(\"{names:?}\");\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "Alma has 6 seats\nBo has 14 seats\n[\"Alma\", \"Bo\"]\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "- In `for boat in &mut boats`, each `boat` is a `&mut Boat`. You can change its fields.\n- In `for boat in &boats`, each `boat` is a `&Boat`. You can only read.\n- In `for boat in boats`, each `boat` is a `Boat`. The loop owns it, so you can move the name out without a clone. After the loop, you can't use `boats` any more.\n\n### The same with methods\n\n`boats.iter()` does the same as `&boats`, and `boats.iter_mut()` the same as `&mut boats`. You need these methods when you want to call another method on the result.\n\n### `enumerate`: the index and the element\n\nOne of those methods is `enumerate`. It adds the index, so the loop gets a tuple in each iteration:"
+            },
+            {
+              "type": "code",
+              "code": "fn main() {\n    let queue = vec![\"Ada\", \"Bo\", \"Cy\"];\n    for (i, name) in queue.iter().enumerate() {\n        println!(\"{}. {name}\", i + 1);\n    }\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "1. Ada\n2. Bo\n3. Cy\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "`i` is a `usize` and starts at 0. `name` is a reference to the element, as in the loop without `enumerate`.\n\nYou could also loop over `0..queue.len()` and read `queue[i]`. With `enumerate`, there is no index that could be out of bounds.\n\n`iter_mut().enumerate()` works the same way. Then the second part of the tuple is a mutable reference.\n\n### If you forget `iter`\n\n`enumerate` isn't a method of `Vec`. Run this program and read the error:"
+            },
+            {
+              "type": "code",
+              "code": "fn main() {\n    let queue = vec![\"Ada\", \"Bo\", \"Cy\"];\n    for (i, name) in queue.enumerate() {\n        println!(\"{}. {name}\", i + 1);\n    }\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": false,
+                "errorCode": "E0599"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "The error says that `Vec<&str>` *is not an iterator*. An **iterator** gives a loop one element after the other. `iter` creates one from the `Vec`. Add it, and run the program again."
+            },
+            {
+              "type": "check",
+              "question": {
+                "kind": "connect",
+                "id": "which-element",
+                "ask": "`boats` is a mutable `Vec<Boat>`. Connect the start of each loop to the type of `boat`.",
+                "left": [
+                  "`for boat in boats.iter()`",
+                  "`for boat in &mut boats`",
+                  "`for boat in boats`",
+                  "`for boat in boats.iter().enumerate()`"
+                ],
+                "right": [
+                  "`Boat`",
+                  "`&Boat`",
+                  "`(usize, &Boat)`",
+                  "`&mut Boat`"
+                ],
+                "pairs": [
+                  [
+                    "`for boat in boats.iter()`",
+                    "`&Boat`"
+                  ],
+                  [
+                    "`for boat in &mut boats`",
+                    "`&mut Boat`"
+                  ],
+                  [
+                    "`for boat in boats`",
+                    "`Boat`"
+                  ],
+                  [
+                    "`for boat in boats.iter().enumerate()`",
+                    "`(usize, &Boat)`"
+                  ]
+                ],
+                "why": "`iter` and `&` borrow, `iter_mut` and `&mut` borrow mutably, and `boats` alone moves the `Vec` into the loop. Without a tuple pattern, `boat` is the whole tuple from `enumerate`."
+              }
+            }
+          ]
+        },
+        {
+          "id": "right-loop",
+          "type": "exercise",
+          "mode": "write",
+          "title": "Write one loop of each kind",
+          "concepts": [
+            "loop-modes",
+            "enumerate",
+            "move"
+          ],
+          "prompt": "Write three `pub` functions, signatures included. Decide for each one what its loop should do with the elements: read them, change them or move them.\n\n- **`days_above(levels, limit)`** gets a water level for each day as a `&[i32]`, and a limit, an `i32`. It returns the indexes of all days with a level above the limit, as a `Vec<usize>` in ascending order. `days_above(&[4, 9, 7, 12], 8)` returns `[1, 3]`.\n- **`number_tickets(tickets)`** gets a `&mut [Ticket]` and returns nothing. It gives the first ticket the number 1, the second one the number 2, and so on. The tickets may already have other numbers.\n- **`into_names(tickets)`** gets a `Vec<Ticket>` and returns the names in the same order, as a `Vec<String>`. Don't clone the names.\n\nA list can be empty, and it has at most 1000 elements. Leave the struct as it is.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/right-loop/start.rs",
+              "editable": true
+            }
+          ],
+          "tests": [
+            {
+              "path": "tests/loops.rs",
+              "from": "code/right-loop/tests.rs"
+            }
+          ],
+          "hints": [
+            "The parameter types already tell you what each function is allowed to do: a shared reference, a mutable reference and an owned `Vec`.",
+            "Two of the functions need the index as well as the element. *iter, iter_mut and enumerate* shows how to get both.",
+            "The index is a `usize`, but the number on a ticket is a `u32`. `as` converts it.",
+            "In `into_names`, the loop owns each ticket. So you can move a field out of it."
+          ],
+          "mustReject": [
+            {
+              "title": "Number through a shared reference",
+              "why": "`iter` gives you shared references, and you can't change a ticket through them. `iter_mut` gives you mutable ones.",
+              "caughtBy": "E0594",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/right-loop/wrong-iter.rs"
+                }
+              ]
+            },
+            {
+              "title": "Move the name out of a borrowed ticket",
+              "why": "`for ticket in &tickets` only borrows each ticket. The loop has to own the tickets to move the names.",
+              "caughtBy": "E0507",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/right-loop/wrong-borrowed.rs"
+                }
+              ]
+            },
+            {
+              "title": "Clone the names",
+              "why": "The result is right, but every name is copied, and the originals are dropped.",
+              "caughtBy": "into_names_moves_the_names",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/right-loop/wrong-clone.rs"
+                }
+              ]
+            },
+            {
+              "title": "Tickets from 0",
+              "why": "The index of the first ticket is 0, but its number should be 1.",
+              "caughtBy": "number_tickets_counts_from_1",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/right-loop/wrong-from-zero.rs"
+                }
+              ]
+            },
+            {
+              "title": "Return the levels",
+              "why": "The result should contain the days, and the day is the index.",
+              "caughtBy": "days_above_returns_the_indexes",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/right-loop/wrong-levels.rs"
+                }
+              ]
+            }
+          ],
+          "solutions": [
+            {
+              "title": "iter, iter_mut and a loop by value",
+              "tradeoff": "Each loop takes only what it needs. `days_above` reads, `number_tickets` changes the elements, and `into_names` uses up the `Vec`.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/right-loop/solution-three-loops.rs"
+                }
+              ]
+            }
+          ],
+          "trials": {
+            "from": "code/right-loop/trials.rs"
+          }
+        },
+        {
+          "id": "hashmap",
+          "type": "lesson",
+          "title": "HashMap",
+          "concepts": [
+            "hashmap",
+            "use-line"
+          ],
+          "blocks": [
+            {
+              "type": "prose",
+              "text": "In a `Vec`, you find an element by its index. In a **`HashMap`**, you find a value by its **key**, such as a name. This program stores the berth of each boat, which is its place in the harbour. Run it and read the error:"
+            },
+            {
+              "type": "code",
+              "code": "fn main() {\n    let mut berths = HashMap::new();\n    berths.insert(String::from(\"Alma\"), 4);\n    berths.insert(String::from(\"Bo\"), 7);\n    println!(\"{} boats\", berths.len());\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": false,
+                "errorCode": "E0433"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "You can use `Vec`, `String` and `Option` everywhere. For most other types of the standard library, you first have to say where they are. The `help` shows the line that you need. Write `use std::collections::HashMap;` at the top of the file, above `fn main`, and run the program again.\n\n`insert` takes a key and a value, and moves both into the map. The type of this map is `HashMap<String, i32>`: first the type of the keys, then the type of the values. All keys have the same type, and so do all values.\n\n### Look up a value\n\n`get` returns an `Option`, because the key might not be in the map:"
+            },
+            {
+              "type": "code",
+              "code": "use std::collections::HashMap;\n\nfn main() {\n    let mut berths = HashMap::new();\n    berths.insert(String::from(\"Alma\"), 4);\n    berths.insert(String::from(\"Bo\"), 7);\n    println!(\"{:?}\", berths.get(\"Alma\"));\n    println!(\"{:?}\", berths.get(\"Cleo\"));\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "Some(4)\nNone\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "The value stays in the map, so you get a reference to it, as with a `Vec`. If you need the number itself, add `.copied()`.\n\n`get` also takes the key as a reference. If the keys are `String`s, you can pass a `&str`, so a string literal works. If the keys are integers, write `get(&4)`.\n\n### Each key is there only once\n\nIf you insert a key that is already in the map, the new value replaces the old one:"
+            },
+            {
+              "type": "code",
+              "code": "use std::collections::HashMap;\n\nfn main() {\n    let mut berths = HashMap::new();\n    println!(\"{:?}\", berths.insert(String::from(\"Alma\"), 4));\n    println!(\"{:?}\", berths.insert(String::from(\"Alma\"), 9));\n    println!(\"{berths:?}\");\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "None\nSome(4)\n{\"Alma\": 9}\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "`insert` returns the old value in a `Some`. If the key is new, it returns `None`.\n\n### Remove an entry\n\nA key together with its value is called an **entry**. `remove` takes an entry out of the map and returns the value:"
+            },
+            {
+              "type": "code",
+              "code": "use std::collections::HashMap;\n\nfn main() {\n    let mut berths = HashMap::new();\n    berths.insert(String::from(\"Alma\"), 4);\n    println!(\"{:?}\", berths.remove(\"Alma\"));\n    println!(\"{:?}\", berths.remove(\"Alma\"));\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "Some(4)\nNone\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "The value is no longer in the map, so you get the value itself and not a reference."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "map-after-inserts",
+                "ask": "What does this program print?\n\n```rust\nlet mut seats = HashMap::new();\nseats.insert(\"Alma\", 4);\nseats.insert(\"Bo\", 12);\nseats.insert(\"Alma\", 6);\nprintln!(\"{} {:?}\", seats.len(), seats.get(\"Alma\"));\n```",
+                "options": [
+                  {
+                    "text": "`2 Some(6)`",
+                    "correct": true,
+                    "why": "The third `insert` replaces the value for `Alma`, so there are still two entries."
+                  },
+                  {
+                    "text": "`3 Some(4)`",
+                    "why": "A key can be in the map only once. The third `insert` replaces the 4."
+                  },
+                  {
+                    "text": "`3 Some(6)`",
+                    "why": "The value is right, but replacing it doesn't add an entry."
+                  },
+                  {
+                    "text": "`2 Some(4)`",
+                    "why": "The number of entries is right, but `insert` replaces the old value."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "berth-list",
+          "type": "exercise",
+          "mode": "write",
+          "title": "Write a berth list",
+          "concepts": [
+            "hashmap",
+            "use-line",
+            "methods"
+          ],
+          "prompt": "A harbour needs to know which boat is at which berth. Write a `pub` struct `Harbour` with these functions, and make all of them `pub`. Names are passed as `&str`, and a berth is a `u32`.\n\n- **`Harbour::new()`** returns an empty harbour.\n- **`arrive(name, berth)`** stores the berth of a boat. If the boat was already in the harbour, it moves to the new berth, and the function returns the old one, as an `Option<u32>`. Otherwise it returns `None`.\n- **`berth_of(name)`** returns the berth of a boat as an `Option<u32>`, or `None` if it isn't in the harbour.\n- **`leave(name)`** removes a boat. It returns `true` if the boat was there, and `false` if not.\n\nAfter `harbour.arrive(\"Alma\", 4)`, `harbour.berth_of(\"Alma\")` returns `Some(4)`. Then `harbour.arrive(\"Alma\", 9)` returns `Some(4)` too, because that was the old berth.\n\nSeveral boats can share a berth, but no two boats have the same name. You choose the fields, and they don't need `pub`.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/berth-list/start.rs",
+              "editable": true
+            }
+          ],
+          "tests": [
+            {
+              "path": "tests/harbour.rs",
+              "from": "code/berth-list/tests.rs"
+            }
+          ],
+          "hints": [
+            "The boat's name is the key, and the berth is the value. Which line do you need at the top of the file?",
+            "`insert` already returns what `arrive` has to return.",
+            "In `berth_of`, `get` returns an `Option<&u32>`. *Vec methods: first, last, insert and contains* shows how to get an `Option<u32>` from it.",
+            "`remove` tells you whether the boat was there: it returns a `Some` or `None`. In *Take a value out of an Option*, a method turned that into a `bool`."
+          ],
+          "mustReject": [
+            {
+              "title": "The use line is missing",
+              "why": "`HashMap` has to be imported from `std::collections`.",
+              "caughtBy": "E0433",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/berth-list/wrong-no-use.rs"
+                }
+              ]
+            },
+            {
+              "title": "Return the reference",
+              "why": "`get` returns a reference to the value in the map, but `berth_of` has to return the number.",
+              "caughtBy": "E0308",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/berth-list/wrong-reference.rs"
+                }
+              ]
+            },
+            {
+              "title": "Return the new berth",
+              "why": "After `insert`, the map contains only the new berth. The old one is what `insert` returns.",
+              "caughtBy": "arrive_stores_the_berth",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/berth-list/wrong-new-berth.rs"
+                }
+              ]
+            },
+            {
+              "title": "Index the map",
+              "why": "`self.berths[name]` panics if the boat isn't in the harbour.",
+              "caughtBy": "new_harbour_is_empty",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/berth-list/wrong-index.rs"
+                }
+              ]
+            },
+            {
+              "title": "Always return true",
+              "why": "`leave` should say whether the boat was there.",
+              "caughtBy": "leave_of_an_unknown_boat",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/berth-list/wrong-always-true.rs"
+                }
+              ]
+            }
+          ],
+          "solutions": [
+            {
+              "title": "A HashMap from names to berths",
+              "tradeoff": "`insert` and `remove` already return what you need, so every function is a single line. The map also makes sure that no boat has two berths.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/berth-list/solution-map.rs"
+                }
+              ]
+            }
+          ],
+          "trials": {
+            "from": "code/berth-list/trials.rs"
+          }
+        },
+        {
+          "id": "loop-over-a-map",
+          "type": "lesson",
+          "title": "Loop over a HashMap",
+          "concepts": [
+            "hashmap",
+            "loop-modes",
+            "map-order"
+          ],
+          "blocks": [
+            {
+              "type": "prose",
+              "text": "A loop over a map gets one entry at a time, as a tuple of the key and the value:"
+            },
+            {
+              "type": "code",
+              "code": "use std::collections::HashMap;\n\nfn main() {\n    let mut berths = HashMap::new();\n    berths.insert(String::from(\"Alma\"), 7);\n    berths.insert(String::from(\"Bo\"), 4);\n    berths.insert(String::from(\"Cleo\"), 4);\n    for (name, berth) in &berths {\n        println!(\"{name}: {berth}\");\n    }\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdoutAnyOf": [
+                  "Alma: 7\nBo: 4\nCleo: 4\n",
+                  "Alma: 7\nCleo: 4\nBo: 4\n",
+                  "Bo: 4\nAlma: 7\nCleo: 4\n",
+                  "Bo: 4\nCleo: 4\nAlma: 7\n",
+                  "Cleo: 4\nAlma: 7\nBo: 4\n",
+                  "Cleo: 4\nBo: 4\nAlma: 7\n"
+                ]
+              }
+            },
+            {
+              "type": "prose",
+              "text": "With `&berths`, the loop only borrows the map. So `name` is a `&String`, and `berth` is a `&i32`.\n\nRun the program several times. The order of the lines changes.\n\n### Why the order changes\n\nA map stores its entries in a heap buffer. To find the place for an entry, it calculates a number from the key, which is called the **hash**. `get` calculates the hash of its argument and looks in the same place:"
+            },
+            {
+              "type": "diagram",
+              "diagram": {
+                "kind": "memory",
+                "steps": [
+                  {
+                    "title": "Three entries",
+                    "note": "Each entry is stored in the place that follows from the hash of its key. The order in which you inserted them doesn't matter. The map keeps some places free. The diagram shows each entry in a single cell, and leaves out where the characters of the names are stored.",
+                    "scene": {
+                      "stack": [
+                        {
+                          "frame": "main",
+                          "slots": [
+                            {
+                              "id": "berths",
+                              "name": "berths",
+                              "type": "HashMap<String, i32>",
+                              "value": "3 entries",
+                              "pointsTo": "buffer"
+                            }
+                          ]
+                        }
+                      ],
+                      "heap": [
+                        {
+                          "id": "buffer",
+                          "label": "room for more entries",
+                          "cells": [
+                            {
+                              "id": "p0"
+                            },
+                            {
+                              "id": "p1",
+                              "value": "Cleo: 4"
+                            },
+                            {
+                              "id": "p2"
+                            },
+                            {
+                              "id": "p3",
+                              "value": "Alma: 7"
+                            },
+                            {
+                              "id": "p4"
+                            },
+                            {
+                              "id": "p5"
+                            },
+                            {
+                              "id": "p6",
+                              "value": "Bo: 4"
+                            },
+                            {
+                              "id": "p7"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "title": "After `let berth = berths.get(\"Bo\");`",
+                    "note": "The hash of `Bo` leads to the right place. The other entries aren't read. So `get` takes about as long in a map with a million entries.",
+                    "scene": {
+                      "stack": [
+                        {
+                          "frame": "main",
+                          "slots": [
+                            {
+                              "id": "berths",
+                              "name": "berths",
+                              "type": "HashMap<String, i32>",
+                              "value": "3 entries",
+                              "pointsTo": "buffer"
+                            },
+                            {
+                              "id": "berth",
+                              "name": "berth",
+                              "type": "Option<&i32>",
+                              "pointsTo": {
+                                "to": "p6",
+                                "kind": "shared"
+                              }
+                            }
+                          ]
+                        }
+                      ],
+                      "heap": [
+                        {
+                          "id": "buffer",
+                          "label": "room for more entries",
+                          "cells": [
+                            {
+                              "id": "p0"
+                            },
+                            {
+                              "id": "p1",
+                              "value": "Cleo: 4"
+                            },
+                            {
+                              "id": "p2"
+                            },
+                            {
+                              "id": "p3",
+                              "value": "Alma: 7"
+                            },
+                            {
+                              "id": "p4"
+                            },
+                            {
+                              "id": "p5"
+                            },
+                            {
+                              "id": "p6",
+                              "value": "Bo: 4"
+                            },
+                            {
+                              "id": "p7"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "type": "prose",
+              "text": "A loop goes through the buffer from the start to the end, so here `Cleo` would come first. The calculation of the hash also uses a random number, which is a new one for every map. That is why the order is different each time you run the program."
+            },
+            {
+              "type": "callout",
+              "tone": "rule",
+              "text": "The order of a `HashMap` is unspecified. Never write code that relies on it."
+            },
+            {
+              "type": "prose",
+              "text": "### Sort the entries\n\nIf you need an order, push the entries to a `Vec` and sort it:"
+            },
+            {
+              "type": "code",
+              "code": "use std::collections::HashMap;\n\nfn main() {\n    let mut berths = HashMap::new();\n    berths.insert(String::from(\"Alma\"), 7);\n    berths.insert(String::from(\"Bo\"), 4);\n    berths.insert(String::from(\"Cleo\"), 4);\n    let mut list = Vec::new();\n    for (name, berth) in &berths {\n        list.push((*berth, name.clone()));\n    }\n    list.sort();\n    println!(\"{list:?}\");\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "[(4, \"Bo\"), (4, \"Cleo\"), (7, \"Alma\")]\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "Tuples are compared by their first part. Only if that is equal, the second part decides. So the part that you want to sort by comes first, here the berth.\n\nThe loop has only borrowed the entries. So `*berth` copies the number, and `name.clone()` clones the name. Change the tuple to `(name.clone(), *berth)`, and run the program again to sort by name."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "what-is-certain",
+                "ask": "A `HashMap` has three entries. What can you rely on when you loop over it and print each entry?",
+                "options": [
+                  {
+                    "text": "Each entry is printed exactly once",
+                    "correct": true,
+                    "why": "The loop goes through all entries, whatever their order is."
+                  },
+                  {
+                    "text": "The entries are in the order in which you inserted them",
+                    "why": "The map doesn't store that order. The place of an entry follows from its key."
+                  },
+                  {
+                    "text": "The entries are sorted by key",
+                    "why": "The hashes decide the order, and they have nothing to do with the alphabet."
+                  },
+                  {
+                    "text": "The order is the same every time you run the program",
+                    "why": "The hashes also depend on a random number, so the order usually changes."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "rare-and-frequent",
+          "type": "exercise",
+          "mode": "write",
+          "title": "List the entries of a HashMap in order",
+          "concepts": [
+            "map-order",
+            "hashmap",
+            "sort"
+          ],
+          "prompt": "A program has counted the words of a text. The result is a `HashMap<String, u32>` with the words as keys. Write two `pub` functions that borrow such a map, signatures included.\n\n- **`frequent(counts, least)`** returns the words that appear at least `least` times, as a sorted `Vec<String>`. `least` is a `u32`.\n- **`rarest_first(counts)`** returns all entries as a `Vec<(u32, String)>`, with the smallest count first. Words with the same count are sorted among themselves.\n\nFor the counts `tide: 5`, `low: 2`, `high: 2` and `ebb: 9`:\n\n- `frequent(&counts, 5)` returns `[\"ebb\", \"tide\"]`.\n- `rarest_first(&counts)` returns `[(2, \"high\"), (2, \"low\"), (5, \"tide\"), (9, \"ebb\")]`.\n\n*Sorted* means the order that `sort` produces for strings.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/rare-and-frequent/start.rs",
+              "editable": true
+            }
+          ],
+          "tests": [
+            {
+              "path": "tests/counts.rs",
+              "from": "code/rare-and-frequent/tests.rs"
+            }
+          ],
+          "hints": [
+            "`counts` is a reference already, so `for (word, count) in counts` borrows the entries.",
+            "Both `word` and `count` are references. The result needs its own strings, because the map keeps the original ones.",
+            "In `rarest_first`, the order of the two parts in the tuple is already the order that `sort` needs."
+          ],
+          "mustReject": [
+            {
+              "title": "Forget to sort",
+              "why": "The words come out of the map in an unspecified order, which can be different in every run.",
+              "caughtBy": "frequent_returns_sorted_words",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/rare-and-frequent/wrong-unsorted.rs"
+                }
+              ]
+            },
+            {
+              "title": "More than, not at least",
+              "why": "A word that appears exactly `least` times belongs to the result.",
+              "caughtBy": "frequent_returns_sorted_words",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/rare-and-frequent/wrong-more-than.rs"
+                }
+              ]
+            },
+            {
+              "title": "Compare a reference with a number",
+              "why": "`count` is a `&u32`, and `least` is a `u32`. `*count` is the number.",
+              "caughtBy": "E0308",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/rare-and-frequent/wrong-no-star.rs"
+                }
+              ]
+            },
+            {
+              "title": "Move the word out of the map",
+              "why": "The map is only borrowed, so its strings have to stay where they are.",
+              "caughtBy": "E0507",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/rare-and-frequent/wrong-move.rs"
+                }
+              ]
+            },
+            {
+              "title": "The most frequent first",
+              "why": "The list should start with the smallest count.",
+              "caughtBy": "rarest_first_sorts_by_count_and_word",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/rare-and-frequent/wrong-reversed.rs"
+                }
+              ]
+            }
+          ],
+          "solutions": [
+            {
+              "title": "Collect, then sort",
+              "tradeoff": "The loop only decides what belongs into the list. The order comes from `sort` at the end, so it doesn't matter in which order the map returns its entries.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/rare-and-frequent/solution-sort.rs"
+                }
+              ]
+            }
+          ],
+          "trials": {
+            "from": "code/rare-and-frequent/trials.rs"
+          }
+        },
+        {
+          "id": "change-in-a-map",
+          "type": "lesson",
+          "title": "Change a value in a HashMap",
+          "concepts": [
+            "hashmap",
+            "mut-ref",
+            "borrow-end"
+          ],
+          "blocks": [
+            {
+              "type": "prose",
+              "text": "`map[key]` reads a value and panics if the key is missing. But you can't change a value this way:"
+            },
+            {
+              "type": "code",
+              "code": "use std::collections::HashMap;\n\nfn main() {\n    let mut seats = HashMap::new();\n    seats.insert(String::from(\"Alma\"), 4);\n    seats[\"Alma\"] -= 1;\n    println!(\"{:?}\", seats.get(\"Alma\"));\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": false,
+                "errorCode": "E0594"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "The last `help` suggests `get_mut`. It works like `get`, but the `Option` contains a mutable reference. Replace the line with this, and run the program again:\n\n```rust\nif let Some(free) = seats.get_mut(\"Alma\") {\n    *free -= 1;\n}\n```\n\nIf the key isn't in the map, nothing happens.\n\n### Is the key there?\n\nIf you don't need the value, `contains_key` returns a `bool`:"
+            },
+            {
+              "type": "code",
+              "code": "use std::collections::HashMap;\n\nfn main() {\n    let mut seats = HashMap::new();\n    seats.insert(String::from(\"Alma\"), 4);\n    println!(\"{}\", seats.contains_key(\"Alma\"));\n    println!(\"{}\", seats.contains_key(\"Bo\"));\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "true\nfalse\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "### A reference borrows the whole map\n\nThe rules from *Borrowing* apply to a map just as they do to a `Vec`. This program doesn't compile:"
+            },
+            {
+              "type": "code",
+              "code": "use std::collections::HashMap;\n\nfn main() {\n    let mut seats = HashMap::new();\n    seats.insert(String::from(\"Alma\"), 4);\n    let free = seats.get(\"Alma\");\n    seats.insert(String::from(\"Bo\"), 12);\n    println!(\"{free:?}\");\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": false,
+                "errorCode": "E0502"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "`free` contains a reference to a value in the map, and the last line still needs it. `insert` changes the map, and it may have to move all entries to a larger buffer.\n\nThere are two ways to fix this. Try both:\n\n- Move the `println!` above the `insert`, so that the borrow ends earlier.\n- Write `seats.get(\"Alma\").copied()`. Then `free` contains a number of its own, and nothing is borrowed."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "which-change",
+                "ask": "`seats` is a mutable `HashMap<String, u32>` that contains `Alma`. Which of these increase the value for `Alma` by 1?",
+                "options": [
+                  {
+                    "text": "`if let Some(n) = seats.get_mut(\"Alma\") { *n += 1; }`",
+                    "correct": true,
+                    "why": "`n` is a mutable reference to the value in the map."
+                  },
+                  {
+                    "text": "`let n = seats[\"Alma\"]; seats.insert(String::from(\"Alma\"), n + 1);`",
+                    "correct": true,
+                    "why": "A `u32` is copied, so nothing is borrowed. `insert` replaces the old value."
+                  },
+                  {
+                    "text": "`if let Some(n) = seats.get(\"Alma\") { *n += 1; }`",
+                    "why": "`n` is a shared reference, so this doesn't compile."
+                  },
+                  {
+                    "text": "`seats[\"Alma\"] += 1;`",
+                    "why": "With `[]`, you can only read a value of a `HashMap`."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "rename-and-sell",
+          "type": "exercise",
+          "mode": "fix",
+          "title": "Change the entries of a HashMap",
+          "concepts": [
+            "hashmap",
+            "one-writer",
+            "move",
+            "option"
+          ],
+          "prompt": "## `rename`\n\n`crews` contains the crew of each boat, with the name of the boat as the key. `rename(crews, old, new)` gives a boat a new name, and its crew stays the same.\n\n- It returns `true` if the boat was renamed.\n- If there is no boat with the name `old`, or if the name `new` is already in the map, it changes nothing and returns `false`.\n\nThe compiler rejects this function. Repair it without changing the signature, and without cloning the crew.\n\n## `sell`\n\nWrite `sell(stock, name, amount)` yourself, signature included, and make it `pub`. `stock` is a mutable reference to a `HashMap<String, u32>` with the number of pieces of each item. `name` is a `&str`, and `amount` is a `u32`.\n\n- If there are enough pieces, it reduces the number by `amount` and returns `true`. An item with 0 pieces left stays in the map.\n- If there aren't enough, or if the item isn't in the map, it changes nothing and returns `false`.\n\n`amount` is at least 1.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/rename-and-sell/start.rs",
+              "editable": true
+            }
+          ],
+          "tests": [
+            {
+              "path": "tests/entries.rs",
+              "from": "code/rename-and-sell/tests.rs"
+            }
+          ],
+          "hints": [
+            "In `rename`, `crew` is a reference into the map. Which line changes the map while `crew` is still needed?",
+            "One of the methods that `rename` already calls returns the crew itself, not a reference. Then the map isn't borrowed any more.",
+            "In `sell`, you need a mutable reference to the number in the map. *Change a value in a HashMap* shows how to get one.",
+            "Compare before you subtract. If a `u32` became less than 0, the program would panic."
+          ],
+          "mustReject": [
+            {
+              "title": "Clone the crew first",
+              "why": "It compiles, but it copies every name of the crew and then drops the originals.",
+              "caughtBy": "rename_does_not_clone_the_crew",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/rename-and-sell/wrong-clone.rs"
+                }
+              ]
+            },
+            {
+              "title": "Borrow the crew mutably",
+              "why": "`get_mut` borrows the map just as `get` does. `insert` needs a second mutable borrow while `crew` is still in use.",
+              "caughtBy": "E0499",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/rename-and-sell/wrong-get-mut.rs"
+                }
+              ]
+            },
+            {
+              "title": "Overwrite the other boat",
+              "why": "If the new name is taken, `insert` replaces the crew of that boat.",
+              "caughtBy": "rename_to_a_name_that_is_taken_changes_nothing",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/rename-and-sell/wrong-overwrite.rs"
+                }
+              ]
+            },
+            {
+              "title": "Change a copy of the number",
+              "why": "`copied` gives you a number of your own. The number in the map stays the same.",
+              "caughtBy": "sell_reduces_the_stock",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/rename-and-sell/wrong-copy.rs"
+                }
+              ]
+            },
+            {
+              "title": "Use entry for an item that may be unknown",
+              "why": "`entry` with `or_insert(0)` adds the item to the map, but nothing should change.",
+              "caughtBy": "sell_an_unknown_item_changes_nothing",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/rename-and-sell/wrong-entry.rs"
+                }
+              ]
+            },
+            {
+              "title": "Subtract without a comparison",
+              "why": "A `u32` can't be negative, so the program panics if there aren't enough pieces.",
+              "caughtBy": "sell_too_many_changes_nothing",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/rename-and-sell/wrong-no-compare.rs"
+                }
+              ]
+            }
+          ],
+          "solutions": [
+            {
+              "title": "Move the crew out with remove",
+              "tradeoff": "`remove` returns the `Vec` itself, so nothing borrows the map when `insert` runs. The crew moves to the new name, and no name is copied. `sell` looks up the item only once.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/rename-and-sell/solution-remove.rs"
+                }
+              ]
+            }
+          ],
+          "followUp": [
+            {
+              "id": "rename-why",
+              "ask": "`crews.remove(old)` also uses the map. Why can `insert` follow it, while `crew` is still needed?",
+              "options": [
+                {
+                  "text": "`remove` returns the `Vec` itself, so `crew` doesn't refer to anything in the map",
+                  "correct": true,
+                  "why": "The borrow for the call to `remove` ends when it returns. After that, `crew` owns the list."
+                },
+                {
+                  "text": "`remove` returns a clone of the `Vec`",
+                  "why": "Nothing is cloned. The `Vec` moves out of the map."
+                },
+                {
+                  "text": "The entry is gone, so the compiler knows that `insert` needs no more room",
+                  "why": "The compiler doesn't know how much room there is. It only checks the borrows."
+                },
+                {
+                  "text": "`remove` returns a mutable reference",
+                  "why": "A reference into the map would still borrow it, and the entry is gone anyway."
+                }
+              ]
+            }
+          ],
+          "trials": {
+            "from": "code/rename-and-sell/trials.rs"
+          }
+        },
+        {
+          "id": "entry",
+          "type": "lesson",
+          "title": "entry: insert or update",
+          "concepts": [
+            "entry",
+            "hashmap"
+          ],
+          "blocks": [
+            {
+              "type": "prose",
+              "text": "To count something with a map, you need two cases: the key is already there, or it is new. With what you know so far, that looks like this:"
+            },
+            {
+              "type": "code",
+              "code": "use std::collections::HashMap;\n\nfn main() {\n    let mut counts = HashMap::new();\n    for word in \"high tide low tide\".split_whitespace() {\n        if let Some(count) = counts.get_mut(word) {\n            *count += 1;\n        } else {\n            counts.insert(word.to_string(), 1);\n        }\n    }\n    println!(\"{:?}\", counts.get(\"tide\"));\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "Some(2)\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "The method `entry` handles both cases:"
+            },
+            {
+              "type": "code",
+              "code": "use std::collections::HashMap;\n\nfn main() {\n    let mut counts = HashMap::new();\n    for word in \"high tide low tide\".split_whitespace() {\n        let count = counts.entry(word.to_string()).or_insert(0);\n        *count += 1;\n    }\n    println!(\"{:?}\", counts.get(\"tide\"));\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "Some(2)\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "- `entry` looks for the key. It takes the key itself and not a reference, because it may have to store it.\n- `or_insert(0)` inserts the value 0 if the key is new. In both cases, it returns a mutable reference to the value in the map.\n- `*count += 1` changes that value.\n\nYou will often see this in a single line. Replace the two lines in the loop with `*counts.entry(word.to_string()).or_insert(0) += 1;`, and run the program again.\n\n### Group values\n\nThe values of a map can be lists. This program groups boats by pier:"
+            },
+            {
+              "type": "code",
+              "code": "use std::collections::HashMap;\n\nfn main() {\n    let boats = [(\"north\", \"Alma\"), (\"south\", \"Bo\"), (\"north\", \"Cleo\")];\n    let mut piers = HashMap::new();\n    for (pier, name) in boats {\n        piers.entry(pier).or_insert(Vec::new()).push(name);\n    }\n    println!(\"{:?}\", piers.get(\"north\"));\n    println!(\"{:?}\", piers.get(\"south\"));\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "Some([\"Alma\", \"Cleo\"])\nSome([\"Bo\"])\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "For a new pier, `or_insert` inserts an empty `Vec`. Then `push` appends the name to the list of this pier, whether it is new or not. This needs no `*`, because the dot follows the reference."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "or-insert-twice",
+                "ask": "What does this program print?\n\n```rust\nlet mut stock = HashMap::new();\nstock.insert(\"rope\", 5);\n*stock.entry(\"rope\").or_insert(0) += 2;\n*stock.entry(\"lamp\").or_insert(1) += 2;\nprintln!(\"{:?} {:?}\", stock.get(\"rope\"), stock.get(\"lamp\"));\n```",
+                "options": [
+                  {
+                    "text": "`Some(7) Some(3)`",
+                    "correct": true,
+                    "why": "`rope` is already there, so `or_insert(0)` leaves the 5 as it is. `lamp` is new, so it starts with 1."
+                  },
+                  {
+                    "text": "`Some(2) Some(3)`",
+                    "why": "`or_insert` never replaces a value. It only inserts one if the key is new."
+                  },
+                  {
+                    "text": "`Some(7) Some(2)`",
+                    "why": "`lamp` starts with the value in `or_insert`, which is 1, and then 2 is added."
+                  },
+                  {
+                    "text": "`Some(5) Some(1)`",
+                    "why": "`*... += 2` changes the value in the map, because `or_insert` returns a mutable reference to it."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "count-and-group",
+          "type": "exercise",
+          "mode": "write",
+          "title": "Count and group with entry",
+          "concepts": [
+            "entry",
+            "hashmap",
+            "text-methods"
+          ],
+          "prompt": "Write two `pub` functions, signatures included. Both return a `HashMap`.\n\n- **`count_words(text)`** gets a `&str` and returns how often each word appears, as a `HashMap<String, u32>`. A word is what `split_whitespace` returns, so `Tide`, `tide` and `tide,` are three different words.\n- **`by_length(names)`** gets a `&[String]` and groups the names by their length in bytes, as a `HashMap<usize, Vec<String>>`. In each group, the names are in the same order as in `names`. A name can appear more than once, and then it is in the group more than once.\n\n`count_words(\"high tide low tide\")` returns a map with `high: 1`, `tide: 2` and `low: 1`.\n\nFor the names `Alma`, `Bo` and `Cleo`, `by_length` returns a map with `4: [\"Alma\", \"Cleo\"]` and `2: [\"Bo\"]`.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/count-and-group/start.rs",
+              "editable": true
+            }
+          ],
+          "tests": [
+            {
+              "path": "tests/groups.rs",
+              "from": "code/count-and-group/tests.rs"
+            }
+          ],
+          "hints": [
+            "Both functions work the same way: create an empty map, change one entry in each iteration of a loop, and return the map.",
+            "In `count_words`, `or_insert` returns a mutable reference to the count. `*` gives you access to the number.",
+            "In `by_length`, the length is the key. Which value does a new group start with?"
+          ],
+          "mustReject": [
+            {
+              "title": "Forget the star",
+              "why": "`or_insert` returns a reference to the count. You can't add a number to the reference.",
+              "caughtBy": "E0368",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/count-and-group/wrong-no-star.rs"
+                }
+              ]
+            },
+            {
+              "title": "Start with 1 and add 1",
+              "why": "A new word gets the value from `or_insert`, and then 1 is added. So it has to start with 0.",
+              "caughtBy": "count_words_counts_every_word",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/count-and-group/wrong-start.rs"
+                }
+              ]
+            },
+            {
+              "title": "Insert in every iteration",
+              "why": "`insert` replaces the old value, so every count stays 1.",
+              "caughtBy": "count_words_counts_every_word",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/count-and-group/wrong-insert.rs"
+                }
+              ]
+            },
+            {
+              "title": "Split at every space",
+              "why": "`split(' ')` also returns empty strings, and it doesn't cut at newlines.",
+              "caughtBy": "count_words_with_spaces_and_newlines",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/count-and-group/wrong-split.rs"
+                }
+              ]
+            },
+            {
+              "title": "Replace the group",
+              "why": "`insert` replaces the list, so only the last name of each length is left.",
+              "caughtBy": "by_length_groups_the_names",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/count-and-group/wrong-replace-group.rs"
+                }
+              ]
+            }
+          ],
+          "solutions": [
+            {
+              "title": "entry in both loops",
+              "tradeoff": "The first loop adds 1 to a number, and the second one appends to a list. In both, `or_insert` provides the value for a new key.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/count-and-group/solution-entry.rs"
+                }
+              ]
+            }
+          ],
+          "trials": {
+            "from": "code/count-and-group/trials.rs"
+          }
+        },
+        {
+          "id": "hashset",
+          "type": "lesson",
+          "title": "HashSet",
+          "concepts": [
+            "hashset",
+            "derive-line"
+          ],
+          "blocks": [
+            {
+              "type": "prose",
+              "text": "Sometimes you only want to know whether a value is there. A **`HashSet`** stores values without anything else, and each value at most once:"
+            },
+            {
+              "type": "code",
+              "code": "use std::collections::HashSet;\n\nfn main() {\n    let mut seen = HashSet::new();\n    println!(\"{}\", seen.insert(7));\n    println!(\"{}\", seen.insert(12));\n    println!(\"{}\", seen.insert(7));\n    println!(\"{} different numbers\", seen.len());\n    println!(\"{}\", seen.contains(&12));\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "true\ntrue\nfalse\n2 different numbers\ntrue\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "`insert` returns `true` if the value is new, and `false` if it was there already. So you can check and insert with a single call, as in `if !seen.insert(number)`.\n\n`contains` and `remove` take a reference, as with a map. `remove` returns a `bool` too.\n\nA `HashSet` works like a `HashMap` that has only keys. So it finds a value by its hash, and the order of a loop is unspecified. A `Vec` has `contains` as well, but it compares one element after the other, which takes longer the more elements there are.\n\n### Your own types in a set\n\nThis program stores positions. Run it and look at both errors:"
+            },
+            {
+              "type": "code",
+              "code": "use std::collections::HashSet;\n\nstruct Position {\n    x: i32,\n    y: i32,\n}\n\nfn main() {\n    let mut buoys = HashSet::new();\n    buoys.insert(Position { x: 3, y: 5 });\n    println!(\"{}\", buoys.len());\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": false,
+                "errorCode": "E0277"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "A set has to calculate the hash of a value and compare it with others. For that, the type needs two traits:\n\n- `Hash` calculates the hash.\n- `Eq` says that every value is equal to itself. It adds no new code, but it needs `PartialEq`, which does the comparison.\n\nSo write `#[derive(PartialEq, Eq, Hash)]` above `struct Position`, and run the program again. Then insert the same position a second time. The set still contains only one, because the two are equal.\n\nThe keys of a `HashMap` need the same traits. Integers, strings, `bool`, `char` and tuples of those have them. `f64` doesn't, because `NaN` isn't equal to itself."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "set-insert",
+                "ask": "`seen` is an empty `HashSet`. What does this print?\n\n```rust\nfor number in [4, 7, 4, 4] {\n    if seen.insert(number) {\n        println!(\"{number}\");\n    }\n}\n```",
+                "options": [
+                  {
+                    "text": "`4` and `7`",
+                    "correct": true,
+                    "why": "`insert` returns `true` only the first time that a number is inserted."
+                  },
+                  {
+                    "text": "`4` and `4`",
+                    "why": "For the second and the third 4, `insert` returns `false`."
+                  },
+                  {
+                    "text": "`4`, `7`, `4` and `4`",
+                    "why": "`insert` returns a `bool`, and it is `false` for a number that is already there."
+                  },
+                  {
+                    "text": "The two lines `4` and `7`, but their order is unspecified",
+                    "why": "The loop goes through the array, which has a fixed order. Only a loop over the set itself has an unspecified order."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "find-repeats",
+          "type": "exercise",
+          "mode": "write",
+          "title": "Find repeats with a HashSet",
+          "concepts": [
+            "hashset",
+            "derive-line",
+            "option"
+          ],
+          "prompt": "## `first_repeat`\n\n`first_repeat(numbers)` gets a `&[u32]`. It goes through the numbers from the start and returns the first one that has already appeared, as an `Option<u32>`. If no number appears twice, it returns `None`.\n\n`first_repeat(&[4, 7, 9, 7, 4])` returns `Some(7)`, because the second 7 comes before the second 4.\n\n## `visited`\n\nA robot walks on a grid. It starts at the position with `x` 0 and `y` 0. Its path is a string such as `NNES`, with one letter for each step:\n\n- `N` increases `y` by 1, and `S` reduces it by 1.\n- `E` increases `x` by 1, and `W` reduces it by 1.\n\nWrite a struct `Position` with the fields `x` and `y`, both of the type `i32`. Then write `visited(path)`, which gets a `&str` and returns all positions where the robot has been, as a `HashSet<Position>`. The start is one of them. `visited(\"NS\")` contains two positions, because the robot returns to the start.\n\nMake both functions, the struct and its fields `pub`. A path can be empty, and it contains only these four letters.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/find-repeats/start.rs",
+              "editable": true
+            }
+          ],
+          "tests": [
+            {
+              "path": "tests/repeats.rs",
+              "from": "code/find-repeats/tests.rs"
+            }
+          ],
+          "hints": [
+            "In `first_repeat`, `insert` tells you whether the number is new.",
+            "A type needs three derived traits before you can store it in a `HashSet`. *HashSet* shows which ones.",
+            "In `visited`, store the current `x` and `y` in two mutable variables. `match` on the letter decides which of them changes.",
+            "The start belongs to the result, so insert it before the loop. In the loop, insert a new `Position` after each step."
+          ],
+          "mustReject": [
+            {
+              "title": "The first number with a repeat",
+              "why": "The task asks where the first repeat appears. In `[4, 7, 9, 7, 4]`, the second 7 comes before the second 4.",
+              "caughtBy": "first_repeat_finds_the_first_repeat",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/find-repeats/wrong-which-first.rs"
+                }
+              ]
+            },
+            {
+              "title": "insert the wrong way round",
+              "why": "`insert` returns `true` if the number is new, so a repeat is a `false`.",
+              "caughtBy": "first_repeat_finds_the_first_repeat",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/find-repeats/wrong-not.rs"
+                }
+              ]
+            },
+            {
+              "title": "Position without Hash and Eq",
+              "why": "A `HashSet` has to calculate the hash of each value and compare values.",
+              "caughtBy": "E0277",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/find-repeats/wrong-no-derive.rs"
+                }
+              ]
+            },
+            {
+              "title": "Forget the start",
+              "why": "The robot is at the start before its first step, so this position counts too.",
+              "caughtBy": "visited_contains_the_start",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/find-repeats/wrong-no-start.rs"
+                }
+              ]
+            },
+            {
+              "title": "Only the last position",
+              "why": "The robot visits a new position after each step, so `insert` belongs inside the loop.",
+              "caughtBy": "visited_goes_in_every_direction",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/find-repeats/wrong-only-end.rs"
+                }
+              ]
+            }
+          ],
+          "solutions": [
+            {
+              "title": "Let the set decide",
+              "tradeoff": "`first_repeat` uses the result of `insert`, so it needs no separate check with `contains`. In `visited`, the set ignores every position that it already has.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/find-repeats/solution-set.rs"
+                }
+              ]
+            }
+          ],
+          "trials": {
+            "from": "code/find-repeats/trials.rs"
+          }
+        },
+        {
+          "id": "vecdeque",
+          "type": "lesson",
+          "title": "VecDeque and while let",
+          "concepts": [
+            "vecdeque",
+            "while-let"
+          ],
+          "blocks": [
+            {
+              "type": "prose",
+              "text": "In a queue, new elements join at the back, and the next one leaves at the front. With a `Vec`, you would need `remove(0)`, which moves all other elements each time. A **`VecDeque`** is made for this. The name is short for *vector* and *double-ended queue*:"
+            },
+            {
+              "type": "code",
+              "code": "use std::collections::VecDeque;\n\nfn main() {\n    let mut queue = VecDeque::new();\n    queue.push_back(\"Ada\");\n    queue.push_back(\"Bo\");\n    println!(\"{:?}\", queue.pop_front());\n    queue.push_back(\"Cy\");\n    println!(\"{queue:?}\");\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "Some(\"Ada\")\n[\"Bo\", \"Cy\"]\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "`push_back` appends an element at the end. `pop_front` removes the first element and returns it as an `Option`. There are also `push_front` and `pop_back`.\n\n`len`, `is_empty`, `get`, `contains`, loops and `[]` work as they do for a `Vec`.\n\n### Why nothing has to move\n\nA `VecDeque` also stores its elements in one buffer, but the first element can be anywhere in it:"
+            },
+            {
+              "type": "diagram",
+              "diagram": {
+                "kind": "memory",
+                "steps": [
+                  {
+                    "title": "Three elements",
+                    "note": "The queue has room for four elements. `start` is the index in the buffer where the first element is, and `count` is the number of elements.",
+                    "scene": {
+                      "stack": [
+                        {
+                          "frame": "main",
+                          "slots": [
+                            {
+                              "id": "queue",
+                              "name": "queue",
+                              "type": "VecDeque<i32>",
+                              "fields": [
+                                {
+                                  "id": "queue-buffer",
+                                  "name": "buffer",
+                                  "pointsTo": "buffer"
+                                },
+                                {
+                                  "id": "queue-start",
+                                  "name": "start",
+                                  "value": "0"
+                                },
+                                {
+                                  "id": "queue-count",
+                                  "name": "count",
+                                  "value": "3"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ],
+                      "heap": [
+                        {
+                          "id": "buffer",
+                          "label": "4 places",
+                          "cells": [
+                            {
+                              "id": "q0",
+                              "value": "21"
+                            },
+                            {
+                              "id": "q1",
+                              "value": "22"
+                            },
+                            {
+                              "id": "q2",
+                              "value": "23"
+                            },
+                            {
+                              "id": "q3"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "title": "After `queue.pop_front();`",
+                    "note": "The 21 has been removed. The others stay where they are, and only `start` and `count` change.",
+                    "scene": {
+                      "stack": [
+                        {
+                          "frame": "main",
+                          "slots": [
+                            {
+                              "id": "queue",
+                              "name": "queue",
+                              "type": "VecDeque<i32>",
+                              "fields": [
+                                {
+                                  "id": "queue-buffer",
+                                  "name": "buffer",
+                                  "pointsTo": "buffer"
+                                },
+                                {
+                                  "id": "queue-start",
+                                  "name": "start",
+                                  "value": "1"
+                                },
+                                {
+                                  "id": "queue-count",
+                                  "name": "count",
+                                  "value": "2"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ],
+                      "heap": [
+                        {
+                          "id": "buffer",
+                          "label": "4 places",
+                          "cells": [
+                            {
+                              "id": "q0"
+                            },
+                            {
+                              "id": "q1",
+                              "value": "22"
+                            },
+                            {
+                              "id": "q2",
+                              "value": "23"
+                            },
+                            {
+                              "id": "q3"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "title": "After `queue.push_back(24);`",
+                    "note": "The new element goes to the place after the last one.",
+                    "scene": {
+                      "stack": [
+                        {
+                          "frame": "main",
+                          "slots": [
+                            {
+                              "id": "queue",
+                              "name": "queue",
+                              "type": "VecDeque<i32>",
+                              "fields": [
+                                {
+                                  "id": "queue-buffer",
+                                  "name": "buffer",
+                                  "pointsTo": "buffer"
+                                },
+                                {
+                                  "id": "queue-start",
+                                  "name": "start",
+                                  "value": "1"
+                                },
+                                {
+                                  "id": "queue-count",
+                                  "name": "count",
+                                  "value": "3"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ],
+                      "heap": [
+                        {
+                          "id": "buffer",
+                          "label": "4 places",
+                          "cells": [
+                            {
+                              "id": "q0"
+                            },
+                            {
+                              "id": "q1",
+                              "value": "22"
+                            },
+                            {
+                              "id": "q2",
+                              "value": "23"
+                            },
+                            {
+                              "id": "q3",
+                              "value": "24"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "title": "After `queue.push_back(25);`",
+                    "note": "The end of the buffer is reached, but there is a free place at its start. The 25 goes there. The order of the queue is still 22, 23, 24, 25.",
+                    "scene": {
+                      "stack": [
+                        {
+                          "frame": "main",
+                          "slots": [
+                            {
+                              "id": "queue",
+                              "name": "queue",
+                              "type": "VecDeque<i32>",
+                              "fields": [
+                                {
+                                  "id": "queue-buffer",
+                                  "name": "buffer",
+                                  "pointsTo": "buffer"
+                                },
+                                {
+                                  "id": "queue-start",
+                                  "name": "start",
+                                  "value": "1"
+                                },
+                                {
+                                  "id": "queue-count",
+                                  "name": "count",
+                                  "value": "4"
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ],
+                      "heap": [
+                        {
+                          "id": "buffer",
+                          "label": "4 places",
+                          "cells": [
+                            {
+                              "id": "q0",
+                              "value": "25"
+                            },
+                            {
+                              "id": "q1",
+                              "value": "22"
+                            },
+                            {
+                              "id": "q2",
+                              "value": "23"
+                            },
+                            {
+                              "id": "q3",
+                              "value": "24"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "type": "prose",
+              "text": "Only when all places are taken does the queue need a larger buffer, like a `Vec`.\n\n### `while let`\n\nTo take elements out until none are left, combine `while` with a pattern. This works for every method that returns an `Option`, such as `pop` of a `Vec`:"
+            },
+            {
+              "type": "code",
+              "code": "fn main() {\n    let mut depths = vec![4, 7, 9];\n    while let Some(depth) = depths.pop() {\n        println!(\"{depth}\");\n    }\n    println!(\"{} left\", depths.len());\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "9\n7\n4\n0 left\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "Before each iteration, `depths.pop()` is called. As long as the result fits the pattern `Some(depth)`, the block runs. For `None`, the loop ends.\n\n### Add elements during the loop\n\nA `for` loop borrows the list until it ends, so you can't change it inside. `while let` borrows it only for the call to `pop_front`:"
+            },
+            {
+              "type": "code",
+              "code": "use std::collections::VecDeque;\n\nfn main() {\n    let mut queue = VecDeque::from(vec![3, 1, 2]);\n    while let Some(number) = queue.pop_front() {\n        println!(\"{number}\");\n        if number > 1 {\n            queue.push_back(number - 1);\n        }\n    }\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "3\n1\n2\n2\n1\n1\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "`VecDeque::from` turns a `Vec` into a `VecDeque`. Each number larger than 1 joins the queue again, reduced by 1. The loop ends when the queue is empty."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "queue-result",
+                "ask": "What does this program print?\n\n```rust\nlet mut queue = VecDeque::from(vec![\"Ada\", \"Bo\", \"Cy\"]);\nif let Some(name) = queue.pop_front() {\n    queue.push_back(name);\n}\nprintln!(\"{queue:?}\");\n```",
+                "options": [
+                  {
+                    "text": "`[\"Bo\", \"Cy\", \"Ada\"]`",
+                    "correct": true,
+                    "why": "`pop_front` removes the first name, and `push_back` appends it at the end."
+                  },
+                  {
+                    "text": "`[\"Ada\", \"Bo\", \"Cy\"]`",
+                    "why": "That would be the result of `push_front`. `push_back` appends at the end."
+                  },
+                  {
+                    "text": "`[\"Bo\", \"Cy\"]`",
+                    "why": "`Ada` joins the queue again at the end."
+                  },
+                  {
+                    "text": "`[\"Cy\", \"Ada\", \"Bo\"]`",
+                    "why": "`pop_front` removes the first element, not the last one."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "printer-queue",
+          "type": "exercise",
+          "mode": "write",
+          "title": "Run a printer queue",
+          "concepts": [
+            "vecdeque",
+            "while-let",
+            "struct"
+          ],
+          "prompt": "Several people share a printer. So that nobody has to wait for one long job, each job may print only a few pages at a time:\n\n1. The printer takes the first job from the queue and prints up to `per_turn` of its pages.\n2. If pages are left, the job goes to the back of the queue with the remaining pages. If not, it is finished.\n3. This repeats until the queue is empty.\n\nWrite `pub fn finish_order`, with two parameters: a `VecDeque<Job>`, which the function owns, and `per_turn`, a `u32`. It returns the names of the jobs in the order in which they finish, as a `Vec<String>`.\n\nWith `per_turn` 4 and the jobs `map` (5 pages), `poem` (1 page) and `book` (9 pages), the result is `[\"poem\", \"map\", \"book\"]`.\n\nEvery job has at least 1 page, and `per_turn` is at least 1. Two jobs can have the same name. Leave the struct as it is.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/printer-queue/start.rs",
+              "editable": true
+            }
+          ],
+          "tests": [
+            {
+              "path": "tests/printer.rs",
+              "from": "code/printer-queue/tests.rs"
+            }
+          ],
+          "hints": [
+            "You take jobs out until the queue is empty, and some of them go back in. *VecDeque and while let* has a loop for that.",
+            "A job is finished if its pages fit into one turn. Check that before you subtract anything.",
+            "To change `job.pages`, the variable in the pattern has to be mutable: `Some(mut job)`. To change the queue, the parameter has to be `mut` as well."
+          ],
+          "mustReject": [
+            {
+              "title": "Loop with for",
+              "why": "`for` borrows the queue until the loop ends, so nothing can be added to it.",
+              "caughtBy": "E0499",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/printer-queue/wrong-for.rs"
+                }
+              ]
+            },
+            {
+              "title": "Subtract first",
+              "why": "If a job has fewer pages than `per_turn`, the result would be negative, and a `u32` can't be.",
+              "caughtBy": "finish_order_sends_long_jobs_to_the_back",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/printer-queue/wrong-subtract-first.rs"
+                }
+              ]
+            },
+            {
+              "title": "An exact fit goes to the back",
+              "why": "A job with exactly `per_turn` pages is finished in this turn. With 0 pages left, it must not wait again.",
+              "caughtBy": "finish_order_when_the_pages_fit_exactly",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/printer-queue/wrong-exact.rs"
+                }
+              ]
+            },
+            {
+              "title": "Back to the front",
+              "why": "Then the same job continues until it is finished, and the others wait.",
+              "caughtBy": "finish_order_sends_long_jobs_to_the_back",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/printer-queue/wrong-front.rs"
+                }
+              ]
+            },
+            {
+              "title": "Pop from the back",
+              "why": "`pop_back` takes the job that joined last.",
+              "caughtBy": "finish_order_sends_long_jobs_to_the_back",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/printer-queue/wrong-pop-back.rs"
+                }
+              ]
+            }
+          ],
+          "solutions": [
+            {
+              "title": "while let with pop_front",
+              "tradeoff": "Each iteration takes one job out of the queue and decides where it goes. The loop owns the job, so its name can move into the result without a clone.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/printer-queue/solution-while-let.rs"
+                }
+              ]
+            }
+          ],
+          "trials": {
+            "from": "code/printer-queue/trials.rs"
+          }
+        },
+        {
+          "id": "btreemap",
+          "type": "lesson",
+          "title": "BTreeMap and BTreeSet",
+          "concepts": [
+            "btreemap",
+            "map-order"
+          ],
+          "blocks": [
+            {
+              "type": "prose",
+              "text": "The order of a `HashMap` is unspecified. Run this program a few times:"
+            },
+            {
+              "type": "code",
+              "code": "use std::collections::HashMap;\n\nfn main() {\n    let mut berths = HashMap::new();\n    berths.insert(\"Cleo\", 4);\n    berths.insert(\"Alma\", 7);\n    berths.insert(\"Bo\", 4);\n    for (name, berth) in &berths {\n        println!(\"{name}: {berth}\");\n    }\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdoutAnyOf": [
+                  "Cleo: 4\nAlma: 7\nBo: 4\n",
+                  "Cleo: 4\nBo: 4\nAlma: 7\n",
+                  "Alma: 7\nCleo: 4\nBo: 4\n",
+                  "Alma: 7\nBo: 4\nCleo: 4\n",
+                  "Bo: 4\nCleo: 4\nAlma: 7\n",
+                  "Bo: 4\nAlma: 7\nCleo: 4\n"
+                ]
+              }
+            },
+            {
+              "type": "prose",
+              "text": "Now replace `HashMap` with `BTreeMap` in both places, and run it again. The entries are sorted by key, every time.\n\nA **`BTreeMap`** has the methods that you know from `HashMap`: `insert`, `get`, `get_mut`, `remove`, `contains_key` and `entry`. The difference is how it stores its entries. It always keeps them in the order of their keys, in several small buffers.\n\n### Why not always use a `BTreeMap`?\n\nTo find a key, a `BTreeMap` compares it with some of the others: about 30 of them if there are a million entries. A `HashMap` calculates one hash and is usually faster. So use a `BTreeMap` if you need the order, and a `HashMap` if you don't.\n\nThe keys need the trait `Ord`, as for `sort`, and not `Hash`.\n\n### `BTreeSet`\n\nThere is a sorted set as well:"
+            },
+            {
+              "type": "code",
+              "code": "use std::collections::BTreeSet;\n\nfn main() {\n    let mut names = BTreeSet::new();\n    for name in [\"Cy\", \"Ada\", \"Bo\", \"Ada\"] {\n        names.insert(name);\n    }\n    println!(\"{names:?}\");\n    println!(\"{:?}\", names.first());\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "{\"Ada\", \"Bo\", \"Cy\"}\nSome(\"Ada\")\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "Each name is there once, and they are sorted. `first` and `last` return the smallest and the largest value, which a `HashSet` can't do."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "btree-output",
+                "ask": "`depths` is a `BTreeMap`. What does this print?\n\n```rust\ndepths.insert(9, \"east\");\ndepths.insert(4, \"north\");\ndepths.insert(7, \"bay\");\nprintln!(\"{depths:?}\");\n```",
+                "options": [
+                  {
+                    "text": "`{4: \"north\", 7: \"bay\", 9: \"east\"}`",
+                    "correct": true,
+                    "why": "The entries are sorted by key."
+                  },
+                  {
+                    "text": "`{9: \"east\", 4: \"north\", 7: \"bay\"}`",
+                    "why": "The map doesn't remember the order in which you inserted the entries."
+                  },
+                  {
+                    "text": "`{7: \"bay\", 9: \"east\", 4: \"north\"}`",
+                    "why": "These are sorted by value. A `BTreeMap` sorts by key."
+                  },
+                  {
+                    "text": "The order is unspecified",
+                    "why": "That is true for a `HashMap`. A `BTreeMap` is always sorted."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "book-index",
+          "type": "exercise",
+          "mode": "write",
+          "title": "Write the index of a book",
+          "concepts": [
+            "btreemap",
+            "entry",
+            "enumerate",
+            "text-methods"
+          ],
+          "prompt": "The index at the end of a book lists the important words in alphabetical order, each with the pages where it appears. Write two `pub` functions, signatures included, that do this for the lines of a text.\n\n- **`index(text)`** gets a `&str` and returns a `BTreeMap<String, Vec<usize>>`. The keys are the words of the text in lower case. The value for a word contains the numbers of the lines where it appears, in ascending order and each one only once. The first line has the number 1, and empty lines count too.\n- **`words_on(index, line)`** borrows such a map and gets the number of a line, a `usize`. It returns all words that appear on this line, as a `Vec<String>` in alphabetical order.\n\nFor this text, `index` returns `by: [1]`, `the: [2]` and `tide: [1, 2]`:\n\n```\nTide by tide\nthe tide\n```\n\nFor the same index, `words_on(&index, 2)` returns `[\"the\", \"tide\"]`.\n\nA text contains only words, spaces and newlines.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/book-index/start.rs",
+              "editable": true
+            }
+          ],
+          "tests": [
+            {
+              "path": "tests/book.rs",
+              "from": "code/book-index/tests.rs"
+            }
+          ],
+          "hints": [
+            "`index` needs two loops, one inside the other: over the lines, and over the words of each line.",
+            "`enumerate` gives you the index of each line, which starts at 0. The number of the line is one more.",
+            "`entry` with `or_insert` returns a mutable reference to the list of a word. Store it in a variable, check whether the list already has this number, and only then push it.",
+            "In `words_on`, loop over the map. A loop over a `BTreeMap` already goes through the words in the right order."
+          ],
+          "mustReject": [
+            {
+              "title": "Push a line several times",
+              "why": "If a word appears twice on a line, the list must still contain this line only once.",
+              "caughtBy": "index_lists_each_line_once",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/book-index/wrong-repeats.rs"
+                }
+              ]
+            },
+            {
+              "title": "Lines from 0",
+              "why": "`enumerate` starts at 0, but the first line has the number 1.",
+              "caughtBy": "index_lists_the_lines_of_each_word",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/book-index/wrong-from-zero.rs"
+                }
+              ]
+            },
+            {
+              "title": "Keep upper case",
+              "why": "`The` and `the` are the same word in the index, so convert both to lower case.",
+              "caughtBy": "index_ignores_upper_and_lower_case",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/book-index/wrong-case.rs"
+                }
+              ]
+            },
+            {
+              "title": "Return a HashMap",
+              "why": "The function has to return a `BTreeMap`, which is a different type.",
+              "caughtBy": "E0308",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/book-index/wrong-hashmap.rs"
+                }
+              ]
+            },
+            {
+              "title": "Use the line as an index",
+              "why": "`lines[line]` reads the element at this place in the list. The question is whether the list contains the number.",
+              "caughtBy": "words_on_returns_the_words_of_a_line",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/book-index/wrong-as-index.rs"
+                }
+              ]
+            }
+          ],
+          "solutions": [
+            {
+              "title": "entry, then check the list",
+              "tradeoff": "`lines` is a mutable reference to the list in the map, so the word is looked up only once. Neither function has to sort anything, because the lines come in ascending order and the map sorts the words.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/book-index/solution-entry.rs"
+                }
+              ]
+            }
+          ],
+          "followUp": [
+            {
+              "id": "index-other-values",
+              "ask": "Suppose the values were a `BTreeSet<usize>` instead of a `Vec<usize>`. What would be different in `index`?",
+              "options": [
+                {
+                  "text": "The check for a line that is already there would not be necessary",
+                  "correct": true,
+                  "why": "A set contains each value once, so `insert` can be called for every word."
+                },
+                {
+                  "text": "The words would no longer be sorted",
+                  "why": "The words are the keys, and the `BTreeMap` still sorts those."
+                },
+                {
+                  "text": "The numbers would no longer be sorted",
+                  "why": "A `BTreeSet` keeps its values in order."
+                },
+                {
+                  "text": "`entry` would no longer work",
+                  "why": "`entry` works for every type of value. `or_insert` would insert an empty set."
+                }
+              ]
+            }
+          ],
+          "trials": {
+            "from": "code/book-index/trials.rs"
+          }
+        },
+        {
+          "id": "choose-a-collection",
+          "type": "lesson",
+          "title": "Choose a collection",
+          "concepts": [
+            "choose-collection"
+          ],
+          "blocks": [
+            {
+              "type": "prose",
+              "text": "You now know six collections. This is what each one is good at:\n\n- **`Vec`** is a list in the order that you choose. Reading an index and adding at the end are fast. Searching and inserting at the start take longer the more elements there are.\n- **`VecDeque`** is a list that is fast at both ends. Use it for a queue.\n- **`HashMap`** finds a value by its key, however many entries there are. The order is unspecified.\n- **`BTreeMap`** does the same with sorted keys. It is a little slower.\n- **`HashSet`** and **`BTreeSet`** contain each value once and tell you quickly whether it is there.\n\n### Ask what your program does most\n\nThe same data can be stored in different ways. This program stores prices as a list of tuples, so it has to search the list for every item:"
+            },
+            {
+              "type": "code",
+              "code": "fn price(prices: &[(&str, u32)], name: &str) -> Option<u32> {\n    for (item, price) in prices {\n        if *item == name {\n            return Some(*price);\n        }\n    }\n    None\n}\n\nfn main() {\n    let prices = vec![(\"rope\", 90), (\"lamp\", 350), (\"sail\", 800)];\n    println!(\"{:?}\", price(&prices, \"sail\"));\n    println!(\"{:?}\", price(&prices, \"anchor\"));\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "Some(800)\nNone\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "With a `HashMap`, you need no function for the search, because `get` does it. Try it: import `HashMap`, and replace `vec![...]` with `HashMap::from([...])`, which creates a map from an array of tuples. Then you can call `prices.get(\"sail\")` directly, and delete the function `price`."
+            },
+            {
+              "type": "callout",
+              "tone": "rule",
+              "text": "If you aren't sure, use a `Vec` for a list and a `HashMap` for looking things up. Choose one of the others if you need what it does better."
+            },
+            {
+              "type": "prose",
+              "text": "For a small collection, the speed hardly matters. Searching a `Vec` with ten elements can even be faster than calculating a hash. What matters more is that the type fits: a set can't contain a value twice, and a map can't have two values for one key. So you don't have to check that yourself."
+            },
+            {
+              "type": "check",
+              "question": {
+                "kind": "connect",
+                "id": "which-collection",
+                "ask": "Connect each job to the collection that fits best.",
+                "left": [
+                  "Print jobs, which are printed in the order in which they arrive",
+                  "The phone number for each name, looked up very often",
+                  "The words of a dictionary with their meanings, printed from A to Z",
+                  "The numbers of all tickets that have already been used",
+                  "The water level of each day of a year, read by the number of the day"
+                ],
+                "right": [
+                  "`HashSet`",
+                  "`HashMap`",
+                  "`Vec`",
+                  "`VecDeque`",
+                  "`BTreeMap`"
+                ],
+                "pairs": [
+                  [
+                    "Print jobs, which are printed in the order in which they arrive",
+                    "`VecDeque`"
+                  ],
+                  [
+                    "The phone number for each name, looked up very often",
+                    "`HashMap`"
+                  ],
+                  [
+                    "The words of a dictionary with their meanings, printed from A to Z",
+                    "`BTreeMap`"
+                  ],
+                  [
+                    "The numbers of all tickets that have already been used",
+                    "`HashSet`"
+                  ],
+                  [
+                    "The water level of each day of a year, read by the number of the day",
+                    "`Vec`"
+                  ]
+                ],
+                "why": "The jobs differ in what they do most: take from the front, look up a key, go through sorted keys, check whether a value is there, or read an index."
+              }
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "what-the-type-guarantees",
+                "ask": "A program stores the guests of a party in a `Vec<String>`, and a guest must not be on the list twice. What changes with a `HashSet<String>`?",
+                "options": [
+                  {
+                    "text": "The program no longer has to search the list before it adds a guest",
+                    "correct": true,
+                    "why": "`insert` does nothing if the name is already there, and it tells you so with its result."
+                  },
+                  {
+                    "text": "It is faster to check whether somebody is invited, if the list is long",
+                    "correct": true,
+                    "why": "The set finds the name by its hash. A `Vec` compares one name after the other."
+                  },
+                  {
+                    "text": "The guests stay in the order in which they were added",
+                    "why": "That is true for the `Vec`. The order of a `HashSet` is unspecified."
+                  },
+                  {
+                    "text": "The guests are sorted by name",
+                    "why": "That would be a `BTreeSet`."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "visitors",
+          "type": "exercise",
+          "mode": "write",
+          "title": "Keep a list of visitors",
+          "concepts": [
+            "choose-collection",
+            "btreemap",
+            "hashset",
+            "methods"
+          ],
+          "prompt": "A museum wants to know who has visited it. Write a `pub` struct `Visitors` with four `pub` functions. Decide yourself which collection it uses.\n\n- **`Visitors::new()`** starts without any visitors.\n- **`arrive(name)`** adds a visitor. `name` is a `&str`. If this name is new, it returns `true`. If the name is already there, nothing changes, and it returns `false`.\n- **`count()`** returns the number of different names, as a `usize`.\n- **`in_order()`** returns all names as a `Vec<String>`, in the order that `sort` produces. The struct stays as it is.\n\nA name can be any string, and `Ada` and `ada` are different names.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/visitors/start.rs",
+              "editable": true
+            }
+          ],
+          "tests": [
+            {
+              "path": "tests/museum.rs",
+              "from": "code/visitors/tests.rs"
+            }
+          ],
+          "hints": [
+            "The four functions tell you what the collection has to do: contain each name once, and return them sorted. *Choose a collection* lists what each type is good at.",
+            "For some collections, `insert` already returns what `arrive` has to return.",
+            "`in_order` only borrows the struct, so the names in the result have to be clones."
+          ],
+          "mustReject": [
+            {
+              "title": "Return the names in the order of arrival",
+              "why": "A `Vec` keeps the order in which the names were added. For the result, they have to be sorted.",
+              "caughtBy": "in_order_returns_sorted_names",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/visitors/wrong-arrival.rs"
+                }
+              ]
+            },
+            {
+              "title": "A HashSet without sorting",
+              "why": "A `HashSet` returns its values in an unspecified order.",
+              "caughtBy": "in_order_returns_sorted_names",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/visitors/wrong-hashset.rs"
+                }
+              ]
+            },
+            {
+              "title": "Add every name",
+              "why": "A name that is already there must not be added again.",
+              "caughtBy": "arrive_returns_false_for_a_known_name",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/visitors/wrong-twice.rs"
+                }
+              ]
+            },
+            {
+              "title": "Move the set out of the struct",
+              "why": "`in_order` has only borrowed the struct, so the loop has to borrow the set.",
+              "caughtBy": "E0507",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/visitors/wrong-move.rs"
+                }
+              ]
+            }
+          ],
+          "solutions": [
+            {
+              "title": "A BTreeSet",
+              "tradeoff": "It does both jobs: it contains each name once, and it keeps them sorted. So no function has to search or sort anything.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/visitors/solution-btreeset.rs"
+                }
+              ]
+            },
+            {
+              "title": "A Vec",
+              "tradeoff": "This needs no import, but `arrive` compares the new name with all others, and `in_order` sorts them again in every call. For a few dozen names, that is fine. For a million, it would be slow.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/visitors/solution-vec.rs"
+                }
+              ]
+            }
+          ],
+          "followUp": [
+            {
+              "id": "visitors-hashset",
+              "ask": "A `HashSet` works too, if `in_order` sorts the names. When is that better than a `BTreeSet`?",
+              "options": [
+                {
+                  "text": "If `arrive` is called very often, and `in_order` rarely",
+                  "correct": true,
+                  "why": "A `HashSet` usually finds a name faster. It only needs the extra time for sorting when somebody wants the list."
+                },
+                {
+                  "text": "If `in_order` is called very often, and `arrive` rarely",
+                  "why": "Then the names would be sorted again in every call. A `BTreeSet` always has them in order."
+                },
+                {
+                  "text": "If the same name arrives several times",
+                  "why": "Both sets contain each name only once."
+                },
+                {
+                  "text": "Always, because a `HashSet` is sorted as well",
+                  "why": "The order of a `HashSet` is unspecified."
+                }
+              ]
+            }
+          ],
+          "trials": {
+            "from": "code/visitors/trials.rs"
+          }
+        },
+        {
+          "id": "collections-quiz",
+          "type": "quiz",
+          "title": "Quiz: collections",
+          "concepts": [
+            "vec-full",
+            "hashmap",
+            "entry",
+            "loop-modes",
+            "choose-collection"
+          ],
+          "passAt": 0.8,
+          "questions": [
+            {
+              "kind": "connect",
+              "id": "pick-the-type",
+              "ask": "Connect each job to the type that fits best.",
+              "left": [
+                "Customers wait, and the first one to arrive is served first",
+                "Find the price of a product by its name, in a shop with 50,000 products",
+                "Print the results of a race, sorted by starting number",
+                "Check whether a voucher code has been used before"
+              ],
+              "right": [
+                "`HashSet<String>`",
+                "`HashMap<String, u32>`",
+                "`VecDeque<String>`",
+                "`BTreeMap<u32, String>`"
+              ],
+              "pairs": [
+                [
+                  "Customers wait, and the first one to arrive is served first",
+                  "`VecDeque<String>`"
+                ],
+                [
+                  "Find the price of a product by its name, in a shop with 50,000 products",
+                  "`HashMap<String, u32>`"
+                ],
+                [
+                  "Print the results of a race, sorted by starting number",
+                  "`BTreeMap<u32, String>`"
+                ],
+                [
+                  "Check whether a voucher code has been used before",
+                  "`HashSet<String>`"
+                ]
+              ],
+              "why": "Think about what happens most often: take from the front, look up by key, go through sorted keys, or check whether a value is there."
+            },
+            {
+              "id": "sort-result",
+              "ask": "`scores` is a mutable `Vec<u32>`. Someone writes `let ranking = scores.sort();`. What is the result?",
+              "options": [
+                {
+                  "text": "`scores` is sorted, and `ranking` is `()`",
+                  "correct": true,
+                  "why": "`sort` changes the `Vec` itself and returns nothing."
+                },
+                {
+                  "text": "`ranking` is a sorted copy, and `scores` stays the same",
+                  "why": "For that, you would call `to_vec` or `clone` first, and sort the copy."
+                },
+                {
+                  "text": "`ranking` is the sorted `Vec`, and `scores` has been moved",
+                  "why": "`sort` only borrows the `Vec` mutably."
+                },
+                {
+                  "text": "The program doesn't compile",
+                  "why": "It compiles, but `ranking` is useless."
+                }
+              ]
+            },
+            {
+              "id": "loop-kinds",
+              "ask": "`boats` is a mutable `Vec<Boat>`, and you still need all boats after the loop. Which loop can add 1 to the field `seats` of each boat?",
+              "options": [
+                {
+                  "text": "`for boat in &mut boats { boat.seats += 1; }`",
+                  "correct": true,
+                  "why": "Each `boat` is a mutable reference to an element of the `Vec`."
+                },
+                {
+                  "text": "`for boat in boats.iter_mut() { boat.seats += 1; }`",
+                  "correct": true,
+                  "why": "`iter_mut` does the same as `&mut`."
+                },
+                {
+                  "text": "`for boat in boats.iter() { boat.seats += 1; }`",
+                  "why": "`iter` gives you shared references, so this doesn't compile."
+                },
+                {
+                  "text": "`for mut boat in boats { boat.seats += 1; }`",
+                  "why": "This moves the `Vec` into the loop, and the changed boats are dropped."
+                }
+              ]
+            },
+            {
+              "id": "map-insert",
+              "ask": "What does this program print?\n\n```rust\nlet mut ages = HashMap::new();\nages.insert(\"Ada\", 36);\nlet old = ages.insert(\"Ada\", 37);\nprintln!(\"{} {old:?}\", ages.len());\n```",
+              "options": [
+                {
+                  "text": "`1 Some(36)`",
+                  "correct": true,
+                  "why": "The key is there already, so `insert` replaces the value and returns the old one."
+                },
+                {
+                  "text": "`2 None`",
+                  "why": "Each key is in the map only once."
+                },
+                {
+                  "text": "`1 Some(37)`",
+                  "why": "`insert` returns the value that was there before."
+                },
+                {
+                  "text": "`1 None`",
+                  "why": "`insert` returns `None` only if the key is new."
+                }
+              ]
+            },
+            {
+              "id": "entry-count",
+              "ask": "A map with the type `HashMap<char, u32>` counts the letters of a word. Which line belongs in the loop `for letter in word.chars()`?",
+              "options": [
+                {
+                  "text": "`*counts.entry(letter).or_insert(0) += 1;`",
+                  "correct": true,
+                  "why": "A new letter starts with 0, and then every letter adds 1."
+                },
+                {
+                  "text": "`counts.insert(letter, 1);`",
+                  "why": "This replaces the old count, so each one would stay 1."
+                },
+                {
+                  "text": "`*counts.entry(letter).or_insert(1) += 1;`",
+                  "why": "A new letter would start with 1, and then 1 is added. So every count would be 1 too high."
+                },
+                {
+                  "text": "`counts.get(letter) += 1;`",
+                  "why": "`get` returns an `Option` with a shared reference. You can't add a number to that."
+                }
+              ]
+            },
+            {
+              "id": "map-borrow",
+              "ask": "Why doesn't this compile?\n\n```rust\nlet price = prices.get(\"tea\");\nprices.remove(\"milk\");\nprintln!(\"{price:?}\");\n```",
+              "options": [
+                {
+                  "text": "`price` borrows the map, and it is still used after the `remove`",
+                  "correct": true,
+                  "why": "A reference to one value borrows the whole map, as with a `Vec`. With `.copied()`, `price` would be a number of its own."
+                },
+                {
+                  "text": "`get` has moved the value out of the map",
+                  "why": "`get` returns a reference. The value stays in the map."
+                },
+                {
+                  "text": "`remove` returns a value that isn't used",
+                  "why": "That is allowed. The value is dropped."
+                },
+                {
+                  "text": "`milk` might not be in the map",
+                  "why": "Then `remove` returns `None`. That is not an error."
+                }
+              ]
+            },
+            {
+              "id": "key-type",
+              "ask": "You want to use your own struct `Seat { row: u32, letter: char }` as the key of a `HashMap`. What does it need?",
+              "options": [
+                {
+                  "text": "`#[derive(PartialEq, Eq, Hash)]`",
+                  "correct": true,
+                  "why": "The map calculates the hash of a key and compares keys that could be the same."
+                },
+                {
+                  "text": "`#[derive(Debug, Clone)]`",
+                  "why": "These are useful for printing and copying, but a map doesn't need them."
+                },
+                {
+                  "text": "A field with a number that no other seat has",
+                  "why": "The keys are compared by all their fields. Two seats are the same if both fields are equal."
+                },
+                {
+                  "text": "Nothing, because `u32` and `char` can already be keys",
+                  "why": "The struct doesn't get the traits from its fields by itself. You have to derive them."
+                }
+              ]
+            },
+            {
+              "id": "order-certain",
+              "ask": "Which of these always print the elements in the same order?",
+              "options": [
+                {
+                  "text": "A loop over a `Vec`",
+                  "correct": true,
+                  "why": "It goes from the first index to the last one."
+                },
+                {
+                  "text": "A loop over a `BTreeMap`",
+                  "correct": true,
+                  "why": "It goes through the keys in ascending order."
+                },
+                {
+                  "text": "A loop over a `HashMap`",
+                  "why": "Its order is unspecified, and it is usually different every time you run the program."
+                },
+                {
+                  "text": "A loop over a `HashSet`",
+                  "why": "It works like a `HashMap`, so its order is unspecified too."
+                }
+              ]
+            },
+            {
+              "id": "earlier-reference-in-a-vec",
+              "ask": "From “Borrowing”: `last` is the result of `queue.last()`, and it is still needed further down. Which of these can you do with the `Vec` before that?",
+              "options": [
+                {
+                  "text": "Read an element, such as `queue[0]`",
+                  "correct": true,
+                  "why": "`last` contains a shared reference, and reading is allowed at the same time."
+                },
+                {
+                  "text": "Call `queue.push(5)`",
+                  "why": "`push` needs a mutable borrow, and the elements might move to a larger buffer."
+                },
+                {
+                  "text": "Call `queue.sort()`",
+                  "why": "`sort` changes the order of the elements, so it needs a mutable borrow too."
+                },
+                {
+                  "text": "Move it with `let other = queue;`",
+                  "why": "A value can't move while a reference to it is still needed."
+                }
+              ]
+            },
+            {
+              "id": "earlier-option-field",
+              "ask": "From “Structs and enums”: `stock.get(\"rope\")` returns an `Option<&u32>`. Which of these print the number, and 0 if there is no entry?",
+              "options": [
+                {
+                  "text": "`println!(\"{}\", stock.get(\"rope\").copied().unwrap_or(0));`",
+                  "correct": true,
+                  "why": "`copied` turns it into an `Option<u32>`, and `unwrap_or` provides the 0."
+                },
+                {
+                  "text": "`match stock.get(\"rope\") { Some(n) => println!(\"{n}\"), None => println!(\"0\") }`",
+                  "correct": true,
+                  "why": "The `match` handles both cases."
+                },
+                {
+                  "text": "`println!(\"{}\", stock.get(\"rope\").unwrap());`",
+                  "why": "This panics if there is no entry."
+                },
+                {
+                  "text": "`println!(\"{:?}\", stock.get(\"rope\"));`",
+                  "why": "This prints `Some(5)` or `None`, not just the number."
+                }
+              ]
+            }
+          ]
+        }
+      ]
     }
   ]
 }
