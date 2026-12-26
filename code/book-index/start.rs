@@ -1,1 +1,1 @@
-// Write index and words_on here.
+// Write build_index and words_on here.

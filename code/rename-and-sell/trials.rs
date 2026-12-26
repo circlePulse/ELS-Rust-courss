@@ -3,7 +3,11 @@
 // === accept: a match on remove
 use std::collections::HashMap;
 
-pub fn rename(crews: &mut HashMap<String, Vec<String>>, old: &str, new: &str) -> bool {
+pub fn rename(
+    crews: &mut HashMap<String, Vec<String>>,
+    old: &str,
+    new: &str,
+) -> bool {
     if crews.contains_key(new) {
         return false;
     }
@@ -29,7 +33,11 @@ pub fn sell(stock: &mut HashMap<String, u32>, name: &str, amount: u32) -> bool {
 // === accept: checks both names first
 use std::collections::HashMap;
 
-pub fn rename(crews: &mut HashMap<String, Vec<String>>, old: &str, new: &str) -> bool {
+pub fn rename(
+    crews: &mut HashMap<String, Vec<String>>,
+    old: &str,
+    new: &str,
+) -> bool {
     if !crews.contains_key(old) || crews.contains_key(new) {
         return false;
     }
@@ -51,7 +59,11 @@ pub fn sell(stock: &mut HashMap<String, u32>, name: &str, amount: u32) -> bool {
 // === accept: take through get_mut
 use std::collections::HashMap;
 
-pub fn rename(crews: &mut HashMap<String, Vec<String>>, old: &str, new: &str) -> bool {
+pub fn rename(
+    crews: &mut HashMap<String, Vec<String>>,
+    old: &str,
+    new: &str,
+) -> bool {
     if crews.contains_key(new) {
         return false;
     }
@@ -79,7 +91,11 @@ pub fn sell(stock: &mut HashMap<String, u32>, name: &str, amount: u32) -> bool {
 // === accept: puts the crew back if the name is taken
 use std::collections::HashMap;
 
-pub fn rename(crews: &mut HashMap<String, Vec<String>>, old: &str, new: &str) -> bool {
+pub fn rename(
+    crews: &mut HashMap<String, Vec<String>>,
+    old: &str,
+    new: &str,
+) -> bool {
     let Some(crew) = crews.remove(old) else {
         return false;
     };
@@ -104,7 +120,11 @@ pub fn sell(stock: &mut HashMap<String, u32>, name: &str, amount: u32) -> bool {
 // === accept: get and is_some
 use std::collections::HashMap;
 
-pub fn rename(crews: &mut HashMap<String, Vec<String>>, old: &str, new: &str) -> bool {
+pub fn rename(
+    crews: &mut HashMap<String, Vec<String>>,
+    old: &str,
+    new: &str,
+) -> bool {
     if crews.get(new).is_some() {
         return false;
     }
@@ -129,7 +149,11 @@ pub fn sell(stock: &mut HashMap<String, u32>, name: &str, amount: u32) -> bool {
 // === accept: entry for the new name
 use std::collections::HashMap;
 
-pub fn rename(crews: &mut HashMap<String, Vec<String>>, old: &str, new: &str) -> bool {
+pub fn rename(
+    crews: &mut HashMap<String, Vec<String>>,
+    old: &str,
+    new: &str,
+) -> bool {
     if crews.contains_key(new) || !crews.contains_key(old) {
         return false;
     }
@@ -151,7 +175,11 @@ pub fn sell(stock: &mut HashMap<String, u32>, name: &str, amount: u32) -> bool {
 // === accept: a copy of the number and insert
 use std::collections::HashMap;
 
-pub fn rename(crews: &mut HashMap<String, Vec<String>>, old: &str, new: &str) -> bool {
+pub fn rename(
+    crews: &mut HashMap<String, Vec<String>>,
+    old: &str,
+    new: &str,
+) -> bool {
     if crews.contains_key(new) {
         return false;
     }
@@ -177,7 +205,11 @@ pub fn sell(stock: &mut HashMap<String, u32>, name: &str, amount: u32) -> bool {
 // === accept: a match with get_mut
 use std::collections::HashMap;
 
-pub fn rename(crews: &mut HashMap<String, Vec<String>>, old: &str, new: &str) -> bool {
+pub fn rename(
+    crews: &mut HashMap<String, Vec<String>>,
+    old: &str,
+    new: &str,
+) -> bool {
     if crews.contains_key(new) {
         return false;
     }
@@ -205,7 +237,11 @@ pub fn sell(stock: &mut HashMap<String, u32>, name: &str, amount: u32) -> bool {
 // === accept: a guard in the match
 use std::collections::HashMap;
 
-pub fn rename(crews: &mut HashMap<String, Vec<String>>, old: &str, new: &str) -> bool {
+pub fn rename(
+    crews: &mut HashMap<String, Vec<String>>,
+    old: &str,
+    new: &str,
+) -> bool {
     if crews.contains_key(new) {
         return false;
     }
@@ -229,7 +265,11 @@ pub fn sell(stock: &mut HashMap<String, u32>, name: &str, amount: u32) -> bool {
 // === accept: checked_sub
 use std::collections::HashMap;
 
-pub fn rename(crews: &mut HashMap<String, Vec<String>>, old: &str, new: &str) -> bool {
+pub fn rename(
+    crews: &mut HashMap<String, Vec<String>>,
+    old: &str,
+    new: &str,
+) -> bool {
     if crews.contains_key(new) {
         return false;
     }
@@ -251,7 +291,11 @@ pub fn sell(stock: &mut HashMap<String, u32>, name: &str, amount: u32) -> bool {
 // === accept: contains_key and an index
 use std::collections::HashMap;
 
-pub fn rename(crews: &mut HashMap<String, Vec<String>>, old: &str, new: &str) -> bool {
+pub fn rename(
+    crews: &mut HashMap<String, Vec<String>>,
+    old: &str,
+    new: &str,
+) -> bool {
     if crews.contains_key(new) {
         return false;
     }
@@ -274,7 +318,11 @@ pub fn sell(stock: &mut HashMap<String, u32>, name: &str, amount: u32) -> bool {
 // === reject: clones the crew
 use std::collections::HashMap;
 
-pub fn rename(crews: &mut HashMap<String, Vec<String>>, old: &str, new: &str) -> bool {
+pub fn rename(
+    crews: &mut HashMap<String, Vec<String>>,
+    old: &str,
+    new: &str,
+) -> bool {
     if crews.contains_key(new) {
         return false;
     }
@@ -299,7 +347,11 @@ pub fn sell(stock: &mut HashMap<String, u32>, name: &str, amount: u32) -> bool {
 // === reject: keeps the old name too
 use std::collections::HashMap;
 
-pub fn rename(crews: &mut HashMap<String, Vec<String>>, old: &str, new: &str) -> bool {
+pub fn rename(
+    crews: &mut HashMap<String, Vec<String>>,
+    old: &str,
+    new: &str,
+) -> bool {
     if crews.contains_key(new) {
         return false;
     }
@@ -323,7 +375,11 @@ pub fn sell(stock: &mut HashMap<String, u32>, name: &str, amount: u32) -> bool {
 // === reject: overwrites a name that is taken
 use std::collections::HashMap;
 
-pub fn rename(crews: &mut HashMap<String, Vec<String>>, old: &str, new: &str) -> bool {
+pub fn rename(
+    crews: &mut HashMap<String, Vec<String>>,
+    old: &str,
+    new: &str,
+) -> bool {
     if let Some(crew) = crews.remove(old) {
         crews.insert(new.to_string(), crew);
         return true;
@@ -344,7 +400,11 @@ pub fn sell(stock: &mut HashMap<String, u32>, name: &str, amount: u32) -> bool {
 // === reject: loses the crew if the name is taken
 use std::collections::HashMap;
 
-pub fn rename(crews: &mut HashMap<String, Vec<String>>, old: &str, new: &str) -> bool {
+pub fn rename(
+    crews: &mut HashMap<String, Vec<String>>,
+    old: &str,
+    new: &str,
+) -> bool {
     if let Some(crew) = crews.remove(old) {
         if crews.contains_key(new) {
             return false;
@@ -368,7 +428,11 @@ pub fn sell(stock: &mut HashMap<String, u32>, name: &str, amount: u32) -> bool {
 // === reject: an empty crew counts as unknown
 use std::collections::HashMap;
 
-pub fn rename(crews: &mut HashMap<String, Vec<String>>, old: &str, new: &str) -> bool {
+pub fn rename(
+    crews: &mut HashMap<String, Vec<String>>,
+    old: &str,
+    new: &str,
+) -> bool {
     if crews.contains_key(new) {
         return false;
     }
@@ -396,7 +460,11 @@ pub fn sell(stock: &mut HashMap<String, u32>, name: &str, amount: u32) -> bool {
 // === reject: the same name twice is fine
 use std::collections::HashMap;
 
-pub fn rename(crews: &mut HashMap<String, Vec<String>>, old: &str, new: &str) -> bool {
+pub fn rename(
+    crews: &mut HashMap<String, Vec<String>>,
+    old: &str,
+    new: &str,
+) -> bool {
     if old == new {
         return true;
     }
@@ -423,7 +491,11 @@ pub fn sell(stock: &mut HashMap<String, u32>, name: &str, amount: u32) -> bool {
 // === reject: adds an empty crew for an unknown boat
 use std::collections::HashMap;
 
-pub fn rename(crews: &mut HashMap<String, Vec<String>>, old: &str, new: &str) -> bool {
+pub fn rename(
+    crews: &mut HashMap<String, Vec<String>>,
+    old: &str,
+    new: &str,
+) -> bool {
     if crews.contains_key(new) {
         return false;
     }
@@ -446,7 +518,11 @@ pub fn sell(stock: &mut HashMap<String, u32>, name: &str, amount: u32) -> bool {
 // === reject: can't sell the last one
 use std::collections::HashMap;
 
-pub fn rename(crews: &mut HashMap<String, Vec<String>>, old: &str, new: &str) -> bool {
+pub fn rename(
+    crews: &mut HashMap<String, Vec<String>>,
+    old: &str,
+    new: &str,
+) -> bool {
     if crews.contains_key(new) {
         return false;
     }
@@ -470,7 +546,11 @@ pub fn sell(stock: &mut HashMap<String, u32>, name: &str, amount: u32) -> bool {
 // === reject: sells what is left
 use std::collections::HashMap;
 
-pub fn rename(crews: &mut HashMap<String, Vec<String>>, old: &str, new: &str) -> bool {
+pub fn rename(
+    crews: &mut HashMap<String, Vec<String>>,
+    old: &str,
+    new: &str,
+) -> bool {
     if crews.contains_key(new) {
         return false;
     }
@@ -495,7 +575,11 @@ pub fn sell(stock: &mut HashMap<String, u32>, name: &str, amount: u32) -> bool {
 // === reject: changes only a copy
 use std::collections::HashMap;
 
-pub fn rename(crews: &mut HashMap<String, Vec<String>>, old: &str, new: &str) -> bool {
+pub fn rename(
+    crews: &mut HashMap<String, Vec<String>>,
+    old: &str,
+    new: &str,
+) -> bool {
     if crews.contains_key(new) {
         return false;
     }
@@ -519,7 +603,11 @@ pub fn sell(stock: &mut HashMap<String, u32>, name: &str, amount: u32) -> bool {
 // === reject: removes an item that is sold out
 use std::collections::HashMap;
 
-pub fn rename(crews: &mut HashMap<String, Vec<String>>, old: &str, new: &str) -> bool {
+pub fn rename(
+    crews: &mut HashMap<String, Vec<String>>,
+    old: &str,
+    new: &str,
+) -> bool {
     if crews.contains_key(new) {
         return false;
     }
@@ -546,7 +634,11 @@ pub fn sell(stock: &mut HashMap<String, u32>, name: &str, amount: u32) -> bool {
 // === reject: inserts unknown items
 use std::collections::HashMap;
 
-pub fn rename(crews: &mut HashMap<String, Vec<String>>, old: &str, new: &str) -> bool {
+pub fn rename(
+    crews: &mut HashMap<String, Vec<String>>,
+    old: &str,
+    new: &str,
+) -> bool {
     if crews.contains_key(new) {
         return false;
     }
@@ -569,7 +661,11 @@ pub fn sell(stock: &mut HashMap<String, u32>, name: &str, amount: u32) -> bool {
 // === reject: unwraps the item
 use std::collections::HashMap;
 
-pub fn rename(crews: &mut HashMap<String, Vec<String>>, old: &str, new: &str) -> bool {
+pub fn rename(
+    crews: &mut HashMap<String, Vec<String>>,
+    old: &str,
+    new: &str,
+) -> bool {
     if crews.contains_key(new) {
         return false;
     }
