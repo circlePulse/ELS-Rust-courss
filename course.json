@@ -22302,8 +22302,8 @@
             "result",
             "stack-frames"
           ],
-          "intro": "`price` returns the price for `n` people, and it calls `check` first, because a boat has only 8 seats. The first call goes well, and the second one fails. Watch which lines still run, and where the error goes.",
-          "code": "fn check(n: u8) -> Result<u8, String> {\n    if n <= 8 {\n        return Ok(n);\n    }\n    Err(String::from(\"too many\"))\n}\n\nfn price(n: u8) -> Result<u8, String> {\n    let seats = check(n)?;\n    Ok(seats * 5)\n}\n\nfn main() {\n    let small = price(4);\n    let large = price(9);\n    println!(\"{small:?} {large:?}\");\n}\n",
+          "intro": "`cost` returns the price of a trip for `n` people. It calls `seat` first, which books their seats on a boat with only 8. The first call goes well, and the second one fails. Watch which lines still run, and where the error goes.",
+          "code": "fn seat(n: u8) -> Result<u8, String> {\n    if n <= 8 {\n        return Ok(n);\n    }\n    Err(String::from(\"too many\"))\n}\n\nfn cost(n: u8) -> Result<u8, String> {\n    let seats = seat(n)?;\n    Ok(seats * 5)\n}\n\nfn main() {\n    let small = cost(4);\n    let large = cost(9);\n    println!(\"{small:?} {large:?}\");\n}\n",
           "diagram": {
             "kind": "memory",
             "steps": [
@@ -22323,7 +22323,7 @@
               {
                 "line": 2,
                 "title": "A call that will succeed",
-                "note": "`main` calls `price(4)`, and `price` calls `check(4)`. Three functions are running, so there are three frames.",
+                "note": "`main` calls `cost(4)`, and `cost` calls `seat(4)`. Three functions are running, so there are three frames.",
                 "scene": {
                   "stack": [
                     {
@@ -22331,10 +22331,10 @@
                       "slots": []
                     },
                     {
-                      "frame": "price",
+                      "frame": "cost",
                       "slots": [
                         {
-                          "id": "price-n",
+                          "id": "cost-n",
                           "name": "n",
                           "type": "u8",
                           "value": "4"
@@ -22342,10 +22342,10 @@
                       ]
                     },
                     {
-                      "frame": "check",
+                      "frame": "seat",
                       "slots": [
                         {
-                          "id": "check-n",
+                          "id": "seat-n",
                           "name": "n",
                           "type": "u8",
                           "value": "4"
@@ -22358,7 +22358,7 @@
               {
                 "line": 9,
                 "title": "`?` takes the value out",
-                "note": "`check` has returned `Ok(4)`. The `?` takes the 4 out of it, and `seats` gets the number itself. The function continues with the next line.",
+                "note": "`seat` has returned `Ok(4)`. The `?` takes the 4 out of it, and `seats` gets the number itself. The function continues with the next line.",
                 "scene": {
                   "stack": [
                     {
@@ -22366,10 +22366,10 @@
                       "slots": []
                     },
                     {
-                      "frame": "price",
+                      "frame": "cost",
                       "slots": [
                         {
-                          "id": "price-n",
+                          "id": "cost-n",
                           "name": "n",
                           "type": "u8",
                           "value": "4"
@@ -22388,7 +22388,7 @@
               {
                 "line": 14,
                 "title": "`small` is `Ok`",
-                "note": "`price` has returned `Ok(20)`. `small` contains the whole `Result`, because there is no `?` in `main`.",
+                "note": "`cost` has returned `Ok(20)`. `small` contains the whole `Result`, because there is no `?` in `main`.",
                 "scene": {
                   "stack": [
                     {
@@ -22423,7 +22423,7 @@
               {
                 "line": 2,
                 "title": "A call that will fail",
-                "note": "The same three functions are running again. This time, `n` is 9, so the condition is false. `check` creates the `Err` in line 5 and returns it.",
+                "note": "The same three functions are running again. This time, `n` is 9, so the condition is false. `seat` creates the `Err` in line 5 and returns it.",
                 "scene": {
                   "stack": [
                     {
@@ -22453,10 +22453,10 @@
                       ]
                     },
                     {
-                      "frame": "price",
+                      "frame": "cost",
                       "slots": [
                         {
-                          "id": "price-n",
+                          "id": "cost-n",
                           "name": "n",
                           "type": "u8",
                           "value": "9"
@@ -22464,10 +22464,10 @@
                       ]
                     },
                     {
-                      "frame": "check",
+                      "frame": "seat",
                       "slots": [
                         {
-                          "id": "check-n",
+                          "id": "seat-n",
                           "name": "n",
                           "type": "u8",
                           "value": "9"
@@ -22479,8 +22479,8 @@
               },
               {
                 "line": 15,
-                "title": "`price` returns early",
-                "note": "The `?` in line 9 got an `Err`, so `price` returned it to `main` right away. `seats` never got a value, and line 10 didn't run. The `String` moved along with the `Err`, and its characters stayed in the same place on the heap.",
+                "title": "`cost` returns early",
+                "note": "The `?` in line 9 got an `Err`, so `cost` returned it to `main` right away. `seats` never got a value, and line 10 didn't run. The `String` moved along with the `Err`, and its characters stayed in the same place on the heap.",
                 "scene": {
                   "stack": [
                     {
