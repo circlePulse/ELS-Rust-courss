@@ -13055,3 +13055,3025 @@ The pass mark is 8 of 10. Get more than 2 wrong on the first try and the unit sh
    - Correct: `match stock.get("rope") { Some(n) => println!("{n}"), None => println!("0") }`. *The `match` handles both cases.*
    - Wrong: `println!("{}", stock.get("rope").unwrap());`. *This panics if there is no entry.*
    - Wrong: `println!("{:?}", stock.get("rope"));`. *This prints `Some(5)` or `None`, not just the number.*
+
+## Errors
+
+### 1. Result and parse
+
+*Lesson*
+
+**Connect each expression to its value.**
+
+- `"12".parse::<i32>()` goes to: `Ok(12)`
+- `"-12".parse::<u32>()` goes to: An `Err`
+- `"-12".parse::<i32>().unwrap_or(0)` goes to: `-12`
+- `"1 2".parse::<i32>().unwrap_or(0)` goes to: `0`
+
+Why: A `u32` can't be negative, so `parse` returns an `Err`. The space in `1 2` is an error too. `unwrap_or` returns the number itself, without the `Ok`.
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 2. Return a Result
+
+*Lesson*
+
+**A function has the return type `Result<u32, String>`. Which of these can be its last line?**
+
+- Correct: `Ok(0)`. *0 is a `u32`, so this is a valid result.*
+- Correct: `Err(String::from("no seats"))`. *The error has to be a `String`.*
+- Wrong: `"7".parse::<u32>().unwrap_or(0)`. *This is a plain `u32`. It would have to be inside an `Ok`.*
+- Wrong: `Err("no seats")`. *`"no seats"` is a `&str`, but the type of the error is `String`.*
+- Wrong: `Ok(())`. *This function has to return a `u32`, and `()` isn't one.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 3. Check what a user typed
+
+*Exercise*
+
+If you change nothing: the code compiles, but the tests cannot use it (E0432).
+
+#### Correct: match, return and if let
+
+```rs
+pub fn read_people(text: &str) -> Result<u32, String> {
+    let text = text.trim();
+    match text.parse::<u32>() {
+        Ok(people) => {
+            if people < 1 || people > 12 {
+                return Err(format!("must be from 1 to 12, not {people}"));
+            }
+            Ok(people)
+        }
+        Err(_) => Err(format!("not a valid number: {text}")),
+    }
+}
+
+pub fn check_name(name: &str) -> Result<(), String> {
+    if name.trim().is_empty() {
+        return Err(String::from("the name is missing"));
+    }
+    let length = name.chars().count();
+    if length > 20 {
+        return Err(format!("{length} characters are too many"));
+    }
+    Ok(())
+}
+
+pub fn add_up(texts: &[String]) -> u32 {
+    let mut sum = 0;
+    for text in texts {
+        if let Ok(number) = text.parse::<u32>() {
+            sum += number;
+        }
+    }
+    sum
+}
+```
+
+The app should accept it: all 9 tests pass.
+
+#### Wrong: Unwrap the number
+
+```rs
+pub fn read_people(text: &str) -> Result<u32, String> {
+    let people = text.trim().parse::<u32>().unwrap();
+    if people < 1 || people > 12 {
+        return Err(format!("must be from 1 to 12, not {people}"));
+    }
+    Ok(people)
+}
+
+pub fn check_name(name: &str) -> Result<(), String> {
+    if name.trim().is_empty() {
+        return Err(String::from("the name is missing"));
+    }
+    let length = name.chars().count();
+    if length > 20 {
+        return Err(format!("{length} characters are too many"));
+    }
+    Ok(())
+}
+
+pub fn add_up(texts: &[String]) -> u32 {
+    let mut sum = 0;
+    for text in texts {
+        if let Ok(number) = text.parse::<u32>() {
+            sum += number;
+        }
+    }
+    sum
+}
+```
+
+The app should reject it: 2 of 9 tests fail: “Read people refuses what is not a number”, “Read people without any text”.
+
+Why it is wrong: `unwrap` panics if the text isn't a number. The caller should get an `Err`.
+
+#### Wrong: Return the plain number
+
+```rs
+pub fn read_people(text: &str) -> Result<u32, String> {
+    let text = text.trim();
+    match text.parse::<u32>() {
+        Ok(people) => {
+            if people < 1 || people > 12 {
+                return Err(format!("must be from 1 to 12, not {people}"));
+            }
+            people
+        }
+        Err(_) => Err(format!("not a valid number: {text}")),
+    }
+}
+
+pub fn check_name(name: &str) -> Result<(), String> {
+    if name.trim().is_empty() {
+        return Err(String::from("the name is missing"));
+    }
+    let length = name.chars().count();
+    if length > 20 {
+        return Err(format!("{length} characters are too many"));
+    }
+    Ok(())
+}
+
+pub fn add_up(texts: &[String]) -> u32 {
+    let mut sum = 0;
+    for text in texts {
+        if let Ok(number) = text.parse::<u32>() {
+            sum += number;
+        }
+    }
+    sum
+}
+```
+
+The app should reject it: it does not compile, with error E0308.
+
+Why it is wrong: The function returns a `Result`, so the number has to be inside an `Ok`.
+
+#### Wrong: Forget the spaces
+
+```rs
+pub fn read_people(text: &str) -> Result<u32, String> {
+    match text.parse::<u32>() {
+        Ok(people) => {
+            if people < 1 || people > 12 {
+                return Err(format!("must be from 1 to 12, not {people}"));
+            }
+            Ok(people)
+        }
+        Err(_) => Err(format!("not a valid number: {text}")),
+    }
+}
+
+pub fn check_name(name: &str) -> Result<(), String> {
+    if name.trim().is_empty() {
+        return Err(String::from("the name is missing"));
+    }
+    let length = name.chars().count();
+    if length > 20 {
+        return Err(format!("{length} characters are too many"));
+    }
+    Ok(())
+}
+
+pub fn add_up(texts: &[String]) -> u32 {
+    let mut sum = 0;
+    for text in texts {
+        if let Ok(number) = text.parse::<u32>() {
+            sum += number;
+        }
+    }
+    sum
+}
+```
+
+The app should reject it: 4 of 9 tests fail: “Read people accepts 1 to 12”, “Read people checks the range”, “Read people refuses what is not a number”, “Read people without any text”.
+
+Why it is wrong: `parse` doesn't ignore spaces, so `" 4"` is an error without `trim`.
+
+#### Wrong: Count bytes
+
+```rs
+pub fn read_people(text: &str) -> Result<u32, String> {
+    let text = text.trim();
+    match text.parse::<u32>() {
+        Ok(people) => {
+            if people < 1 || people > 12 {
+                return Err(format!("must be from 1 to 12, not {people}"));
+            }
+            Ok(people)
+        }
+        Err(_) => Err(format!("not a valid number: {text}")),
+    }
+}
+
+pub fn check_name(name: &str) -> Result<(), String> {
+    if name.trim().is_empty() {
+        return Err(String::from("the name is missing"));
+    }
+    let length = name.len();
+    if length > 20 {
+        return Err(format!("{length} characters are too many"));
+    }
+    Ok(())
+}
+
+pub fn add_up(texts: &[String]) -> u32 {
+    let mut sum = 0;
+    for text in texts {
+        if let Ok(number) = text.parse::<u32>() {
+            sum += number;
+        }
+    }
+    sum
+}
+```
+
+The app should reject it: 2 of 9 tests fail: “Check name accepts up to 20 characters”, “Check name counts the characters”.
+
+Why it is wrong: `len` returns the number of bytes. In UTF-8, `é` has two.
+
+#### Wrong: Stop at the first wrong text
+
+```rs
+pub fn read_people(text: &str) -> Result<u32, String> {
+    let text = text.trim();
+    match text.parse::<u32>() {
+        Ok(people) => {
+            if people < 1 || people > 12 {
+                return Err(format!("must be from 1 to 12, not {people}"));
+            }
+            Ok(people)
+        }
+        Err(_) => Err(format!("not a valid number: {text}")),
+    }
+}
+
+pub fn check_name(name: &str) -> Result<(), String> {
+    if name.trim().is_empty() {
+        return Err(String::from("the name is missing"));
+    }
+    let length = name.chars().count();
+    if length > 20 {
+        return Err(format!("{length} characters are too many"));
+    }
+    Ok(())
+}
+
+pub fn add_up(texts: &[String]) -> u32 {
+    let mut sum = 0;
+    for text in texts {
+        if let Ok(number) = text.parse::<u32>() {
+            sum += number;
+        } else {
+            break;
+        }
+    }
+    sum
+}
+```
+
+The app should reject it: 2 of 9 tests fail: “Add up skips what is not a number”, “Add up works with long lists”.
+
+Why it is wrong: `add_up` should skip it and continue with the next one.
+
+### 4. The ? operator
+
+*Lesson*
+
+**What does this program print?**
+
+```rust
+fn add(a: &str, b: &str) -> Result<u32, ParseIntError> {
+    let a = a.parse::<u32>()?;
+    println!("{a}");
+    let b = b.parse::<u32>()?;
+    println!("{b}");
+    Ok(a + b)
+}
+
+fn main() {
+    let result = add("2", "x");
+    println!("{}", result.is_ok());
+}
+```
+
+- Correct: `2` and `false`. *The second text isn't a number. So the second `?` ends the function, and the caller gets the `Err`.*
+- Wrong: `2`, `0` and `true`. *`?` never makes up a value. For an `Err`, it returns from the function.*
+- Wrong: `2` and `true`. *The caller gets the `Err`, so `is_ok` returns `false`.*
+- Wrong: Only `false`. *The first two lines of `add` run before the error appears.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 5. An error returns to main
+
+*Trace*
+
+Step to the end with **Next** or **Play**. The unit is finished at step 8 of 8, not before. Then press **Back**: each step should look the same as on the way forward.
+
+At the last step, the program output should read:
+
+```text
+Ok(20) Err("too many")
+```
+
+### 6. Pass errors on with ?
+
+*Exercise*
+
+If you change nothing: the code compiles, but the tests cannot use it (E0432).
+
+#### Correct: A question mark after every call that can fail
+
+```rs
+use std::num::ParseIntError;
+
+pub fn volume(text: &str) -> Result<u32, ParseIntError> {
+    let mut volume = 1;
+    for side in text.split('x') {
+        volume *= side.parse::<u32>()?;
+    }
+    Ok(volume)
+}
+
+/// The name must not be empty.
+fn check_name(name: &str) -> Result<(), String> {
+    if name.is_empty() {
+        return Err(String::from("the name is missing"));
+    }
+    Ok(())
+}
+
+/// Swimmers have to be at least 6 years old.
+fn read_age(text: &str) -> Result<u32, String> {
+    match text.parse::<u32>() {
+        Ok(age) => {
+            if age >= 6 {
+                Ok(age)
+            } else {
+                Err(format!("{age} is too young"))
+            }
+        }
+        Err(_) => Err(format!("not an age: {text}")),
+    }
+}
+
+pub fn sign_up(name: &str, age: &str) -> Result<String, String> {
+    check_name(name)?;
+    let age = read_age(age)?;
+    Ok(format!("{name} swims in group {}", age / 6))
+}
+```
+
+The app should accept it: all 6 tests pass.
+
+#### Wrong: Unwrap in the loop
+
+```rs
+use std::num::ParseIntError;
+
+pub fn volume(text: &str) -> Result<u32, ParseIntError> {
+    let mut volume = 1;
+    for side in text.split('x') {
+        volume *= side.parse::<u32>().unwrap();
+    }
+    Ok(volume)
+}
+
+/// The name must not be empty.
+fn check_name(name: &str) -> Result<(), String> {
+    if name.is_empty() {
+        return Err(String::from("the name is missing"));
+    }
+    Ok(())
+}
+
+/// Swimmers have to be at least 6 years old.
+fn read_age(text: &str) -> Result<u32, String> {
+    match text.parse::<u32>() {
+        Ok(age) => {
+            if age >= 6 {
+                Ok(age)
+            } else {
+                Err(format!("{age} is too young"))
+            }
+        }
+        Err(_) => Err(format!("not an age: {text}")),
+    }
+}
+
+pub fn sign_up(name: &str, age: &str) -> Result<String, String> {
+    check_name(name)?;
+    let age = read_age(age)?;
+    Ok(format!("{name} swims in group {}", age / 6))
+}
+```
+
+The app should reject it: 1 of 6 tests fails: “Volume returns the first error”.
+
+Why it is wrong: The program panics if a side isn't a number. With `?`, the caller gets the error.
+
+#### Wrong: Forget the last Ok
+
+```rs
+use std::num::ParseIntError;
+
+pub fn volume(text: &str) -> Result<u32, ParseIntError> {
+    let mut volume = 1;
+    for side in text.split('x') {
+        volume *= side.parse::<u32>()?;
+    }
+    volume
+}
+
+/// The name must not be empty.
+fn check_name(name: &str) -> Result<(), String> {
+    if name.is_empty() {
+        return Err(String::from("the name is missing"));
+    }
+    Ok(())
+}
+
+/// Swimmers have to be at least 6 years old.
+fn read_age(text: &str) -> Result<u32, String> {
+    match text.parse::<u32>() {
+        Ok(age) => {
+            if age >= 6 {
+                Ok(age)
+            } else {
+                Err(format!("{age} is too young"))
+            }
+        }
+        Err(_) => Err(format!("not an age: {text}")),
+    }
+}
+
+pub fn sign_up(name: &str, age: &str) -> Result<String, String> {
+    check_name(name)?;
+    let age = read_age(age)?;
+    Ok(format!("{name} swims in group {}", age / 6))
+}
+```
+
+The app should reject it: it does not compile, with error E0308.
+
+Why it is wrong: `volume` is a `u32`, but the function returns a `Result`.
+
+#### Wrong: Start with 0
+
+```rs
+use std::num::ParseIntError;
+
+pub fn volume(text: &str) -> Result<u32, ParseIntError> {
+    let mut volume = 0;
+    for side in text.split('x') {
+        volume *= side.parse::<u32>()?;
+    }
+    Ok(volume)
+}
+
+/// The name must not be empty.
+fn check_name(name: &str) -> Result<(), String> {
+    if name.is_empty() {
+        return Err(String::from("the name is missing"));
+    }
+    Ok(())
+}
+
+/// Swimmers have to be at least 6 years old.
+fn read_age(text: &str) -> Result<u32, String> {
+    match text.parse::<u32>() {
+        Ok(age) => {
+            if age >= 6 {
+                Ok(age)
+            } else {
+                Err(format!("{age} is too young"))
+            }
+        }
+        Err(_) => Err(format!("not an age: {text}")),
+    }
+}
+
+pub fn sign_up(name: &str, age: &str) -> Result<String, String> {
+    check_name(name)?;
+    let age = read_age(age)?;
+    Ok(format!("{name} swims in group {}", age / 6))
+}
+```
+
+The app should reject it: 1 of 6 tests fails: “Volume multiplies the sides”.
+
+Why it is wrong: A product that starts with 0 stays 0.
+
+#### Wrong: Call check_name without ?
+
+```rs
+use std::num::ParseIntError;
+
+pub fn volume(text: &str) -> Result<u32, ParseIntError> {
+    let mut volume = 1;
+    for side in text.split('x') {
+        volume *= side.parse::<u32>()?;
+    }
+    Ok(volume)
+}
+
+/// The name must not be empty.
+fn check_name(name: &str) -> Result<(), String> {
+    if name.is_empty() {
+        return Err(String::from("the name is missing"));
+    }
+    Ok(())
+}
+
+/// Swimmers have to be at least 6 years old.
+fn read_age(text: &str) -> Result<u32, String> {
+    match text.parse::<u32>() {
+        Ok(age) => {
+            if age >= 6 {
+                Ok(age)
+            } else {
+                Err(format!("{age} is too young"))
+            }
+        }
+        Err(_) => Err(format!("not an age: {text}")),
+    }
+}
+
+pub fn sign_up(name: &str, age: &str) -> Result<String, String> {
+    check_name(name);
+    let age = read_age(age)?;
+    Ok(format!("{name} swims in group {}", age / 6))
+}
+```
+
+The app should reject it: 2 of 6 tests fail: “Sign up checks the name first”, “Sign up passes on a missing name”.
+
+Why it is wrong: The error is ignored, and the compiler warns you about an unused `Result`.
+
+#### Wrong: Calculate with the Result
+
+```rs
+use std::num::ParseIntError;
+
+pub fn volume(text: &str) -> Result<u32, ParseIntError> {
+    let mut volume = 1;
+    for side in text.split('x') {
+        volume *= side.parse::<u32>()?;
+    }
+    Ok(volume)
+}
+
+/// The name must not be empty.
+fn check_name(name: &str) -> Result<(), String> {
+    if name.is_empty() {
+        return Err(String::from("the name is missing"));
+    }
+    Ok(())
+}
+
+/// Swimmers have to be at least 6 years old.
+fn read_age(text: &str) -> Result<u32, String> {
+    match text.parse::<u32>() {
+        Ok(age) => {
+            if age >= 6 {
+                Ok(age)
+            } else {
+                Err(format!("{age} is too young"))
+            }
+        }
+        Err(_) => Err(format!("not an age: {text}")),
+    }
+}
+
+pub fn sign_up(name: &str, age: &str) -> Result<String, String> {
+    check_name(name)?;
+    let age = read_age(age);
+    Ok(format!("{name} swims in group {}", age / 6))
+}
+```
+
+The app should reject it: it does not compile, with error E0369.
+
+Why it is wrong: `read_age` returns a `Result`. You can't divide it before you have taken the number out.
+
+### 7. Where you can use ?
+
+*Lesson*
+
+**`text` is a `&str`, and `numbers` is a `&[u32]`. In which of these functions does the `?` compile? Only look at the return type and the line with the `?`.**
+
+- Correct: `-> Result<u32, ParseIntError>` with `text.parse::<u32>()?`. *The error of `parse` is a `ParseIntError`, and the function can return one.*
+- Correct: `-> Option<u32>` with `numbers.first()?`. *For an empty slice, the function returns `None`.*
+- Wrong: `-> u32` with `text.parse::<u32>()?`. *If `parse` fails, there is no `u32` to return, and an `Err` doesn't fit.*
+- Wrong: `-> Option<u32>` with `text.parse::<u32>()?`. *`parse` returns a `Result`, but this function can only return `None` or `Some`.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 8. Repair misplaced question marks
+
+*Exercise*
+
+If you change nothing: it does not compile, with error E0277, E0277.
+
+#### Correct: The return type follows the ?
+
+```rs
+use std::collections::HashMap;
+use std::num::ParseIntError;
+
+pub fn extension(file: &str) -> Option<&str> {
+    let dot = file.find('.')?;
+    Some(&file[dot + 1..])
+}
+
+pub fn set_price(
+    prices: &mut HashMap<String, u32>,
+    name: &str,
+    text: &str,
+) -> Result<(), ParseIntError> {
+    let price = text.parse::<u32>()?;
+    prices.insert(name.to_string(), price);
+    Ok(())
+}
+
+pub fn captain(crews: &HashMap<String, Vec<String>>, boat: &str) -> Option<String> {
+    let captain = crews.get(boat)?.first()?;
+    Some(captain.clone())
+}
+```
+
+The app should accept it: all 6 tests pass.
+
+#### Wrong: Unwrap instead of ?
+
+```rs
+use std::collections::HashMap;
+use std::num::ParseIntError;
+
+pub fn extension(file: &str) -> Option<&str> {
+    let dot = file.find('.').unwrap();
+    Some(&file[dot + 1..])
+}
+
+pub fn set_price(
+    prices: &mut HashMap<String, u32>,
+    name: &str,
+    text: &str,
+) -> Result<(), ParseIntError> {
+    let price = text.parse::<u32>()?;
+    prices.insert(name.to_string(), price);
+    Ok(())
+}
+
+pub fn captain(crews: &HashMap<String, Vec<String>>, boat: &str) -> Option<String> {
+    let captain = crews.get(boat)?.first()?;
+    Some(captain.clone())
+}
+```
+
+The app should reject it: 1 of 6 tests fails: “Extension without a dot”.
+
+Why it is wrong: This compiles, but it panics if there is no dot.
+
+#### Wrong: Change only the return type
+
+```rs
+use std::collections::HashMap;
+use std::num::ParseIntError;
+
+pub fn extension(file: &str) -> Option<&str> {
+    let dot = file.find('.')?;
+    &file[dot + 1..]
+}
+
+pub fn set_price(
+    prices: &mut HashMap<String, u32>,
+    name: &str,
+    text: &str,
+) -> Result<(), ParseIntError> {
+    let price = text.parse::<u32>()?;
+    prices.insert(name.to_string(), price);
+    Ok(())
+}
+
+pub fn captain(crews: &HashMap<String, Vec<String>>, boat: &str) -> Option<String> {
+    let captain = crews.get(boat)?.first()?;
+    Some(captain.clone())
+}
+```
+
+The app should reject it: it does not compile, with error E0308.
+
+Why it is wrong: The last line still returns a plain `&str`, but it has to be inside a `Some`.
+
+#### Wrong: Return an Option from set_price
+
+```rs
+use std::collections::HashMap;
+use std::num::ParseIntError;
+
+pub fn extension(file: &str) -> Option<&str> {
+    let dot = file.find('.')?;
+    Some(&file[dot + 1..])
+}
+
+pub fn set_price(prices: &mut HashMap<String, u32>, name: &str, text: &str) -> Option<()> {
+    let price = text.parse::<u32>()?;
+    prices.insert(name.to_string(), price);
+    Some(())
+}
+
+pub fn captain(crews: &HashMap<String, Vec<String>>, boat: &str) -> Option<String> {
+    let captain = crews.get(boat)?.first()?;
+    Some(captain.clone())
+}
+```
+
+The app should reject it: it does not compile, with error E0277.
+
+Why it is wrong: `parse` returns a `Result`, so `?` needs a function that returns a `Result`.
+
+#### Wrong: Forget Ok(())
+
+```rs
+use std::collections::HashMap;
+use std::num::ParseIntError;
+
+pub fn extension(file: &str) -> Option<&str> {
+    let dot = file.find('.')?;
+    Some(&file[dot + 1..])
+}
+
+pub fn set_price(
+    prices: &mut HashMap<String, u32>,
+    name: &str,
+    text: &str,
+) -> Result<(), ParseIntError> {
+    let price = text.parse::<u32>()?;
+    prices.insert(name.to_string(), price);
+}
+
+pub fn captain(crews: &HashMap<String, Vec<String>>, boat: &str) -> Option<String> {
+    let captain = crews.get(boat)?.first()?;
+    Some(captain.clone())
+}
+```
+
+The app should reject it: it does not compile, with error E0308.
+
+Why it is wrong: Without it, the function returns nothing, but the signature says that it returns a `Result`.
+
+#### Wrong: Return a reference to the name
+
+```rs
+use std::collections::HashMap;
+use std::num::ParseIntError;
+
+pub fn extension(file: &str) -> Option<&str> {
+    let dot = file.find('.')?;
+    Some(&file[dot + 1..])
+}
+
+pub fn set_price(
+    prices: &mut HashMap<String, u32>,
+    name: &str,
+    text: &str,
+) -> Result<(), ParseIntError> {
+    let price = text.parse::<u32>()?;
+    prices.insert(name.to_string(), price);
+    Ok(())
+}
+
+pub fn captain(crews: &HashMap<String, Vec<String>>, boat: &str) -> Option<String> {
+    let captain = crews.get(boat)?.first()?;
+    Some(captain)
+}
+```
+
+The app should reject it: it does not compile, with error E0308.
+
+Why it is wrong: `first` returns a reference to a string in the map, but the function returns a `String` of its own.
+
+### 9. Your own errors: ok_or and let else
+
+*Lesson*
+
+**These lines are in a function that returns a `Result<u32, String>`. Connect each one to what happens if `line` is `none`.**
+
+- `let n = line.parse::<u32>().unwrap_or(1);` goes to: The function continues, and `n` is 1
+- `let n = line.parse::<u32>().unwrap();` goes to: The program panics
+- `let Ok(n) = line.parse::<u32>() else { return Err(line.to_string()); };` goes to: The function returns `Err("none")`
+- `let n = line.parse::<u32>()?;` goes to: The program doesn't compile
+
+Why: In the last line, the error is a `ParseIntError`, but the function returns a `String` as its error.
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 10. Read a time
+
+*Exercise*
+
+If you change nothing: the code compiles, but the tests cannot use it (E0432).
+
+#### Correct: ok_or, let else and ?
+
+```rs
+pub fn minutes(time: &str) -> Result<u32, String> {
+    let (hour, minute) = time.split_once(':').ok_or(format!("there is no colon in {time}"))?;
+    let Ok(hour) = hour.parse::<u32>() else {
+        return Err(format!("not a number: {hour}"));
+    };
+    let Ok(minute) = minute.parse::<u32>() else {
+        return Err(format!("not a number: {minute}"));
+    };
+    if hour > 23 || minute > 59 {
+        return Err(format!("there is no time {time}"));
+    }
+    Ok(hour * 60 + minute)
+}
+
+pub fn duration(start: &str, end: &str) -> Result<u32, String> {
+    let start = minutes(start)?;
+    let end = minutes(end)?;
+    if end < start {
+        return Err(String::from("the end is before the start"));
+    }
+    Ok(end - start)
+}
+```
+
+The app should accept it: all 8 tests pass.
+
+#### Wrong: Pass on the error of parse
+
+```rs
+pub fn minutes(time: &str) -> Result<u32, String> {
+    let (hour, minute) = time.split_once(':').ok_or(format!("there is no colon in {time}"))?;
+    let hour = hour.parse::<u32>()?;
+    let minute = minute.parse::<u32>()?;
+    if hour > 23 || minute > 59 {
+        return Err(format!("there is no time {time}"));
+    }
+    Ok(hour * 60 + minute)
+}
+
+pub fn duration(start: &str, end: &str) -> Result<u32, String> {
+    let start = minutes(start)?;
+    let end = minutes(end)?;
+    if end < start {
+        return Err(String::from("the end is before the start"));
+    }
+    Ok(end - start)
+}
+```
+
+The app should reject it: it does not compile, with error E0277, E0277.
+
+Why it is wrong: The error is a `ParseIntError`, but the function returns a `String`.
+
+#### Wrong: Leave out the return
+
+```rs
+pub fn minutes(time: &str) -> Result<u32, String> {
+    let (hour, minute) = time.split_once(':').ok_or(format!("there is no colon in {time}"))?;
+    let Ok(hour) = hour.parse::<u32>() else {
+        Err(format!("not a number: {hour}"))
+    };
+    let Ok(minute) = minute.parse::<u32>() else {
+        return Err(format!("not a number: {minute}"));
+    };
+    if hour > 23 || minute > 59 {
+        return Err(format!("there is no time {time}"));
+    }
+    Ok(hour * 60 + minute)
+}
+
+pub fn duration(start: &str, end: &str) -> Result<u32, String> {
+    let start = minutes(start)?;
+    let end = minutes(end)?;
+    if end < start {
+        return Err(String::from("the end is before the start"));
+    }
+    Ok(end - start)
+}
+```
+
+The app should reject it: it does not compile, with error E0308.
+
+Why it is wrong: The block after `else` must not reach its end.
+
+#### Wrong: Accept 24:00
+
+```rs
+pub fn minutes(time: &str) -> Result<u32, String> {
+    let (hour, minute) = time.split_once(':').ok_or(format!("there is no colon in {time}"))?;
+    let Ok(hour) = hour.parse::<u32>() else {
+        return Err(format!("not a number: {hour}"));
+    };
+    let Ok(minute) = minute.parse::<u32>() else {
+        return Err(format!("not a number: {minute}"));
+    };
+    if hour > 24 || minute > 59 {
+        return Err(format!("there is no time {time}"));
+    }
+    Ok(hour * 60 + minute)
+}
+
+pub fn duration(start: &str, end: &str) -> Result<u32, String> {
+    let start = minutes(start)?;
+    let end = minutes(end)?;
+    if end < start {
+        return Err(String::from("the end is before the start"));
+    }
+    Ok(end - start)
+}
+```
+
+The app should reject it: 2 of 8 tests fail: “Duration passes on the errors”, “Minutes checks the range”.
+
+Why it is wrong: The hours go from 0 to 23.
+
+#### Wrong: Subtract without a check
+
+```rs
+pub fn minutes(time: &str) -> Result<u32, String> {
+    let (hour, minute) = time.split_once(':').ok_or(format!("there is no colon in {time}"))?;
+    let Ok(hour) = hour.parse::<u32>() else {
+        return Err(format!("not a number: {hour}"));
+    };
+    let Ok(minute) = minute.parse::<u32>() else {
+        return Err(format!("not a number: {minute}"));
+    };
+    if hour > 23 || minute > 59 {
+        return Err(format!("there is no time {time}"));
+    }
+    Ok(hour * 60 + minute)
+}
+
+pub fn duration(start: &str, end: &str) -> Result<u32, String> {
+    let start = minutes(start)?;
+    let end = minutes(end)?;
+    Ok(end - start)
+}
+```
+
+The app should reject it: 1 of 8 tests fails: “Duration refuses an end before the start”.
+
+Why it is wrong: If the end is before the start, the subtraction overflows and panics.
+
+#### Wrong: Unwrap in duration
+
+```rs
+pub fn minutes(time: &str) -> Result<u32, String> {
+    let (hour, minute) = time.split_once(':').ok_or(format!("there is no colon in {time}"))?;
+    let Ok(hour) = hour.parse::<u32>() else {
+        return Err(format!("not a number: {hour}"));
+    };
+    let Ok(minute) = minute.parse::<u32>() else {
+        return Err(format!("not a number: {minute}"));
+    };
+    if hour > 23 || minute > 59 {
+        return Err(format!("there is no time {time}"));
+    }
+    Ok(hour * 60 + minute)
+}
+
+pub fn duration(start: &str, end: &str) -> Result<u32, String> {
+    let start = minutes(start).unwrap();
+    let end = minutes(end).unwrap();
+    if end < start {
+        return Err(String::from("the end is before the start"));
+    }
+    Ok(end - start)
+}
+```
+
+The app should reject it: 1 of 8 tests fails: “Duration passes on the errors”.
+
+Why it is wrong: A wrong time is the user's mistake, so the function should return the error.
+
+### 11. Panic or Result?
+
+*Lesson*
+
+**In which of these situations should a function return a `Result`, and not panic?**
+
+- Correct: A user types `abc` where a price is expected. *Users make typos. The program should tell them and ask again.*
+- Correct: A program can't find the file with its settings. *Files can be missing or renamed, even if the code is right.*
+- Correct: The text that arrived from another computer is incomplete. *Connections fail. That isn't a mistake in the code.*
+- Wrong: A function that needs a sorted list is called with an unsorted one. *The code that calls it is wrong and has to be changed. An `assert!` finds this early.*
+- Wrong: A calculation in the program results in month 13. *This is a mistake in the calculation. Continuing with a wrong number would only hide it.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 12. A Percent that is never above 100
+
+*Exercise*
+
+If you change nothing: the code compiles, but the tests cannot use it (E0432).
+
+#### Correct: assert! in new, let else in parse
+
+```rs
+pub struct Percent {
+    value: u32,
+}
+
+impl Percent {
+    pub fn new(value: u32) -> Percent {
+        assert!(value <= 100, "{value} is more than 100 percent");
+        Percent { value }
+    }
+
+    pub fn parse(text: &str) -> Result<Percent, String> {
+        let Some(number) = text.strip_suffix('%') else {
+            return Err(format!("the % is missing: {text}"));
+        };
+        let Ok(value) = number.parse::<u32>() else {
+            return Err(format!("not a number: {number}"));
+        };
+        if value > 100 {
+            return Err(format!("more than 100: {value}"));
+        }
+        Ok(Percent::new(value))
+    }
+
+    pub fn of(&self, amount: u32) -> u32 {
+        amount * self.value / 100
+    }
+}
+```
+
+The app should accept it: all 7 tests pass.
+
+#### Wrong: Return a Result from new
+
+```rs
+pub struct Percent {
+    value: u32,
+}
+
+impl Percent {
+    pub fn new(value: u32) -> Result<Percent, String> {
+        if value > 100 {
+            return Err(format!("{value} is more than 100 percent"));
+        }
+        Ok(Percent { value })
+    }
+
+    pub fn parse(text: &str) -> Result<Percent, String> {
+        let Some(number) = text.strip_suffix('%') else {
+            return Err(format!("the % is missing: {text}"));
+        };
+        let Ok(value) = number.parse::<u32>() else {
+            return Err(format!("not a number: {number}"));
+        };
+        if value > 100 {
+            return Err(format!("more than 100: {value}"));
+        }
+        Percent::new(value)
+    }
+
+    pub fn of(&self, amount: u32) -> u32 {
+        amount * self.value / 100
+    }
+}
+```
+
+The app should reject it: the code compiles, but the tests cannot use it (E0599, E0599, E0599).
+
+Why it is wrong: The task asks for a panic, because this value doesn't come from a user. Then callers don't have to handle an error that can't happen in correct code.
+
+#### Wrong: Let new check what the user typed
+
+```rs
+pub struct Percent {
+    value: u32,
+}
+
+impl Percent {
+    pub fn new(value: u32) -> Percent {
+        assert!(value <= 100, "{value} is more than 100 percent");
+        Percent { value }
+    }
+
+    pub fn parse(text: &str) -> Result<Percent, String> {
+        let Some(number) = text.strip_suffix('%') else {
+            return Err(format!("the % is missing: {text}"));
+        };
+        let Ok(value) = number.parse::<u32>() else {
+            return Err(format!("not a number: {number}"));
+        };
+        Ok(Percent::new(value))
+    }
+
+    pub fn of(&self, amount: u32) -> u32 {
+        amount * self.value / 100
+    }
+}
+```
+
+The app should reject it: 1 of 7 tests fails: “Parse checks the range”.
+
+Why it is wrong: A user can type `120%`. That must not end the program.
+
+#### Wrong: Correct the value silently
+
+```rs
+pub struct Percent {
+    value: u32,
+}
+
+impl Percent {
+    pub fn new(value: u32) -> Percent {
+        Percent { value: value.min(100) }
+    }
+
+    pub fn parse(text: &str) -> Result<Percent, String> {
+        let Some(number) = text.strip_suffix('%') else {
+            return Err(format!("the % is missing: {text}"));
+        };
+        let Ok(value) = number.parse::<u32>() else {
+            return Err(format!("not a number: {number}"));
+        };
+        if value > 100 {
+            return Err(format!("more than 100: {value}"));
+        }
+        Ok(Percent::new(value))
+    }
+
+    pub fn of(&self, amount: u32) -> u32 {
+        amount * self.value / 100
+    }
+}
+```
+
+The app should reject it: 1 of 7 tests fails: “New panics above 100”.
+
+Why it is wrong: With `min`, the program continues with a wrong number, and nobody notices the mistake.
+
+#### Wrong: Divide first
+
+```rs
+pub struct Percent {
+    value: u32,
+}
+
+impl Percent {
+    pub fn new(value: u32) -> Percent {
+        assert!(value <= 100, "{value} is more than 100 percent");
+        Percent { value }
+    }
+
+    pub fn parse(text: &str) -> Result<Percent, String> {
+        let Some(number) = text.strip_suffix('%') else {
+            return Err(format!("the % is missing: {text}"));
+        };
+        let Ok(value) = number.parse::<u32>() else {
+            return Err(format!("not a number: {number}"));
+        };
+        if value > 100 {
+            return Err(format!("more than 100: {value}"));
+        }
+        Ok(Percent::new(value))
+    }
+
+    pub fn of(&self, amount: u32) -> u32 {
+        amount / 100 * self.value
+    }
+}
+```
+
+The app should reject it: 1 of 7 tests fails: “Of calculates a part”.
+
+Why it is wrong: `99 / 100` is 0 for integers, so the result would be 0 for every amount below 100.
+
+#### Wrong: Unwrap the number
+
+```rs
+pub struct Percent {
+    value: u32,
+}
+
+impl Percent {
+    pub fn new(value: u32) -> Percent {
+        assert!(value <= 100, "{value} is more than 100 percent");
+        Percent { value }
+    }
+
+    pub fn parse(text: &str) -> Result<Percent, String> {
+        let Some(number) = text.strip_suffix('%') else {
+            return Err(format!("the % is missing: {text}"));
+        };
+        let value = number.parse::<u32>().unwrap();
+        if value > 100 {
+            return Err(format!("more than 100: {value}"));
+        }
+        Ok(Percent::new(value))
+    }
+
+    pub fn of(&self, amount: u32) -> u32 {
+        amount * self.value / 100
+    }
+}
+```
+
+The app should reject it: 1 of 7 tests fails: “Parse needs a number”.
+
+Why it is wrong: The text comes from a user, so it can be anything.
+
+### 13. Read and write files
+
+*Lesson*
+
+**`log.txt` doesn't exist yet. What does it contain after these two lines, if both succeed?**
+
+```rust
+fs::write("log.txt", "high\n")?;
+fs::write("log.txt", "low\n")?;
+```
+
+- Correct: Only `low`. *`fs::write` replaces the whole content. To add something, read the file first and write the old and the new text together.*
+- Wrong: `high` and `low`, on two lines. *`fs::write` doesn't append.*
+- Wrong: Only `high`, and the second line returns an error. *An existing file isn't an error for `fs::write`. It is replaced.*
+- Wrong: Nothing, because the file was never created. *`fs::write` creates the file if it doesn't exist.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 14. Add lines to a file
+
+*Exercise*
+
+If you change nothing: the code compiles, but the tests cannot use it (E0432).
+
+#### Correct: Look at the kind of the error
+
+```rs
+use std::fs;
+use std::io;
+
+pub fn add_line(path: &str, line: &str) -> io::Result<()> {
+    let mut text = match fs::read_to_string(path) {
+        Ok(text) => text,
+        Err(error) => {
+            if error.kind() == io::ErrorKind::NotFound {
+                String::new()
+            } else {
+                return Err(error);
+            }
+        }
+    };
+    text.push_str(line);
+    text.push('\n');
+    fs::write(path, text)
+}
+
+pub fn copy_without_empty_lines(from: &str, to: &str) -> io::Result<usize> {
+    let text = fs::read_to_string(from)?;
+    let mut result = String::new();
+    let mut removed = 0;
+    for line in text.lines() {
+        if line.is_empty() {
+            removed += 1;
+        } else {
+            result.push_str(line);
+            result.push('\n');
+        }
+    }
+    fs::write(to, result)?;
+    Ok(removed)
+}
+```
+
+The app should accept it: all 8 tests pass.
+
+#### Wrong: Treat every error as an empty file
+
+```rs
+use std::fs;
+use std::io;
+
+pub fn add_line(path: &str, line: &str) -> io::Result<()> {
+    let mut text = fs::read_to_string(path).unwrap_or(String::new());
+    text.push_str(line);
+    text.push('\n');
+    fs::write(path, text)
+}
+
+pub fn copy_without_empty_lines(from: &str, to: &str) -> io::Result<usize> {
+    let text = fs::read_to_string(from)?;
+    let mut result = String::new();
+    let mut removed = 0;
+    for line in text.lines() {
+        if line.is_empty() {
+            removed += 1;
+        } else {
+            result.push_str(line);
+            result.push('\n');
+        }
+    }
+    fs::write(to, result)?;
+    Ok(removed)
+}
+```
+
+The app should reject it: 1 of 8 tests fails: “Add line never destroys a file”.
+
+Why it is wrong: A file that isn't valid UTF-8 can't be read either. Then this function replaces its whole content.
+
+#### Wrong: Return every error
+
+```rs
+use std::fs;
+use std::io;
+
+pub fn add_line(path: &str, line: &str) -> io::Result<()> {
+    let mut text = fs::read_to_string(path)?;
+    text.push_str(line);
+    text.push('\n');
+    fs::write(path, text)
+}
+
+pub fn copy_without_empty_lines(from: &str, to: &str) -> io::Result<usize> {
+    let text = fs::read_to_string(from)?;
+    let mut result = String::new();
+    let mut removed = 0;
+    for line in text.lines() {
+        if line.is_empty() {
+            removed += 1;
+        } else {
+            result.push_str(line);
+            result.push('\n');
+        }
+    }
+    fs::write(to, result)?;
+    Ok(removed)
+}
+```
+
+The app should reject it: 1 of 8 tests fails: “Add line creates the file”.
+
+Why it is wrong: If the file doesn't exist yet, `add_line` should create it.
+
+#### Wrong: Write only the new line
+
+```rs
+use std::fs;
+use std::io;
+
+pub fn add_line(path: &str, line: &str) -> io::Result<()> {
+    fs::write(path, format!("{line}\n"))
+}
+
+pub fn copy_without_empty_lines(from: &str, to: &str) -> io::Result<usize> {
+    let text = fs::read_to_string(from)?;
+    let mut result = String::new();
+    let mut removed = 0;
+    for line in text.lines() {
+        if line.is_empty() {
+            removed += 1;
+        } else {
+            result.push_str(line);
+            result.push('\n');
+        }
+    }
+    fs::write(to, result)?;
+    Ok(removed)
+}
+```
+
+The app should reject it: 2 of 8 tests fail: “Add line keeps the old lines”, “Add line never destroys a file”.
+
+Why it is wrong: `fs::write` replaces everything that was in the file.
+
+#### Wrong: Ignore the result of fs::write
+
+```rs
+use std::fs;
+use std::io;
+
+pub fn add_line(path: &str, line: &str) -> io::Result<()> {
+    let mut text = match fs::read_to_string(path) {
+        Ok(text) => text,
+        Err(error) => {
+            if error.kind() == io::ErrorKind::NotFound {
+                String::new()
+            } else {
+                return Err(error);
+            }
+        }
+    };
+    text.push_str(line);
+    text.push('\n');
+    fs::write(path, text)
+}
+
+pub fn copy_without_empty_lines(from: &str, to: &str) -> io::Result<usize> {
+    let text = fs::read_to_string(from)?;
+    let mut result = String::new();
+    let mut removed = 0;
+    for line in text.lines() {
+        if line.is_empty() {
+            removed += 1;
+        } else {
+            result.push_str(line);
+            result.push('\n');
+        }
+    }
+    fs::write(to, result);
+    Ok(removed)
+}
+```
+
+The app should reject it: 1 of 8 tests fails: “Copy without empty lines returns the errors”.
+
+Why it is wrong: If the file can't be written, the caller has to know. The compiler warns you about this too.
+
+#### Wrong: Forget the newlines
+
+```rs
+use std::fs;
+use std::io;
+
+pub fn add_line(path: &str, line: &str) -> io::Result<()> {
+    let mut text = match fs::read_to_string(path) {
+        Ok(text) => text,
+        Err(error) => {
+            if error.kind() == io::ErrorKind::NotFound {
+                String::new()
+            } else {
+                return Err(error);
+            }
+        }
+    };
+    text.push_str(line);
+    text.push('\n');
+    fs::write(path, text)
+}
+
+pub fn copy_without_empty_lines(from: &str, to: &str) -> io::Result<usize> {
+    let text = fs::read_to_string(from)?;
+    let mut result = String::new();
+    let mut removed = 0;
+    for line in text.lines() {
+        if line.is_empty() {
+            removed += 1;
+        } else {
+            result.push_str(line);
+        }
+    }
+    fs::write(to, result)?;
+    Ok(removed)
+}
+```
+
+The app should reject it: 2 of 8 tests fail: “Copy without empty lines creates the new file”, “Copy without empty lines removes them”.
+
+Why it is wrong: `lines` returns the lines without their newlines, so all words end up on one line.
+
+### 15. An enum for errors
+
+*Lesson*
+
+**`board` could also return its errors as a `String`, such as `the ferry is full`. What does the enum add?**
+
+- Correct: A caller can match on the kind of error. *It can wait for the next ferry if this one is full, and give up if the car is too heavy.*
+- Correct: If there is a new error, the compiler shows each `match` that doesn't handle it. *A new string would go unnoticed.*
+- Correct: The error can contain values, such as the limit as a `u32`. *With a string, the caller would have to cut the number out of the text.*
+- Wrong: The program can't panic any more. *An enum has nothing to do with panics. `unwrap` still panics for every `Err`.*
+- Wrong: A message for the user is created automatically. *The enum has no message. You write one yourself, for example with `Display`.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 16. Reserve seats
+
+*Exercise*
+
+If you change nothing: the code compiles, but the tests cannot use it (E0432).
+
+#### Correct: Check the index first, then the seat
+
+```rs
+#[derive(Debug, PartialEq)]
+pub enum SeatError {
+    NoSuchSeat,
+    Taken(String),
+    NotTaken,
+}
+
+pub fn reserve(seats: &mut [Option<String>], seat: usize, name: &str) -> Result<(), SeatError> {
+    if seat >= seats.len() {
+        return Err(SeatError::NoSuchSeat);
+    }
+    if let Some(owner) = &seats[seat] {
+        return Err(SeatError::Taken(owner.clone()));
+    }
+    seats[seat] = Some(name.to_string());
+    Ok(())
+}
+
+pub fn cancel(seats: &mut [Option<String>], seat: usize) -> Result<String, SeatError> {
+    if seat >= seats.len() {
+        return Err(SeatError::NoSuchSeat);
+    }
+    seats[seat].take().ok_or(SeatError::NotTaken)
+}
+```
+
+The app should accept it: all 9 tests pass.
+
+#### Wrong: No check for the index
+
+```rs
+#[derive(Debug, PartialEq)]
+pub enum SeatError {
+    NoSuchSeat,
+    Taken(String),
+    NotTaken,
+}
+
+pub fn reserve(seats: &mut [Option<String>], seat: usize, name: &str) -> Result<(), SeatError> {
+    if let Some(owner) = &seats[seat] {
+        return Err(SeatError::Taken(owner.clone()));
+    }
+    seats[seat] = Some(name.to_string());
+    Ok(())
+}
+
+pub fn cancel(seats: &mut [Option<String>], seat: usize) -> Result<String, SeatError> {
+    if seat >= seats.len() {
+        return Err(SeatError::NoSuchSeat);
+    }
+    seats[seat].take().ok_or(SeatError::NotTaken)
+}
+```
+
+The app should reject it: 1 of 9 tests fails: “Reserve needs a seat that exists”.
+
+Why it is wrong: `seats[seat]` panics if there is no such seat.
+
+#### Wrong: Move the name out
+
+```rs
+#[derive(Debug, PartialEq)]
+pub enum SeatError {
+    NoSuchSeat,
+    Taken(String),
+    NotTaken,
+}
+
+pub fn reserve(seats: &mut [Option<String>], seat: usize, name: &str) -> Result<(), SeatError> {
+    if seat >= seats.len() {
+        return Err(SeatError::NoSuchSeat);
+    }
+    if let Some(owner) = seats[seat] {
+        return Err(SeatError::Taken(owner));
+    }
+    seats[seat] = Some(name.to_string());
+    Ok(())
+}
+
+pub fn cancel(seats: &mut [Option<String>], seat: usize) -> Result<String, SeatError> {
+    if seat >= seats.len() {
+        return Err(SeatError::NoSuchSeat);
+    }
+    seats[seat].take().ok_or(SeatError::NotTaken)
+}
+```
+
+The app should reject it: it does not compile, with error E0508.
+
+Why it is wrong: `seats` is only borrowed, so the name can't move into the error. Clone it.
+
+#### Wrong: Return the wrong name
+
+```rs
+#[derive(Debug, PartialEq)]
+pub enum SeatError {
+    NoSuchSeat,
+    Taken(String),
+    NotTaken,
+}
+
+pub fn reserve(seats: &mut [Option<String>], seat: usize, name: &str) -> Result<(), SeatError> {
+    if seat >= seats.len() {
+        return Err(SeatError::NoSuchSeat);
+    }
+    if seats[seat].is_some() {
+        return Err(SeatError::Taken(name.to_string()));
+    }
+    seats[seat] = Some(name.to_string());
+    Ok(())
+}
+
+pub fn cancel(seats: &mut [Option<String>], seat: usize) -> Result<String, SeatError> {
+    if seat >= seats.len() {
+        return Err(SeatError::NoSuchSeat);
+    }
+    seats[seat].take().ok_or(SeatError::NotTaken)
+}
+```
+
+The app should reject it: 3 of 9 tests fail: “Cancel makes the seat free again”, “Reserve accepts every name”, “Reserve refuses a seat that is taken”.
+
+Why it is wrong: `Taken` contains the name of the owner, not of the person who wants the seat.
+
+#### Wrong: Leave the name in the seat
+
+```rs
+#[derive(Debug, PartialEq)]
+pub enum SeatError {
+    NoSuchSeat,
+    Taken(String),
+    NotTaken,
+}
+
+pub fn reserve(seats: &mut [Option<String>], seat: usize, name: &str) -> Result<(), SeatError> {
+    if seat >= seats.len() {
+        return Err(SeatError::NoSuchSeat);
+    }
+    if let Some(owner) = &seats[seat] {
+        return Err(SeatError::Taken(owner.clone()));
+    }
+    seats[seat] = Some(name.to_string());
+    Ok(())
+}
+
+pub fn cancel(seats: &mut [Option<String>], seat: usize) -> Result<String, SeatError> {
+    if seat >= seats.len() {
+        return Err(SeatError::NoSuchSeat);
+    }
+    seats[seat].clone().ok_or(SeatError::NotTaken)
+}
+```
+
+The app should reject it: 4 of 9 tests fail: “Cancel frees only one seat”, “Cancel makes the seat free again”, “Cancel needs a seat that is taken”, “Cancel returns the name”.
+
+Why it is wrong: With `clone`, the seat is still taken after `cancel`.
+
+#### Wrong: Return an Option from cancel
+
+```rs
+#[derive(Debug, PartialEq)]
+pub enum SeatError {
+    NoSuchSeat,
+    Taken(String),
+    NotTaken,
+}
+
+pub fn reserve(seats: &mut [Option<String>], seat: usize, name: &str) -> Result<(), SeatError> {
+    if seat >= seats.len() {
+        return Err(SeatError::NoSuchSeat);
+    }
+    if let Some(owner) = &seats[seat] {
+        return Err(SeatError::Taken(owner.clone()));
+    }
+    seats[seat] = Some(name.to_string());
+    Ok(())
+}
+
+pub fn cancel(seats: &mut [Option<String>], seat: usize) -> Result<String, SeatError> {
+    if seat >= seats.len() {
+        return Err(SeatError::NoSuchSeat);
+    }
+    seats[seat].take()
+}
+```
+
+The app should reject it: it does not compile, with error E0308.
+
+Why it is wrong: `take` returns an `Option`, but the function returns a `Result`.
+
+### 17. Display: a message for your error
+
+*Lesson*
+
+**`BoardError` has the `Display` from above and also `#[derive(Debug)]`. `result` is `Err(BoardError::Full)`. Which of these contain the text `the ferry is full`?**
+
+- Correct: `format!("Sorry, {}.", BoardError::Full)`. *`{}` uses your message.*
+- Correct: `BoardError::Full.to_string()`. *`to_string` uses `Display` too.*
+- Wrong: `format!("{:?}", BoardError::Full)`. *`{:?}` prints the name of the variant, `Full`.*
+- Wrong: The message of the panic from `result.unwrap()`. *`unwrap` prints the error with `{:?}`, so the message contains `Full`.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 18. Repair a parser that crashes
+
+*Exercise*
+
+If you change nothing: it does not compile, with error E0277.
+
+#### Correct: Each function reports what it knows
+
+```rs
+use std::fmt;
+
+#[derive(Debug, PartialEq)]
+pub struct Boat {
+    pub name: String,
+    pub seats: u32,
+}
+
+#[derive(Debug, PartialEq)]
+pub enum Problem {
+    NoComma,
+    NoName,
+    NotANumber(String),
+}
+
+#[derive(Debug, PartialEq)]
+pub struct LineError {
+    pub line: usize,
+    pub problem: Problem,
+}
+
+impl fmt::Display for LineError {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        write!(f, "line {}: {}", self.line, self.problem)
+    }
+}
+
+impl fmt::Display for Problem {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            Problem::NoComma => write!(f, "there is no comma"),
+            Problem::NoName => write!(f, "the name is missing"),
+            Problem::NotANumber(text) => write!(f, "not a number: {text}"),
+        }
+    }
+}
+
+pub fn parse_line(line: &str) -> Result<Boat, Problem> {
+    let (name, seats) = line.split_once(',').ok_or(Problem::NoComma)?;
+    let name = name.trim();
+    let seats = seats.trim();
+    if name.is_empty() {
+        return Err(Problem::NoName);
+    }
+    let Ok(seats) = seats.parse::<u32>() else {
+        return Err(Problem::NotANumber(seats.to_string()));
+    };
+    Ok(Boat { name: name.to_string(), seats })
+}
+
+pub fn parse_boats(text: &str) -> Result<Vec<Boat>, LineError> {
+    let mut boats = Vec::new();
+    for (i, line) in text.lines().enumerate() {
+        match parse_line(line) {
+            Ok(boat) => boats.push(boat),
+            Err(problem) => return Err(LineError { line: i + 1, problem }),
+        }
+    }
+    Ok(boats)
+}
+```
+
+The app should accept it: all 8 tests pass.
+
+#### Wrong: Use ? in parse_boats
+
+```rs
+use std::fmt;
+
+#[derive(Debug, PartialEq)]
+pub struct Boat {
+    pub name: String,
+    pub seats: u32,
+}
+
+#[derive(Debug, PartialEq)]
+pub enum Problem {
+    NoComma,
+    NoName,
+    NotANumber(String),
+}
+
+#[derive(Debug, PartialEq)]
+pub struct LineError {
+    pub line: usize,
+    pub problem: Problem,
+}
+
+impl fmt::Display for LineError {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        write!(f, "line {}: {}", self.line, self.problem)
+    }
+}
+
+impl fmt::Display for Problem {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            Problem::NoComma => write!(f, "there is no comma"),
+            Problem::NoName => write!(f, "the name is missing"),
+            Problem::NotANumber(text) => write!(f, "not a number: {text}"),
+        }
+    }
+}
+
+pub fn parse_line(line: &str) -> Result<Boat, Problem> {
+    let (name, seats) = line.split_once(',').ok_or(Problem::NoComma)?;
+    let name = name.trim();
+    let seats = seats.trim();
+    if name.is_empty() {
+        return Err(Problem::NoName);
+    }
+    let Ok(seats) = seats.parse::<u32>() else {
+        return Err(Problem::NotANumber(seats.to_string()));
+    };
+    Ok(Boat { name: name.to_string(), seats })
+}
+
+pub fn parse_boats(text: &str) -> Result<Vec<Boat>, LineError> {
+    let mut boats = Vec::new();
+    for line in text.lines() {
+        boats.push(parse_line(line)?);
+    }
+    Ok(boats)
+}
+```
+
+The app should reject it: it does not compile, with error E0277.
+
+Why it is wrong: The error of `parse_line` is a `Problem`, but `parse_boats` returns a `LineError` with the number of the line.
+
+#### Wrong: Count the lines from 0
+
+```rs
+use std::fmt;
+
+#[derive(Debug, PartialEq)]
+pub struct Boat {
+    pub name: String,
+    pub seats: u32,
+}
+
+#[derive(Debug, PartialEq)]
+pub enum Problem {
+    NoComma,
+    NoName,
+    NotANumber(String),
+}
+
+#[derive(Debug, PartialEq)]
+pub struct LineError {
+    pub line: usize,
+    pub problem: Problem,
+}
+
+impl fmt::Display for LineError {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        write!(f, "line {}: {}", self.line, self.problem)
+    }
+}
+
+impl fmt::Display for Problem {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            Problem::NoComma => write!(f, "there is no comma"),
+            Problem::NoName => write!(f, "the name is missing"),
+            Problem::NotANumber(text) => write!(f, "not a number: {text}"),
+        }
+    }
+}
+
+pub fn parse_line(line: &str) -> Result<Boat, Problem> {
+    let (name, seats) = line.split_once(',').ok_or(Problem::NoComma)?;
+    let name = name.trim();
+    let seats = seats.trim();
+    if name.is_empty() {
+        return Err(Problem::NoName);
+    }
+    let Ok(seats) = seats.parse::<u32>() else {
+        return Err(Problem::NotANumber(seats.to_string()));
+    };
+    Ok(Boat { name: name.to_string(), seats })
+}
+
+pub fn parse_boats(text: &str) -> Result<Vec<Boat>, LineError> {
+    let mut boats = Vec::new();
+    for (i, line) in text.lines().enumerate() {
+        match parse_line(line) {
+            Ok(boat) => boats.push(boat),
+            Err(problem) => return Err(LineError { line: i, problem }),
+        }
+    }
+    Ok(boats)
+}
+```
+
+The app should reject it: 2 of 8 tests fail: “Parse boats returns the first problem”, “Parse boats works with long texts”.
+
+Why it is wrong: `enumerate` starts at 0, but the first line has the number 1.
+
+#### Wrong: Accept a missing name
+
+```rs
+use std::fmt;
+
+#[derive(Debug, PartialEq)]
+pub struct Boat {
+    pub name: String,
+    pub seats: u32,
+}
+
+#[derive(Debug, PartialEq)]
+pub enum Problem {
+    NoComma,
+    NoName,
+    NotANumber(String),
+}
+
+#[derive(Debug, PartialEq)]
+pub struct LineError {
+    pub line: usize,
+    pub problem: Problem,
+}
+
+impl fmt::Display for LineError {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        write!(f, "line {}: {}", self.line, self.problem)
+    }
+}
+
+impl fmt::Display for Problem {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            Problem::NoComma => write!(f, "there is no comma"),
+            Problem::NoName => write!(f, "the name is missing"),
+            Problem::NotANumber(text) => write!(f, "not a number: {text}"),
+        }
+    }
+}
+
+pub fn parse_line(line: &str) -> Result<Boat, Problem> {
+    let (name, seats) = line.split_once(',').ok_or(Problem::NoComma)?;
+    let name = name.trim();
+    let seats = seats.trim();
+    let Ok(seats) = seats.parse::<u32>() else {
+        return Err(Problem::NotANumber(seats.to_string()));
+    };
+    Ok(Boat { name: name.to_string(), seats })
+}
+
+pub fn parse_boats(text: &str) -> Result<Vec<Boat>, LineError> {
+    let mut boats = Vec::new();
+    for (i, line) in text.lines().enumerate() {
+        match parse_line(line) {
+            Ok(boat) => boats.push(boat),
+            Err(problem) => return Err(LineError { line: i + 1, problem }),
+        }
+    }
+    Ok(boats)
+}
+```
+
+The app should reject it: 2 of 8 tests fail: “Parse boats returns the first problem”, “Parse line needs a name”.
+
+Why it is wrong: `split_once` returns an empty string if nothing is in front of the comma. That isn't a `None`.
+
+#### Wrong: Skip the wrong lines
+
+```rs
+use std::fmt;
+
+#[derive(Debug, PartialEq)]
+pub struct Boat {
+    pub name: String,
+    pub seats: u32,
+}
+
+#[derive(Debug, PartialEq)]
+pub enum Problem {
+    NoComma,
+    NoName,
+    NotANumber(String),
+}
+
+#[derive(Debug, PartialEq)]
+pub struct LineError {
+    pub line: usize,
+    pub problem: Problem,
+}
+
+impl fmt::Display for LineError {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        write!(f, "line {}: {}", self.line, self.problem)
+    }
+}
+
+impl fmt::Display for Problem {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            Problem::NoComma => write!(f, "there is no comma"),
+            Problem::NoName => write!(f, "the name is missing"),
+            Problem::NotANumber(text) => write!(f, "not a number: {text}"),
+        }
+    }
+}
+
+pub fn parse_line(line: &str) -> Result<Boat, Problem> {
+    let (name, seats) = line.split_once(',').ok_or(Problem::NoComma)?;
+    let name = name.trim();
+    let seats = seats.trim();
+    if name.is_empty() {
+        return Err(Problem::NoName);
+    }
+    let Ok(seats) = seats.parse::<u32>() else {
+        return Err(Problem::NotANumber(seats.to_string()));
+    };
+    Ok(Boat { name: name.to_string(), seats })
+}
+
+pub fn parse_boats(text: &str) -> Result<Vec<Boat>, LineError> {
+    let mut boats = Vec::new();
+    for line in text.lines() {
+        if let Ok(boat) = parse_line(line) {
+            boats.push(boat);
+        }
+    }
+    Ok(boats)
+}
+```
+
+The app should reject it: 2 of 8 tests fail: “Parse boats returns the first problem”, “Parse boats works with long texts”.
+
+Why it is wrong: The user never learns that some boats are missing.
+
+#### Wrong: The line number in both messages
+
+```rs
+use std::fmt;
+
+#[derive(Debug, PartialEq)]
+pub struct Boat {
+    pub name: String,
+    pub seats: u32,
+}
+
+#[derive(Debug, PartialEq)]
+pub enum Problem {
+    NoComma,
+    NoName,
+    NotANumber(String),
+}
+
+#[derive(Debug, PartialEq)]
+pub struct LineError {
+    pub line: usize,
+    pub problem: Problem,
+}
+
+impl fmt::Display for LineError {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        write!(f, "line {}: {}", self.line, self.problem)
+    }
+}
+
+impl fmt::Display for Problem {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            Problem::NoComma => write!(f, "line {}: there is no comma", self.line),
+            Problem::NoName => write!(f, "the name is missing"),
+            Problem::NotANumber(text) => write!(f, "not a number: {text}"),
+        }
+    }
+}
+
+pub fn parse_line(line: &str) -> Result<Boat, Problem> {
+    let (name, seats) = line.split_once(',').ok_or(Problem::NoComma)?;
+    let name = name.trim();
+    let seats = seats.trim();
+    if name.is_empty() {
+        return Err(Problem::NoName);
+    }
+    let Ok(seats) = seats.parse::<u32>() else {
+        return Err(Problem::NotANumber(seats.to_string()));
+    };
+    Ok(Boat { name: name.to_string(), seats })
+}
+
+pub fn parse_boats(text: &str) -> Result<Vec<Boat>, LineError> {
+    let mut boats = Vec::new();
+    for (i, line) in text.lines().enumerate() {
+        match parse_line(line) {
+            Ok(boat) => boats.push(boat),
+            Err(problem) => return Err(LineError { line: i + 1, problem }),
+        }
+    }
+    Ok(boats)
+}
+```
+
+The app should reject it: it does not compile, with error E0609.
+
+Why it is wrong: `LineError` adds the number already. A `Problem` doesn't know it.
+
+### 19. From: let ? convert the error
+
+*Lesson*
+
+**`read_size` has the return type `Result<u32, SizeError>`, and the `impl From<ParseIntError> for SizeError` exists. What does `text.parse::<u32>()?` do in it if `text` is `big`?**
+
+- Correct: It calls `SizeError::from` with the error, and returns the result in an `Err`. *First it converts the error, then it returns from the function.*
+- Wrong: It returns the `ParseIntError` unchanged. *The function promises a `SizeError`, so the error has to be converted.*
+- Wrong: It returns the `u32` 0. *`?` never makes up a value. For an `Err`, it returns from the function.*
+- Wrong: It panics with the message from `SizeError`. *`?` never panics. That is what `unwrap` does.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 20. Load and save a setting
+
+*Exercise*
+
+If you change nothing: the code compiles, but the tests cannot use it (E0432, E0308, E0308, E0308, E0614).
+
+#### Correct: Two conversions, then only ?
+
+```rs
+use std::fmt;
+use std::fs;
+use std::io;
+use std::num::ParseIntError;
+
+#[derive(Debug)]
+pub enum SettingError {
+    File(io::Error),
+    NotANumber(ParseIntError),
+    TooLarge(u32),
+}
+
+impl fmt::Display for SettingError {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            SettingError::File(error) => {
+                write!(f, "file error: {error}")
+            }
+            SettingError::NotANumber(error) => {
+                write!(f, "not a number: {error}")
+            }
+            SettingError::TooLarge(value) => {
+                write!(f, "{value} is more than 100")
+            }
+        }
+    }
+}
+
+impl From<io::Error> for SettingError {
+    fn from(error: io::Error) -> SettingError {
+        SettingError::File(error)
+    }
+}
+
+impl From<ParseIntError> for SettingError {
+    fn from(error: ParseIntError) -> SettingError {
+        SettingError::NotANumber(error)
+    }
+}
+
+pub fn load(path: &str) -> Result<u32, SettingError> {
+    let text = fs::read_to_string(path)?;
+    let value = text.trim().parse::<u32>()?;
+    if value > 100 {
+        return Err(SettingError::TooLarge(value));
+    }
+    Ok(value)
+}
+
+pub fn save(path: &str, value: u32) -> Result<(), SettingError> {
+    if value > 100 {
+        return Err(SettingError::TooLarge(value));
+    }
+    fs::write(path, format!("{value}\n"))?;
+    Ok(())
+}
+```
+
+The app should accept it: all 8 tests pass.
+
+#### Wrong: Only one From
+
+```rs
+use std::fmt;
+use std::fs;
+use std::io;
+use std::num::ParseIntError;
+
+#[derive(Debug)]
+pub enum SettingError {
+    File(io::Error),
+    NotANumber(ParseIntError),
+    TooLarge(u32),
+}
+
+impl fmt::Display for SettingError {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            SettingError::File(error) => {
+                write!(f, "file error: {error}")
+            }
+            SettingError::NotANumber(error) => {
+                write!(f, "not a number: {error}")
+            }
+            SettingError::TooLarge(value) => {
+                write!(f, "{value} is more than 100")
+            }
+        }
+    }
+}
+
+impl From<io::Error> for SettingError {
+    fn from(error: io::Error) -> SettingError {
+        SettingError::File(error)
+    }
+}
+
+
+
+pub fn load(path: &str) -> Result<u32, SettingError> {
+    let text = fs::read_to_string(path)?;
+    let value = text.trim().parse::<u32>()?;
+    if value > 100 {
+        return Err(SettingError::TooLarge(value));
+    }
+    Ok(value)
+}
+
+pub fn save(path: &str, value: u32) -> Result<(), SettingError> {
+    if value > 100 {
+        return Err(SettingError::TooLarge(value));
+    }
+    fs::write(path, format!("{value}\n"))?;
+    Ok(())
+}
+```
+
+The app should reject it: it does not compile, with error E0277.
+
+Why it is wrong: `parse` returns a different error than `fs::read_to_string`, so each of them needs its own `impl`.
+
+#### Wrong: Forget the newline at the end
+
+```rs
+use std::fmt;
+use std::fs;
+use std::io;
+use std::num::ParseIntError;
+
+#[derive(Debug)]
+pub enum SettingError {
+    File(io::Error),
+    NotANumber(ParseIntError),
+    TooLarge(u32),
+}
+
+impl fmt::Display for SettingError {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            SettingError::File(error) => {
+                write!(f, "file error: {error}")
+            }
+            SettingError::NotANumber(error) => {
+                write!(f, "not a number: {error}")
+            }
+            SettingError::TooLarge(value) => {
+                write!(f, "{value} is more than 100")
+            }
+        }
+    }
+}
+
+impl From<io::Error> for SettingError {
+    fn from(error: io::Error) -> SettingError {
+        SettingError::File(error)
+    }
+}
+
+impl From<ParseIntError> for SettingError {
+    fn from(error: ParseIntError) -> SettingError {
+        SettingError::NotANumber(error)
+    }
+}
+
+pub fn load(path: &str) -> Result<u32, SettingError> {
+    let text = fs::read_to_string(path)?;
+    let value = text.parse::<u32>()?;
+    if value > 100 {
+        return Err(SettingError::TooLarge(value));
+    }
+    Ok(value)
+}
+
+pub fn save(path: &str, value: u32) -> Result<(), SettingError> {
+    if value > 100 {
+        return Err(SettingError::TooLarge(value));
+    }
+    fs::write(path, format!("{value}\n"))?;
+    Ok(())
+}
+```
+
+The app should reject it: 4 of 8 tests fail: “Load checks the range”, “Load needs a number”, “Load reads the value”, “Save writes the value”.
+
+Why it is wrong: The text is `40` and a newline, and `parse` returns an error for that.
+
+#### Wrong: Return the result of fs::write
+
+```rs
+use std::fmt;
+use std::fs;
+use std::io;
+use std::num::ParseIntError;
+
+#[derive(Debug)]
+pub enum SettingError {
+    File(io::Error),
+    NotANumber(ParseIntError),
+    TooLarge(u32),
+}
+
+impl fmt::Display for SettingError {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            SettingError::File(error) => {
+                write!(f, "file error: {error}")
+            }
+            SettingError::NotANumber(error) => {
+                write!(f, "not a number: {error}")
+            }
+            SettingError::TooLarge(value) => {
+                write!(f, "{value} is more than 100")
+            }
+        }
+    }
+}
+
+impl From<io::Error> for SettingError {
+    fn from(error: io::Error) -> SettingError {
+        SettingError::File(error)
+    }
+}
+
+impl From<ParseIntError> for SettingError {
+    fn from(error: ParseIntError) -> SettingError {
+        SettingError::NotANumber(error)
+    }
+}
+
+pub fn load(path: &str) -> Result<u32, SettingError> {
+    let text = fs::read_to_string(path)?;
+    let value = text.trim().parse::<u32>()?;
+    if value > 100 {
+        return Err(SettingError::TooLarge(value));
+    }
+    Ok(value)
+}
+
+pub fn save(path: &str, value: u32) -> Result<(), SettingError> {
+    if value > 100 {
+        return Err(SettingError::TooLarge(value));
+    }
+    fs::write(path, format!("{value}\n"))
+}
+```
+
+The app should reject it: it does not compile, with error E0308.
+
+Why it is wrong: Its error is an `io::Error`. Without a `?`, nothing converts it.
+
+#### Wrong: Write first, check later
+
+```rs
+use std::fmt;
+use std::fs;
+use std::io;
+use std::num::ParseIntError;
+
+#[derive(Debug)]
+pub enum SettingError {
+    File(io::Error),
+    NotANumber(ParseIntError),
+    TooLarge(u32),
+}
+
+impl fmt::Display for SettingError {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            SettingError::File(error) => {
+                write!(f, "file error: {error}")
+            }
+            SettingError::NotANumber(error) => {
+                write!(f, "not a number: {error}")
+            }
+            SettingError::TooLarge(value) => {
+                write!(f, "{value} is more than 100")
+            }
+        }
+    }
+}
+
+impl From<io::Error> for SettingError {
+    fn from(error: io::Error) -> SettingError {
+        SettingError::File(error)
+    }
+}
+
+impl From<ParseIntError> for SettingError {
+    fn from(error: ParseIntError) -> SettingError {
+        SettingError::NotANumber(error)
+    }
+}
+
+pub fn load(path: &str) -> Result<u32, SettingError> {
+    let text = fs::read_to_string(path)?;
+    let value = text.trim().parse::<u32>()?;
+    if value > 100 {
+        return Err(SettingError::TooLarge(value));
+    }
+    Ok(value)
+}
+
+pub fn save(path: &str, value: u32) -> Result<(), SettingError> {
+    fs::write(path, format!("{value}\n"))?;
+    if value > 100 {
+        return Err(SettingError::TooLarge(value));
+    }
+    Ok(())
+}
+```
+
+The app should reject it: 1 of 8 tests fails: “Save refuses a value above 100”.
+
+Why it is wrong: The file already contains the wrong number when the function returns the error.
+
+#### Wrong: Use a default for a missing file
+
+```rs
+use std::fmt;
+use std::fs;
+use std::io;
+use std::num::ParseIntError;
+
+#[derive(Debug)]
+pub enum SettingError {
+    File(io::Error),
+    NotANumber(ParseIntError),
+    TooLarge(u32),
+}
+
+impl fmt::Display for SettingError {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            SettingError::File(error) => {
+                write!(f, "file error: {error}")
+            }
+            SettingError::NotANumber(error) => {
+                write!(f, "not a number: {error}")
+            }
+            SettingError::TooLarge(value) => {
+                write!(f, "{value} is more than 100")
+            }
+        }
+    }
+}
+
+impl From<io::Error> for SettingError {
+    fn from(error: io::Error) -> SettingError {
+        SettingError::File(error)
+    }
+}
+
+impl From<ParseIntError> for SettingError {
+    fn from(error: ParseIntError) -> SettingError {
+        SettingError::NotANumber(error)
+    }
+}
+
+pub fn load(path: &str) -> Result<u32, SettingError> {
+    let text = fs::read_to_string(path).unwrap_or(String::from("50"));
+    let value = text.trim().parse::<u32>()?;
+    if value > 100 {
+        return Err(SettingError::TooLarge(value));
+    }
+    Ok(value)
+}
+
+pub fn save(path: &str, value: u32) -> Result<(), SettingError> {
+    if value > 100 {
+        return Err(SettingError::TooLarge(value));
+    }
+    fs::write(path, format!("{value}\n"))?;
+    Ok(())
+}
+```
+
+The app should reject it: 1 of 8 tests fails: “Load needs a file”.
+
+Why it is wrong: The task asks for the error `File`. With a default, nobody learns that the setting is gone.
+
+### 21. Stop at the first error, or report all
+
+*Lesson*
+
+**Connect each job to the return type that fits best.**
+
+- Look up the name for a number. A missing name needs no explanation. goes to: `Option<String>`
+- Open a file and read its first line. Without the file, nothing works. goes to: `Result<String, io::Error>`
+- Check a form and show every mistake. A form with mistakes isn't used. goes to: `Result<Form, Vec<String>>`
+- Read a long list of measurements. Use all good ones and mention the others. goes to: `(Vec<f64>, Vec<String>)`
+
+Why: Ask what the caller does next: only notice that nothing is there, handle one error, show all of them, or continue with the good values.
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 22. Report every wrong line
+
+*Exercise*
+
+If you change nothing: the code compiles, but the tests cannot use it (E0432).
+
+#### Correct: Two collections for the result, one for the search
+
+```rs
+use std::collections::{BTreeMap, HashMap};
+
+#[derive(Debug, PartialEq)]
+pub enum Problem {
+    NoComma,
+    NoTable(String),
+    SameGuest { first: usize },
+}
+
+#[derive(Debug, PartialEq)]
+pub struct LineError {
+    pub line: usize,
+    pub problem: Problem,
+}
+
+/// Returns the guest and the table of a single line.
+fn parse_line(
+    line: &str,
+) -> Result<(String, u32), Problem> {
+    let (guest, table) = line
+        .split_once(',')
+        .ok_or(Problem::NoComma)?;
+    let guest = guest.trim().to_string();
+    let table = table.trim().to_string();
+    let Ok(number) = table.parse::<u32>() else {
+        return Err(Problem::NoTable(table));
+    };
+    Ok((guest, number))
+}
+
+pub fn seating(text: &str) -> Result<BTreeMap<u32, Vec<String>>, Vec<LineError>> {
+    let mut tables = BTreeMap::new();
+    let mut errors = Vec::new();
+    let mut first_lines = HashMap::new();
+    for (i, line) in text.lines().enumerate() {
+        let line_number = i + 1;
+        match parse_line(line) {
+            Ok((guest, table)) => {
+                if let Some(first) = first_lines.get(&guest) {
+                    let problem = Problem::SameGuest { first: *first };
+                    errors.push(LineError { line: line_number, problem });
+                } else {
+                    first_lines.insert(guest.clone(), line_number);
+                    tables.entry(table).or_insert(Vec::new()).push(guest);
+                }
+            }
+            Err(problem) => errors.push(LineError { line: line_number, problem }),
+        }
+    }
+    if errors.is_empty() {
+        Ok(tables)
+    } else {
+        Err(errors)
+    }
+}
+```
+
+The app should accept it: all 6 tests pass.
+
+#### Wrong: Return the first error
+
+```rs
+use std::collections::{BTreeMap, HashMap};
+
+#[derive(Debug, PartialEq)]
+pub enum Problem {
+    NoComma,
+    NoTable(String),
+    SameGuest { first: usize },
+}
+
+#[derive(Debug, PartialEq)]
+pub struct LineError {
+    pub line: usize,
+    pub problem: Problem,
+}
+
+/// Returns the guest and the table of a single line.
+fn parse_line(
+    line: &str,
+) -> Result<(String, u32), Problem> {
+    let (guest, table) = line
+        .split_once(',')
+        .ok_or(Problem::NoComma)?;
+    let guest = guest.trim().to_string();
+    let table = table.trim().to_string();
+    let Ok(number) = table.parse::<u32>() else {
+        return Err(Problem::NoTable(table));
+    };
+    Ok((guest, number))
+}
+
+pub fn seating(text: &str) -> Result<BTreeMap<u32, Vec<String>>, Vec<LineError>> {
+    let mut tables = BTreeMap::new();
+    let mut errors = Vec::new();
+    let mut first_lines = HashMap::new();
+    for (i, line) in text.lines().enumerate() {
+        let line_number = i + 1;
+        match parse_line(line) {
+            Ok((guest, table)) => {
+                if let Some(first) = first_lines.get(&guest) {
+                    let problem = Problem::SameGuest { first: *first };
+                    errors.push(LineError { line: line_number, problem });
+                } else {
+                    first_lines.insert(guest.clone(), line_number);
+                    tables.entry(table).or_insert(Vec::new()).push(guest);
+                }
+            }
+            Err(problem) => return Err(vec![LineError { line: line_number, problem }]),
+        }
+    }
+    if errors.is_empty() {
+        Ok(tables)
+    } else {
+        Err(errors)
+    }
+}
+```
+
+The app should reject it: 2 of 6 tests fail: “Seating ignores wrong lines when it compares”, “Seating reports every wrong line”.
+
+Why it is wrong: With `return`, the user sees only one of the wrong lines.
+
+#### Wrong: Count the lines from 0
+
+```rs
+use std::collections::{BTreeMap, HashMap};
+
+#[derive(Debug, PartialEq)]
+pub enum Problem {
+    NoComma,
+    NoTable(String),
+    SameGuest { first: usize },
+}
+
+#[derive(Debug, PartialEq)]
+pub struct LineError {
+    pub line: usize,
+    pub problem: Problem,
+}
+
+/// Returns the guest and the table of a single line.
+fn parse_line(
+    line: &str,
+) -> Result<(String, u32), Problem> {
+    let (guest, table) = line
+        .split_once(',')
+        .ok_or(Problem::NoComma)?;
+    let guest = guest.trim().to_string();
+    let table = table.trim().to_string();
+    let Ok(number) = table.parse::<u32>() else {
+        return Err(Problem::NoTable(table));
+    };
+    Ok((guest, number))
+}
+
+pub fn seating(text: &str) -> Result<BTreeMap<u32, Vec<String>>, Vec<LineError>> {
+    let mut tables = BTreeMap::new();
+    let mut errors = Vec::new();
+    let mut first_lines = HashMap::new();
+    for (i, line) in text.lines().enumerate() {
+        let line_number = i;
+        match parse_line(line) {
+            Ok((guest, table)) => {
+                if let Some(first) = first_lines.get(&guest) {
+                    let problem = Problem::SameGuest { first: *first };
+                    errors.push(LineError { line: line_number, problem });
+                } else {
+                    first_lines.insert(guest.clone(), line_number);
+                    tables.entry(table).or_insert(Vec::new()).push(guest);
+                }
+            }
+            Err(problem) => errors.push(LineError { line: line_number, problem }),
+        }
+    }
+    if errors.is_empty() {
+        Ok(tables)
+    } else {
+        Err(errors)
+    }
+}
+```
+
+The app should reject it: 5 of 6 tests fail: “Seating always names the first line of the guest”, “Seating ignores wrong lines when it compares”, “Seating reports a guest who is there twice”, “Seating reports every wrong line”, “Seating works with long lists”.
+
+Why it is wrong: `enumerate` starts at 0, but the first line has the number 1.
+
+#### Wrong: Name the previous line of the guest
+
+```rs
+use std::collections::{BTreeMap, HashMap};
+
+#[derive(Debug, PartialEq)]
+pub enum Problem {
+    NoComma,
+    NoTable(String),
+    SameGuest { first: usize },
+}
+
+#[derive(Debug, PartialEq)]
+pub struct LineError {
+    pub line: usize,
+    pub problem: Problem,
+}
+
+/// Returns the guest and the table of a single line.
+fn parse_line(
+    line: &str,
+) -> Result<(String, u32), Problem> {
+    let (guest, table) = line
+        .split_once(',')
+        .ok_or(Problem::NoComma)?;
+    let guest = guest.trim().to_string();
+    let table = table.trim().to_string();
+    let Ok(number) = table.parse::<u32>() else {
+        return Err(Problem::NoTable(table));
+    };
+    Ok((guest, number))
+}
+
+pub fn seating(text: &str) -> Result<BTreeMap<u32, Vec<String>>, Vec<LineError>> {
+    let mut tables = BTreeMap::new();
+    let mut errors = Vec::new();
+    let mut first_lines = HashMap::new();
+    for (i, line) in text.lines().enumerate() {
+        let line_number = i + 1;
+        match parse_line(line) {
+            Ok((guest, table)) => {
+                if let Some(first) = first_lines.insert(guest.clone(), line_number) {
+                    let problem = Problem::SameGuest { first };
+                    errors.push(LineError { line: line_number, problem });
+                } else {
+                    tables.entry(table).or_insert(Vec::new()).push(guest);
+                }
+            }
+            Err(problem) => errors.push(LineError { line: line_number, problem }),
+        }
+    }
+    if errors.is_empty() {
+        Ok(tables)
+    } else {
+        Err(errors)
+    }
+}
+```
+
+The app should reject it: 2 of 6 tests fail: “Seating always names the first line of the guest”, “Seating reports every wrong line”.
+
+Why it is wrong: `insert` replaces the number of the line. For the third line of a guest, `first` would then be the second one.
+
+#### Wrong: Use ? on parse_line
+
+```rs
+use std::collections::{BTreeMap, HashMap};
+
+#[derive(Debug, PartialEq)]
+pub enum Problem {
+    NoComma,
+    NoTable(String),
+    SameGuest { first: usize },
+}
+
+#[derive(Debug, PartialEq)]
+pub struct LineError {
+    pub line: usize,
+    pub problem: Problem,
+}
+
+/// Returns the guest and the table of a single line.
+fn parse_line(
+    line: &str,
+) -> Result<(String, u32), Problem> {
+    let (guest, table) = line
+        .split_once(',')
+        .ok_or(Problem::NoComma)?;
+    let guest = guest.trim().to_string();
+    let table = table.trim().to_string();
+    let Ok(number) = table.parse::<u32>() else {
+        return Err(Problem::NoTable(table));
+    };
+    Ok((guest, number))
+}
+
+pub fn seating(text: &str) -> Result<BTreeMap<u32, Vec<String>>, Vec<LineError>> {
+    let mut tables = BTreeMap::new();
+    let first_lines: HashMap<String, usize> = HashMap::new();
+    for line in text.lines() {
+        let (guest, table) = parse_line(line)?;
+        if !first_lines.contains_key(&guest) {
+            tables.entry(table).or_insert(Vec::new()).push(guest);
+        }
+    }
+    Ok(tables)
+}
+```
+
+The app should reject it: it does not compile, with error E0277.
+
+Why it is wrong: `?` returns a `Problem`, but this function returns a list of errors. And it would stop at the first one.
+
+#### Wrong: Use the name after it has moved
+
+```rs
+use std::collections::{BTreeMap, HashMap};
+
+#[derive(Debug, PartialEq)]
+pub enum Problem {
+    NoComma,
+    NoTable(String),
+    SameGuest { first: usize },
+}
+
+#[derive(Debug, PartialEq)]
+pub struct LineError {
+    pub line: usize,
+    pub problem: Problem,
+}
+
+/// Returns the guest and the table of a single line.
+fn parse_line(
+    line: &str,
+) -> Result<(String, u32), Problem> {
+    let (guest, table) = line
+        .split_once(',')
+        .ok_or(Problem::NoComma)?;
+    let guest = guest.trim().to_string();
+    let table = table.trim().to_string();
+    let Ok(number) = table.parse::<u32>() else {
+        return Err(Problem::NoTable(table));
+    };
+    Ok((guest, number))
+}
+
+pub fn seating(text: &str) -> Result<BTreeMap<u32, Vec<String>>, Vec<LineError>> {
+    let mut tables = BTreeMap::new();
+    let mut errors = Vec::new();
+    let mut first_lines = HashMap::new();
+    for (i, line) in text.lines().enumerate() {
+        let line_number = i + 1;
+        match parse_line(line) {
+            Ok((guest, table)) => {
+                if let Some(first) = first_lines.get(&guest) {
+                    let problem = Problem::SameGuest { first: *first };
+                    errors.push(LineError { line: line_number, problem });
+                } else {
+                    first_lines.insert(guest, line_number);
+                    tables.entry(table).or_insert(Vec::new()).push(guest);
+                }
+            }
+            Err(problem) => errors.push(LineError { line: line_number, problem }),
+        }
+    }
+    if errors.is_empty() {
+        Ok(tables)
+    } else {
+        Err(errors)
+    }
+}
+```
+
+The app should reject it: it does not compile, with error E0382.
+
+Why it is wrong: The first map owns the name, so the list of the table needs a clone.
+
+### 23. Quiz: errors
+
+*Quiz*
+
+The pass mark is 8 of 10. Get more than 2 wrong on the first try and the unit should stay unfinished and offer another round. Later tries are possible, but do not count.
+
+1. **Connect each situation to what the function should do.**
+   
+   - Find a player with a given name in a list. There may be none. goes to: Return an `Option`
+   - Read a date that a user typed, and explain what is wrong with it. goes to: Return a `Result` with an error of your own
+   - Read a text file and leave it to the caller to handle a failure. goes to: Return an `io::Result`
+   - Return the name of a weekday from 1 to 7. The program calculated the number, and it is 8. goes to: Panic
+   
+   Why: If the value can be missing for only one reason, an `Option` is enough. If there is a reason to report, use a `Result`. An impossible value is a mistake in the code, so a panic shows it early.
+
+2. **`text` is a `&str` with the value `300`. Which of these are an `Ok`?**
+   
+   - Correct: `text.parse::<u32>()`. *300 fits into a `u32`.*
+   - Correct: `text.parse::<f64>()`. *An integer is also a valid floating-point number.*
+   - Wrong: `text.parse::<u8>()`. *The largest `u8` is 255, so this is an `Err`.*
+   - Wrong: `text.parse::<bool>()`. *Only `true` and `false` are valid for a `bool`.*
+
+3. **What does this program print?**
+   
+   ```rust
+   fn half(n: u32) -> Result<u32, String> {
+       if n % 2 == 1 {
+           return Err(format!("{n} is odd"));
+       }
+       Ok(n / 2)
+   }
+   
+   fn quarter(n: u32) -> Result<u32, String> {
+       let n = half(n)?;
+       half(n)
+   }
+   
+   fn main() {
+       println!("{:?}", quarter(6));
+   }
+   ```
+   
+   - Correct: `Err("3 is odd")`. *The first call returns `Ok(3)`, and the `?` takes the 3 out. The second call fails with 3, and its result is returned as it is.*
+   - Wrong: `Err("6 is odd")`. *6 is even, so the first call succeeds.*
+   - Wrong: `Ok(3)`. *3 is only the result of the first call.*
+   - Wrong: Nothing, because the last line of `quarter` needs an `Ok`. *`half(n)` already is a `Result` of the right type.*
+
+4. **This function doesn't compile. Which changes repair it?**
+   
+   ```rust
+   fn first_word(line: &str) -> Result<&str, String> {
+       let end = line.find(' ')?;
+       Ok(&line[..end])
+   }
+   ```
+   
+   - Correct: Write `line.find(' ').ok_or(String::from("no space"))?`. *`ok_or` turns the `Option` from `find` into a `Result`.*
+   - Correct: Change the return type to `Option<&str>`, and `Ok` to `Some`. *Then the `?` can return a `None`.*
+   - Correct: Use `let Some(end) = line.find(' ') else { return Err(String::from("no space")); };`. *This needs no `?`.*
+   - Wrong: Remove the `?`. *Then `end` would be an `Option<usize>`, and a range needs the number.*
+
+5. **`parts` is a `Vec<&str>`. Which statement about this line is true?**
+   
+   ```rust
+   let Some(first) = parts.first() else { return 0; };
+   ```
+   
+   - Correct: After it, `first` exists in the rest of the function. *That is the difference from `if let`, where the variable exists only inside the block.*
+   - Wrong: For an empty `Vec`, `first` is 0. *The function returns 0. `first` never gets a value then.*
+   - Wrong: The block after `else` could also be `{ println!("empty"); }`. *The block must not reach its end. Without a value for `first`, the function can't continue.*
+   - Wrong: It panics if `parts` is empty. *It returns from the function.*
+
+6. **Which of these are good reasons to use `unwrap`, `expect` or `assert!`?**
+   
+   - Correct: In a test, a value should be there. *If it isn't, the test should fail, and a panic does that.*
+   - Correct: A function needs a list with at least one element, and says so in its documentation. *A call with an empty list is a mistake in the code. `assert!` finds it early.*
+   - Wrong: The file with the settings should always be there. *Files can be deleted. That isn't a mistake in the code, so return a `Result`.*
+   - Wrong: The user was told to type a number. *Users make typos. The program should ask again and not crash.*
+
+7. **A program loads its notes and saves them again later:**
+   
+   ```rust
+   let path = "notes.txt";
+   let old = fs::read_to_string(path).unwrap_or(String::new());
+   fs::write(path, old + "buy rope\n")?;
+   ```
+   
+   What is the danger?
+   
+   - Correct: If the file exists but can't be read, its content is lost. *`unwrap_or` treats every error like a missing file. Then `fs::write` replaces the old notes. Check whether `error.kind()` is `NotFound`.*
+   - Wrong: If the file doesn't exist, the program panics. *`unwrap_or` never panics. A missing file is the one case that works.*
+   - Wrong: The old notes are always replaced. *Usually `old` contains the old text, so it is written again.*
+   - Wrong: `fs::write` fails if the file already exists. *It replaces the content of an existing file.*
+
+8. **Your enum `LoadError` is the error type of a function. Connect each goal to what you write.**
+   
+   - Print the error with `{:?}` goes to: `#[derive(Debug)]`
+   - Compare two errors with `==` goes to: `#[derive(PartialEq)]`
+   - Print a sentence for users with `{}` goes to: `impl fmt::Display for LoadError`
+   - Use `?` after a function that returns an `io::Error` goes to: `impl From<io::Error> for LoadError`
+   
+   Why: The compiler can derive `Debug` and `PartialEq` from the variants. The sentence for users and the conversion are your decision, so you write them yourself.
+
+9. **From “Structs and enums”: `result` is a `Result<String, String>`, and you still need it afterwards. Which of these work?**
+   
+   - Correct: `match &result { Ok(text) => println!("{text}"), Err(error) => println!("{error}") }`. *With `&result`, the variables in the patterns are references.*
+   - Correct: `if let Ok(text) = &result { println!("{text}"); }`. *This only borrows `result` too.*
+   - Wrong: `match result { Ok(text) => println!("{text}"), Err(error) => println!("{error}") }`. *The patterns move the `String` out of `result`.*
+   - Wrong: `println!("{}", result.unwrap());`. *`unwrap` takes ownership of the `Result`.*
+
+10. **From “Collections”: `errors` is a `HashMap<String, u32>` that counts how often each message appears. Which line counts `message`, a `String`?**
+   
+   - Correct: `*errors.entry(message).or_insert(0) += 1;`. *A new message starts with 0, and then every message adds 1.*
+   - Wrong: `errors.insert(message, 1);`. *This replaces the old count.*
+   - Wrong: `errors.get_mut(&message).unwrap() += 1;`. *It needs a `*` in front, and it would still panic for a new message.*
+   - Wrong: `errors.entry(message).or_insert(0) += 1;`. *`or_insert` returns a reference to the count. To change the number, you need `*`.*
