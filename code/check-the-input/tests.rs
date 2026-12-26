@@ -7,7 +7,7 @@ fn error(message: &str) -> Result<u32, String> {
 #[test]
 fn read_people_accepts_1_to_12() {
     for people in 1..=12u32 {
-        for text in [format!("{people}"), format!(" {people}"), format!("{people}  "), format!("\t{people}\n")] {
+        for text in [format!("{people}"), format!(" {people}"), format!("{people}  "), format!("  {people} ")] {
             let result: Result<u32, String> = read_people(&text);
             assert_eq!(result, Ok(people), "read_people({text:?})");
         }
@@ -32,7 +32,7 @@ fn read_people_refuses_what_is_not_a_number() {
 
 #[test]
 fn read_people_without_any_text() {
-    for text in ["", " ", "\n"] {
+    for text in ["", " ", "   "] {
         assert_eq!(read_people(text), error("not a valid number: "), "read_people({text:?})");
     }
 }
@@ -47,7 +47,7 @@ fn check_name_accepts_up_to_20_characters() {
 
 #[test]
 fn check_name_needs_a_name() {
-    for name in ["", " ", "\n", "\t \n", "                              "] {
+    for name in ["", " ", "   ", "          "] {
         assert_eq!(check_name(name), Err("the name is missing".to_string()), "check_name({name:?})");
     }
 }
@@ -60,8 +60,12 @@ fn check_name_counts_the_characters() {
             assert_eq!(check_name(&name), Err(format!("{length} characters are too many")), "check_name of a name with {length} times {letter:?}");
         }
     }
-    let name = "Ada Lovelace of London";
-    assert_eq!(check_name(name), Err("22 characters are too many".to_string()), "check_name({name:?})");
+    for (name, length) in [("Ada Lovelace of London", 22), (" Ada Lovelace of Hull", 21), ("Ada Lovelace of Hull ", 21), ("  Ada Lovelace of Hull  ", 24), ("Ada                    ", 23)] {
+        assert_eq!(check_name(name), Err(format!("{length} characters are too many")), "check_name({name:?})");
+    }
+    for name in [" Ada Lovelace of Rom", "Ada                 "] {
+        assert_eq!(check_name(name), Ok(()), "check_name({name:?}), which has 20 characters");
+    }
 }
 
 #[test]

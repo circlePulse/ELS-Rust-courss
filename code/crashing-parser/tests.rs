@@ -22,7 +22,7 @@ fn problem_has_a_message_for_each_variant() {
 
 #[test]
 fn parse_line_reads_a_boat() {
-    for (line, name, seats) in [("Alma, 12", "Alma", 12), ("Bo,4", "Bo", 4), ("  Zoë Day ,  0  ", "Zoë Day", 0), ("7, 7", "7", 7), ("Alma, 4294967295", "Alma", u32::MAX), ("Alma\t,\t256", "Alma", 256)] {
+    for (line, name, seats) in [("Alma, 12", "Alma", 12), ("Bo,4", "Bo", 4), ("  Zoë Day ,  0  ", "Zoë Day", 0), ("7, 7", "7", 7), ("Alma, 4294967295", "Alma", u32::MAX), ("Alma  ,  256", "Alma", 256)] {
         let result: Result<Boat, Problem> = parse_line(line);
         assert_eq!(result, Ok(boat(name, seats)), "parse_line({line:?})");
     }

@@ -47,7 +47,7 @@ fn load_checks_the_range() {
 #[test]
 fn load_needs_a_number() {
     let path = folder("number") + "/brightness.txt";
-    for text in ["bright\n", "", "\n", "-5\n", "5 0\n", "50%\n", "4294967296\n"] {
+    for text in ["bright\n", "", "\n", "-5\n", "5 0\n", "40\n50\n", "50%\n", "4294967296\n"] {
         fs::write(&path, text).unwrap();
         let expected = text.trim().parse::<u32>().unwrap_err();
         let result = load(&path);

@@ -7,7 +7,7 @@ fn parse_error(text: &str) -> ParseIntError {
 
 #[test]
 fn volume_multiplies_the_sides() {
-    for (text, expected) in [("4x3x2", 24), ("10x10x10", 1000), ("1x1x1", 1), ("5x7x1", 35), ("2x3x4", 24), ("0x5x5", 0), ("5x5x0", 0), ("100x100x100", 1000000), ("4x3", 12), ("7", 7), ("2x2x2x2x2", 32)] {
+    for (text, expected) in [("4x3x2", 24), ("10x10x10", 1000), ("1x1x1", 1), ("5x7x1", 35), ("2x3x4", 24), ("0x5x5", 0), ("5x5x0", 0), ("100x100x100", 1000000), ("4x3", 12), ("7", 7), ("2x2x2x2x2", 32), ("300x2", 600), ("2x1000", 2000), ("256", 256), ("65536x3", 196608), ("4294967295x1", u32::MAX)] {
         let result: Result<u32, ParseIntError> = volume(text);
         assert_eq!(result, Ok(expected), "volume({text:?})");
     }

@@ -24,6 +24,7 @@ fn seating_groups_the_guests() {
         ("Zoë, 1\nBo, 1\nAda, 1", tables(&[(1, &["Zoë", "Bo", "Ada"])])),
         ("Ada, 300", tables(&[(300, &["Ada"])])),
         ("ada, 1\nAda, 1\nAda B, 0\n", tables(&[(0, &["Ada B"]), (1, &["ada", "Ada"])])),
+        (", 4\nAda, 4\n", tables(&[(4, &["", "Ada"])])),
         ("", tables(&[])),
     ] {
         let result: Result<BTreeMap<u32, Vec<String>>, Vec<LineError>> = seating(text);
@@ -50,6 +51,7 @@ fn seating_reports_a_guest_who_is_there_twice() {
     for (text, expected) in [
         ("Ada, 4\nAda, 4\n", vec![same_guest(2, 1)]),
         ("Ada, 4\nBo, 2\nAda, 7\n", vec![same_guest(3, 1)]),
+        (", 4\nAda, 4\n , 5\n", vec![same_guest(3, 1)]),
         ("Cleo, 1\nAda, 4\nBo, 2\nBo, 2\n Ada , 9\n", vec![same_guest(4, 3), same_guest(5, 2)]),
     ] {
         assert_eq!(seating(text), Err(expected), "seating({text:?})");

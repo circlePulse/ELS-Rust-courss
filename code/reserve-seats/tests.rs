@@ -57,6 +57,15 @@ fn cancel_returns_the_name() {
 }
 
 #[test]
+fn cancel_frees_only_one_seat() {
+    let mut row = seats(&["Ada", "Bo", "Ada", "Ada"]);
+    assert_eq!(cancel(&mut row, 2), Ok("Ada".to_string()), "cancel seat 2, one of the three seats of Ada");
+    assert_eq!(row, seats(&["Ada", "Bo", "-", "Ada"]), "the seats after Ada cancelled only seat 2");
+    assert_eq!(cancel(&mut row, 3), Ok("Ada".to_string()), "cancel seat 3, another seat of Ada");
+    assert_eq!(row, seats(&["Ada", "Bo", "-", "-"]), "the seats after Ada cancelled seat 3 too");
+}
+
+#[test]
 fn cancel_needs_a_seat_that_is_taken() {
     let mut row = seats(&["-", "Ada"]);
     assert_eq!(cancel(&mut row, 0), Err(SeatError::NotTaken), "cancel seat 0, which is free");

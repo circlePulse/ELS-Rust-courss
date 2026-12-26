@@ -14,15 +14,15 @@ fn crew_list(entries: &[(&str, &[&str])]) -> HashMap<String, Vec<String>> {
 #[test]
 fn extension_is_the_part_after_the_first_dot() {
     for (file, expected) in [("tides.csv", "csv"), ("a.tar.gz", "tar.gz"), (".hidden", "hidden"), ("tides.", ""), (".", ""), ("..", "."), ("Zoë.txt", "txt"), ("map.é", "é"), ("a b.c d", "c d")] {
-        let result: Option<&str> = extension(file);
-        assert_eq!(result, Some(expected), "extension({file:?})");
+        let result: Option<String> = extension(file).map(|part| part.to_string());
+        assert_eq!(result, Some(expected.to_string()), "extension({file:?})");
     }
 }
 
 #[test]
 fn extension_without_a_dot() {
     for file in ["tides", "", "tides csv", "é"] {
-        assert_eq!(extension(file), None, "extension({file:?})");
+        assert_eq!(extension(file).map(|part| part.to_string()), None, "extension({file:?})");
     }
 }
 
