@@ -19021,14 +19021,14 @@
                       ]
                     },
                     {
-                      "id": "alma",
-                      "label": "4 bytes",
-                      "value": "Alma"
-                    },
-                    {
                       "id": "bo",
                       "label": "2 bytes",
                       "value": "Bo"
+                    },
+                    {
+                      "id": "alma",
+                      "label": "4 bytes",
+                      "value": "Alma"
                     }
                   ]
                 }
@@ -19079,14 +19079,14 @@
                       ]
                     },
                     {
-                      "id": "alma",
-                      "label": "4 bytes",
-                      "value": "Alma"
-                    },
-                    {
                       "id": "bo",
                       "label": "2 bytes",
                       "value": "Bo"
+                    },
+                    {
+                      "id": "alma",
+                      "label": "4 bytes",
+                      "value": "Alma"
                     }
                   ]
                 }
@@ -19138,14 +19138,14 @@
                       ]
                     },
                     {
-                      "id": "alma",
-                      "label": "4 bytes",
-                      "value": "Alma"
-                    },
-                    {
                       "id": "bo",
                       "label": "2 bytes",
                       "value": "Bo"
+                    },
+                    {
+                      "id": "alma",
+                      "label": "4 bytes",
+                      "value": "Alma"
                     }
                   ]
                 }
@@ -19208,14 +19208,14 @@
                       ]
                     },
                     {
-                      "id": "alma",
-                      "label": "4 bytes",
-                      "value": "Alma"
-                    },
-                    {
                       "id": "bo",
                       "label": "2 bytes",
                       "value": "Bo"
+                    },
+                    {
+                      "id": "alma",
+                      "label": "4 bytes",
+                      "value": "Alma"
                     },
                     {
                       "id": "cleo",
@@ -19292,14 +19292,14 @@
                       ]
                     },
                     {
-                      "id": "alma",
-                      "label": "4 bytes",
-                      "value": "Alma"
-                    },
-                    {
                       "id": "bo",
                       "label": "2 bytes",
                       "value": "Bo"
+                    },
+                    {
+                      "id": "alma",
+                      "label": "4 bytes",
+                      "value": "Alma"
                     },
                     {
                       "id": "cleo",
@@ -19376,14 +19376,14 @@
                       ]
                     },
                     {
-                      "id": "alma",
-                      "label": "4 bytes",
-                      "value": "Alma"
-                    },
-                    {
                       "id": "bo",
                       "label": "2 bytes",
                       "value": "Bo"
+                    },
+                    {
+                      "id": "alma",
+                      "label": "4 bytes",
+                      "value": "Alma"
                     },
                     {
                       "id": "cleo",
@@ -19449,15 +19449,15 @@
                       "state": "freed"
                     },
                     {
-                      "id": "alma",
-                      "label": "4 bytes",
-                      "value": "Alma",
-                      "state": "freed"
-                    },
-                    {
                       "id": "bo",
                       "label": "2 bytes",
                       "value": "Bo",
+                      "state": "freed"
+                    },
+                    {
+                      "id": "alma",
+                      "label": "4 bytes",
+                      "value": "Alma",
                       "state": "freed"
                     },
                     {
@@ -19528,7 +19528,7 @@
             },
             {
               "type": "prose",
-              "text": "The error says that `Vec<&str>` *is not an iterator*. An **iterator** gives a loop one element after the other. `iter` creates one from the `Vec`. Add it, and run the program again. The `help` suggests `into_iter`, but that would move the `Vec` into the loop."
+              "text": "The error says that `Vec<&str>` *is not an iterator*. An **iterator** gives a loop one element after the other. The `help` suggests `into_iter`, but that would move the `Vec` into the loop. `iter` creates an iterator that only borrows it. Add it, and run the program again.\n\nSome methods return an iterator already, such as `lines` of a string. So there you write `text.lines().enumerate()`, without `iter`."
             },
             {
               "type": "check",
@@ -19931,7 +19931,7 @@
                               "id": "berths",
                               "name": "berths",
                               "type": "HashMap<String, i32>",
-                              "value": "3 entries",
+                              "value": "len 3",
                               "pointsTo": "buffer"
                             }
                           ]
@@ -19974,7 +19974,7 @@
                               "id": "berths",
                               "name": "berths",
                               "type": "HashMap<String, i32>",
-                              "value": "3 entries",
+                              "value": "len 3",
                               "pointsTo": "buffer"
                             },
                             {
