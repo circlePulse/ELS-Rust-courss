@@ -85,7 +85,7 @@ fn complete_works_only_once() {
 #[test]
 fn errors_have_messages() {
     for (error, message) in [
-        (TaskError::NoText, "a task needs a text"), (TaskError::SeveralLines, "a task has only one line"),
+        (TaskError::NoText, "a task needs a text"), (TaskError::SeveralLines, "a task must fit on one line"),
         (TaskError::NoSuchTask(7), "there is no task 7"), (TaskError::NoSuchTask(0), "there is no task 0"), (TaskError::AlreadyDone(2), "task 2 is already done"),
     ] {
         assert_eq!(error.to_string(), message, "the message of {error:?}");

@@ -76,13 +76,13 @@ fn the_text_contains_every_task() {
 #[test]
 fn from_text_reports_the_first_wrong_line() {
     let result = TaskList::from_text("[ ] buy rope\ncall Ada\n");
-    assert_eq!(result.err(), Some(TaskError::WrongLine(2)));
+    assert_eq!(result, Err(TaskError::WrongLine(2)));
 }
 
 #[test]
 fn an_empty_line_is_not_a_task() {
     let result = TaskList::from_text("[ ] buy rope\n\n[ ] call Ada\n");
-    assert_eq!(result.err(), Some(TaskError::WrongLine(2)));
+    assert_eq!(result, Err(TaskError::WrongLine(2)));
 }
 }
 
@@ -143,13 +143,13 @@ fn the_text_contains_every_task() {
 #[test]
 fn from_text_reports_the_first_wrong_line() {
     let result = TaskList::from_text("[ ] buy rope\ncall Ada\n");
-    assert_eq!(result.err(), Some(TaskError::WrongLine(2)));
+    assert_eq!(result, Err(TaskError::WrongLine(2)));
 }
 
 #[test]
 fn an_empty_line_is_not_a_task() {
     let result = TaskList::from_text("[ ] buy rope\n\n[ ] call Ada\n");
-    assert_eq!(result.err(), Some(TaskError::WrongLine(2)));
+    assert_eq!(result, Err(TaskError::WrongLine(2)));
 }
 
 // === accept: compares lists
@@ -208,13 +208,13 @@ fn there_and_back() {
 #[test]
 fn from_text_reports_the_first_wrong_line() {
     let result = TaskList::from_text("[ ] buy rope\ncall Ada\n");
-    assert_eq!(result.err(), Some(TaskError::WrongLine(2)));
+    assert_eq!(result, Err(TaskError::WrongLine(2)));
 }
 
 #[test]
 fn an_empty_line_is_not_a_task() {
     let result = TaskList::from_text("[ ] buy rope\n\n[ ] call Ada\n");
-    assert_eq!(result.err(), Some(TaskError::WrongLine(2)));
+    assert_eq!(result, Err(TaskError::WrongLine(2)));
 }
 
 // === accept: compares the whole result
@@ -279,7 +279,7 @@ fn wrong() {
 #[test]
 fn an_empty_line_is_not_a_task() {
     let result = TaskList::from_text("[ ] buy rope\n\n[ ] call Ada\n");
-    assert_eq!(result.err(), Some(TaskError::WrongLine(2)));
+    assert_eq!(result, Err(TaskError::WrongLine(2)));
 }
 
 // === accept: compares messages
@@ -345,7 +345,7 @@ fn wrong() {
 #[test]
 fn an_empty_line_is_not_a_task() {
     let result = TaskList::from_text("[ ] buy rope\n\n[ ] call Ada\n");
-    assert_eq!(result.err(), Some(TaskError::WrongLine(2)));
+    assert_eq!(result, Err(TaskError::WrongLine(2)));
 }
 
 // === accept: tables
@@ -440,7 +440,7 @@ fn the_text_contains_every_task() {
 #[test]
 fn from_text_reports_the_first_wrong_line() {
     let result = TaskList::from_text("[ ] buy rope\ncall Ada\n");
-    assert_eq!(result.err(), Some(TaskError::WrongLine(2)));
+    assert_eq!(result, Err(TaskError::WrongLine(2)));
 }
 
 #[test]
@@ -507,13 +507,13 @@ fn the_text_contains_every_task() {
 #[test]
 fn from_text_reports_the_first_wrong_line() {
     let result = TaskList::from_text("[ ] buy rope\ncall Ada\n");
-    assert_eq!(result.err(), Some(TaskError::WrongLine(2)));
+    assert_eq!(result, Err(TaskError::WrongLine(2)));
 }
 
 #[test]
 fn an_empty_line_is_not_a_task() {
     let result = TaskList::from_text("[ ] buy rope\n\n[ ] call Ada\n");
-    assert_eq!(result.err(), Some(TaskError::WrongLine(2)));
+    assert_eq!(result, Err(TaskError::WrongLine(2)));
 }
 
 // === accept: a clone of the list
@@ -576,13 +576,13 @@ fn the_text_contains_every_task() {
 #[test]
 fn from_text_reports_the_first_wrong_line() {
     let result = TaskList::from_text("[ ] buy rope\ncall Ada\n");
-    assert_eq!(result.err(), Some(TaskError::WrongLine(2)));
+    assert_eq!(result, Err(TaskError::WrongLine(2)));
 }
 
 #[test]
 fn an_empty_line_is_not_a_task() {
     let result = TaskList::from_text("[ ] buy rope\n\n[ ] call Ada\n");
-    assert_eq!(result.err(), Some(TaskError::WrongLine(2)));
+    assert_eq!(result, Err(TaskError::WrongLine(2)));
 }
 
 // === accept: more tests for the messages
@@ -642,13 +642,13 @@ fn the_text_contains_every_task() {
 #[test]
 fn from_text_reports_the_first_wrong_line() {
     let result = TaskList::from_text("[ ] buy rope\ncall Ada\n");
-    assert_eq!(result.err(), Some(TaskError::WrongLine(2)));
+    assert_eq!(result, Err(TaskError::WrongLine(2)));
 }
 
 #[test]
 fn an_empty_line_is_not_a_task() {
     let result = TaskList::from_text("[ ] buy rope\n\n[ ] call Ada\n");
-    assert_eq!(result.err(), Some(TaskError::WrongLine(2)));
+    assert_eq!(result, Err(TaskError::WrongLine(2)));
 }
 
 #[test]
@@ -771,13 +771,13 @@ fn text() {
 #[test]
 fn from_text_reports_the_first_wrong_line() {
     let result = TaskList::from_text("[ ] buy rope\ncall Ada\n");
-    assert_eq!(result.err(), Some(TaskError::WrongLine(2)));
+    assert_eq!(result, Err(TaskError::WrongLine(2)));
 }
 
 #[test]
 fn an_empty_line_is_not_a_task() {
     let result = TaskList::from_text("[ ] buy rope\n\n[ ] call Ada\n");
-    assert_eq!(result.err(), Some(TaskError::WrongLine(2)));
+    assert_eq!(result, Err(TaskError::WrongLine(2)));
 }
 
 // === reject: expects Ok for the second time
@@ -837,13 +837,13 @@ fn the_text_contains_every_task() {
 #[test]
 fn from_text_reports_the_first_wrong_line() {
     let result = TaskList::from_text("[ ] buy rope\ncall Ada\n");
-    assert_eq!(result.err(), Some(TaskError::WrongLine(2)));
+    assert_eq!(result, Err(TaskError::WrongLine(2)));
 }
 
 #[test]
 fn an_empty_line_is_not_a_task() {
     let result = TaskList::from_text("[ ] buy rope\n\n[ ] call Ada\n");
-    assert_eq!(result.err(), Some(TaskError::WrongLine(2)));
+    assert_eq!(result, Err(TaskError::WrongLine(2)));
 }
 
 // === reject: expects the first line to be 0
@@ -908,7 +908,7 @@ fn wrong() {
 #[test]
 fn an_empty_line_is_not_a_task() {
     let result = TaskList::from_text("[ ] buy rope\n\n[ ] call Ada\n");
-    assert_eq!(result.err(), Some(TaskError::WrongLine(2)));
+    assert_eq!(result, Err(TaskError::WrongLine(2)));
 }
 
 // === reject: expects a text without a newline at the end
@@ -965,13 +965,13 @@ fn text() {
 #[test]
 fn from_text_reports_the_first_wrong_line() {
     let result = TaskList::from_text("[ ] buy rope\ncall Ada\n");
-    assert_eq!(result.err(), Some(TaskError::WrongLine(2)));
+    assert_eq!(result, Err(TaskError::WrongLine(2)));
 }
 
 #[test]
 fn an_empty_line_is_not_a_task() {
     let result = TaskList::from_text("[ ] buy rope\n\n[ ] call Ada\n");
-    assert_eq!(result.err(), Some(TaskError::WrongLine(2)));
+    assert_eq!(result, Err(TaskError::WrongLine(2)));
 }
 
 // === reject: only one round trip
@@ -1030,13 +1030,13 @@ fn text() {
 #[test]
 fn from_text_reports_the_first_wrong_line() {
     let result = TaskList::from_text("[ ] buy rope\ncall Ada\n");
-    assert_eq!(result.err(), Some(TaskError::WrongLine(2)));
+    assert_eq!(result, Err(TaskError::WrongLine(2)));
 }
 
 #[test]
 fn an_empty_line_is_not_a_task() {
     let result = TaskList::from_text("[ ] buy rope\n\n[ ] call Ada\n");
-    assert_eq!(result.err(), Some(TaskError::WrongLine(2)));
+    assert_eq!(result, Err(TaskError::WrongLine(2)));
 }
 
 // === reject: should_panic around everything
@@ -1107,7 +1107,7 @@ fn the_text_contains_every_task() {
 #[test]
 fn from_text_reports_the_first_wrong_line() {
     let result = TaskList::from_text("[ ] buy rope\ncall Ada\n");
-    assert_eq!(result.err(), Some(TaskError::WrongLine(2)));
+    assert_eq!(result, Err(TaskError::WrongLine(2)));
 }
 
 // === reject: wants a certain Debug text
@@ -1164,12 +1164,12 @@ fn the_text_contains_every_task() {
 #[test]
 fn from_text_reports_the_first_wrong_line() {
     let result = TaskList::from_text("[ ] buy rope\ncall Ada\n");
-    assert_eq!(result.err(), Some(TaskError::WrongLine(2)));
+    assert_eq!(result, Err(TaskError::WrongLine(2)));
 }
 
 #[test]
 fn an_empty_line_is_not_a_task() {
     let result = TaskList::from_text("[ ] buy rope\n\n[ ] call Ada\n");
-    assert_eq!(result.err(), Some(TaskError::WrongLine(2)));
+    assert_eq!(result, Err(TaskError::WrongLine(2)));
 }
 

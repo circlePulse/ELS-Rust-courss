@@ -25865,7 +25865,7 @@
             },
             {
               "type": "prose",
-              "text": "A test is a function without parameters, with `#[test]` in the line above it. It passes if it doesn't panic, and `assert_eq!` panics if its two values differ. In the message, `left` is what `postage` returned, and `right` is what the test expected.\n\nSo the test is right and the function is wrong. Repair the condition, and run the tests again.\n\n### The module around the tests\n\n- `mod tests` is an ordinary module. It keeps the tests apart from the rest of the file.\n- `#[cfg(test)]` tells Cargo to compile this module only for testing. It isn't part of the finished program.\n- `use super::*;` imports what the tests need. `super` is the module around this one, here the whole file, and `*` stands for everything in it. That includes private functions, because `tests` is inside the same module.\n\n### Write the next one\n\nWrite a third test for a letter of exactly 50 grams, and a fourth one for 51 grams. The name of a test says what it checks, because that is the first thing you see when it fails.\n\nIn Terminal, `cargo test` runs all tests of the project. `cargo test grams` runs only those with `grams` in their names."
+              "text": "A test is a function without parameters, with `#[test]` in the line above it. It passes if it doesn't panic, and `assert_eq!` panics if its two values differ. In the message, `left` is what `postage` returned, and `right` is what the test expected.\n\nSo the test is right and the function is wrong. Repair the condition, and run the tests again.\n\n### The module around the tests\n\n- `mod tests` is an ordinary module. It keeps the tests apart from the rest of the file.\n- `#[cfg(test)]` tells the compiler to include this module only when it builds the tests. It isn't part of the finished program.\n- `use super::*;` imports what the tests need. `super` is the module around this one, here the whole file, and `*` stands for everything in it. That includes private functions, because `tests` is inside the same module.\n\n### Write the next one\n\nWrite a third test for a letter of exactly 50 grams, and a fourth one for 51 grams. The name of a test says what it checks, because that is the first thing you see when it fails.\n\nIn Terminal, `cargo test` runs all tests of the project. `cargo test grams` runs only those with `grams` in their names."
             },
             {
               "type": "callout",
@@ -25925,7 +25925,7 @@
             },
             {
               "type": "prose",
-              "text": "The function rejects names with 3 or with 12 characters. The three tests miss that for different reasons:\n\n- `accepts_an_ordinary_name` uses a name from the middle, and there the function is right.\n- `accepts_a_short_name` compares the function with itself. That is always equal, whatever the function does. Write down the result that you expect: `assert!(is_valid(\"Ada\"));`.\n- `accepts_all_good_names` goes through an empty array, so it never calls the function.\n\n### Test both sides of a limit\n\nMost mistakes are at the limits, such as `<` instead of `<=`. The rule has two limits, so four lengths matter: 2 and 3, and 12 and 13. Replace the three tests with better ones, until two of them fail. Then repair the function.\n\n### Results and panics\n\nFor a function that returns a `Result`, compare the whole error: `assert_eq!(read_age(\"x\"), Err(String::from(\"not a number: x\")));`. With `is_err()`, a test would pass for a wrong message too.\n\nA function can also have the rule that it panics. Without help, a test for that fails. Run this one:"
+              "text": "The function rejects names with 3 or with 12 characters. The three tests miss that for different reasons:\n\n- `accepts_an_ordinary_name` uses a name from the middle, and there the function is right.\n- `accepts_a_short_name` compares the function with itself. That is always equal, whatever the function does. Write down the result that you expect: `assert!(is_valid(\"Ada\"));`.\n- `accepts_all_good_names` goes through an empty array, so it never calls the function.\n\n### Test both sides of a limit\n\nMost mistakes are at the limits, such as `<` instead of `<=`. The rule has two limits, so four lengths matter: 2 and 3, and 12 and 13. Replace the three tests with better ones, until two of them fail. Then repair the function.\n\n### Results and panics\n\nFor a function that returns a `Result`, compare the whole error: `assert_eq!(read_age(\"x\"), Err(String::from(\"not a number: x\")));`. With `is_err()`, a test would pass for a wrong message too.\n\nSome functions should panic in certain cases, as `share` does here without people. An ordinary test can't check that, because every panic makes it fail. Run this one:"
             },
             {
               "type": "program",
@@ -25985,7 +25985,7 @@
           "id": "parking-tests",
           "type": "exercise",
           "mode": "write",
-          "title": "Tests that find wrong parking fees",
+          "title": "Write tests for a parking fee",
           "concepts": [
             "unit-tests",
             "panic"
@@ -26198,7 +26198,7 @@
             },
             {
               "title": "Forget the whole day",
-              "why": "1440 minutes are the last allowed value, but the longest test uses only 1400.",
+              "why": "1440 minutes are the last allowed value, but the largest value in these tests is 1400.",
               "caughtBy": "panics for a full day",
               "files": [
                 {
@@ -26381,7 +26381,7 @@
             "dependencies",
             "option"
           ],
-          "prompt": "Many programs help with typos: `cargo tset` answers that a similar command, `test`, exists. Write such a function, with the help of the library `strsim`.\n\n1. Add `strsim` to `Cargo.toml`, in version 0.11.\n2. Open [docs.rs/strsim](https://docs.rs/strsim) and find the function for this distance: how many single characters you have to insert, delete or replace to turn one string into the other. From `lst` to `list` that is 1, and from `lsit` to `list` it is 2.\n3. Write a public function **`suggest(word, commands)`**. It gets a word as a `&str` and the commands as a `&[&str]`, and returns an `Option<String>`.\n\n`suggest` returns the command with the smallest distance to the word, but only if that distance is 2 or less. If two commands are equally close, the first one in the slice wins. If no command is close enough, the function returns `None`.\n\nA word that is a command itself has the distance 0, so `suggest` returns the same word. Small and capital letters are different characters.",
+          "prompt": "Many programs help with typos: `cargo tset` answers that a similar command, `test`, exists. Write such a function, with the help of the library `strsim`.\n\n1. Add `strsim` to `Cargo.toml`, in version 0.11.\n2. Open [docs.rs/strsim](https://docs.rs/strsim) and find the function for this distance: how many single characters you have to insert, delete or replace to turn one string into the other. From `lst` to `list` that is 1, and from `lsit` to `list` it is 2.\n3. Write a public function **`suggest(word, commands)`**. It gets a word as a `&str` and the commands as a `&[&str]`, and returns an `Option<String>`.\n\n`suggest` returns the command with the smallest distance to the word, but only if that distance is 2 or less. If two commands are equally close, the first one in the slice wins. If no command is close enough, the function returns `None`.\n\nA word that is a command itself has the distance 0, so `suggest` returns the same word. Capital and lower-case letters are different characters.",
           "files": [
             {
               "path": "src/lib.rs",
@@ -26589,7 +26589,7 @@
           "blocks": [
             {
               "type": "prose",
-              "text": "On docs.rs, you read the documentation of a library. It comes from comments in its source code. A comment that starts with `///` is a **doc comment**, and it describes the item below it:\n\n```rust\n//! Calculates what each person at a table has to pay.\n\n/// Splits an amount equally. The amounts are in cents,\n/// and a remainder is left out.\n///\n/// # Panics\n///\n/// Panics if `people` is 0.\n///\n/// # Examples\n///\n/// ```\n/// use table::share;\n///\n/// assert_eq!(share(1000, 3), 333);\n/// ```\npub fn share(cents: u32, people: u32) -> u32 {\n    assert!(people > 0, \"nobody is there to pay\");\n    cents / people\n}\n```\n\nThe first line is one sentence that says what the function does. It also appears in lists. A line with `# Panics` or `# Examples` is a heading, and these two are the usual names. `//!` describes the whole file, so it is always at the top.\n\n### Try it\n\n1. In Terminal, create a library with `cargo new --lib table`, and go to the folder with `cd table`. The option `--lib` creates `src/lib.rs` instead of `src/main.rs`.\n2. Replace the content of `src/lib.rs` with the code above.\n3. Run `cargo doc --open`. Your browser shows the documentation of your library, in the same style as docs.rs.\n4. Run `cargo test`. At the end, below `Doc-tests table`, you see that the example was compiled and run. It is a test too.\n5. Change 333 to 334 in the example, and run `cargo test` again.\n\nSo an example in the documentation can't become wrong without anybody noticing. Like an integration test, it is a crate of its own, so it needs the `use` line.\n\n### What to write\n\nThe signature already shows the names and the types. Write what it doesn't show: units, rounding, limits, and when the function panics or returns an error. `/// Takes cents and people and returns a u32.` tells nobody anything new."
+              "text": "On docs.rs, you read the documentation of a library. It comes from comments in its source code. A comment that starts with `///` is a **doc comment**, and it describes the item below it:\n\n```rust\n//! Calculates what each person at a table has to pay.\n\n/// Splits an amount equally.\n///\n/// The amounts are in cents, and a remainder is left out.\n///\n/// # Panics\n///\n/// Panics if `people` is 0.\n///\n/// # Examples\n///\n/// ```\n/// use table::share;\n///\n/// assert_eq!(share(1000, 3), 333);\n/// ```\npub fn share(cents: u32, people: u32) -> u32 {\n    assert!(people > 0, \"nobody is there to pay\");\n    cents / people\n}\n```\n\nThe comment on `share` starts with one sentence that says what the function does. An empty line follows, because this first part also appears alone, in lists. A line with `# Panics` or `# Examples` is a heading, and these two are the usual names. `//!` describes the whole file, so it is always at the top.\n\n### Try it\n\n1. In Terminal, create a library with `cargo new --lib table`, and go to the folder with `cd table`. The option `--lib` creates `src/lib.rs` instead of `src/main.rs`.\n2. Replace the content of `src/lib.rs` with the code above.\n3. Run `cargo doc --open`. Your browser shows the documentation of your library, in the same style as docs.rs.\n4. Run `cargo test`. At the end, below `Doc-tests table`, you see that the example was compiled and run. It is a test too.\n5. Change 333 to 334 in the example, and run `cargo test` again.\n\nSo an example in the documentation can't become wrong without anybody noticing. Like an integration test, it is a crate of its own, so it needs the `use` line.\n\n### What to write\n\nThe signature already shows the names and the types. Write what it doesn't show: units, rounding, limits, and when the function panics or returns an error. `/// Takes cents and people and returns a u32.` tells nobody anything new."
             },
             {
               "type": "check",
@@ -26840,7 +26840,7 @@
                 {
                   "text": "Integration tests can call the public functions in `src/lib.rs`",
                   "correct": true,
-                  "why": "They use the library from outside, like the program does."
+                  "why": "They use the library from outside, as the program does."
                 },
                 {
                   "text": "Integration tests can't call the functions in `src/main.rs`",
@@ -26916,7 +26916,7 @@
                 {
                   "text": "`for age in 0..=12 { assert_eq!(discount(age), 50); }`",
                   "correct": true,
-                  "why": "The last round tries 12."
+                  "why": "The last iteration tries 12."
                 },
                 {
                   "text": "`assert_eq!(discount(13), 0);`",
@@ -26990,7 +26990,7 @@
                 },
                 {
                   "text": "`tea` with 2 and `water` with 1",
-                  "why": "`or_insert` returns a mutable reference to the value, so `*... += 1` changes the map in every round."
+                  "why": "`or_insert` returns a mutable reference to the value, so `*... += 1` changes the map in every iteration."
                 },
                 {
                   "text": "`tea` with 3 and `water` with 2",
@@ -27069,7 +27069,7 @@
             {
               "id": "list",
               "title": "The list",
-              "prompt": "Write the public module `tasks` in a file of its own. It contains the struct `TaskList` and the enum `TaskError`. Derive `Debug` and `PartialEq` for both, so that tests can compare them.\n\n**`TaskList`** has these public functions. Other code must not be able to change a list in any other way.\n\n- **`TaskList::new()`** creates an empty list.\n- **`add(text)`** gets a `&str`, trims it and appends it as a new task.\n- **`complete(number)`** marks a task as done. The number is a `usize`, and the first task has the number 1.\n- **`lines()`** returns a `Vec<String>` with one line for each task, such as `1 [ ] buy rope` or `2 [x] call Ada`.\n\n`add` and `complete` return a `Result<(), TaskError>`. After an error, the list is the same as before.\n\n**`TaskError`** has four variants, and `Display` gives each one a message:\n\n| Variant | When | Message |\n| --- | --- | --- |\n| `NoText` | Nothing is left of the text after trimming | `a task needs a text` |\n| `SeveralLines` | The trimmed text contains a newline | `a task has only one line` |\n| `NoSuchTask(usize)` | No task has this number | `there is no task 7` |\n| `AlreadyDone(usize)` | The task was completed before | `task 2 is already done` |\n\nTwo tasks can have the same text.",
+              "prompt": "Write the public module `tasks` in a file of its own. It contains the struct `TaskList` and the enum `TaskError`. Derive `Debug` and `PartialEq` for both, so that tests can compare them.\n\n**`TaskList`** has these public functions. Other code must not be able to change a list in any other way.\n\n- **`TaskList::new()`** creates an empty list.\n- **`add(text)`** gets a `&str`, trims it and appends it as a new task.\n- **`complete(number)`** marks a task as done. The number is a `usize`, and the first task has the number 1.\n- **`lines()`** returns a `Vec<String>` with one line for each task, such as `1 [ ] buy rope` or `2 [x] call Ada`.\n\n`add` and `complete` return a `Result<(), TaskError>`. After an error, the list is the same as before.\n\n**`TaskError`** has four variants, and `Display` gives each one a message:\n\n| Variant | When | Message |\n| --- | --- | --- |\n| `NoText` | Nothing is left of the text after trimming | `a task needs a text` |\n| `SeveralLines` | The trimmed text contains a newline | `a task must fit on one line` |\n| `NoSuchTask(usize)` | No task has this number | `there is no task 7` |\n| `AlreadyDone(usize)` | The task was completed before | `task 2 is already done` |\n\nTwo tasks can have the same text.",
               "tests": [
                 {
                   "path": "tests/list.rs",
@@ -27166,7 +27166,7 @@
             {
               "id": "text",
               "title": "The text format",
-              "prompt": "The list will be saved in a text file with one line for each task:\n\n```\n[ ] buy rope\n[x] call Ada\n```\n\nWrite two more public functions for `TaskList`. They only work with strings, and the file comes later.\n\n- **`to_text()`** returns this text as a `String`. Every line ends with a newline, including the last one. An empty list returns an empty string.\n- **`TaskList::from_text(text)`** gets a `&str` and returns a `Result<TaskList, TaskError>`. The newline at the end may be missing, and an empty string returns an empty list.\n\nPeople can change the file in an editor, so `from_text` has to check it. Every line must start with `[ ] ` or `[x] `, including the space, followed by a text that `add` accepts. An empty line is wrong too. For the first wrong line, return the new variant **`WrongLine(usize)`** with the number of the line. The first line is 1, and the message is `line 3 is not a task`.\n\nThis method of strings is new: `line.strip_prefix(\"[ ] \")` returns an `Option`. If the line starts with `[ ] `, you get a `Some` with the rest of the line, and otherwise `None`.",
+              "prompt": "The list will be saved in a text file with one line for each task:\n\n```\n[ ] buy rope\n[x] call Ada\n```\n\nWrite two more public functions for `TaskList`. They only work with strings, and the file comes later.\n\n- **`to_text()`** returns this text as a `String`. Every line ends with a newline, including the last one. An empty list returns an empty string.\n- **`TaskList::from_text(text)`** gets a `&str` and returns a `Result<TaskList, TaskError>`. The newline at the end may be missing, and an empty string returns an empty list.\n\nPeople can change the file in an editor, so `from_text` has to check it. Every line must start with `[ ] ` or `[x] `, including the space, followed by a text that `add` accepts. An empty line is wrong too. For the first wrong line, return the new variant **`WrongLine(usize)`** with the number of the line. The first line is 1, and the message is `line 3 is not a task`.\n\n`strip_prefix` is the counterpart of `strip_suffix`, which you used for `Percent`: `line.strip_prefix(\"[ ] \")` returns an `Option`. If the line starts with `[ ] `, you get a `Some` with the rest of the line, and otherwise `None`.",
               "tests": [
                 {
                   "path": "tests/text.rs",
@@ -27254,7 +27254,7 @@
                 "The file needs a line such as `use task_tracker::tasks::{TaskError, TaskList};`.",
                 "A function that creates a list with three tasks saves you from writing the same lines in every test. Without `#[test]`, it is an ordinary function.",
                 "For `complete`, use a list with several tasks and don't complete the first one. Then compare all lines.",
-                "For `from_text`, `result.err()` turns the `Result` into an `Option` with the error. You can compare it with `Some(TaskError::WrongLine(2))`."
+                "`TaskList` and `TaskError` can both be compared, so you can compare the whole `Result` of `from_text` with an `Err`."
               ],
               "ownTests": {
                 "path": "tests/mine.rs",
@@ -27598,7 +27598,7 @@
             {
               "id": "commands",
               "title": "The commands",
-              "prompt": "Now write the program in `src/main.rs`. It keeps the tasks in the file `tasks.txt`, in the folder where it runs.\n\n| Arguments | What happens |\n| --- | --- |\n| `add \"buy rope\"` | Adds a task and saves the list. Prints nothing. |\n| `done 2` | Completes a task and saves the list. Prints nothing. |\n| `list` | Prints all tasks, one in each line, as `lines` returns them. |\n\nIf something goes wrong, the program writes a message to the standard error and ends with the exit code 1. It prints nothing on the standard output then, and the file stays as it was.\n\n- For a `TaskError`, the message is the one from `Display`, such as `there is no task 7`. That includes a wrong line in the file.\n- For everything else, choose the message yourself: no command, an unknown command, `done two`, or too few or too many arguments, as in `add buy rope` without quotes.\n\nHow you divide the program into functions is up to you. **Run** starts it with the arguments in the box, so try your own program there or in Terminal.",
+              "prompt": "Now write the program in `src/main.rs`. It keeps the tasks in the file `tasks.txt`, in the folder where it runs.\n\n| Arguments | What happens |\n| --- | --- |\n| `add \"buy rope\"` | Adds a task and saves the list. Prints nothing. |\n| `done 2` | Completes a task and saves the list. Prints nothing. |\n| `list` | Prints all tasks, one in each line, as `lines` returns them. |\n\nIf something goes wrong, the program writes a message to the standard error and ends with the exit code 1. It prints nothing on the standard output then, and the file stays as it was.\n\n- For a `TaskError`, the message is the one from `Display`, such as `there is no task 7`. That includes a wrong line in the file.\n- The message of an `io::Error` doesn't say which file it is about. Write the name of the file in front of it, as in `tasks.txt: Permission denied (os error 13)`.\n- For everything else, choose the message yourself: no command, an unknown command, `done two`, or too few or too many arguments, as in `add buy rope` without quotes.\n\nHow you divide the program into functions is up to you. **Run** starts it with the arguments in the box, so try your own program there or in Terminal.",
               "tests": [
                 {
                   "path": "tests/commands.rs",

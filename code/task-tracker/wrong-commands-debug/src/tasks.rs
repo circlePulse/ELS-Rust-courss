@@ -13,7 +13,7 @@ impl fmt::Display for TaskError {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match self {
             TaskError::NoText => write!(f, "a task needs a text"),
-            TaskError::SeveralLines => write!(f, "a task has only one line"),
+            TaskError::SeveralLines => write!(f, "a task must fit on one line"),
             TaskError::NoSuchTask(number) => write!(f, "there is no task {number}"),
             TaskError::AlreadyDone(number) => write!(f, "task {number} is already done"),
             TaskError::WrongLine(number) => write!(f, "line {number} is not a task"),

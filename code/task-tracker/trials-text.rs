@@ -13,7 +13,7 @@ impl fmt::Display for TaskError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         let text = match self {
             Self::NoText => "a task needs a text".to_string(),
-            Self::SeveralLines => "a task has only one line".to_string(),
+            Self::SeveralLines => "a task must fit on one line".to_string(),
             Self::NoSuchTask(n) => format!("there is no task {n}"),
             Self::AlreadyDone(n) => format!("task {n} is already done"),
             Self::WrongLine(n) => format!("line {n} is not a task"),
@@ -78,7 +78,7 @@ impl fmt::Display for TaskError {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match self {
             TaskError::NoText => write!(f, "a task needs a text"),
-            TaskError::SeveralLines => write!(f, "a task has only one line"),
+            TaskError::SeveralLines => write!(f, "a task must fit on one line"),
             TaskError::NoSuchTask(number) => write!(f, "there is no task {number}"),
             TaskError::AlreadyDone(number) => write!(f, "task {number} is already done"),
             TaskError::WrongLine(number) => write!(f, "line {number} is not a task"),
@@ -201,7 +201,7 @@ impl fmt::Display for TaskError {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match self {
             TaskError::NoText => write!(f, "a task needs a text"),
-            TaskError::SeveralLines => write!(f, "a task has only one line"),
+            TaskError::SeveralLines => write!(f, "a task must fit on one line"),
             TaskError::NoSuchTask(number) => write!(f, "there is no task {number}"),
             TaskError::AlreadyDone(number) => write!(f, "task {number} is already done"),
             TaskError::WrongLine(number) => write!(f, "line {number} is not a task"),
@@ -314,7 +314,7 @@ impl fmt::Display for TaskError {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match self {
             TaskError::NoText => write!(f, "a task needs a text"),
-            TaskError::SeveralLines => write!(f, "a task has only one line"),
+            TaskError::SeveralLines => write!(f, "a task must fit on one line"),
             TaskError::NoSuchTask(number) => write!(f, "there is no task {number}"),
             TaskError::AlreadyDone(number) => write!(f, "task {number} is already done"),
             TaskError::WrongLine(number) => write!(f, "line {number} is not a task"),
@@ -427,7 +427,7 @@ impl fmt::Display for TaskError {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match self {
             TaskError::NoText => write!(f, "a task needs a text"),
-            TaskError::SeveralLines => write!(f, "a task has only one line"),
+            TaskError::SeveralLines => write!(f, "a task must fit on one line"),
             TaskError::NoSuchTask(number) => write!(f, "there is no task {number}"),
             TaskError::AlreadyDone(number) => write!(f, "task {number} is already done"),
             TaskError::WrongLine(number) => write!(f, "line {number} is not a task"),
@@ -542,7 +542,7 @@ impl fmt::Display for TaskError {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match self {
             TaskError::NoText => write!(f, "a task needs a text"),
-            TaskError::SeveralLines => write!(f, "a task has only one line"),
+            TaskError::SeveralLines => write!(f, "a task must fit on one line"),
             TaskError::NoSuchTask(number) => write!(f, "there is no task {number}"),
             TaskError::AlreadyDone(number) => write!(f, "task {number} is already done"),
             TaskError::WrongLine(number) => write!(f, "line {number} is not a task"),
@@ -659,7 +659,7 @@ impl fmt::Display for TaskError {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match self {
             TaskError::NoText => write!(f, "a task needs a text"),
-            TaskError::SeveralLines => write!(f, "a task has only one line"),
+            TaskError::SeveralLines => write!(f, "a task must fit on one line"),
             TaskError::NoSuchTask(number) => write!(f, "there is no task {number}"),
             TaskError::AlreadyDone(number) => write!(f, "task {number} is already done"),
             TaskError::WrongLine(number) => write!(f, "line {number} is not a task"),
@@ -765,7 +765,7 @@ impl fmt::Display for TaskError {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match self {
             TaskError::NoText => write!(f, "a task needs a text"),
-            TaskError::SeveralLines => write!(f, "a task has only one line"),
+            TaskError::SeveralLines => write!(f, "a task must fit on one line"),
             TaskError::NoSuchTask(number) => write!(f, "there is no task {number}"),
             TaskError::AlreadyDone(number) => write!(f, "task {number} is already done"),
             TaskError::WrongLine(number) => write!(f, "line {number} is not a task"),
@@ -885,7 +885,7 @@ impl fmt::Display for TaskError {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match self {
             TaskError::NoText => write!(f, "a task needs a text"),
-            TaskError::SeveralLines => write!(f, "a task has only one line"),
+            TaskError::SeveralLines => write!(f, "a task must fit on one line"),
             TaskError::NoSuchTask(number) => write!(f, "there is no task {number}"),
             TaskError::AlreadyDone(number) => write!(f, "task {number} is already done"),
             TaskError::WrongLine(number) => write!(f, "line {number} is not a task"),
@@ -1007,7 +1007,7 @@ impl fmt::Display for TaskError {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match self {
             TaskError::NoText => write!(f, "a task needs a text"),
-            TaskError::SeveralLines => write!(f, "a task has only one line"),
+            TaskError::SeveralLines => write!(f, "a task must fit on one line"),
             TaskError::NoSuchTask(number) => write!(f, "there is no task {number}"),
             TaskError::AlreadyDone(number) => write!(f, "task {number} is already done"),
             TaskError::WrongLine(number) => write!(f, "line {number} is not a task"),
@@ -1126,7 +1126,7 @@ impl fmt::Display for TaskError {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match self {
             TaskError::NoText => write!(f, "a task needs a text"),
-            TaskError::SeveralLines => write!(f, "a task has only one line"),
+            TaskError::SeveralLines => write!(f, "a task must fit on one line"),
             TaskError::NoSuchTask(number) => write!(f, "there is no task {number}"),
             TaskError::AlreadyDone(number) => write!(f, "task {number} is already done"),
             TaskError::WrongLine(number) => write!(f, "line {number} is not a task"),
@@ -1242,7 +1242,7 @@ impl fmt::Display for TaskError {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match self {
             TaskError::NoText => write!(f, "a task needs a text"),
-            TaskError::SeveralLines => write!(f, "a task has only one line"),
+            TaskError::SeveralLines => write!(f, "a task must fit on one line"),
             TaskError::NoSuchTask(number) => write!(f, "there is no task {number}"),
             TaskError::AlreadyDone(number) => write!(f, "task {number} is already done"),
             TaskError::WrongLine(number) => write!(f, "line {number} is not a task"),
@@ -1359,7 +1359,7 @@ impl fmt::Display for TaskError {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match self {
             TaskError::NoText => write!(f, "a task needs a text"),
-            TaskError::SeveralLines => write!(f, "a task has only one line"),
+            TaskError::SeveralLines => write!(f, "a task must fit on one line"),
             TaskError::NoSuchTask(number) => write!(f, "there is no task {number}"),
             TaskError::AlreadyDone(number) => write!(f, "task {number} is already done"),
             TaskError::WrongLine(number) => write!(f, "line {number} is not a task"),
@@ -1473,7 +1473,7 @@ impl fmt::Display for TaskError {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match self {
             TaskError::NoText => write!(f, "a task needs a text"),
-            TaskError::SeveralLines => write!(f, "a task has only one line"),
+            TaskError::SeveralLines => write!(f, "a task must fit on one line"),
             TaskError::NoSuchTask(number) => write!(f, "there is no task {number}"),
             TaskError::AlreadyDone(number) => write!(f, "task {number} is already done"),
             TaskError::WrongLine(number) => write!(f, "line {number} is not a task"),
@@ -1590,7 +1590,7 @@ impl fmt::Display for TaskError {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match self {
             TaskError::NoText => write!(f, "a task needs a text"),
-            TaskError::SeveralLines => write!(f, "a task has only one line"),
+            TaskError::SeveralLines => write!(f, "a task must fit on one line"),
             TaskError::NoSuchTask(number) => write!(f, "there is no task {number}"),
             TaskError::AlreadyDone(number) => write!(f, "task {number} is already done"),
             TaskError::WrongLine(number) => write!(f, "line {number} is not a task"),
@@ -1710,7 +1710,7 @@ impl fmt::Display for TaskError {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match self {
             TaskError::NoText => write!(f, "a task needs a text"),
-            TaskError::SeveralLines => write!(f, "a task has only one line"),
+            TaskError::SeveralLines => write!(f, "a task must fit on one line"),
             TaskError::NoSuchTask(number) => write!(f, "there is no task {number}"),
             TaskError::AlreadyDone(number) => write!(f, "task {number} is already done"),
             TaskError::WrongLine(number) => write!(f, "line {number} is not a task"),
@@ -1827,7 +1827,7 @@ impl fmt::Display for TaskError {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match self {
             TaskError::NoText => write!(f, "a task needs a text"),
-            TaskError::SeveralLines => write!(f, "a task has only one line"),
+            TaskError::SeveralLines => write!(f, "a task must fit on one line"),
             TaskError::NoSuchTask(number) => write!(f, "there is no task {number}"),
             TaskError::AlreadyDone(number) => write!(f, "task {number} is already done"),
             TaskError::WrongLine(number) => write!(f, "line {number} is not a task"),
@@ -1942,7 +1942,7 @@ impl fmt::Display for TaskError {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match self {
             TaskError::NoText => write!(f, "a task needs a text"),
-            TaskError::SeveralLines => write!(f, "a task has only one line"),
+            TaskError::SeveralLines => write!(f, "a task must fit on one line"),
             TaskError::NoSuchTask(number) => write!(f, "there is no task {number}"),
             TaskError::AlreadyDone(number) => write!(f, "task {number} is already done"),
             TaskError::WrongLine(number) => write!(f, "line {number} is not a task"),
@@ -2059,7 +2059,7 @@ impl fmt::Display for TaskError {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match self {
             TaskError::NoText => write!(f, "a task needs a text"),
-            TaskError::SeveralLines => write!(f, "a task has only one line"),
+            TaskError::SeveralLines => write!(f, "a task must fit on one line"),
             TaskError::NoSuchTask(number) => write!(f, "there is no task {number}"),
             TaskError::AlreadyDone(number) => write!(f, "task {number} is already done"),
             TaskError::WrongLine(number) => write!(f, "line {number} is not a task"),
@@ -2176,7 +2176,7 @@ impl fmt::Display for TaskError {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match self {
             TaskError::NoText => write!(f, "a task needs a text"),
-            TaskError::SeveralLines => write!(f, "a task has only one line"),
+            TaskError::SeveralLines => write!(f, "a task must fit on one line"),
             TaskError::NoSuchTask(number) => write!(f, "there is no task {number}"),
             TaskError::AlreadyDone(number) => write!(f, "task {number} is already done"),
             TaskError::WrongLine(number) => write!(f, "line {number} is not a task"),
@@ -2287,7 +2287,7 @@ impl fmt::Display for TaskError {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match self {
             TaskError::NoText => write!(f, "a task needs a text"),
-            TaskError::SeveralLines => write!(f, "a task has only one line"),
+            TaskError::SeveralLines => write!(f, "a task must fit on one line"),
             TaskError::NoSuchTask(number) => write!(f, "there is no task {number}"),
             TaskError::AlreadyDone(number) => write!(f, "task {number} is already done"),
             TaskError::WrongLine(number) => write!(f, "line {number} is not a task"),
@@ -2405,7 +2405,7 @@ impl fmt::Display for TaskError {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match self {
             TaskError::NoText => write!(f, "a task needs a text"),
-            TaskError::SeveralLines => write!(f, "a task has only one line"),
+            TaskError::SeveralLines => write!(f, "a task must fit on one line"),
             TaskError::NoSuchTask(number) => write!(f, "there is no task {number}"),
             TaskError::AlreadyDone(number) => write!(f, "task {number} is already done"),
             TaskError::WrongLine(number) => write!(f, "line {number} is not a task"),
@@ -2525,7 +2525,7 @@ impl fmt::Display for TaskError {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match self {
             TaskError::NoText => write!(f, "a task needs a text"),
-            TaskError::SeveralLines => write!(f, "a task has only one line"),
+            TaskError::SeveralLines => write!(f, "a task must fit on one line"),
             TaskError::NoSuchTask(number) => write!(f, "there is no task {number}"),
             TaskError::AlreadyDone(number) => write!(f, "task {number} is already done"),
             TaskError::WrongLine(number) => write!(f, "line {number} is wrong"),
@@ -2642,7 +2642,7 @@ impl fmt::Display for TaskError {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match self {
             TaskError::NoText => write!(f, "a task needs a text"),
-            TaskError::SeveralLines => write!(f, "a task has only one line"),
+            TaskError::SeveralLines => write!(f, "a task must fit on one line"),
             TaskError::NoSuchTask(number) => write!(f, "there is no task {number}"),
             TaskError::AlreadyDone(number) => write!(f, "task {number} is already done"),
             TaskError::WrongLine(number) => write!(f, "line {number} is not a task"),

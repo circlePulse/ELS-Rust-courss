@@ -49,11 +49,11 @@ fn the_text_contains_every_task() {
 #[test]
 fn from_text_reports_the_first_wrong_line() {
     let result = TaskList::from_text("[ ] buy rope\ncall Ada\n");
-    assert_eq!(result.err(), Some(TaskError::WrongLine(2)));
+    assert_eq!(result, Err(TaskError::WrongLine(2)));
 }
 
 #[test]
 fn an_empty_line_is_not_a_task() {
     let result = TaskList::from_text("[ ] buy rope\n\n[ ] call Ada\n");
-    assert_eq!(result.err(), Some(TaskError::WrongLine(2)));
+    assert_eq!(result, Err(TaskError::WrongLine(2)));
 }

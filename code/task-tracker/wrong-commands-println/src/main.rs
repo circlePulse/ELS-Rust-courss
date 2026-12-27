@@ -58,7 +58,10 @@ fn main() {
     match parse_command(&args[1..]) {
         Ok(command) => {
             if let Err(error) = run(command) {
-                fail(&error.to_string());
+                match error {
+                    StorageError::Io(error) => fail(&format!("{FILE}: {error}")),
+                    StorageError::Task(error) => fail(&error.to_string()),
+                }
             }
         }
         Err(message) => fail(&message),

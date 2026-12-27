@@ -19,7 +19,7 @@ impl fmt::Display for TaskError {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match self {
             TaskError::NoText => write!(f, "a task needs a text"),
-            TaskError::SeveralLines => write!(f, "a task has only one line"),
+            TaskError::SeveralLines => write!(f, "a task must fit on one line"),
             TaskError::NoSuchTask(number) => write!(f, "there is no task {number}"),
             TaskError::AlreadyDone(number) => write!(f, "task {number} is already done"),
             TaskError::WrongLine(number) => write!(f, "line {number} is not a task"),
@@ -169,11 +169,12 @@ pub fn save(path: &str, list: &TaskList) -> io::Result<()> {
 }
 // --- file: src/main.rs
 use std::{env, process};
-use task_tracker::storage::{load, save};
+use task_tracker::storage::{load, save, StorageError};
 fn run() -> Result<(), String> {
     let args: Vec<String> = env::args().skip(1).collect();
     let args: Vec<&str> = args.iter().map(|a| a.as_str()).collect();
-    let mut list = load("tasks.txt").map_err(|e| e.to_string())?;
+    let text = |e| match e { StorageError::Io(e) => format!("tasks.txt: {e}"), StorageError::Task(e) => format!("{e}") };
+    let mut list = load("tasks.txt").map_err(text)?;
     match args[..] {
         ["list"] => { for line in list.lines() { println!("{line}"); } return Ok(()); }
         ["add", text] => list.add(text).map_err(|e| e.to_string())?,
@@ -203,7 +204,7 @@ impl fmt::Display for TaskError {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match self {
             TaskError::NoText => write!(f, "a task needs a text"),
-            TaskError::SeveralLines => write!(f, "a task has only one line"),
+            TaskError::SeveralLines => write!(f, "a task must fit on one line"),
             TaskError::NoSuchTask(number) => write!(f, "there is no task {number}"),
             TaskError::AlreadyDone(number) => write!(f, "task {number} is already done"),
             TaskError::WrongLine(number) => write!(f, "line {number} is not a task"),
@@ -368,7 +369,7 @@ fn main() -> ExitCode {
         ["done", n] if n.parse::<usize>().is_ok() => change(|l| Ok(l.complete(n.parse().unwrap())?)),
         _ => { eprintln!("add, list or done"); return ExitCode::from(1); }
     };
-    match result { Ok(()) => ExitCode::SUCCESS, Err(e) => { eprintln!("{e}"); ExitCode::FAILURE } }
+    match result { Ok(()) => ExitCode::SUCCESS, Err(StorageError::Io(e)) => { eprintln!("The file tasks.txt: {e}"); ExitCode::FAILURE } Err(e) => { eprintln!("{e}"); ExitCode::FAILURE } }
 }
 
 // === accept: everything in main
@@ -390,7 +391,7 @@ impl fmt::Display for TaskError {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match self {
             TaskError::NoText => write!(f, "a task needs a text"),
-            TaskError::SeveralLines => write!(f, "a task has only one line"),
+            TaskError::SeveralLines => write!(f, "a task must fit on one line"),
             TaskError::NoSuchTask(number) => write!(f, "there is no task {number}"),
             TaskError::AlreadyDone(number) => write!(f, "task {number} is already done"),
             TaskError::WrongLine(number) => write!(f, "line {number} is not a task"),
@@ -548,6 +549,7 @@ fn main() {
     if args.len() < 2 { eprintln!("a command, please"); process::exit(1); }
     let mut list = match storage::load("tasks.txt") {
         Ok(list) => list,
+        Err(storage::StorageError::Io(error)) => { eprintln!("can't read tasks.txt ({error})"); process::exit(1); }
         Err(error) => { eprintln!("{error}"); process::exit(1); }
     };
     if args[1] == "list" && args.len() == 2 {
@@ -583,7 +585,7 @@ impl fmt::Display for TaskError {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match self {
             TaskError::NoText => write!(f, "a task needs a text"),
-            TaskError::SeveralLines => write!(f, "a task has only one line"),
+            TaskError::SeveralLines => write!(f, "a task must fit on one line"),
             TaskError::NoSuchTask(number) => write!(f, "there is no task {number}"),
             TaskError::AlreadyDone(number) => write!(f, "task {number} is already done"),
             TaskError::WrongLine(number) => write!(f, "line {number} is not a task"),
@@ -760,7 +762,11 @@ fn main() {
         3 if args[1] == "add" || args[1] == "done" => change(&args[1], &args[2]),
         _ => { eprintln!("What do you want?"); process::exit(1); }
     };
-    if let Err(error) = result { eprintln!("{error}"); process::exit(1); }
+    if let Err(error) = result {
+        if let storage::StorageError::Io(_) = error { eprint!("{FILE}: "); }
+        eprintln!("{error}");
+        process::exit(1);
+    }
 }
 
 // === accept: the commands are in the library
@@ -783,7 +789,7 @@ impl fmt::Display for TaskError {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match self {
             TaskError::NoText => write!(f, "a task needs a text"),
-            TaskError::SeveralLines => write!(f, "a task has only one line"),
+            TaskError::SeveralLines => write!(f, "a task must fit on one line"),
             TaskError::NoSuchTask(number) => write!(f, "there is no task {number}"),
             TaskError::AlreadyDone(number) => write!(f, "task {number} is already done"),
             TaskError::WrongLine(number) => write!(f, "line {number} is not a task"),
@@ -934,7 +940,8 @@ pub fn save(path: &str, list: &TaskList) -> io::Result<()> {
 // --- file: src/main.rs
 use std::env;
 use std::process;
-use task_tracker::commands::{parse_command, run};
+use task_tracker::commands::{parse_command, run, FILE};
+use task_tracker::storage::StorageError;
 
 fn fail(message: &str) {
     eprintln!("{message}");
@@ -946,7 +953,10 @@ fn main() {
     match parse_command(&args[1..]) {
         Ok(command) => {
             if let Err(error) = run(command) {
-                fail(&error.to_string());
+                match error {
+                    StorageError::Io(error) => fail(&format!("{FILE}: {error}")),
+                    StorageError::Task(error) => fail(&error.to_string()),
+                }
             }
         }
         Err(message) => fail(&message),
@@ -956,7 +966,7 @@ fn main() {
 use crate::storage;
 use crate::storage::StorageError;
 
-const FILE: &str = "tasks.txt";
+pub const FILE: &str = "tasks.txt";
 
 pub enum Command {
     Add(String),
@@ -1020,7 +1030,7 @@ impl fmt::Display for TaskError {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match self {
             TaskError::NoText => write!(f, "a task needs a text"),
-            TaskError::SeveralLines => write!(f, "a task has only one line"),
+            TaskError::SeveralLines => write!(f, "a task must fit on one line"),
             TaskError::NoSuchTask(number) => write!(f, "there is no task {number}"),
             TaskError::AlreadyDone(number) => write!(f, "task {number} is already done"),
             TaskError::WrongLine(number) => write!(f, "line {number} is not a task"),
@@ -1229,7 +1239,10 @@ fn main() {
     match parse_command(&args[1..]) {
         Ok(command) => {
             if let Err(error) = run(command) {
-                fail(&error.to_string());
+                match error {
+                    StorageError::Io(error) => fail(&format!("{FILE}: {error}")),
+                    StorageError::Task(error) => fail(&error.to_string()),
+                }
             }
         }
         Err(message) => fail(&message),
@@ -1255,7 +1268,7 @@ impl fmt::Display for TaskError {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match self {
             TaskError::NoText => write!(f, "a task needs a text"),
-            TaskError::SeveralLines => write!(f, "a task has only one line"),
+            TaskError::SeveralLines => write!(f, "a task must fit on one line"),
             TaskError::NoSuchTask(number) => write!(f, "there is no task {number}"),
             TaskError::AlreadyDone(number) => write!(f, "task {number} is already done"),
             TaskError::WrongLine(number) => write!(f, "line {number} is not a task"),
@@ -1464,7 +1477,10 @@ fn main() {
     match parse_command(&args[1..]) {
         Ok(command) => {
             if let Err(error) = run(command) {
-                fail(&error.to_string());
+                match error {
+                    StorageError::Io(error) => fail(&format!("{FILE}: {error}")),
+                    StorageError::Task(error) => fail(&error.to_string()),
+                }
             }
         }
         Err(message) => fail(&message),
@@ -1485,7 +1501,7 @@ impl fmt::Display for TaskError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         let text = match self {
             Self::NoText => "a task needs a text".to_string(),
-            Self::SeveralLines => "a task has only one line".to_string(),
+            Self::SeveralLines => "a task must fit on one line".to_string(),
             Self::NoSuchTask(n) => format!("there is no task {n}"),
             Self::AlreadyDone(n) => format!("task {n} is already done"),
             Self::WrongLine(n) => format!("line {n} is not a task"),
@@ -1642,7 +1658,10 @@ fn main() {
     match parse_command(&args[1..]) {
         Ok(command) => {
             if let Err(error) = run(command) {
-                fail(&error.to_string());
+                match error {
+                    StorageError::Io(error) => fail(&format!("{FILE}: {error}")),
+                    StorageError::Task(error) => fail(&error.to_string()),
+                }
             }
         }
         Err(message) => fail(&message),
@@ -1668,7 +1687,7 @@ impl fmt::Display for TaskError {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match self {
             TaskError::NoText => write!(f, "a task needs a text"),
-            TaskError::SeveralLines => write!(f, "a task has only one line"),
+            TaskError::SeveralLines => write!(f, "a task must fit on one line"),
             TaskError::NoSuchTask(number) => write!(f, "there is no task {number}"),
             TaskError::AlreadyDone(number) => write!(f, "task {number} is already done"),
             TaskError::WrongLine(number) => write!(f, "line {number} is not a task"),
@@ -1880,7 +1899,10 @@ fn main() {
     match parse_command(&args[1..]) {
         Ok(command) => {
             if let Err(error) = run(command) {
-                fail(&error.to_string());
+                match error {
+                    StorageError::Io(error) => fail(&format!("{FILE}: {error}")),
+                    StorageError::Task(error) => fail(&error.to_string()),
+                }
             }
         }
         Err(message) => fail(&message),
@@ -1906,7 +1928,7 @@ impl fmt::Display for TaskError {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match self {
             TaskError::NoText => write!(f, "a task needs a text"),
-            TaskError::SeveralLines => write!(f, "a task has only one line"),
+            TaskError::SeveralLines => write!(f, "a task must fit on one line"),
             TaskError::NoSuchTask(number) => write!(f, "there is no task {number}"),
             TaskError::AlreadyDone(number) => write!(f, "task {number} is already done"),
             TaskError::WrongLine(number) => write!(f, "line {number} is not a task"),
@@ -2120,7 +2142,10 @@ fn main() {
         }
     };
     if let Err(error) = run(command) {
-        fail(&error.to_string());
+        match error {
+            StorageError::Io(error) => fail(&format!("cannot use {FILE}: {error}")),
+            StorageError::Task(error) => fail(&error.to_string()),
+        }
     }
 }
 
@@ -2143,7 +2168,7 @@ impl fmt::Display for TaskError {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match self {
             TaskError::NoText => write!(f, "a task needs a text"),
-            TaskError::SeveralLines => write!(f, "a task has only one line"),
+            TaskError::SeveralLines => write!(f, "a task must fit on one line"),
             TaskError::NoSuchTask(number) => write!(f, "there is no task {number}"),
             TaskError::AlreadyDone(number) => write!(f, "task {number} is already done"),
             TaskError::WrongLine(number) => write!(f, "line {number} is not a task"),
@@ -2357,7 +2382,10 @@ fn main() {
     match parse_command(&args[1..]) {
         Ok(command) => {
             if let Err(error) = run(command) {
-                fail(&error.to_string());
+                match error {
+                    StorageError::Io(error) => fail(&format!("{FILE}: {error}")),
+                    StorageError::Task(error) => fail(&error.to_string()),
+                }
             }
         }
         Err(message) => fail(&message),
@@ -2383,7 +2411,7 @@ impl fmt::Display for TaskError {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match self {
             TaskError::NoText => write!(f, "a task needs a text"),
-            TaskError::SeveralLines => write!(f, "a task has only one line"),
+            TaskError::SeveralLines => write!(f, "a task must fit on one line"),
             TaskError::NoSuchTask(number) => write!(f, "there is no task {number}"),
             TaskError::AlreadyDone(number) => write!(f, "task {number} is already done"),
             TaskError::WrongLine(number) => write!(f, "line {number} is not a task"),
@@ -2591,7 +2619,248 @@ fn main() {
     match parse_command(&args[1..]) {
         Ok(command) => {
             if let Err(error) = run(command) {
-                fail(&error.to_string());
+                match error {
+                    StorageError::Io(error) => fail(&format!("{FILE}: {error}")),
+                    StorageError::Task(error) => fail(&error.to_string()),
+                }
+            }
+        }
+        Err(message) => fail(&message),
+    }
+}
+
+// === reject: doesn't name the file
+pub mod storage;
+pub mod tasks;
+// --- file: src/tasks.rs
+use std::fmt;
+
+#[derive(Debug, PartialEq)]
+pub enum TaskError {
+    NoText,
+    SeveralLines,
+    NoSuchTask(usize),
+    AlreadyDone(usize),
+    WrongLine(usize),
+}
+
+impl fmt::Display for TaskError {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            TaskError::NoText => write!(f, "a task needs a text"),
+            TaskError::SeveralLines => write!(f, "a task must fit on one line"),
+            TaskError::NoSuchTask(number) => write!(f, "there is no task {number}"),
+            TaskError::AlreadyDone(number) => write!(f, "task {number} is already done"),
+            TaskError::WrongLine(number) => write!(f, "line {number} is not a task"),
+        }
+    }
+}
+
+#[derive(Debug, PartialEq)]
+struct Task {
+    text: String,
+    done: bool,
+}
+
+impl Task {
+    fn line(&self) -> String {
+        let mark = if self.done { "[x]" } else { "[ ]" };
+        format!("{mark} {}", self.text)
+    }
+}
+
+#[derive(Debug, PartialEq)]
+pub struct TaskList {
+    tasks: Vec<Task>,
+}
+
+impl TaskList {
+    pub fn new() -> Self {
+        Self { tasks: Vec::new() }
+    }
+
+    pub fn add(&mut self, text: &str) -> Result<(), TaskError> {
+        let text = text.trim();
+        if text.is_empty() {
+            return Err(TaskError::NoText);
+        }
+        if text.contains('\n') {
+            return Err(TaskError::SeveralLines);
+        }
+        self.tasks.push(Task {
+            text: text.to_string(),
+            done: false,
+        });
+        Ok(())
+    }
+
+    pub fn complete(&mut self, number: usize) -> Result<(), TaskError> {
+        if number == 0 || number > self.tasks.len() {
+            return Err(TaskError::NoSuchTask(number));
+        }
+        let task = &mut self.tasks[number - 1];
+        if task.done {
+            return Err(TaskError::AlreadyDone(number));
+        }
+        task.done = true;
+        Ok(())
+    }
+
+    pub fn lines(&self) -> Vec<String> {
+        let mut lines = Vec::new();
+        for (index, task) in self.tasks.iter().enumerate() {
+            lines.push(format!("{} {}", index + 1, task.line()));
+        }
+        lines
+    }
+
+    pub fn to_text(&self) -> String {
+        let mut text = String::new();
+        for task in &self.tasks {
+            text.push_str(&task.line());
+            text.push('\n');
+        }
+        text
+    }
+
+    pub fn from_text(text: &str) -> Result<Self, TaskError> {
+        let mut list = Self::new();
+        for (index, line) in text.lines().enumerate() {
+            let number = index + 1;
+            let done = line.starts_with("[x] ");
+            let rest = if done {
+                line.strip_prefix("[x] ")
+            } else {
+                line.strip_prefix("[ ] ")
+            };
+            let Some(text) = rest else {
+                return Err(TaskError::WrongLine(number));
+            };
+            if list.add(text).is_err() {
+                return Err(TaskError::WrongLine(number));
+            }
+            if done {
+                list.complete(number)?;
+            }
+        }
+        Ok(list)
+    }
+}
+// --- file: src/storage.rs
+use crate::tasks::{TaskError, TaskList};
+use std::fmt;
+use std::fs;
+use std::io;
+
+#[derive(Debug)]
+pub enum StorageError {
+    Io(io::Error),
+    Task(TaskError),
+}
+
+impl From<io::Error> for StorageError {
+    fn from(error: io::Error) -> Self {
+        StorageError::Io(error)
+    }
+}
+
+impl From<TaskError> for StorageError {
+    fn from(error: TaskError) -> Self {
+        StorageError::Task(error)
+    }
+}
+
+impl fmt::Display for StorageError {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            StorageError::Io(error) => write!(f, "{error}"),
+            StorageError::Task(error) => write!(f, "{error}"),
+        }
+    }
+}
+
+pub fn load(path: &str) -> Result<TaskList, StorageError> {
+    let text = match fs::read_to_string(path) {
+        Ok(text) => text,
+        Err(error) => {
+            if error.kind() == io::ErrorKind::NotFound {
+                return Ok(TaskList::new());
+            }
+            return Err(StorageError::from(error));
+        }
+    };
+    let list = TaskList::from_text(&text)?;
+    Ok(list)
+}
+
+pub fn save(path: &str, list: &TaskList) -> io::Result<()> {
+    fs::write(path, list.to_text())
+}
+// --- file: src/main.rs
+use std::env;
+use std::process;
+use task_tracker::storage;
+use task_tracker::storage::StorageError;
+
+const FILE: &str = "tasks.txt";
+
+enum Command {
+    Add(String),
+    List,
+    Done(usize),
+}
+
+fn parse_command(args: &[String]) -> Result<Command, String> {
+    let usage = String::from("commands: add TEXT, list, done NUMBER");
+    let Some(name) = args.first() else {
+        return Err(usage);
+    };
+    if name == "list" && args.len() == 1 {
+        return Ok(Command::List);
+    }
+    if args.len() != 2 {
+        return Err(usage);
+    }
+    match name.as_str() {
+        "add" => Ok(Command::Add(args[1].clone())),
+        "done" => match args[1].parse::<usize>() {
+            Ok(number) => Ok(Command::Done(number)),
+            Err(_) => Err(format!("not a number: {}", args[1])),
+        },
+        _ => Err(usage),
+    }
+}
+
+fn run(command: Command) -> Result<(), StorageError> {
+    let mut list = storage::load(FILE)?;
+    match command {
+        Command::Add(text) => list.add(&text)?,
+        Command::Done(number) => list.complete(number)?,
+        Command::List => {
+            for line in list.lines() {
+                println!("{line}");
+            }
+            return Ok(());
+        }
+    }
+    storage::save(FILE, &list)?;
+    Ok(())
+}
+
+fn fail(message: &str) {
+    eprintln!("{message}");
+    process::exit(1);
+}
+
+fn main() {
+    let args: Vec<String> = env::args().collect();
+    match parse_command(&args[1..]) {
+        Ok(command) => {
+            if let Err(error) = run(command) {
+                match error {
+                    StorageError::Io(error) => fail(&error.to_string()),
+                    StorageError::Task(error) => fail(&error.to_string()),
+                }
             }
         }
         Err(message) => fail(&message),
@@ -2617,7 +2886,7 @@ impl fmt::Display for TaskError {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match self {
             TaskError::NoText => write!(f, "a task needs a text"),
-            TaskError::SeveralLines => write!(f, "a task has only one line"),
+            TaskError::SeveralLines => write!(f, "a task must fit on one line"),
             TaskError::NoSuchTask(number) => write!(f, "there is no task {number}"),
             TaskError::AlreadyDone(number) => write!(f, "task {number} is already done"),
             TaskError::WrongLine(number) => write!(f, "line {number} is not a task"),
@@ -2826,7 +3095,10 @@ fn main() {
     match parse_command(&args[1..]) {
         Ok(command) => {
             if let Err(error) = run(command) {
-                fail(&error.to_string());
+                match error {
+                    StorageError::Io(error) => fail(&format!("{FILE}: {error}")),
+                    StorageError::Task(error) => fail(&error.to_string()),
+                }
             }
         }
         Err(message) => fail(&message),
@@ -2852,7 +3124,7 @@ impl fmt::Display for TaskError {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match self {
             TaskError::NoText => write!(f, "a task needs a text"),
-            TaskError::SeveralLines => write!(f, "a task has only one line"),
+            TaskError::SeveralLines => write!(f, "a task must fit on one line"),
             TaskError::NoSuchTask(number) => write!(f, "there is no task {number}"),
             TaskError::AlreadyDone(number) => write!(f, "task {number} is already done"),
             TaskError::WrongLine(number) => write!(f, "line {number} is not a task"),
@@ -3061,7 +3333,10 @@ fn main() {
     match parse_command(&args[1..]) {
         Ok(command) => {
             if let Err(error) = run(command) {
-                fail(&error.to_string());
+                match error {
+                    StorageError::Io(error) => fail(&format!("{FILE}: {error}")),
+                    StorageError::Task(error) => fail(&error.to_string()),
+                }
             }
         }
         Err(message) => fail(&message),
@@ -3087,7 +3362,7 @@ impl fmt::Display for TaskError {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match self {
             TaskError::NoText => write!(f, "a task needs a text"),
-            TaskError::SeveralLines => write!(f, "a task has only one line"),
+            TaskError::SeveralLines => write!(f, "a task must fit on one line"),
             TaskError::NoSuchTask(number) => write!(f, "there is no task {number}"),
             TaskError::AlreadyDone(number) => write!(f, "task {number} is already done"),
             TaskError::WrongLine(number) => write!(f, "line {number} is not a task"),
@@ -3294,7 +3569,10 @@ fn main() {
     match parse_command(&args[1..]) {
         Ok(command) => {
             if let Err(error) = run(command) {
-                fail(&error.to_string());
+                match error {
+                    StorageError::Io(error) => fail(&format!("{FILE}: {error}")),
+                    StorageError::Task(error) => fail(&error.to_string()),
+                }
             }
         }
         Err(message) => fail(&message),
@@ -3320,7 +3598,7 @@ impl fmt::Display for TaskError {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match self {
             TaskError::NoText => write!(f, "a task needs a text"),
-            TaskError::SeveralLines => write!(f, "a task has only one line"),
+            TaskError::SeveralLines => write!(f, "a task must fit on one line"),
             TaskError::NoSuchTask(number) => write!(f, "there is no task {number}"),
             TaskError::AlreadyDone(number) => write!(f, "task {number} is already done"),
             TaskError::WrongLine(number) => write!(f, "line {number} is not a task"),
@@ -3529,7 +3807,10 @@ fn main() {
     match parse_command(&args[1..]) {
         Ok(command) => {
             if let Err(error) = run(command) {
-                fail(&error.to_string());
+                match error {
+                    StorageError::Io(error) => fail(&format!("{FILE}: {error}")),
+                    StorageError::Task(error) => fail(&error.to_string()),
+                }
             }
         }
         Err(message) => fail(&message),
@@ -3555,7 +3836,7 @@ impl fmt::Display for TaskError {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match self {
             TaskError::NoText => write!(f, "a task needs a text"),
-            TaskError::SeveralLines => write!(f, "a task has only one line"),
+            TaskError::SeveralLines => write!(f, "a task must fit on one line"),
             TaskError::NoSuchTask(number) => write!(f, "there is no task {number}"),
             TaskError::AlreadyDone(number) => write!(f, "task {number} is already done"),
             TaskError::WrongLine(number) => write!(f, "line {number} is not a task"),
@@ -3765,7 +4046,10 @@ fn main() {
     match parse_command(&args[1..]) {
         Ok(command) => {
             if let Err(error) = run(command) {
-                fail(&error.to_string());
+                match error {
+                    StorageError::Io(error) => fail(&format!("{FILE}: {error}")),
+                    StorageError::Task(error) => fail(&error.to_string()),
+                }
             }
         }
         Err(message) => fail(&message),
@@ -3791,7 +4075,7 @@ impl fmt::Display for TaskError {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match self {
             TaskError::NoText => write!(f, "a task needs a text"),
-            TaskError::SeveralLines => write!(f, "a task has only one line"),
+            TaskError::SeveralLines => write!(f, "a task must fit on one line"),
             TaskError::NoSuchTask(number) => write!(f, "there is no task {number}"),
             TaskError::AlreadyDone(number) => write!(f, "task {number} is already done"),
             TaskError::WrongLine(number) => write!(f, "line {number} is not a task"),
@@ -4003,7 +4287,10 @@ fn main() {
     match parse_command(&args[1..]) {
         Ok(command) => {
             if let Err(error) = run(command) {
-                fail(&error.to_string());
+                match error {
+                    StorageError::Io(error) => fail(&format!("{FILE}: {error}")),
+                    StorageError::Task(error) => fail(&error.to_string()),
+                }
             }
         }
         Err(message) => fail(&message),
@@ -4029,7 +4316,7 @@ impl fmt::Display for TaskError {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match self {
             TaskError::NoText => write!(f, "a task needs a text"),
-            TaskError::SeveralLines => write!(f, "a task has only one line"),
+            TaskError::SeveralLines => write!(f, "a task must fit on one line"),
             TaskError::NoSuchTask(number) => write!(f, "there is no task {number}"),
             TaskError::AlreadyDone(number) => write!(f, "task {number} is already done"),
             TaskError::WrongLine(number) => write!(f, "line {number} is not a task"),
@@ -4238,7 +4525,10 @@ fn main() {
     match parse_command(&args[1..]) {
         Ok(command) => {
             if let Err(error) = run(command) {
-                fail(&error.to_string());
+                match error {
+                    StorageError::Io(error) => fail(&format!("{FILE}: {error}")),
+                    StorageError::Task(error) => fail(&error.to_string()),
+                }
             }
         }
         Err(message) => fail(&message),
@@ -4264,7 +4554,7 @@ impl fmt::Display for TaskError {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match self {
             TaskError::NoText => write!(f, "a task needs a text"),
-            TaskError::SeveralLines => write!(f, "a task has only one line"),
+            TaskError::SeveralLines => write!(f, "a task must fit on one line"),
             TaskError::NoSuchTask(number) => write!(f, "there is no task {number}"),
             TaskError::AlreadyDone(number) => write!(f, "task {number} is already done"),
             TaskError::WrongLine(number) => write!(f, "line {number} is not a task"),
@@ -4473,7 +4763,10 @@ fn main() {
     match parse_command(&args[1..]) {
         Ok(command) => {
             if let Err(error) = run(command) {
-                fail(&error.to_string());
+                match error {
+                    StorageError::Io(error) => fail(&format!("{FILE}: {error}")),
+                    StorageError::Task(error) => fail(&error.to_string()),
+                }
             }
         }
         Err(message) => fail(&message),
@@ -4499,7 +4792,7 @@ impl fmt::Display for TaskError {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match self {
             TaskError::NoText => write!(f, "a task needs a text"),
-            TaskError::SeveralLines => write!(f, "a task has only one line"),
+            TaskError::SeveralLines => write!(f, "a task must fit on one line"),
             TaskError::NoSuchTask(number) => write!(f, "there is no task {number}"),
             TaskError::AlreadyDone(number) => write!(f, "task {number} is already done"),
             TaskError::WrongLine(number) => write!(f, "line {number} is not a task"),
@@ -4708,7 +5001,10 @@ fn main() {
     match parse_command(&args[1..]) {
         Ok(command) => {
             if let Err(error) = run(command) {
-                fail(&error.to_string());
+                match error {
+                    StorageError::Io(error) => fail(&format!("{FILE}: {error}")),
+                    StorageError::Task(error) => fail(&error.to_string()),
+                }
             }
         }
         Err(message) => fail(&message),
@@ -4734,7 +5030,7 @@ impl fmt::Display for TaskError {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match self {
             TaskError::NoText => write!(f, "a task needs a text"),
-            TaskError::SeveralLines => write!(f, "a task has only one line"),
+            TaskError::SeveralLines => write!(f, "a task must fit on one line"),
             TaskError::NoSuchTask(number) => write!(f, "there is no task {number}"),
             TaskError::AlreadyDone(number) => write!(f, "task {number} is already done"),
             TaskError::WrongLine(number) => write!(f, "line {number} is not a task"),
@@ -4943,7 +5239,10 @@ fn main() {
     match parse_command(&args[1..]) {
         Ok(command) => {
             if let Err(error) = run(command) {
-                panic!("{error}");
+                match error {
+                    StorageError::Io(error) => fail(&format!("{FILE}: {error}")),
+                    StorageError::Task(error) => panic!("{error}"),
+                }
             }
         }
         Err(message) => fail(&message),
@@ -4969,7 +5268,7 @@ impl fmt::Display for TaskError {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match self {
             TaskError::NoText => write!(f, "a task needs a text"),
-            TaskError::SeveralLines => write!(f, "a task has only one line"),
+            TaskError::SeveralLines => write!(f, "a task must fit on one line"),
             TaskError::NoSuchTask(number) => write!(f, "there is no task {number}"),
             TaskError::AlreadyDone(number) => write!(f, "task {number} is already done"),
             TaskError::WrongLine(number) => write!(f, "line {number} is not a task"),
@@ -5178,7 +5477,10 @@ fn main() {
     match parse_command(&args[1..]) {
         Ok(command) => {
             if let Err(error) = run(command) {
-                fail(&format!("{error:?}"));
+                match error {
+                    StorageError::Io(error) => fail(&format!("{FILE}: {error}")),
+                    StorageError::Task(error) => fail(&format!("{error:?}")),
+                }
             }
         }
         Err(message) => fail(&message),
@@ -5204,7 +5506,7 @@ impl fmt::Display for TaskError {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match self {
             TaskError::NoText => write!(f, "a task needs a text"),
-            TaskError::SeveralLines => write!(f, "a task has only one line"),
+            TaskError::SeveralLines => write!(f, "a task must fit on one line"),
             TaskError::NoSuchTask(number) => write!(f, "there is no task {number}"),
             TaskError::AlreadyDone(number) => write!(f, "task {number} is already done"),
             TaskError::WrongLine(number) => write!(f, "line {number} is not a task"),
@@ -5411,7 +5713,10 @@ fn main() {
     match parse_command(&args[1..]) {
         Ok(command) => {
             if let Err(error) = run(command) {
-                fail(&error.to_string());
+                match error {
+                    StorageError::Io(error) => fail(&format!("{FILE}: {error}")),
+                    StorageError::Task(error) => fail(&error.to_string()),
+                }
             }
         }
         Err(message) => fail(&message),
@@ -5437,7 +5742,7 @@ impl fmt::Display for TaskError {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match self {
             TaskError::NoText => write!(f, "a task needs a text"),
-            TaskError::SeveralLines => write!(f, "a task has only one line"),
+            TaskError::SeveralLines => write!(f, "a task must fit on one line"),
             TaskError::NoSuchTask(number) => write!(f, "there is no task {number}"),
             TaskError::AlreadyDone(number) => write!(f, "task {number} is already done"),
             TaskError::WrongLine(number) => write!(f, "line {number} is not a task"),
@@ -5644,7 +5949,10 @@ fn main() {
     match parse_command(&args[1..]) {
         Ok(command) => {
             if let Err(error) = run(command) {
-                fail(&error.to_string());
+                match error {
+                    StorageError::Io(error) => fail(&format!("{FILE}: {error}")),
+                    StorageError::Task(error) => fail(&error.to_string()),
+                }
             }
         }
         Err(message) => fail(&message),
@@ -5670,7 +5978,7 @@ impl fmt::Display for TaskError {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match self {
             TaskError::NoText => write!(f, "a task needs a text"),
-            TaskError::SeveralLines => write!(f, "a task has only one line"),
+            TaskError::SeveralLines => write!(f, "a task must fit on one line"),
             TaskError::NoSuchTask(number) => write!(f, "there is no task {number}"),
             TaskError::AlreadyDone(number) => write!(f, "task {number} is already done"),
             TaskError::WrongLine(number) => write!(f, "line {number} is not a task"),
@@ -5879,7 +6187,10 @@ fn main() {
     match parse_command(&args[1..]) {
         Ok(command) => {
             if let Err(error) = run(command) {
-                fail(&error.to_string());
+                match error {
+                    StorageError::Io(error) => fail(&format!("{FILE}: {error}")),
+                    StorageError::Task(error) => fail(&error.to_string()),
+                }
             }
         }
         Err(message) => fail(&message),
@@ -5905,7 +6216,7 @@ impl fmt::Display for TaskError {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
         match self {
             TaskError::NoText => write!(f, "a task needs a text"),
-            TaskError::SeveralLines => write!(f, "a task has only one line"),
+            TaskError::SeveralLines => write!(f, "a task must fit on one line"),
             TaskError::NoSuchTask(number) => write!(f, "there is no task {number}"),
             TaskError::AlreadyDone(number) => write!(f, "task {number} is already done"),
             TaskError::WrongLine(number) => write!(f, "line {number} is not a task"),
@@ -6115,7 +6426,10 @@ fn main() {
     match parse_command(&args[1..]) {
         Ok(command) => {
             if let Err(error) = run(command) {
-                fail(&error.to_string());
+                match error {
+                    StorageError::Io(error) => fail(&format!("{FILE}: {error}")),
+                    StorageError::Task(error) => fail(&error.to_string()),
+                }
             }
         }
         Err(message) => fail(&message),

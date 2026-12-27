@@ -79,7 +79,7 @@ fn mistakes_have_the_message_of_the_library() {
     let folder = Folder::with("mistakes", "[ ] a\n[x] b\n");
     for (args, message) in [
         (["done", "7"], "there is no task 7"), (["done", "0"], "there is no task 0"), (["done", "2"], "task 2 is already done"),
-        (["add", ""], "a task needs a text"), (["add", "   "], "a task needs a text"), (["add", "a\nb"], "a task has only one line"),
+        (["add", ""], "a task needs a text"), (["add", "   "], "a task needs a text"), (["add", "a\nb"], "a task must fit on one line"),
     ] {
         assert_eq!(folder.fails(&args), message, "the message for {args:?}");
     }
@@ -107,6 +107,7 @@ fn a_file_that_cannot_be_read_is_an_error() {
     let folder = Folder::new("folder");
     fs::create_dir_all(folder.0.join("tasks.txt")).unwrap();
     for args in [&["list"][..], &["add", "c"]] {
-        folder.fails(args);
+        let message = folder.fails(args);
+        assert!(message.contains("tasks.txt"), "the message for {args:?} should name the file tasks.txt, but it is {message:?}");
     }
 }
