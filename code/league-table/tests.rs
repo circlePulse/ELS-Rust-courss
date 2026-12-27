@@ -1,8 +1,8 @@
 use exercise::{place, top, Team};
 use std::cmp::Ordering;
 
-fn team(name: &str, points: u32, goals: i32) -> Team {
-    Team { name: name.to_string(), points, goals }
+fn team(name: &str, points: u32, goal_difference: i32) -> Team {
+    Team { name: name.to_string(), points, goal_difference }
 }
 
 fn names(teams: &[Team]) -> Vec<String> {
@@ -19,7 +19,7 @@ fn league() -> Vec<Team> {
 }
 
 #[test]
-fn team_compares_points_then_goals_then_the_name() {
+fn team_compares_points_then_goal_difference_then_the_name() {
     let league = league();
     for (i, a) in league.iter().enumerate() {
         for (k, b) in league.iter().enumerate() {
@@ -31,7 +31,7 @@ fn team_compares_points_then_goals_then_the_name() {
     }
     assert_eq!(team("Oslo", 30, 5).cmp(&team("Oslo", 30, 5)), Ordering::Equal, "cmp of two equal teams");
     assert!(team("Oslo", u32::MAX, i32::MIN) < team("Cork", 0, i32::MAX), "a team with the most points possible comes first");
-    assert!(team("Oslo", 3, i32::MAX) < team("Cork", 3, i32::MIN), "with equal points, a team with the most goals possible comes first");
+    assert!(team("Oslo", 3, i32::MAX) < team("Cork", 3, i32::MIN), "with equal points, a team with the highest goal difference possible comes first");
 }
 
 #[test]

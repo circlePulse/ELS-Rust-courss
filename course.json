@@ -27955,7 +27955,7 @@
             "traits",
             "default-methods"
           ],
-          "prompt": "A shop rents out bikes and canoes, and later there may be other things. Write the trait `Rental` and the two types from their first lines. Everything is public.\n\n**The trait `Rental`** has four methods. A type has to write the first two itself. The other two are default methods:\n\n- `name()` returns a `String`.\n- `price_per_day()` returns a `u32`.\n- `deposit()` returns a `u32`. It is 50.\n- `offer(days)` takes a `u32` and returns a `String`, such as `bike with 7 gears: 102 plus 50 deposit`. The first number is the price for all the days. Every seventh day is free, so 7 days cost as much as 6, and 14 as much as 12.\n\n**Two types** implement the trait:\n\n- `Bike` has the field `gears`, a `u32`. Its name is, for example, `bike with 7 gears`. A day costs 10, plus 1 for each gear.\n- `Canoe` has the field `seats`, a `u32`. Its name is, for example, `canoe for 3`. A day costs 15 for each seat. The deposit for a canoe is always 200.\n\n`days` is from 1 to 1000. The tests also implement `Rental` for types of their own, which write only `name` and `price_per_day`, and sometimes `deposit`. No test runs until the trait and both types exist.",
+          "prompt": "A shop rents out bikes and canoes, and later there may be other things. Write the trait `Rental` and the two types from their first lines. Everything is public.\n\n**The trait `Rental`** has four methods. A type has to write the first two itself. The other two are default methods:\n\n- `name()` returns a `String`.\n- `price_per_day()` returns a `u32`.\n- `deposit()` returns a `u32`. It is 50.\n- `offer(days)` takes a `u32` and returns a `String`. For a bike with 7 gears, `offer(7)` returns `bike with 7 gears: 102 plus 50 deposit`. The first number is the price for all the days. Every seventh day is free, so 7 days cost as much as 6, and 14 as much as 12.\n\n**Two types** implement the trait:\n\n- `Bike` has the field `gears`, a `u32`. Its name is, for example, `bike with 7 gears`. A day costs 10, plus 1 for each gear.\n- `Canoe` has the field `seats`, a `u32`. Its name is, for example, `canoe for 3`. A day costs 15 for each seat. The deposit for a canoe is always 200.\n\n`days` is from 1 to 1000. The tests also implement `Rental` for types of their own, which write only `name` and `price_per_day`, and sometimes `deposit`. No test runs until the trait and both types exist.",
           "files": [
             {
               "path": "src/lib.rs",
@@ -28106,7 +28106,7 @@
         {
           "id": "trait-bounds",
           "type": "lesson",
-          "title": "Bounds with your own traits",
+          "title": "Trait bounds",
           "concepts": [
             "bounds",
             "generics",
@@ -28119,7 +28119,7 @@
             },
             {
               "type": "code",
-              "code": "trait Weight {\n    fn kilos(&self) -> u32;\n}\n\nstruct Car {\n    seats: u32,\n}\n\nstruct Parcel {\n    kilos: u32,\n}\n\nimpl Weight for Car {\n    fn kilos(&self) -> u32 {\n        900 + self.seats * 20\n    }\n}\n\nimpl Weight for Parcel {\n    fn kilos(&self) -> u32 {\n        self.kilos\n    }\n}\n\nfn heavier<T>(a: &T, b: &T) -> bool {\n    a.kilos() > b.kilos()\n}\n\nfn main() {\n    let small = Car { seats: 2 };\n    let large = Car { seats: 7 };\n    let parcel = Parcel { kilos: 7 };\n    println!(\"the parcel: {} kg\", parcel.kilos());\n    println!(\"{}\", heavier(&large, &small));\n}\n",
+              "code": "trait Weight {\n    fn weight(&self) -> u32;\n}\n\nstruct Car {\n    seats: u32,\n}\n\nstruct Parcel {\n    kilos: u32,\n}\n\nimpl Weight for Car {\n    fn weight(&self) -> u32 {\n        900 + self.seats * 20\n    }\n}\n\nimpl Weight for Parcel {\n    fn weight(&self) -> u32 {\n        self.kilos\n    }\n}\n\nfn heavier<T>(a: &T, b: &T) -> bool {\n    a.weight() > b.weight()\n}\n\nfn main() {\n    let small = Car { seats: 2 };\n    let large = Car { seats: 7 };\n    let parcel = Parcel { kilos: 7 };\n    println!(\"the parcel: {} kg\", parcel.weight());\n    println!(\"{}\", heavier(&large, &small));\n}\n",
               "actions": [
                 "run"
               ],
@@ -28145,7 +28145,7 @@
             },
             {
               "type": "prose",
-              "text": "If the bounds make the first line too long, you can move them behind the signature, after the word `where`. Rewrite the function like this, and check that it still compiles:\n\n```rust\nfn show_larger<T>(a: T, b: T)\nwhere\n    T: PartialOrd + Display,\n{\n```\n\nSo there are three ways to write a bound:\n\n- `<T: Weight>` is the usual one. You need the name `T` if two parameters should have the same type, or if it also appears elsewhere, as in `&[T]`.\n- `&impl Weight` is shorter if the type appears only once.\n- `where` is easier to read if there are many bounds."
+              "text": "If the bounds make the first line too long, you can move them to the end of the signature, after the word `where`. Rewrite the function like this, and check that it still compiles:\n\n```rust\nfn show_larger<T>(a: T, b: T)\nwhere\n    T: PartialOrd + Display,\n{\n```\n\nSo there are three ways to write a bound:\n\n- `<T: Weight>` is the usual one. You need the name `T` if two parameters should have the same type, or if the function also returns a `T`, as `larger` does.\n- `&impl Weight` is shorter if the type appears only once.\n- `where` is easier to read if there are many bounds."
             },
             {
               "type": "check",
@@ -28185,7 +28185,7 @@
             "generics",
             "bounds"
           ],
-          "prompt": "Write three generic functions from their first lines. Each of them has to work for as many types as possible.\n\n- **`limit(value, low, high)`** takes three values of the same type. It returns `value` if it is between the other two, `low` if `value` is below that range, and `high` if it is above. `limit(12, 0, 10)` returns 10, and `limit(\"cat\", \"ant\", \"dog\")` returns `\"cat\"`. `low` is never above `high`.\n- **`without_repeats(items)`** takes a slice and returns a `Vec` with one copy of each value. The order is that of the first time that each value appears. `[3, 1, 3, 2, 1]` becomes `[3, 1, 2]`.\n- **`joined(items, separator)`** takes a slice and a `&str`. It returns a `String` with all the items as `{}` prints them, and with the separator between them. `joined(&[1, 2, 3], \", \")` returns `\"1, 2, 3\"`.\n\nThe task doesn't say which bounds they need. Finding that out is up to you and the compiler. **Ask only for what the function needs**, because the tests use types that have nothing more. All three have to work for `f64` and `String`, for example. No test runs until all three exist.",
+          "prompt": "Write three generic functions from their first lines. Each of them has to work for as many types as possible.\n\n- **`limit(value, low, high)`** takes three values of the same type. It returns `value` if it is between the other two, `low` if `value` is below that range, and `high` if it is above. `limit(12, 0, 10)` returns 10, and `limit(\"cat\", \"ant\", \"dog\")` returns `\"cat\"`. `low` is never above `high`.\n- **`without_repeats(items)`** takes a slice and returns a `Vec` with one copy of each value. The order is that of the first time that each value appears. `[3, 1, 3, 2, 1]` becomes `[3, 1, 2]`.\n- **`joined(items, separator)`** takes a slice and a `&str`. It returns a `String` with all the items as `{}` prints them, and with the separator between them. `joined(&[1, 2, 3], \", \")` returns `\"1, 2, 3\"`.\n\nWhich bounds they need is for you to find out, with the help of the compiler. **Ask only for what the function needs**, because the tests use types that have nothing more. All three have to work for `f64` and `String`, for example. No test runs until all three exist.",
           "files": [
             {
               "path": "src/lib.rs",
@@ -28282,11 +28282,11 @@
             },
             {
               "type": "prose",
-              "text": "`struct Change<T>` is right. But in the `impl` line, the compiler looks for an existing type called `T`. You have to declare the parameter there as well, directly after `impl`. The `help` shows it: `impl<T> Change<T>`. Read it as \"for any type `T`, these are the methods of `Change<T>`\".\n\nRepair the line, and run the program again. `name` is a `Change<String>`, and `seats` is a `Change<i32>`. Those are two different types.\n\nThe same form works for a trait: `impl<T> Visit for Change<T>`.\n\n### Methods for some types only\n\nThis `impl` block has a bound. The last line calls its method for boats that can't be compared:"
+              "text": "`struct Change<T>` is right. But in the `impl` line, the compiler looks for an existing type called `T`. You have to declare the parameter there as well, directly after `impl`. The `help` shows it: `impl<T> Change<T>`. Read it as \"for any type `T`, these are the methods of `Change<T>`\".\n\nRepair the line, and run the program again. `name` is a `Change<String>`, and `seats` is a `Change<i32>`. Those are two different types.\n\n### Methods for some types only\n\nThis `impl` block has a bound. The last line calls its method for boats that can't be compared:"
             },
             {
               "type": "code",
-              "code": "struct Change<T> {\n    before: T,\n    after: T,\n}\n\nimpl<T> Change<T> {\n    fn new(before: T, after: T) -> Self {\n        Self { before, after }\n    }\n}\n\nimpl<T: PartialEq> Change<T> {\n    fn is_real(&self) -> bool {\n        self.before != self.after\n    }\n}\n\nstruct Boat {\n    seats: u32,\n}\n\nfn main() {\n    let seats = Change::new(4, 4);\n    println!(\"{}\", seats.is_real());\n\n    let boat = Change::new(Boat { seats: 4 }, Boat { seats: 6 });\n    println!(\"{} seats\", boat.after.seats);\n    println!(\"{}\", boat.is_real());\n}\n",
+              "code": "struct Change<T> {\n    before: T,\n    after: T,\n}\n\nimpl<T> Change<T> {\n    fn new(before: T, after: T) -> Self {\n        Self { before, after }\n    }\n}\n\nimpl<T: PartialEq> Change<T> {\n    fn has_effect(&self) -> bool {\n        self.before != self.after\n    }\n}\n\nstruct Boat {\n    seats: u32,\n}\n\nfn main() {\n    let seats = Change::new(4, 4);\n    println!(\"{}\", seats.has_effect());\n\n    let boat = Change::new(Boat { seats: 4 }, Boat { seats: 6 });\n    println!(\"{} seats\", boat.after.seats);\n    println!(\"{}\", boat.has_effect());\n}\n",
               "actions": [
                 "run"
               ],
@@ -28297,7 +28297,7 @@
             },
             {
               "type": "prose",
-              "text": "A type can have several `impl` blocks. `new` is in the first one, so it exists for every `T`. `is_real` is in the second one, so it only exists if `T` has `PartialEq`.\n\nYou can still create a `Change<Boat>`, but it doesn't have this method. The error says so: the method exists, but its trait bounds were not satisfied. Add `#[derive(PartialEq)]` above `struct Boat`, and the program compiles."
+              "text": "A type can have several `impl` blocks. `new` is in the first one, so it exists for every `T`. `has_effect` is in the second one, so it only exists if `T` has `PartialEq`.\n\nYou can still create a `Change<Boat>`, but it doesn't have this method. The error says so: the method exists, but its trait bounds were not satisfied. Add `#[derive(PartialEq)]` above `struct Boat`, and the program compiles."
             },
             {
               "type": "callout",
@@ -28373,7 +28373,7 @@
             },
             {
               "type": "prose",
-              "text": "So here, the `impl` is written by hand. Change it so that the colour is `white`.\n\nIn *A task tracker*, Clippy may have suggested an `impl Default` for `TaskList`. If a type has a `new` without arguments, others expect that `default` works too. The body can be as short as `Self::new()`.\n\nFunctions of the standard library use the trait as well. `or_default()` on an entry of a `HashMap` is like `or_insert`, but it inserts the default value of the type."
+              "text": "So here, the `impl` is written by hand. Change it so that the colour is `white`.\n\nFor a generic type, the parameter comes after `impl` here too: `impl<T> Default for Shelf<T>`.\n\nIn *A task tracker*, Clippy may have suggested an `impl Default` for `TaskList`. If a type has a `new` without arguments, other programmers expect `default` to work too. The body can be as short as `Self::new()`.\n\nFunctions of the standard library use the trait as well. `or_default()` on an entry of a `HashMap` is like `or_insert`, but it inserts the default value of the type."
             },
             {
               "type": "check",
@@ -28498,7 +28498,7 @@
             },
             {
               "type": "code",
-              "code": "#[derive(Debug)]\nstruct Time {\n    minute: u32,\n    hour: u32,\n}\n\nfn main() {\n    let mut ferries = vec![\n        Time { minute: 5, hour: 9 },\n        Time {\n            minute: 0,\n            hour: 12,\n        },\n        Time {\n            minute: 30,\n            hour: 8,\n        },\n    ];\n    ferries.sort();\n    for time in &ferries {\n        println!(\"{time:?}\");\n    }\n}\n",
+              "code": "#[derive(Debug)]\nstruct Time {\n    minute: u32,\n    hour: u32,\n}\n\nfn at(hour: u32, minute: u32) -> Time {\n    Time { hour, minute }\n}\n\nfn main() {\n    let mut ferries = vec![at(9, 5), at(12, 0), at(8, 30)];\n    ferries.sort();\n    for time in &ferries {\n        println!(\"{time:?}\");\n    }\n}\n",
               "actions": [
                 "run"
               ],
@@ -28513,7 +28513,7 @@
             },
             {
               "type": "code",
-              "code": "use std::cmp::Ordering;\n\n#[derive(Debug, PartialEq, Eq)]\nstruct Job {\n    pages: u32,\n    urgent: bool,\n}\n\nimpl Ord for Job {\n    fn cmp(&self, other: &Self) -> Ordering {\n        other.urgent.cmp(&self.urgent)\n    }\n}\n\nimpl PartialOrd for Job {\n    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {\n        Some(self.cmp(other))\n    }\n}\n\nfn main() {\n    let mut jobs = vec![\n        Job {\n            pages: 12,\n            urgent: false,\n        },\n        Job {\n            pages: 30,\n            urgent: true,\n        },\n        Job {\n            pages: 2,\n            urgent: true,\n        },\n    ];\n    jobs.sort();\n    for job in &jobs {\n        println!(\"{job:?}\");\n    }\n}\n",
+              "code": "use std::cmp::Ordering;\n\n#[derive(Debug, PartialEq, Eq)]\nstruct Job {\n    pages: u32,\n    urgent: bool,\n}\n\nimpl Ord for Job {\n    fn cmp(&self, other: &Self) -> Ordering {\n        other.urgent.cmp(&self.urgent)\n    }\n}\n\nimpl PartialOrd for Job {\n    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {\n        Some(self.cmp(other))\n    }\n}\n\nfn job(pages: u32, urgent: bool) -> Job {\n    Job { pages, urgent }\n}\n\nfn main() {\n    let mut jobs = vec![job(12, false), job(30, true), job(2, true)];\n    jobs.sort();\n    for job in &jobs {\n        println!(\"{job:?}\");\n    }\n}\n",
               "actions": [
                 "run"
               ],
@@ -28524,12 +28524,12 @@
             },
             {
               "type": "prose",
-              "text": "- `a.cmp(&b)` compares two values. It returns the enum `Ordering`, with the variants `Less`, `Equal` and `Greater`. For `Less`, `a` comes before `b`.\n- Numbers, strings and `bool` already have `cmp`, so yours can use it. `false` is less than `true`. To get `true` first, the line starts with `other` instead of `self`.\n- `PartialOrd` is the trait behind `<` and `>`. If a type has `Ord`, this `impl` always looks the same, so you can copy it.\n\nThe pages don't count yet. `a.then(b)` returns `a`, and only if `a` is `Equal`, it returns `b`. Change the body of `cmp` to this:\n\n```rust\nother.urgent.cmp(&self.urgent).then(self.pages.cmp(&other.pages))\n```\n\nNow the job with 2 pages is first."
+              "text": "- `a.cmp(&b)` compares two values. It returns the enum `Ordering`, with the variants `Less`, `Equal` and `Greater`. For `Less`, `a` comes before `b`.\n- Numbers, strings and `bool` already have `cmp`, so yours can use it. `false` is less than `true`. To get `true` first, the line starts with `other` instead of `self`.\n- `PartialOrd` is the trait behind `<` and `>`. If a type has `Ord`, this `impl` always looks the same, so you can copy it.\n\nThe pages don't count yet. `a.then(b)` returns `a`, unless that is `Equal`. Then it returns `b`. Change the body of `cmp` to this:\n\n```rust\nother.urgent.cmp(&self.urgent).then(self.pages.cmp(&other.pages))\n```\n\nNow the job with 2 pages is first."
             },
             {
               "type": "callout",
               "tone": "rule",
-              "text": "`cmp` should return `Equal` only for two values that are also equal with `==`. So compare all fields, or the two traits contradict each other."
+              "text": "`cmp` should return `Equal` only for two values that are also equal with `==`. So compare all the fields, or `cmp` and `==` contradict each other."
             },
             {
               "type": "check",
@@ -28568,7 +28568,7 @@
             "ord",
             "traits"
           ],
-          "prompt": "In a football league, the team with the most points is first. If two teams have the same number of points, the one with more goals is first. If the goals are the same too, the names decide, from A to Z.\n\nWrite all of this from the first lines. Everything is public.\n\n- **`Team`** is a struct with the fields `name` (a `String`), `points` (a `u32`) and `goals` (an `i32`, because the goals against a team are already subtracted).\n- **The order of teams** is the one above. A team that is higher in the table is less than the others, so `sort` puts it first. A `Team` also has to have `Debug`, `Clone` and `==`.\n- **`top(teams, n)`** takes a `&[Team]` and a `usize`. It returns a `Vec<Team>` with the first `n` teams of the table, in order. If there are fewer than `n` teams, it returns all of them.\n- **`place(teams, name)`** takes a `&[Team]` and a `&str`. It returns the place of the team with this name as an `Option<usize>`. The first team of the table has place 1.\n\nThe slice can be in any order. No two teams have the same name. No test runs until all of these exist.",
+          "prompt": "In a football league, the team with the most points is first. If two teams have the same number of points, the one with the higher goal difference is first. If that is the same too, the names decide, from A to Z.\n\nWrite all of it yourself, from the first line. Everything is public.\n\n- **`Team`** is a struct with the fields `name` (a `String`), `points` (a `u32`) and `goal_difference` (an `i32`, the goals that the team scored minus the goals scored against it).\n- **The order of teams** is the one above. A team that is higher in the table is less than the others, so `sort` puts it first. A `Team` also has to have `Debug`, `Clone` and `==`.\n- **`top(teams, n)`** takes a `&[Team]` and a `usize`. It returns a `Vec<Team>` with the first `n` teams of the table, in order. If there are fewer than `n` teams, it returns all of them.\n- **`place(teams, name)`** takes a `&[Team]` and a `&str`. It returns the place of the team with this name as an `Option<usize>`. The first team of the table has place 1.\n\nThe slice can be in any order. No two teams have the same name. No test runs until all of these exist.",
           "files": [
             {
               "path": "src/lib.rs",
@@ -28592,7 +28592,7 @@
             {
               "title": "Derive the order",
               "why": "`derive` compares the names first, and it puts the smallest number of points first.",
-              "caughtBy": "team_compares_points_then_goals_then_the_name",
+              "caughtBy": "team_compares_points_then_goal_difference_then_the_name",
               "files": [
                 {
                   "path": "src/lib.rs",
@@ -28602,8 +28602,8 @@
             },
             {
               "title": "Forget the name",
-              "why": "Two teams with the same points and goals would be equal for `cmp`, but not for `==`.",
-              "caughtBy": "team_compares_points_then_goals_then_the_name",
+              "why": "Two teams with the same points and the same goal difference would be equal for `cmp`, but not for `==`.",
+              "caughtBy": "team_compares_points_then_goal_difference_then_the_name",
               "files": [
                 {
                   "path": "src/lib.rs",
@@ -28626,7 +28626,7 @@
           "solutions": [
             {
               "title": "One order for the type",
-              "tradeoff": "The order is written once, in `cmp`. After that, `sort`, `<` and `BTreeSet` all use it. This fits if the type has one natural order. If you needed several, for example by goals only, a function for each of them would be better.",
+              "tradeoff": "The order is written once, in `cmp`. After that, `sort`, `<` and `BTreeSet` all use it. This fits if the type has one natural order. If you needed several, for example by goal difference only, you would write a function for each and pass it to `sort_by`.",
               "files": [
                 {
                   "path": "src/lib.rs",
@@ -28640,21 +28640,424 @@
           }
         },
         {
+          "id": "your-trait-or-type",
+          "type": "lesson",
+          "title": "Your trait or your type",
+          "concepts": [
+            "orphan-rule",
+            "tuple-structs",
+            "traits"
+          ],
+          "blocks": [
+            {
+              "type": "prose",
+              "text": "You have written `Display` for your own types, and `Stars` for `u32`. This program tries to write `Display` for a `Vec`. Run it and read the error:"
+            },
+            {
+              "type": "code",
+              "code": "use std::fmt;\n\nimpl fmt::Display for Vec<String> {\n    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {\n        write!(f, \"{} guests\", self.len())\n    }\n}\n\nfn main() {\n    let guests = vec![String::from(\"Ada\"), String::from(\"Bo\")];\n    println!(\"{guests}\");\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": false,
+                "errorCode": "E0117"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "The trait or the type has to come from your own crate. `Display` and `Vec` both come from the standard library, so this `impl` isn't allowed. Otherwise, two libraries could both write a `Display` for `Vec`, and the compiler wouldn't know which one to use.\n\n### A type around another one\n\nThe solution is a type of your own that contains the `Vec`. For this, there is a short kind of struct, the **tuple struct**. Its fields have no names, only numbers, like the parts of a tuple:"
+            },
+            {
+              "type": "code",
+              "code": "use std::fmt;\n\nstruct Guests(Vec<String>);\n\nimpl fmt::Display for Guests {\n    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {\n        write!(f, \"{} guests\", self.0.len())\n    }\n}\n\nfn main() {\n    let guests = Guests(vec![String::from(\"Ada\"), String::from(\"Bo\")]);\n    println!(\"{guests}\");\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "2 guests\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "`Guests(...)` creates an instance, and `.0` is the first field. If other modules should use the field, it needs a `pub`, as in `struct Guests(pub Vec<String>);`.\n\n`Guests` has none of the methods of `Vec`. You reach them with `.0`: add a line to `main` that prints `guests.0[0]`.\n\nAt run time, the new type costs nothing. A struct with one field takes as much memory as the field itself.\n\n### Numbers that can't be mixed up\n\nA type around a number can prevent mistakes. This program passes feet to a function that expects metres:"
+            },
+            {
+              "type": "code",
+              "code": "struct Metres(f64);\nstruct Feet(f64);\n\nfn can_dock(depth: Metres) -> bool {\n    depth.0 > 3.0\n}\n\nfn main() {\n    let harbour = Metres(4.5);\n    let map = Feet(8.0);\n    println!(\"{}\", can_dock(harbour));\n    println!(\"the map says {} feet\", map.0);\n    println!(\"{}\", can_dock(map));\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": false,
+                "errorCode": "E0308"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "With two `f64`s, this would compile, and a ship would try to dock in 2.4 metres of water. With two types, the compiler finds the mistake.\n\nWrite a method for it: `fn to_metres(&self) -> Metres` in `impl Feet`. A foot has 0.3048 metres. Then call `can_dock(map.to_metres())`. The last line is now `false`."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "allowed-impls",
+                "ask": "`Boat` and the trait `Describe` are your own. Which of these does the compiler allow?",
+                "options": [
+                  {
+                    "text": "`impl Describe for f64`",
+                    "correct": true,
+                    "why": "The trait is yours, so the type can come from anywhere."
+                  },
+                  {
+                    "text": "`impl fmt::Display for Boat`",
+                    "correct": true,
+                    "why": "The type is yours, so the trait can come from anywhere."
+                  },
+                  {
+                    "text": "`impl Default for bool`",
+                    "why": "Neither the trait nor the type is yours. This one even exists already."
+                  },
+                  {
+                    "text": "`impl fmt::Display for Vec<Boat>`",
+                    "why": "`Boat` is yours, but the type here is `Vec`. You need a type of your own around it."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "operators",
+          "type": "lesson",
+          "title": "Operators for your own types",
+          "concepts": [
+            "operators",
+            "traits"
+          ],
+          "blocks": [
+            {
+              "type": "prose",
+              "text": "A boat is at a position and moves by a few metres in both directions. It would be nice to add the two with `+`. Run the program and read the error:"
+            },
+            {
+              "type": "code",
+              "code": "#[derive(Debug, Clone, Copy)]\nstruct Position {\n    x: i32,\n    y: i32,\n}\n\nfn main() {\n    let boat = Position { x: 3, y: 5 };\n    let step = Position { x: 1, y: -2 };\n    let next = boat + step;\n    println!(\"{} {}\", next.x, next.y);\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": false,
+                "errorCode": "E0369"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "Operators are traits too. `a + b` calls the method `add` of the trait `Add`, and `Position` doesn't have it yet. Insert this below the struct, and run the program again:\n\n```rust\nuse std::ops::Add;\n\nimpl Add for Position {\n    type Output = Position;\n\n    fn add(self, other: Position) -> Position {\n        Position { x: self.x + other.x, y: self.y + other.y }\n    }\n}\n```\n\n`type Output` is new. This trait asks for a method and also for a type, namely the type of the result. Here, the sum of two positions is a position again. You will learn how to write such traits yourself in *Associated types*.\n\n`add` takes `self` and not `&self`, so `+` moves both values. `Position` is `Copy`, so you can still use `boat` afterwards.\n\nThe other operators work in the same way: `Sub` with the method `sub` is `-`, `Mul` with `mul` is `*`, and `Div` with `div` is `/`. Write `Sub` for `Position` yourself, and print the `x` and the `y` of `boat - step`.\n\n### Another type on the right\n\nWithout further information, `Add` expects the same type on both sides. For another type on the right, write it in angle brackets, as with `From<ParseIntError>`:"
+            },
+            {
+              "type": "code",
+              "code": "use std::ops::Mul;\n\n#[derive(Debug, Clone, Copy)]\nstruct Position {\n    x: i32,\n    y: i32,\n}\n\nimpl Mul<i32> for Position {\n    type Output = Position;\n\n    fn mul(self, times: i32) -> Position {\n        Position {\n            x: self.x * times,\n            y: self.y * times,\n        }\n    }\n}\n\nfn main() {\n    let step = Position { x: 1, y: -2 };\n    let far = step * 10;\n    println!(\"{} {}\", far.x, far.y);\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "10 -20\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "This is only for `step * 10`. For `10 * step`, the type on the left is `i32`, so you would need an `impl Mul<Position> for i32` as well."
+            },
+            {
+              "type": "callout",
+              "tone": "rule",
+              "text": "Write an operator only if everybody expects the same result from it. If you have to explain what `+` does, a method with a good name is better."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "length-by-time",
+                "ask": "`Metres`, `Seconds` and `Speed` are three types of your own. `metres / seconds` should give a `Speed`. What does the `impl` look like?",
+                "options": [
+                  {
+                    "text": "`impl Div<Seconds> for Metres` with `type Output = Speed;`",
+                    "correct": true,
+                    "why": "`Metres` is on the left, `Seconds` on the right, and `Output` is the type of the result."
+                  },
+                  {
+                    "text": "`impl Div<Metres> for Seconds` with `type Output = Speed;`",
+                    "why": "That is for `seconds / metres`. The type on the left comes after `for`."
+                  },
+                  {
+                    "text": "`impl Div<Speed> for Metres` with `type Output = Seconds;`",
+                    "why": "That is for `metres / speed`."
+                  },
+                  {
+                    "text": "It isn't possible, because all three types have to be the same",
+                    "why": "Only the short form `impl Div for Metres` has the same type on both sides."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "money",
+          "type": "exercise",
+          "mode": "write",
+          "title": "Write a type for money",
+          "concepts": [
+            "operators",
+            "tuple-structs",
+            "orphan-rule",
+            "traits"
+          ],
+          "prompt": "Prices with `f64` have rounding errors, and a plain `u32` doesn't say whether it means euros or cents. Write a type of your own, from the first line. Everything is public.\n\n- **`Money`** is a tuple struct around a `u32`, the number of cents. Its field is public too. An amount can be copied, compared with `==` and `<`, and printed with `{:?}`.\n- **`{}`** prints the euros, a point, and always two digits for the cents. `Money(405)` is `4.05`.\n- **`+`** adds two amounts and gives a `Money`.\n- **`*`** multiplies an amount by a `u32` and gives a `Money`. Three tickets for 4.05 are `Money(405) * 3`.\n- **`ToMoney`** is a trait of your own with two methods, which both take `self` and return a `Money`. Implement it for `u32`, so that `3.euros()` is `Money(300)` and `50.cents()` is `Money(50)`.\n\nNo test calculates with more than 40,000 euros, so the results always fit in a `u32`. No test runs until all of these exist.\n\n## Good to know\n\nInside the braces of `format!` or `write!`, `:02` stands for at least two characters, filled with zeros from the left. `format!(\"{:02}\", 7)` returns `07`, and `format!(\"{:02}\", 12)` returns `12`.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/money/start.rs",
+              "editable": true
+            }
+          ],
+          "tests": [
+            {
+              "path": "tests/money.rs",
+              "from": "code/money/tests.rs"
+            }
+          ],
+          "hints": [
+            "`pub struct Money(pub u32);` is the type. Derive what you can for it.",
+            "Dividing by 100 gives the euros, and `%` gives the cents that are left.",
+            "`impl Mul<u32> for Money` is the first line for the multiplication, because the right side has another type.",
+            "For `3.euros()`, the trait is yours and the type isn't. *Write a trait* shows the same with `Stars`."
+          ],
+          "mustReject": [
+            {
+              "title": "Forget the leading zero",
+              "why": "`Money(405)` would be printed as `4.5`, which looks like 4.50.",
+              "caughtBy": "money_prints_euros_and_two_digits_for_the_cents",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/money/wrong-zero.rs"
+                }
+              ]
+            },
+            {
+              "title": "Return a u32 from the multiplication",
+              "why": "The result is an amount of money again, so `Output` has to be `Money`.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/money/wrong-output.rs"
+                }
+              ]
+            },
+            {
+              "title": "Treat euros like cents",
+              "why": "A euro has 100 cents.",
+              "caughtBy": "euros_and_cents_turn_a_number_into_money",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/money/wrong-euros.rs"
+                }
+              ]
+            }
+          ],
+          "solutions": [
+            {
+              "title": "A small type with the usual operators",
+              "tradeoff": "Nobody can add an amount to a number of tickets by mistake, because there is no `+` for `Money` and `u32`. The type takes four bytes, as the `u32` alone would.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/money/solution.rs"
+                }
+              ]
+            }
+          ],
+          "trials": {
+            "from": "code/money/trials.rs"
+          }
+        },
+        {
+          "id": "trait-objects",
+          "type": "lesson",
+          "title": "Trait objects",
+          "concepts": [
+            "dyn",
+            "box",
+            "traits"
+          ],
+          "blocks": [
+            {
+              "type": "prose",
+              "text": "A ferry carries cars and barrels, and the crew wants a list of everything on board. Both types have the trait `Weight`. Run the program and read the error:"
+            },
+            {
+              "type": "code",
+              "code": "trait Weight {\n    fn kilos(&self) -> u32;\n}\n\nstruct Car {\n    seats: u32,\n}\n\nstruct Barrel {\n    litres: u32,\n}\n\nimpl Weight for Car {\n    fn kilos(&self) -> u32 {\n        900 + self.seats * 20\n    }\n}\n\nimpl Weight for Barrel {\n    fn kilos(&self) -> u32 {\n        30 + self.litres\n    }\n}\n\nfn main() {\n    let load = vec![Car { seats: 4 }, Barrel { litres: 200 }];\n    for item in &load {\n        println!(\"{} kg\", item.kilos());\n    }\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": false,
+                "errorCode": "E0308"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "All elements of a `Vec` have the same type, because they are next to each other in one buffer, and each has the same size. A bound doesn't help, because a type parameter also stands for only one type.\n\n### Box: a value on the heap\n\nA pointer always has the same size, no matter what it points to. `Box::new` puts a value on the heap and returns a pointer that owns it:"
+            },
+            {
+              "type": "diagram",
+              "diagram": {
+                "kind": "memory",
+                "program": {
+                  "path": "src/main.rs",
+                  "from": "code/trait-objects/program.rs"
+                },
+                "steps": [
+                  {
+                    "title": "After `let car = Box::new(Car { seats: 4 });`",
+                    "note": "The `Car` is on the heap. On the stack, there is only the pointer to it.",
+                    "scene": {
+                      "stack": [
+                        {
+                          "frame": "main",
+                          "slots": [
+                            {
+                              "id": "car",
+                              "name": "car",
+                              "type": "Box<Car>",
+                              "pointsTo": "b"
+                            }
+                          ]
+                        }
+                      ],
+                      "heap": [
+                        {
+                          "id": "b",
+                          "label": "4 bytes",
+                          "cells": [
+                            {
+                              "id": "b-seats",
+                              "name": "seats",
+                              "value": "4"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "title": "At the end of `main`",
+                    "note": "`car` owned the value, so the heap memory is freed when it goes out of scope. That is the same as for a `String`.",
+                    "output": "4\n",
+                    "scene": {
+                      "stack": [
+                        {
+                          "frame": "main",
+                          "slots": [
+                            {
+                              "id": "car",
+                              "name": "car",
+                              "type": "Box<Car>",
+                              "state": "dropped"
+                            }
+                          ]
+                        }
+                      ],
+                      "heap": [
+                        {
+                          "id": "b",
+                          "label": "4 bytes",
+                          "cells": [
+                            {
+                              "id": "b-seats",
+                              "name": "seats",
+                              "value": "4"
+                            }
+                          ],
+                          "state": "freed"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "type": "prose",
+              "text": "### dyn: any type with this trait\n\n`Box<dyn Weight>` is a box with a value of *some* type that has the trait `Weight`. Such a value is called a **trait object**. A `Box<Car>` and a `Box<Barrel>` can both become one, so they fit in the same list. Replace the line with `let load` with this, and run the program again:\n\n```rust\nlet load: Vec<Box<dyn Weight>> = vec![\n    Box::new(Car { seats: 4 }),\n    Box::new(Barrel { litres: 200 }),\n];\n```\n\nThe type in this line is necessary. Without it, the compiler takes `Box<Car>` from the first element.\n\nAt run time, `item.kilos()` calls the method of the type that is really in the box. In return, you can only use what the trait offers: `item.seats` is an error, because the compiler doesn't know that this item is a car.\n\nNow add a third type `Animal` with a field of your choice, implement `Weight` for it, and put one on the ferry.\n\n### Without a Box\n\nIf a function only borrows the value, it doesn't need a `Box`. A reference is a pointer too:"
+            },
+            {
+              "type": "code",
+              "code": "trait Weight {\n    fn kilos(&self) -> u32;\n}\n\nstruct Car {\n    seats: u32,\n}\n\nimpl Weight for Car {\n    fn kilos(&self) -> u32 {\n        900 + self.seats * 20\n    }\n}\n\nfn check(item: &dyn Weight) {\n    if item.kilos() > 1000 {\n        println!(\"too heavy\");\n    } else {\n        println!(\"fine\");\n    }\n}\n\nfn main() {\n    check(&Car { seats: 4 });\n    check(&Car { seats: 9 });\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "fine\ntoo heavy\n"
+              }
+            },
+            {
+              "type": "callout",
+              "tone": "contrast",
+              "text": "In many high-level languages, a list can contain objects of different types without further ado, because every variable is a pointer anyway. In Rust, you say it: `Box` is the pointer, and `dyn` means that the type is only known at run time."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "ferry-list",
+                "ask": "`load` is a `Vec<Box<dyn Weight>>` with cars and barrels. What is true?",
+                "options": [
+                  {
+                    "text": "`load.push(Box::new(Barrel { litres: 50 }))` compiles",
+                    "correct": true,
+                    "why": "`Barrel` has the trait `Weight`, so its box can become a `Box<dyn Weight>`."
+                  },
+                  {
+                    "text": "`load[0].kilos()` compiles",
+                    "correct": true,
+                    "why": "`kilos` is in the trait, so every element has it."
+                  },
+                  {
+                    "text": "`load[0].seats` compiles if the first element is a car",
+                    "why": "The compiler only knows that the element has the trait `Weight`. It doesn't look at the value."
+                  },
+                  {
+                    "text": "`load.push(Box::new(7))` compiles",
+                    "why": "An integer has no `impl Weight` here."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
           "id": "two-ways-to-call",
           "type": "trace",
           "title": "Two ways to call a method",
           "concepts": [
-            "dispatch"
+            "dispatch",
+            "dyn",
+            "generics"
           ],
-          "intro": "x",
-          "code": "trait Weight {\n    fn weight(&self) -> u32;\n}\n\nstruct Car {\n    seats: u32,\n}\n\nstruct Parcel {\n    kilos: u32,\n}\n\nimpl Weight for Car {\n    fn weight(&self) -> u32 {\n        900 + self.seats * 20\n    }\n}\n\nimpl Weight for Parcel {\n    fn weight(&self) -> u32 {\n        self.kilos\n    }\n}\n\nfn by_type<T: Weight>(item: &T) -> u32 {\n    item.weight()\n}\n\nfn by_table(item: &dyn Weight) -> u32 {\n    item.weight()\n}\n\nfn main() {\n    let car = Car { seats: 4 };\n    let parcel = Parcel { kilos: 7 };\n    let a = by_type(&car);\n    let b = by_type(&parcel);\n    let c = by_table(&car);\n    let d = by_table(&parcel);\n    println!(\"{a} {b} {c} {d}\");\n}\n",
+          "intro": "`by_type` is generic, and `by_table` takes a trait object. Both are called with a `Car` and with a `Barrel`. Watch what `item` contains in each of the four calls. The table with the methods of a type is called a **vtable**, and it is part of the program, like a string literal.",
+          "code": "trait Weight {\n    fn kilos(&self) -> u32;\n}\n\nstruct Car {\n    seats: u32,\n}\n\nstruct Barrel {\n    litres: u32,\n}\n\nimpl Weight for Car {\n    fn kilos(&self) -> u32 {\n        900 + self.seats * 20\n    }\n}\n\nimpl Weight for Barrel {\n    fn kilos(&self) -> u32 {\n        30 + self.litres\n    }\n}\n\nfn by_type<T: Weight>(item: &T) -> u32 {\n    item.kilos()\n}\n\nfn by_table(item: &dyn Weight) -> u32 {\n    item.kilos()\n}\n\nfn main() {\n    let car = Car { seats: 4 };\n    let barrel = Barrel { litres: 5 };\n    let a = by_type(&car);\n    let b = by_type(&barrel);\n    let c = by_table(&car);\n    let d = by_table(&barrel);\n    println!(\"{a} {b} {c} {d}\");\n}\n",
           "diagram": {
             "kind": "memory",
             "steps": [
               {
                 "line": 35,
                 "title": "Two values of different types",
-                "note": "x",
+                "note": "`car` and `barrel` are on the stack. `Car` and `Barrel` both have the trait `Weight`. For each of them, the program contains a table with the methods of this trait. You will need the tables later.",
                 "scene": {
                   "stack": [
                     {
@@ -28673,14 +29076,14 @@
                           ]
                         },
                         {
-                          "id": "parcel",
-                          "name": "parcel",
-                          "type": "Parcel",
+                          "id": "barrel",
+                          "name": "barrel",
+                          "type": "Barrel",
                           "fields": [
                             {
-                              "id": "parcel-kilos",
-                              "name": "kilos",
-                              "value": "7"
+                              "id": "barrel-litres",
+                              "name": "litres",
+                              "value": "5"
                             }
                           ]
                         }
@@ -28694,19 +29097,19 @@
                       "cells": [
                         {
                           "id": "ct-w",
-                          "name": "weight",
-                          "value": "Car::weight"
+                          "name": "kilos",
+                          "value": "Car::kilos"
                         }
                       ]
                     },
                     {
-                      "id": "parcel-table",
-                      "label": "table for Parcel",
+                      "id": "barrel-table",
+                      "label": "table for Barrel",
                       "cells": [
                         {
                           "id": "pt-w",
-                          "name": "weight",
-                          "value": "Parcel::weight"
+                          "name": "kilos",
+                          "value": "Barrel::kilos"
                         }
                       ]
                     }
@@ -28715,8 +29118,8 @@
               },
               {
                 "line": 26,
-                "title": "generic",
-                "note": "x",
+                "title": "A generic call with a `Car`",
+                "note": "`by_type` has the type parameter `T`. In this call, `T` is `Car`, so `item` is a `&Car`: one pointer. The compiler has written a version of `by_type` only for cars, and that one contains a direct call of `Car::kilos`.",
                 "scene": {
                   "stack": [
                     {
@@ -28735,14 +29138,14 @@
                           ]
                         },
                         {
-                          "id": "parcel",
-                          "name": "parcel",
-                          "type": "Parcel",
+                          "id": "barrel",
+                          "name": "barrel",
+                          "type": "Barrel",
                           "fields": [
                             {
-                              "id": "parcel-kilos",
-                              "name": "kilos",
-                              "value": "7"
+                              "id": "barrel-litres",
+                              "name": "litres",
+                              "value": "5"
                             }
                           ]
                         }
@@ -28770,19 +29173,19 @@
                       "cells": [
                         {
                           "id": "ct-w",
-                          "name": "weight",
-                          "value": "Car::weight"
+                          "name": "kilos",
+                          "value": "Car::kilos"
                         }
                       ]
                     },
                     {
-                      "id": "parcel-table",
-                      "label": "table for Parcel",
+                      "id": "barrel-table",
+                      "label": "table for Barrel",
                       "cells": [
                         {
                           "id": "pt-w",
-                          "name": "weight",
-                          "value": "Parcel::weight"
+                          "name": "kilos",
+                          "value": "Barrel::kilos"
                         }
                       ]
                     }
@@ -28791,8 +29194,8 @@
               },
               {
                 "line": 26,
-                "title": "generic2",
-                "note": "x",
+                "title": "A generic call with a `Barrel`",
+                "note": "This is another function: the version of `by_type` for barrels. `item` is a `&Barrel`, and the call in it goes directly to `Barrel::kilos`. No table is needed.",
                 "scene": {
                   "stack": [
                     {
@@ -28811,14 +29214,14 @@
                           ]
                         },
                         {
-                          "id": "parcel",
-                          "name": "parcel",
-                          "type": "Parcel",
+                          "id": "barrel",
+                          "name": "barrel",
+                          "type": "Barrel",
                           "fields": [
                             {
-                              "id": "parcel-kilos",
-                              "name": "kilos",
-                              "value": "7"
+                              "id": "barrel-litres",
+                              "name": "litres",
+                              "value": "5"
                             }
                           ]
                         },
@@ -28831,14 +29234,14 @@
                       ]
                     },
                     {
-                      "frame": "by_type::<Parcel>",
+                      "frame": "by_type::<Barrel>",
                       "slots": [
                         {
                           "id": "item",
                           "name": "item",
-                          "type": "&Parcel",
+                          "type": "&Barrel",
                           "pointsTo": {
-                            "to": "parcel",
+                            "to": "barrel",
                             "kind": "shared"
                           }
                         }
@@ -28852,19 +29255,19 @@
                       "cells": [
                         {
                           "id": "ct-w",
-                          "name": "weight",
-                          "value": "Car::weight"
+                          "name": "kilos",
+                          "value": "Car::kilos"
                         }
                       ]
                     },
                     {
-                      "id": "parcel-table",
-                      "label": "table for Parcel",
+                      "id": "barrel-table",
+                      "label": "table for Barrel",
                       "cells": [
                         {
                           "id": "pt-w",
-                          "name": "weight",
-                          "value": "Parcel::weight"
+                          "name": "kilos",
+                          "value": "Barrel::kilos"
                         }
                       ]
                     }
@@ -28873,8 +29276,8 @@
               },
               {
                 "line": 30,
-                "title": "dyn",
-                "note": "x",
+                "title": "A call with `&dyn Weight`",
+                "note": "Of `by_table`, there is only one version. A pointer to the value alone wouldn't tell it which `kilos` to call. So a `&dyn Weight` consists of two pointers: `ptr` leads to the value, and `vtable` to the table of its type.",
                 "scene": {
                   "stack": [
                     {
@@ -28893,14 +29296,14 @@
                           ]
                         },
                         {
-                          "id": "parcel",
-                          "name": "parcel",
-                          "type": "Parcel",
+                          "id": "barrel",
+                          "name": "barrel",
+                          "type": "Barrel",
                           "fields": [
                             {
-                              "id": "parcel-kilos",
-                              "name": "kilos",
-                              "value": "7"
+                              "id": "barrel-litres",
+                              "name": "litres",
+                              "value": "5"
                             }
                           ]
                         },
@@ -28914,7 +29317,7 @@
                           "id": "b",
                           "name": "b",
                           "type": "u32",
-                          "value": "7"
+                          "value": "35"
                         }
                       ]
                     },
@@ -28954,19 +29357,19 @@
                       "cells": [
                         {
                           "id": "ct-w",
-                          "name": "weight",
-                          "value": "Car::weight"
+                          "name": "kilos",
+                          "value": "Car::kilos"
                         }
                       ]
                     },
                     {
-                      "id": "parcel-table",
-                      "label": "table for Parcel",
+                      "id": "barrel-table",
+                      "label": "table for Barrel",
                       "cells": [
                         {
                           "id": "pt-w",
-                          "name": "weight",
-                          "value": "Parcel::weight"
+                          "name": "kilos",
+                          "value": "Barrel::kilos"
                         }
                       ]
                     }
@@ -28975,8 +29378,8 @@
               },
               {
                 "line": 15,
-                "title": "dyn-method",
-                "note": "x",
+                "title": "The table leads to the method",
+                "note": "`item.kilos()` looked into the table and found `Car::kilos` there. This method runs now. It gets only the first pointer, as `self`.",
                 "scene": {
                   "stack": [
                     {
@@ -28995,14 +29398,14 @@
                           ]
                         },
                         {
-                          "id": "parcel",
-                          "name": "parcel",
-                          "type": "Parcel",
+                          "id": "barrel",
+                          "name": "barrel",
+                          "type": "Barrel",
                           "fields": [
                             {
-                              "id": "parcel-kilos",
-                              "name": "kilos",
-                              "value": "7"
+                              "id": "barrel-litres",
+                              "name": "litres",
+                              "value": "5"
                             }
                           ]
                         },
@@ -29016,7 +29419,7 @@
                           "id": "b",
                           "name": "b",
                           "type": "u32",
-                          "value": "7"
+                          "value": "35"
                         }
                       ]
                     },
@@ -29049,7 +29452,7 @@
                       ]
                     },
                     {
-                      "frame": "Car::weight",
+                      "frame": "Car::kilos",
                       "slots": [
                         {
                           "id": "self",
@@ -29070,19 +29473,19 @@
                       "cells": [
                         {
                           "id": "ct-w",
-                          "name": "weight",
-                          "value": "Car::weight"
+                          "name": "kilos",
+                          "value": "Car::kilos"
                         }
                       ]
                     },
                     {
-                      "id": "parcel-table",
-                      "label": "table for Parcel",
+                      "id": "barrel-table",
+                      "label": "table for Barrel",
                       "cells": [
                         {
                           "id": "pt-w",
-                          "name": "weight",
-                          "value": "Parcel::weight"
+                          "name": "kilos",
+                          "value": "Barrel::kilos"
                         }
                       ]
                     }
@@ -29091,8 +29494,8 @@
               },
               {
                 "line": 30,
-                "title": "dyn2",
-                "note": "x",
+                "title": "The same function, another table",
+                "note": "`by_table` runs again, with exactly the same code. But now the second pointer leads to the table for `Barrel`, so the call ends up in `Barrel::kilos`.",
                 "scene": {
                   "stack": [
                     {
@@ -29111,14 +29514,14 @@
                           ]
                         },
                         {
-                          "id": "parcel",
-                          "name": "parcel",
-                          "type": "Parcel",
+                          "id": "barrel",
+                          "name": "barrel",
+                          "type": "Barrel",
                           "fields": [
                             {
-                              "id": "parcel-kilos",
-                              "name": "kilos",
-                              "value": "7"
+                              "id": "barrel-litres",
+                              "name": "litres",
+                              "value": "5"
                             }
                           ]
                         },
@@ -29132,7 +29535,7 @@
                           "id": "b",
                           "name": "b",
                           "type": "u32",
-                          "value": "7"
+                          "value": "35"
                         },
                         {
                           "id": "c",
@@ -29154,7 +29557,7 @@
                               "id": "item-ptr",
                               "name": "ptr",
                               "pointsTo": {
-                                "to": "parcel",
+                                "to": "barrel",
                                 "kind": "shared"
                               }
                             },
@@ -29162,7 +29565,7 @@
                               "id": "item-vtable",
                               "name": "vtable",
                               "pointsTo": {
-                                "to": "parcel-table",
+                                "to": "barrel-table",
                                 "kind": "shared"
                               }
                             }
@@ -29178,19 +29581,19 @@
                       "cells": [
                         {
                           "id": "ct-w",
-                          "name": "weight",
-                          "value": "Car::weight"
+                          "name": "kilos",
+                          "value": "Car::kilos"
                         }
                       ]
                     },
                     {
-                      "id": "parcel-table",
-                      "label": "table for Parcel",
+                      "id": "barrel-table",
+                      "label": "table for Barrel",
                       "cells": [
                         {
                           "id": "pt-w",
-                          "name": "weight",
-                          "value": "Parcel::weight"
+                          "name": "kilos",
+                          "value": "Barrel::kilos"
                         }
                       ]
                     }
@@ -29199,9 +29602,9 @@
               },
               {
                 "line": 40,
-                "title": "print",
-                "note": "x",
-                "output": "980 7 980 7\n",
+                "title": "Both ways give the same results",
+                "note": "The difference is when the method is chosen: for the generic function while compiling, and for `dyn` while the program runs.",
+                "output": "980 35 980 35\n",
                 "scene": {
                   "stack": [
                     {
@@ -29220,14 +29623,14 @@
                           ]
                         },
                         {
-                          "id": "parcel",
-                          "name": "parcel",
-                          "type": "Parcel",
+                          "id": "barrel",
+                          "name": "barrel",
+                          "type": "Barrel",
                           "fields": [
                             {
-                              "id": "parcel-kilos",
-                              "name": "kilos",
-                              "value": "7"
+                              "id": "barrel-litres",
+                              "name": "litres",
+                              "value": "5"
                             }
                           ]
                         },
@@ -29241,7 +29644,7 @@
                           "id": "b",
                           "name": "b",
                           "type": "u32",
-                          "value": "7"
+                          "value": "35"
                         },
                         {
                           "id": "c",
@@ -29253,7 +29656,7 @@
                           "id": "d",
                           "name": "d",
                           "type": "u32",
-                          "value": "7"
+                          "value": "35"
                         }
                       ]
                     }
@@ -29265,19 +29668,19 @@
                       "cells": [
                         {
                           "id": "ct-w",
-                          "name": "weight",
-                          "value": "Car::weight"
+                          "name": "kilos",
+                          "value": "Car::kilos"
                         }
                       ]
                     },
                     {
-                      "id": "parcel-table",
-                      "label": "table for Parcel",
+                      "id": "barrel-table",
+                      "label": "table for Barrel",
                       "cells": [
                         {
                           "id": "pt-w",
-                          "name": "weight",
-                          "value": "Parcel::weight"
+                          "name": "kilos",
+                          "value": "Barrel::kilos"
                         }
                       ]
                     }
@@ -29286,6 +29689,718 @@
               }
             ]
           }
+        },
+        {
+          "id": "chain-of-filters",
+          "type": "exercise",
+          "mode": "write",
+          "title": "Build a chain of filters",
+          "concepts": [
+            "dyn",
+            "box",
+            "traits",
+            "result"
+          ],
+          "prompt": "A program cleans up text that people have typed. The user chooses the filters, and each filter works on the result of the one before. Write all of it yourself, from the first line. Everything is public.\n\n- **`Filter`** is a trait with one method, `apply`. It takes `&self` and a `&str`, and returns the new text as a `String`.\n- **Three types** implement it:\n  - `Trim` has no fields. It removes the spaces at both ends.\n  - `Lowercase` has no fields. It changes all letters to lower case.\n  - `Replace` has two fields, `from` and `to`, both a `String`. It replaces every `from` in the text with `to`. `from` is never empty.\n- **`run(filters, text)`** takes a `&[Box<dyn Filter>]` and a `&str`. It applies all the filters, one after the other, and returns the result. Without any filters, that is the text itself.\n- **`build(names)`** takes a `&[&str]` and returns the filters in the same order, as a `Result<Vec<Box<dyn Filter>>, String>`. It knows three names: `trim`, `lowercase`, and `no-commas`, which is a `Replace` that removes all commas. For the first name that it doesn't know, it returns an error such as `unknown filter: shout`.\n\nThe tests also call `run` with a filter that you don't know. No test runs until all of these exist.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/chain-of-filters/start.rs",
+              "editable": true
+            }
+          ],
+          "tests": [
+            {
+              "path": "tests/filters.rs",
+              "from": "code/chain-of-filters/tests.rs"
+            }
+          ],
+          "hints": [
+            "You write a struct without fields as `pub struct Trim;`, and its value is just `Trim`.",
+            "The methods of strings do the work in `apply`: `trim`, `to_lowercase` and `replace`.",
+            "In `run`, keep the text in a mutable `String`, and assign the result of each filter to it.",
+            "In `build`, write the type of the list: `let mut filters: Vec<Box<dyn Filter>> = Vec::new();`. Otherwise, the compiler takes the type of the first box that you add.",
+            "The elements of `names` are `&str`, so in the loop, `name` is a `&&str`. `match *name` compares it with string literals."
+          ],
+          "mustReject": [
+            {
+              "title": "Give every filter the original text",
+              "why": "Each filter has to work on the result of the one before. Here, only the last one has an effect.",
+              "caughtBy": "run_applies_the_filters_in_order",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/chain-of-filters/wrong-original.rs"
+                }
+              ]
+            },
+            {
+              "title": "Leave out unknown names",
+              "why": "The user wouldn't notice that a filter is missing.",
+              "caughtBy": "build_returns_an_error_for_an_unknown_name",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/chain-of-filters/wrong-unknown.rs"
+                }
+              ]
+            },
+            {
+              "title": "Replace a comma with a space",
+              "why": "`no-commas` removes them, so `to` is an empty string.",
+              "caughtBy": "build_knows_three_names",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/chain-of-filters/wrong-comma.rs"
+                }
+              ]
+            }
+          ],
+          "solutions": [
+            {
+              "title": "A list of trait objects",
+              "tradeoff": "Only `build` knows which filters there are. `run` works with every type that has the trait, even one from another crate. Generics wouldn't work here: the user chooses the filters while the program runs, and the list contains different types.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/chain-of-filters/solution.rs"
+                }
+              ]
+            }
+          ],
+          "trials": {
+            "from": "code/chain-of-filters/trials.rs"
+          }
+        },
+        {
+          "id": "generics-or-dyn",
+          "type": "lesson",
+          "title": "Generics or trait objects?",
+          "concepts": [
+            "generics-or-dyn",
+            "dyn",
+            "generics"
+          ],
+          "blocks": [
+            {
+              "type": "prose",
+              "text": "You have seen two ways to write code for many types. In the last trace, `by_type` was generic, and `by_table` took a `&dyn Weight`.\n\n**With generics,** the compiler knows the type in every call. It writes one version of the function for each type. A call goes straight to the right method, so this is as fast as a function for one type. But the program gets larger, and it takes longer to compile.\n\n**With a trait object,** there is only one version of the function. Each call of a method first looks into the vtable. That takes a little longer, but you rarely notice it. In return, one list can contain different types, and the type can depend on what happens at run time.\n\nSo start with generics. Use a trait object if you need to mix types, or if you only find out at run time which type you need.\n\n**An enum** is a third way to mix types. It fits if you know all of them. Then a `match` can handle each one differently, and the compiler tells you if you forget one. A trait fits if others should be able to add new types.\n\n### Not every trait works with dyn\n\nRun this program and read the first error:"
+            },
+            {
+              "type": "code",
+              "code": "trait Shape {\n    fn area(&self) -> u32;\n    fn doubled(&self) -> Self;\n}\n\nstruct Square {\n    side: u32,\n}\n\nstruct Room {\n    width: u32,\n    length: u32,\n}\n\nimpl Shape for Square {\n    fn area(&self) -> u32 {\n        self.side * self.side\n    }\n\n    fn doubled(&self) -> Self {\n        Square {\n            side: self.side * 2,\n        }\n    }\n}\n\nimpl Shape for Room {\n    fn area(&self) -> u32 {\n        self.width * self.length\n    }\n\n    fn doubled(&self) -> Self {\n        Room {\n            width: self.width * 2,\n            length: self.length * 2,\n        }\n    }\n}\n\nfn main() {\n    let shapes: Vec<Box<dyn Shape>> = vec![\n        Box::new(Square { side: 3 }),\n        Box::new(Room {\n            width: 2,\n            length: 5,\n        }),\n    ];\n    for shape in &shapes {\n        println!(\"{}\", shape.area());\n    }\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": false,
+                "errorCode": "E0038"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "`doubled` returns `Self`, so a `Square` for a square and a `Room` for a room. If you call it on a `dyn Shape`, nobody knows how large the result is. So the trait is not **dyn compatible**, even though the program never calls `doubled`.\n\nThe `help` suggests moving the method to another trait. Do that:\n\n1. Write a second trait, `Double`, with the method `doubled`, and delete it from `Shape`.\n2. Give each of the two types an `impl Double` with this method.\n\nThen the program prints `9` and `10`. The compiler warns that nobody uses `doubled`, and here that is fine.\n\nA generic method, such as `fn compare<T>(&self, other: T)`, has the same effect. With generics, both kinds of methods are allowed."
+            },
+            {
+              "type": "check",
+              "question": {
+                "kind": "connect",
+                "id": "four-designs",
+                "ask": "Connect each task to the design that fits best.",
+                "left": [
+                  "Return the smaller of two values of the same type",
+                  "Remember one value and when it was stored, for a type that the user of your library chooses",
+                  "Keep all the windows of a program in one list. Other crates can add new kinds of windows",
+                  "A payment is in cash or by card. There are no other ways, and each one needs different data"
+                ],
+                "right": [
+                  "`Vec<Box<dyn Window>>`",
+                  "`enum Payment { Cash(u32), Card(String) }`",
+                  "`fn smaller<T: PartialOrd>(a: T, b: T) -> T`",
+                  "`struct Saved<T> { value: T, minute: u32 }`"
+                ],
+                "pairs": [
+                  [
+                    "Return the smaller of two values of the same type",
+                    "`fn smaller<T: PartialOrd>(a: T, b: T) -> T`"
+                  ],
+                  [
+                    "Remember one value and when it was stored, for a type that the user of your library chooses",
+                    "`struct Saved<T> { value: T, minute: u32 }`"
+                  ],
+                  [
+                    "Keep all the windows of a program in one list. Other crates can add new kinds of windows",
+                    "`Vec<Box<dyn Window>>`"
+                  ],
+                  [
+                    "A payment is in cash or by card. There are no other ways, and each one needs different data",
+                    "`enum Payment { Cash(u32), Card(String) }`"
+                  ]
+                ],
+                "why": "The first two work with one type at a time, and the compiler knows it: generics. The windows are mixed, and nobody knows all the types: trait objects. For payments, all cases are known: an enum."
+              }
+            }
+          ]
+        },
+        {
+          "id": "box-dyn-error",
+          "type": "lesson",
+          "title": "Box<dyn Error>",
+          "concepts": [
+            "error-trait",
+            "dyn",
+            "from-pattern"
+          ],
+          "blocks": [
+            {
+              "type": "prose",
+              "text": "In *Where you can use ?*, the compiler suggested the return type `Result<(), Box<dyn std::error::Error>>` for `main`. Now you can read it: the error is a trait object, a box with any type that has the trait `Error`.\n\n`read_depth` can fail in two ways, with two types of errors. Run the program and read the error:"
+            },
+            {
+              "type": "code",
+              "code": "use std::error::Error;\nuse std::fmt;\n\n#[derive(Debug)]\nstruct TooDeep(u32);\n\nimpl fmt::Display for TooDeep {\n    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {\n        write!(f, \"{} m is too deep\", self.0)\n    }\n}\n\nfn check(depth: u32) -> Result<(), TooDeep> {\n    if depth > 100 {\n        return Err(TooDeep(depth));\n    }\n    Ok(())\n}\n\nfn read_depth(text: &str) -> Result<u32, Box<dyn Error>> {\n    let depth = text.parse::<u32>()?;\n    check(depth)?;\n    Ok(depth)\n}\n\nfn main() {\n    for text in [\"40\", \"deep\", \"300\"] {\n        match read_depth(text) {\n            Ok(depth) => println!(\"{depth} m\"),\n            Err(error) => println!(\"{text}: {error}\"),\n        }\n    }\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": false,
+                "errorCode": "E0277"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "The first `?` is fine. `?` converts every error with the trait `Error` to a `Box<dyn Error>`, and all errors of the standard library have it. So you don't write a `From`. But `TooDeep` doesn't have the trait yet. Add this line, and run the program again:\n\n```rust\nimpl Error for TooDeep {}\n```\n\nThe braces are empty, because all methods of `Error` are default methods. But the trait has a condition. In the standard library, its first line is `pub trait Error: Debug + Display`. That means that only a type with `Debug` and `Display` can have it. So every error can be printed.\n\nIf you create the error in the same function, there is no `?`. Then you write the box yourself:\n\n```rust\nreturn Err(Box::new(TooDeep(depth)));\n```\n\n### In main\n\nWith this return type, `main` can use `?` for all kinds of errors:"
+            },
+            {
+              "type": "code",
+              "code": "use std::error::Error;\nuse std::fs;\n\nfn main() -> Result<(), Box<dyn Error>> {\n    fs::write(\"depth.txt\", \"40\")?;\n    let text = fs::read_to_string(\"depth.txt\")?;\n    let depth = text.parse::<u32>()?;\n    println!(\"{depth} m\");\n    Ok(())\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "40 m\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "### Box<dyn Error> or an enum?\n\nThe caller of `read_depth` can print the error, but the type no longer says what can go wrong. A `match` with one arm for each case isn't possible.\n\n- If the program only prints the error and stops, `Box<dyn Error>` is enough and saves you the work.\n- If the caller should react differently to different errors, write an enum, as in *An enum for errors*. That is usually the better choice for a library."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "which-error-type",
+                "ask": "For which functions does `Box<dyn Error>` fit better than an enum?",
+                "options": [
+                  {
+                    "text": "`run` in a small tool. It reads a file and calculates something, and `main` prints any error and ends the program",
+                    "correct": true,
+                    "why": "Nobody needs to tell the errors apart."
+                  },
+                  {
+                    "text": "`main` in an experiment, in which you try three functions that return different errors",
+                    "correct": true,
+                    "why": "`?` works for all of them, without any `From`."
+                  },
+                  {
+                    "text": "`reserve` in a library. If the seat is taken, the caller offers another one, and if the name is missing, they ask for it",
+                    "why": "The caller reacts in two different ways, so the type should name the cases."
+                  },
+                  {
+                    "text": "A function that can only fail with a `ParseIntError`",
+                    "why": "There is only one type of error, so return that one. It says more to the caller."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "sum-of-a-file",
+          "type": "exercise",
+          "mode": "write",
+          "title": "Add up the numbers in a file",
+          "concepts": [
+            "error-trait",
+            "from-pattern",
+            "files"
+          ],
+          "prompt": "A small ferry can carry 1000 kg of parcels. Their weights are in a file, with one whole number in each line. Write all of this yourself, from the first line. Everything is public.\n\n- **`TooHeavy`** is a tuple struct around a `u32`, and its field is public too. It has the trait `Error`. Its message is, for example, `1200 kg is more than 1000 kg`.\n- **`load(path)`** takes a `&str`. It reads the file, adds the numbers of all lines and returns a `Result<u32, Box<dyn Error>>`. It ignores spaces at both ends of a line.\n\n`load` can fail in three ways:\n\n- If it can't read the file, the box contains the `io::Error`.\n- If a line isn't a `u32`, it contains the `ParseIntError`. An empty line isn't a number either.\n- If the sum is more than 1000, it contains a `TooHeavy` with the sum of all lines.\n\nAn empty file has the sum 0. The sum always fits in a `u32`, and no file has two of these problems at once. No test runs until both exist.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/sum-of-a-file/start.rs",
+              "editable": true
+            }
+          ],
+          "tests": [
+            {
+              "path": "tests/load.rs",
+              "from": "code/sum-of-a-file/tests.rs"
+            }
+          ],
+          "hints": [
+            "The trait `Error` needs `Debug` and `Display`. After that, its `impl` is a single line.",
+            "Two of the three errors come from the standard library, so `?` is enough for them.",
+            "For the third one, add up all the lines first and compare the sum after the loop. You create this error yourself, so it needs a `Box::new`."
+          ],
+          "mustReject": [
+            {
+              "title": "Return a text as the error",
+              "why": "`Box<dyn Error>` can contain a `String` too, but then the caller only gets a sentence. The task asks for a `TooHeavy`.",
+              "caughtBy": "load_returns_too_heavy_above_1000",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/sum-of-a-file/wrong-text.rs"
+                }
+              ]
+            },
+            {
+              "title": "Stop at the first line above the limit",
+              "why": "The error should contain the sum of all lines, so compare it after the loop.",
+              "caughtBy": "load_returns_too_heavy_above_1000",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/sum-of-a-file/wrong-early.rs"
+                }
+              ]
+            },
+            {
+              "title": "Leave out lines that aren't numbers",
+              "why": "The sum would be too low, and nobody would notice.",
+              "caughtBy": "load_returns_the_error_of_parse",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/sum-of-a-file/wrong-skip.rs"
+                }
+              ]
+            }
+          ],
+          "solutions": [
+            {
+              "title": "One box for three errors",
+              "tradeoff": "Without `Box<dyn Error>`, you would need an enum with three variants and two `From`s, as in *Load and save a setting*. That is worth it if the caller reacts to each error differently. For a program that only prints the message, this is enough.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/sum-of-a-file/solution.rs"
+                }
+              ]
+            }
+          ],
+          "trials": {
+            "from": "code/sum-of-a-file/trials.rs"
+          }
+        },
+        {
+          "id": "associated-types",
+          "type": "lesson",
+          "title": "Associated types",
+          "concepts": [
+            "assoc-types",
+            "traits",
+            "generics"
+          ],
+          "blocks": [
+            {
+              "type": "prose",
+              "text": "`Add` asked for a `type Output`. Your own traits can ask for a type as well. Here, a thermometer measures a number, and the sensor on a door says whether it is open. Run the program and read the error:"
+            },
+            {
+              "type": "code",
+              "code": "trait Sensor {\n    type Value;\n\n    fn read(&self) -> Self::Value;\n}\n\nstruct Thermometer {\n    tenths: i32,\n}\n\nstruct Door {\n    angle: u32,\n}\n\nimpl Sensor for Thermometer {\n    type Value = f64;\n\n    fn read(&self) -> f64 {\n        self.tenths as f64 / 10.0\n    }\n}\n\nimpl Sensor for Door {\n    fn read(&self) -> bool {\n        self.angle > 0\n    }\n}\n\nfn main() {\n    let outside = Thermometer { tenths: 215 };\n    let front = Door { angle: 0 };\n    println!(\"{} degrees\", outside.read());\n    println!(\"open: {}\", front.read());\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": false,
+                "errorCode": "E0046"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "`type Value;` in the trait is an **associated type**, a type that each `impl` has to choose. In the signatures of the trait, it is called `Self::Value`.\n\n`Thermometer` chooses `f64`. The `impl` for `Door` doesn't choose anything, so add the line that is missing. Then the program prints `21.5 degrees` and `open: false`.\n\n### In a generic function\n\nA function for all sensors doesn't know which type `read` returns. It calls it `S::Value`:"
+            },
+            {
+              "type": "code",
+              "code": "trait Sensor {\n    type Value;\n\n    fn read(&self) -> Self::Value;\n}\n\nstruct Door {\n    angle: u32,\n}\n\nimpl Sensor for Door {\n    type Value = bool;\n\n    fn read(&self) -> bool {\n        self.angle > 0\n    }\n}\n\nfn read_all<S: Sensor>(sensors: &[S]) -> Vec<S::Value> {\n    let mut values = Vec::new();\n    for sensor in sensors {\n        values.push(sensor.read());\n    }\n    values\n}\n\nfn main() {\n    let doors = [Door { angle: 0 }, Door { angle: 45 }];\n    println!(\"{:?}\", read_all(&doors));\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "[false, true]\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "For a slice of doors, `read_all` returns a `Vec<bool>`, and for thermometers, it would be a `Vec<f64>`.\n\n`S::Value` can have bounds too, after `where`. Write this function, and call it in `main` with `&doors[1]`. The program won't compile without the last bound:\n\n```rust\nfn show<S>(sensor: &S)\nwhere\n    S: Sensor,\n    S::Value: std::fmt::Display,\n{\n    println!(\"the value is {}\", sensor.read());\n}\n```\n\n### Why not a type parameter?\n\n`From` has a type parameter: `From<ParseIntError>`. One type can implement `From` many times, with a different type in the brackets each time.\n\nWith an associated type, there is only one `impl` for each type, and so only one possible `Value`. That fits here, because a door always returns a `bool`. The compiler then knows the type of `front.read()` without asking you."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "parameter-or-associated",
+                "ask": "For which traits does an associated type fit better than a type parameter?",
+                "options": [
+                  {
+                    "text": "A trait for collections, with a method that returns the first element",
+                    "correct": true,
+                    "why": "A given collection always has the same type of elements."
+                  },
+                  {
+                    "text": "A trait for file formats, with a method that reads a file. A picture format gives a `Picture`, a text format a `String`",
+                    "correct": true,
+                    "why": "Each format has exactly one type that comes out."
+                  },
+                  {
+                    "text": "A trait for converting a value to another type. A length can become metres, feet or miles",
+                    "why": "One type should implement it several times, so the target has to be a type parameter."
+                  },
+                  {
+                    "text": "A trait whose method `describe` returns a `String` for every type",
+                    "why": "The result has the same type everywhere. Write `String` in the signature."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "machines",
+          "type": "exercise",
+          "mode": "write",
+          "title": "Machines with different products",
+          "concepts": [
+            "assoc-types",
+            "generics",
+            "option"
+          ],
+          "prompt": "Some machines give out one thing after the other until nothing is left. What they give out depends on the machine. Write all of it yourself, from the first line. Everything is public.\n\n- **`Machine`** is a trait with an associated type `Product` and one method, `next_product`. The method takes `&mut self` and returns the next product, as an `Option` of the associated type. If nothing is left, it returns `None`, also when it is called again.\n- **`Countdown`** is a machine with the field `left`, a `u32`. Its products are the numbers from `left` down to 1. For a `left` of 3, they are 3, 2 and 1.\n- **`Tickets`** is a machine with the fields `next` and `last`, both a `u32`. Its products are strings such as `ticket 7`, from the number `next` up to and including `last`. If `next` is larger than `last` from the start, there are no tickets.\n- **`all_products(machine)`** takes a `&mut` to a machine of any type. It returns a `Vec` with all the products that are left, in the order in which they come. After the first `None`, it doesn't ask the machine again.\n\n`last` is less than 1,000,000. The tests also use a machine that you don't know, and its products have no traits. No test runs until all of these exist.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/machines/start.rs",
+              "editable": true
+            }
+          ],
+          "tests": [
+            {
+              "path": "tests/machines.rs",
+              "from": "code/machines/tests.rs"
+            }
+          ],
+          "hints": [
+            "In the trait, the return type is `Option<Self::Product>`.",
+            "Both machines change one of their fields for each product. Think about which value to return: the one before the change or the one after it.",
+            "In `all_products`, the function has a type parameter `M` with a bound, and the elements of the `Vec` have the type `M::Product`.",
+            "`while let` runs as long as the pattern fits. *VecDeque and while let* shows it."
+          ],
+          "mustReject": [
+            {
+              "title": "Return the number after the change",
+              "why": "The countdown would start one too low and end with 0.",
+              "caughtBy": "countdown_goes_down_to_1",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/machines/wrong-after.rs"
+                }
+              ]
+            },
+            {
+              "title": "Stop before the last ticket",
+              "why": "The task says up to and including `last`.",
+              "caughtBy": "tickets_go_up_to_the_last_one",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/machines/wrong-last.rs"
+                }
+              ]
+            },
+            {
+              "title": "Return only one product",
+              "why": "`if let` runs at most once. `while let` goes on until there is a `None`.",
+              "caughtBy": "all_products_collects_everything",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/machines/wrong-once.rs"
+                }
+              ]
+            }
+          ],
+          "solutions": [
+            {
+              "title": "Each machine chooses its product",
+              "tradeoff": "`all_products` works for every machine, and the compiler still knows the type of the result: a `Vec<u32>` for a countdown, and a `Vec<String>` for tickets. With a type parameter, `Machine<P>`, one type could be a machine for several products, and the caller would sometimes have to say which one is meant.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/machines/solution.rs"
+                }
+              ]
+            }
+          ],
+          "trials": {
+            "from": "code/machines/trials.rs"
+          }
+        },
+        {
+          "id": "traits-quiz",
+          "type": "quiz",
+          "title": "Quiz: traits and generics",
+          "concepts": [
+            "traits",
+            "generics",
+            "bounds",
+            "dyn",
+            "default",
+            "ord",
+            "orphan-rule",
+            "assoc-types",
+            "error-trait",
+            "question-mark"
+          ],
+          "questions": [
+            {
+              "id": "missing-in-impl",
+              "ask": "This program doesn't compile. Why?\n\n```rust\ntrait Animal {\n    fn name(&self) -> String;\n    fn legs(&self) -> u32 {\n        4\n    }\n}\n\nstruct Hen;\n\nimpl Animal for Hen {\n    fn legs(&self) -> u32 {\n        2\n    }\n}\n```",
+              "options": [
+                {
+                  "text": "`name` is missing in the `impl`",
+                  "correct": true,
+                  "why": "`name` has no body in the trait, so each type has to write it."
+                },
+                {
+                  "text": "A type can't replace `legs`, because it has a body in the trait",
+                  "why": "That is exactly what a default method allows."
+                },
+                {
+                  "text": "`Hen` has no fields",
+                  "why": "A struct without fields can have traits like any other."
+                },
+                {
+                  "text": "`Hen` needs a `derive` for `Animal`",
+                  "why": "`derive` only works for certain traits, such as `Debug`. For your own trait, you write an `impl`."
+                }
+              ]
+            },
+            {
+              "id": "smallest-bound",
+              "ask": "Which bounds does this function need?\n\n```rust\nfn report<T>(old: T, new: T) {\n    if old != new {\n        println!(\"now {new}\");\n    }\n}\n```",
+              "options": [
+                {
+                  "text": "`PartialEq` and `Display`",
+                  "correct": true,
+                  "why": "`!=` needs `PartialEq`, and `{}` needs `Display`."
+                },
+                {
+                  "text": "`PartialOrd` and `Debug`",
+                  "why": "The function asks whether the values differ, and not which one is larger. `Debug` is for `{:?}`."
+                },
+                {
+                  "text": "`Clone` and `Display`",
+                  "why": "Nothing is copied here, but `!=` needs a trait too."
+                },
+                {
+                  "text": "None, because `T` stands for any type",
+                  "why": "For that reason, the function can only do what every type can do. Not every type can be compared or printed."
+                }
+              ]
+            },
+            {
+              "id": "one-t-two-types",
+              "ask": "`Cat` and `Dog` both have the trait `Animal`. Which signature allows the call `meet(&cat, &dog)`?",
+              "options": [
+                {
+                  "text": "`fn meet(a: &impl Animal, b: &impl Animal)`",
+                  "correct": true,
+                  "why": "Each `impl Animal` can be another type."
+                },
+                {
+                  "text": "`fn meet(a: &dyn Animal, b: &dyn Animal)`",
+                  "correct": true,
+                  "why": "A `&dyn Animal` can point to any type with the trait."
+                },
+                {
+                  "text": "`fn meet<T: Animal>(a: &T, b: &T)`",
+                  "why": "Both arguments need the same type here, because there is only one `T`."
+                },
+                {
+                  "text": "`fn meet<T>(a: &T, b: &T)`",
+                  "why": "`T` is still only one type. And without a bound, the function couldn't call any method of `Animal`."
+                }
+              ]
+            },
+            {
+              "id": "derived-order",
+              "ask": "What does this print?\n\n```rust\n#[derive(PartialEq, Eq, PartialOrd, Ord)]\nstruct Version {\n    major: u32,\n    minor: u32,\n}\n\nfn main() {\n    let a = Version { major: 2, minor: 0 };\n    let b = Version { major: 1, minor: 9 };\n    println!(\"{}\", a < b);\n}\n```",
+              "options": [
+                {
+                  "text": "`false`",
+                  "correct": true,
+                  "why": "The first field decides, and 2 isn't less than 1. `minor` would only count if `major` were equal."
+                },
+                {
+                  "text": "`true`",
+                  "why": "That would be right if `minor` were compared first."
+                },
+                {
+                  "text": "Nothing, because a struct can't be compared with `<`",
+                  "why": "It can, with the derived `PartialOrd`."
+                }
+              ]
+            },
+            {
+              "id": "foreign-both",
+              "ask": "You want to print a `HashMap<String, u32>` with `{}`, in a format of your own. What works?",
+              "options": [
+                {
+                  "text": "A tuple struct around the `HashMap`, with an `impl Display`",
+                  "correct": true,
+                  "why": "Then the type is yours."
+                },
+                {
+                  "text": "A trait of your own with a method that returns the text, and an `impl` for `HashMap<String, u32>`",
+                  "why": "You are allowed to do that, but `{}` needs the trait `Display`."
+                },
+                {
+                  "text": "`impl Display for HashMap<String, u32>`",
+                  "why": "Neither the trait nor the type is yours."
+                },
+                {
+                  "text": "`#[derive(Display)]` on the variable",
+                  "why": "`derive` belongs above a type definition, and it doesn't work for `Display`."
+                }
+              ]
+            },
+            {
+              "kind": "connect",
+              "id": "parts-in-memory",
+              "ask": "Connect each type to what a variable of this type contains on the stack.",
+              "left": [
+                "`&Car`",
+                "`Box<Car>`",
+                "`&dyn Weight`",
+                "`Car`"
+              ],
+              "right": [
+                "One pointer to a value, and one to a vtable",
+                "One pointer to a value that belongs to somebody else",
+                "The fields themselves",
+                "One pointer to a value on the heap that it owns"
+              ],
+              "pairs": [
+                [
+                  "`&Car`",
+                  "One pointer to a value that belongs to somebody else"
+                ],
+                [
+                  "`Box<Car>`",
+                  "One pointer to a value on the heap that it owns"
+                ],
+                [
+                  "`&dyn Weight`",
+                  "One pointer to a value, and one to a vtable"
+                ],
+                [
+                  "`Car`",
+                  "The fields themselves"
+                ]
+              ],
+              "why": "`dyn` adds the second pointer, because the type is only known at run time. A `Box` frees its value at the end of its scope, and a reference doesn't."
+            },
+            {
+              "id": "when-dyn",
+              "ask": "For which of these do you need a trait object?",
+              "options": [
+                {
+                  "text": "A list with buttons, pictures and texts, and other crates may add more types",
+                  "correct": true,
+                  "why": "The types are mixed, and you don't know all of them."
+                },
+                {
+                  "text": "A function that prints the larger of two values",
+                  "why": "Generics are enough. The type is known in every call."
+                },
+                {
+                  "text": "A struct that stores two values of the same type",
+                  "why": "That is a generic struct, with one type parameter."
+                },
+                {
+                  "text": "A value that is either a number or a text, and nothing else",
+                  "why": "If you know all the cases, an enum fits better."
+                }
+              ]
+            },
+            {
+              "id": "output-type",
+              "ask": "A trait has `type Output;` and the method `fn run(&self) -> Self::Output;`. Who chooses the type?",
+              "options": [
+                {
+                  "text": "The `impl` for each type",
+                  "correct": true,
+                  "why": "It contains a line such as `type Output = u32;`."
+                },
+                {
+                  "text": "The caller of `run`",
+                  "why": "The caller can't choose. It depends on the type that `run` is called on."
+                },
+                {
+                  "text": "The trait",
+                  "why": "The trait only says that there has to be a type."
+                }
+              ]
+            },
+            {
+              "id": "earlier-question-mark",
+              "ask": "From “Errors”: In a function that returns `Result<u32, SizeError>`, `text.parse::<u32>()?` doesn't compile. The message says that `?` couldn't convert the error. Which changes repair it?",
+              "options": [
+                {
+                  "text": "Write `impl From<ParseIntError> for SizeError`",
+                  "correct": true,
+                  "why": "`?` uses `From` to convert the error."
+                },
+                {
+                  "text": "Change the return type to `Result<u32, Box<dyn Error>>`",
+                  "correct": true,
+                  "why": "A `ParseIntError` has the trait `Error`, so `?` can put it into the box. The other errors in the function need the trait too."
+                },
+                {
+                  "text": "Write `impl From<SizeError> for ParseIntError`",
+                  "why": "That is the wrong direction. The `ParseIntError` is there, and the `SizeError` is needed."
+                },
+                {
+                  "text": "Derive `Debug` for `SizeError`",
+                  "why": "That makes it possible to print the error, and not to convert to it."
+                }
+              ]
+            },
+            {
+              "id": "earlier-integration-tests",
+              "ask": "From “Crates and tests”: The function `clean` in `src/lib.rs` has no `pub`. Which tests can call it?",
+              "options": [
+                {
+                  "text": "A test in a `mod tests` in `src/lib.rs`",
+                  "correct": true,
+                  "why": "Code in a module can use the private functions of the module around it."
+                },
+                {
+                  "text": "A test in the file `tests/clean.rs`",
+                  "why": "That file is a crate of its own and sees only what is public."
+                },
+                {
+                  "text": "No test, because it is private",
+                  "why": "Private only means that code outside of the module can't use it."
+                }
+              ]
+            }
+          ]
         }
       ]
     }

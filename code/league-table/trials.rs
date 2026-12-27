@@ -7,13 +7,13 @@ use std::cmp::Ordering;
 pub struct Team {
     pub name: String,
     pub points: u32,
-    pub goals: i32,
+    pub goal_difference: i32,
 }
 
 impl Ord for Team {
     fn cmp(&self, other: &Self) -> Ordering {
         match other.points.cmp(&self.points) {
-            Ordering::Equal => match other.goals.cmp(&self.goals) {
+            Ordering::Equal => match other.goal_difference.cmp(&self.goal_difference) {
                 Ordering::Equal => self.name.cmp(&other.name),
                 order => order,
             },
@@ -55,7 +55,7 @@ use std::cmp::Ordering;
 pub struct Team {
     pub name: String,
     pub points: u32,
-    pub goals: i32,
+    pub goal_difference: i32,
 }
 
 impl Ord for Team {
@@ -63,8 +63,8 @@ impl Ord for Team {
         if self.points != other.points {
             return other.points.cmp(&self.points);
         }
-        if self.goals != other.goals {
-            return other.goals.cmp(&self.goals);
+        if self.goal_difference != other.goal_difference {
+            return other.goal_difference.cmp(&self.goal_difference);
         }
         self.name.cmp(&other.name)
     }
@@ -103,14 +103,14 @@ use std::cmp::Ordering;
 pub struct Team {
     pub name: String,
     pub points: u32,
-    pub goals: i32,
+    pub goal_difference: i32,
 }
 
 impl Ord for Team {
     fn cmp(&self, other: &Self) -> Ordering {
         self.points
             .cmp(&other.points)
-            .then(self.goals.cmp(&other.goals))
+            .then(self.goal_difference.cmp(&other.goal_difference))
             .reverse()
             .then(self.name.cmp(&other.name))
     }
@@ -149,7 +149,7 @@ use std::cmp::Ordering;
 pub struct Team {
     pub name: String,
     pub points: u32,
-    pub goals: i32,
+    pub goal_difference: i32,
 }
 
 impl Ord for Team {
@@ -157,7 +157,7 @@ impl Ord for Team {
         other
             .points
             .cmp(&self.points)
-            .then_with(|| other.goals.cmp(&self.goals))
+            .then_with(|| other.goal_difference.cmp(&self.goal_difference))
             .then_with(|| self.name.cmp(&other.name))
     }
 }
@@ -195,13 +195,13 @@ use std::cmp::{Ordering, Reverse};
 pub struct Team {
     pub name: String,
     pub points: u32,
-    pub goals: i32,
+    pub goal_difference: i32,
 }
 
 impl Ord for Team {
     fn cmp(&self, other: &Self) -> Ordering {
-        let mine = (Reverse(self.points), Reverse(self.goals), &self.name);
-        let theirs = (Reverse(other.points), Reverse(other.goals), &other.name);
+        let mine = (Reverse(self.points), Reverse(self.goal_difference), &self.name);
+        let theirs = (Reverse(other.points), Reverse(other.goal_difference), &other.name);
         mine.cmp(&theirs)
     }
 }
@@ -239,7 +239,7 @@ use std::cmp::Ordering;
 pub struct Team {
     pub name: String,
     pub points: u32,
-    pub goals: i32,
+    pub goal_difference: i32,
 }
 
 impl Ord for Team {
@@ -247,7 +247,7 @@ impl Ord for Team {
         other
             .points
             .cmp(&self.points)
-            .then(other.goals.cmp(&self.goals))
+            .then(other.goal_difference.cmp(&self.goal_difference))
             .then(self.name.cmp(&other.name))
     }
 }
@@ -282,7 +282,7 @@ use std::cmp::Ordering;
 pub struct Team {
     pub name: String,
     pub points: u32,
-    pub goals: i32,
+    pub goal_difference: i32,
 }
 
 impl Ord for Team {
@@ -290,7 +290,7 @@ impl Ord for Team {
         other
             .points
             .cmp(&self.points)
-            .then(other.goals.cmp(&self.goals))
+            .then(other.goal_difference.cmp(&self.goal_difference))
             .then(self.name.cmp(&other.name))
     }
 }
@@ -330,7 +330,7 @@ use std::cmp::Ordering;
 pub struct Team {
     pub name: String,
     pub points: u32,
-    pub goals: i32,
+    pub goal_difference: i32,
 }
 
 impl Ord for Team {
@@ -338,7 +338,7 @@ impl Ord for Team {
         other
             .points
             .cmp(&self.points)
-            .then(other.goals.cmp(&self.goals))
+            .then(other.goal_difference.cmp(&self.goal_difference))
             .then(self.name.cmp(&other.name))
     }
 }
@@ -371,7 +371,7 @@ use std::cmp::Ordering;
 pub struct Team {
     pub name: String,
     pub points: u32,
-    pub goals: i32,
+    pub goal_difference: i32,
 }
 
 impl Ord for Team {
@@ -379,7 +379,7 @@ impl Ord for Team {
         other
             .points
             .cmp(&self.points)
-            .then(other.goals.cmp(&self.goals))
+            .then(other.goal_difference.cmp(&self.goal_difference))
             .then(self.name.cmp(&other.name))
     }
 }
@@ -422,7 +422,7 @@ use std::cmp::Ordering;
 pub struct Team {
     pub name: String,
     pub points: u32,
-    pub goals: i32,
+    pub goal_difference: i32,
 }
 
 impl Ord for Team {
@@ -430,7 +430,7 @@ impl Ord for Team {
         other
             .points
             .cmp(&self.points)
-            .then(other.goals.cmp(&self.goals))
+            .then(other.goal_difference.cmp(&self.goal_difference))
             .then(self.name.cmp(&other.name))
     }
 }
@@ -462,7 +462,7 @@ use std::cmp::Ordering;
 pub struct Team {
     pub name: String,
     pub points: u32,
-    pub goals: i32,
+    pub goal_difference: i32,
 }
 
 impl PartialEq for Team {
@@ -476,7 +476,7 @@ impl Ord for Team {
         other
             .points
             .cmp(&self.points)
-            .then(other.goals.cmp(&self.goals))
+            .then(other.goal_difference.cmp(&self.goal_difference))
             .then(self.name.cmp(&other.name))
     }
 }
@@ -512,7 +512,7 @@ pub fn place(teams: &[Team], name: &str) -> Option<usize> {
 pub struct Team {
     pub name: String,
     pub points: u32,
-    pub goals: i32,
+    pub goal_difference: i32,
 }
 
 
@@ -543,7 +543,7 @@ pub fn place(teams: &[Team], name: &str) -> Option<usize> {
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Team {
     pub points: u32,
-    pub goals: i32,
+    pub goal_difference: i32,
     pub name: String,
 }
 
@@ -578,7 +578,7 @@ use std::cmp::Ordering;
 pub struct Team {
     pub name: String,
     pub points: u32,
-    pub goals: i32,
+    pub goal_difference: i32,
 }
 
 impl Ord for Team {
@@ -586,7 +586,7 @@ impl Ord for Team {
         other
             .points
             .cmp(&self.points)
-            .then(other.goals.cmp(&self.goals))
+            .then(other.goal_difference.cmp(&self.goal_difference))
             .then(other.name.cmp(&self.name))
     }
 }
@@ -624,7 +624,7 @@ use std::cmp::Ordering;
 pub struct Team {
     pub name: String,
     pub points: u32,
-    pub goals: i32,
+    pub goal_difference: i32,
 }
 
 impl Ord for Team {
@@ -632,7 +632,7 @@ impl Ord for Team {
         other
             .points
             .cmp(&self.points)
-            .then(other.goals.cmp(&self.goals))
+            .then(other.goal_difference.cmp(&self.goal_difference))
     }
 }
 
@@ -669,7 +669,7 @@ use std::cmp::Ordering;
 pub struct Team {
     pub name: String,
     pub points: u32,
-    pub goals: i32,
+    pub goal_difference: i32,
 }
 
 impl Ord for Team {
@@ -707,21 +707,21 @@ pub fn place(teams: &[Team], name: &str) -> Option<usize> {
     None
 }
 
-// === reject: goals before points
+// === reject: goal_difference before points
 use std::cmp::Ordering;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Team {
     pub name: String,
     pub points: u32,
-    pub goals: i32,
+    pub goal_difference: i32,
 }
 
 impl Ord for Team {
     fn cmp(&self, other: &Self) -> Ordering {
         other
-            .goals
-            .cmp(&self.goals)
+            .goal_difference
+            .cmp(&self.goal_difference)
             .then(other.points.cmp(&self.points))
             .then(self.name.cmp(&other.name))
     }
@@ -760,7 +760,7 @@ use std::cmp::Ordering;
 pub struct Team {
     pub name: String,
     pub points: u32,
-    pub goals: i32,
+    pub goal_difference: i32,
 }
 
 impl Ord for Team {
@@ -768,7 +768,7 @@ impl Ord for Team {
         other
             .points
             .cmp(&self.points)
-            .then(self.goals.cmp(&other.goals))
+            .then(self.goal_difference.cmp(&other.goal_difference))
             .then(self.name.cmp(&other.name))
     }
 }
@@ -806,7 +806,7 @@ use std::cmp::Ordering;
 pub struct Team {
     pub name: String,
     pub points: u32,
-    pub goals: i32,
+    pub goal_difference: i32,
 }
 
 impl Ord for Team {
@@ -814,7 +814,7 @@ impl Ord for Team {
         other
             .points
             .cmp(&self.points)
-            .then(other.goals.abs().cmp(&self.goals.abs()))
+            .then(other.goal_difference.abs().cmp(&self.goal_difference.abs()))
             .then(self.name.cmp(&other.name))
     }
 }
@@ -852,7 +852,7 @@ use std::cmp::Ordering;
 pub struct Team {
     pub name: String,
     pub points: u32,
-    pub goals: i32,
+    pub goal_difference: i32,
 }
 
 impl Ord for Team {
@@ -860,7 +860,7 @@ impl Ord for Team {
         other
             .points
             .cmp(&self.points)
-            .then(other.goals.cmp(&self.goals))
+            .then(other.goal_difference.cmp(&self.goal_difference))
             .then(self.name.cmp(&other.name))
     }
 }
@@ -894,7 +894,7 @@ use std::cmp::Ordering;
 pub struct Team {
     pub name: String,
     pub points: u32,
-    pub goals: i32,
+    pub goal_difference: i32,
 }
 
 impl Ord for Team {
@@ -902,7 +902,7 @@ impl Ord for Team {
         other
             .points
             .cmp(&self.points)
-            .then(other.goals.cmp(&self.goals))
+            .then(other.goal_difference.cmp(&self.goal_difference))
             .then(self.name.cmp(&other.name))
     }
 }
@@ -934,7 +934,7 @@ use std::cmp::Ordering;
 pub struct Team {
     pub name: String,
     pub points: u32,
-    pub goals: i32,
+    pub goal_difference: i32,
 }
 
 impl Ord for Team {
@@ -942,7 +942,7 @@ impl Ord for Team {
         other
             .points
             .cmp(&self.points)
-            .then(other.goals.cmp(&self.goals))
+            .then(other.goal_difference.cmp(&self.goal_difference))
             .then(self.name.cmp(&other.name))
     }
 }
@@ -976,7 +976,7 @@ use std::cmp::Ordering;
 pub struct Team {
     pub name: String,
     pub points: u32,
-    pub goals: i32,
+    pub goal_difference: i32,
 }
 
 impl Ord for Team {
@@ -984,7 +984,7 @@ impl Ord for Team {
         other
             .points
             .cmp(&self.points)
-            .then(other.goals.cmp(&self.goals))
+            .then(other.goal_difference.cmp(&self.goal_difference))
             .then(self.name.cmp(&other.name))
     }
 }
@@ -1022,7 +1022,7 @@ use std::cmp::Ordering;
 pub struct Team {
     pub name: String,
     pub points: u32,
-    pub goals: i32,
+    pub goal_difference: i32,
 }
 
 impl Ord for Team {
@@ -1030,7 +1030,7 @@ impl Ord for Team {
         other
             .points
             .cmp(&self.points)
-            .then(other.goals.cmp(&self.goals))
+            .then(other.goal_difference.cmp(&self.goal_difference))
             .then(self.name.cmp(&other.name))
     }
 }
@@ -1067,7 +1067,7 @@ use std::cmp::Ordering;
 pub struct Team {
     pub name: String,
     pub points: u32,
-    pub goals: i32,
+    pub goal_difference: i32,
 }
 
 impl Ord for Team {
@@ -1075,7 +1075,7 @@ impl Ord for Team {
         other
             .points
             .cmp(&self.points)
-            .then(other.goals.cmp(&self.goals))
+            .then(other.goal_difference.cmp(&self.goal_difference))
             .then(self.name.cmp(&other.name))
     }
 }
@@ -1113,7 +1113,7 @@ use std::cmp::Ordering;
 pub struct Team {
     pub name: String,
     pub points: u32,
-    pub goals: i32,
+    pub goal_difference: i32,
 }
 
 impl Ord for Team {
@@ -1121,7 +1121,7 @@ impl Ord for Team {
         other
             .points
             .cmp(&self.points)
-            .then(other.goals.cmp(&self.goals))
+            .then(other.goal_difference.cmp(&self.goal_difference))
             .then(self.name.cmp(&other.name))
     }
 }

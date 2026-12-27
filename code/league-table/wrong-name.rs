@@ -4,7 +4,7 @@ use std::cmp::Ordering;
 pub struct Team {
     pub name: String,
     pub points: u32,
-    pub goals: i32,
+    pub goal_difference: i32,
 }
 
 impl Ord for Team {
@@ -12,7 +12,7 @@ impl Ord for Team {
         other
             .points
             .cmp(&self.points)
-            .then(other.goals.cmp(&self.goals))
+            .then(other.goal_difference.cmp(&self.goal_difference))
     }
 }
 

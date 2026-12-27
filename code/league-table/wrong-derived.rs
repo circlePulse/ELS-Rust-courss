@@ -2,7 +2,7 @@
 pub struct Team {
     pub name: String,
     pub points: u32,
-    pub goals: i32,
+    pub goal_difference: i32,
 }
 
 
