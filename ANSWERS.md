@@ -22868,3 +22868,1958 @@ With a correct answer in place, press **Run** with the arguments that are there.
 ```text
 
 ```
+
+## Traits and generics
+
+### 1. Write a trait
+
+*Lesson*
+
+**A program contains this trait and `struct Bus { seats: u32 }`. What has to be in `impl Travel for Bus`?**
+
+```rust
+trait Travel {
+    fn price(&self, stops: u32) -> u32;
+    fn name(&self) -> String;
+}
+```
+
+- Correct: `price`, with a body. *The trait has only the signature, so each type writes the body.*
+- Correct: `name`, with a body. *Every method of the trait has to be there, or you get the error E0046.*
+- Wrong: The field `seats`. *Fields belong in the `struct`. A trait lists methods, and it doesn't know the fields of a type.*
+- Wrong: Only the methods that the program calls. *The compiler checks the whole list, even if nobody calls a method.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 2. Default methods
+
+*Lesson*
+
+**The trait `Visit` from above gets another default method:**
+
+```rust
+fn is_long(&self) -> bool {
+    self.minutes() > 45
+}
+```
+
+What is true?
+
+- Correct: The program still compiles without any other change. *Both types get `is_long` from the trait.*
+- Correct: `Museum { rooms: 6 }.is_long()` is `true`. *The default method calls the `minutes` of `Museum`, which returns 60.*
+- Wrong: Every type now has to implement `is_long`. *That is only the case for methods without a body.*
+- Wrong: `is_long` could read `self.rooms` directly. *A trait doesn't know the fields. It only knows the methods in its own list.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 3. Which method runs?
+
+*Predict*
+
+**What does this program print?**
+
+- Correct: `clock: beep` and `ship: toot`. *`ring` calls the `sound` of the type that it was called on.*
+- Wrong: `clock: beep` and `ship: beep`. *`ring` is in the trait, but does that mean that it calls the `sound` of the trait?*
+- Wrong: `clock: toot` and `ship: toot`. *`toot` is in the `impl` for one type. Does the other type use it?*
+- Wrong: Nothing, because `Ship` has two methods called `sound`. *Look at the `impl` for `Ship`. What does it do with the default method?*
+
+A wrong guess is marked, without giving the right one away. Once the guess is right, or its answer was shown, the unit is finished and the app runs the program. It shows its output:
+
+```text
+clock: beep
+ship: toot
+```
+
+### 4. Write a trait for things to rent
+
+*Exercise*
+
+If you change nothing: the code compiles, but the tests cannot use it (E0432).
+
+#### Correct: Default methods for what is the same
+
+```rs
+pub trait Rental {
+    fn name(&self) -> String;
+    fn price_per_day(&self) -> u32;
+
+    fn deposit(&self) -> u32 {
+        50
+    }
+
+    fn offer(&self, days: u32) -> String {
+        let price = self.price_per_day() * (days - days / 7);
+        format!("{}: {} plus {} deposit", self.name(), price, self.deposit())
+    }
+}
+
+pub struct Bike {
+    pub gears: u32,
+}
+
+impl Rental for Bike {
+    fn name(&self) -> String {
+        format!("bike with {} gears", self.gears)
+    }
+
+    fn price_per_day(&self) -> u32 {
+        10 + self.gears
+    }
+}
+
+pub struct Canoe {
+    pub seats: u32,
+}
+
+impl Rental for Canoe {
+    fn name(&self) -> String {
+        format!("canoe for {}", self.seats)
+    }
+
+    fn price_per_day(&self) -> u32 {
+        15 * self.seats
+    }
+
+    fn deposit(&self) -> u32 {
+        200
+    }
+}
+```
+
+The app should accept it: all 5 tests pass.
+
+#### Wrong: Forget the free days
+
+```rs
+pub trait Rental {
+    fn name(&self) -> String;
+    fn price_per_day(&self) -> u32;
+
+    fn deposit(&self) -> u32 {
+        50
+    }
+
+    fn offer(&self, days: u32) -> String {
+        let price = self.price_per_day() * days;
+        format!("{}: {} plus {} deposit", self.name(), price, self.deposit())
+    }
+}
+
+pub struct Bike {
+    pub gears: u32,
+}
+
+impl Rental for Bike {
+    fn name(&self) -> String {
+        format!("bike with {} gears", self.gears)
+    }
+
+    fn price_per_day(&self) -> u32 {
+        10 + self.gears
+    }
+}
+
+pub struct Canoe {
+    pub seats: u32,
+}
+
+impl Rental for Canoe {
+    fn name(&self) -> String {
+        format!("canoe for {}", self.seats)
+    }
+
+    fn price_per_day(&self) -> u32 {
+        15 * self.seats
+    }
+
+    fn deposit(&self) -> u32 {
+        200
+    }
+}
+```
+
+The app should reject it: 2 of 5 tests fail: “Offer for a bike and a canoe”, “Other types get the default methods”.
+
+Why it is wrong: The price has to leave out every seventh day.
+
+#### Wrong: Use the fixed deposit in the offer
+
+```rs
+pub trait Rental {
+    fn name(&self) -> String;
+    fn price_per_day(&self) -> u32;
+
+    fn deposit(&self) -> u32 {
+        50
+    }
+
+    fn offer(&self, days: u32) -> String {
+        let price = self.price_per_day() * (days - days / 7);
+        format!("{}: {} plus {} deposit", self.name(), price, 50)
+    }
+}
+
+pub struct Bike {
+    pub gears: u32,
+}
+
+impl Rental for Bike {
+    fn name(&self) -> String {
+        format!("bike with {} gears", self.gears)
+    }
+
+    fn price_per_day(&self) -> u32 {
+        10 + self.gears
+    }
+}
+
+pub struct Canoe {
+    pub seats: u32,
+}
+
+impl Rental for Canoe {
+    fn name(&self) -> String {
+        format!("canoe for {}", self.seats)
+    }
+
+    fn price_per_day(&self) -> u32 {
+        15 * self.seats
+    }
+
+    fn deposit(&self) -> u32 {
+        200
+    }
+}
+```
+
+The app should reject it: 2 of 5 tests fail: “Offer for a bike and a canoe”, “Offer uses the deposit of the type”.
+
+Why it is wrong: `offer` has to call `deposit`, because a type can replace it. A canoe costs 200, and the offer says 50.
+
+#### Wrong: Keep the usual deposit for a canoe
+
+```rs
+pub trait Rental {
+    fn name(&self) -> String;
+    fn price_per_day(&self) -> u32;
+
+    fn deposit(&self) -> u32 {
+        50
+    }
+
+    fn offer(&self, days: u32) -> String {
+        let price = self.price_per_day() * (days - days / 7);
+        format!("{}: {} plus {} deposit", self.name(), price, self.deposit())
+    }
+}
+
+pub struct Bike {
+    pub gears: u32,
+}
+
+impl Rental for Bike {
+    fn name(&self) -> String {
+        format!("bike with {} gears", self.gears)
+    }
+
+    fn price_per_day(&self) -> u32 {
+        10 + self.gears
+    }
+}
+
+pub struct Canoe {
+    pub seats: u32,
+}
+
+impl Rental for Canoe {
+    fn name(&self) -> String {
+        format!("canoe for {}", self.seats)
+    }
+
+    fn price_per_day(&self) -> u32 {
+        15 * self.seats
+    }
+}
+```
+
+The app should reject it: 2 of 5 tests fail: “Canoe has a name a price and its own deposit”, “Offer for a bike and a canoe”.
+
+Why it is wrong: The `impl` for `Canoe` has to replace the default method.
+
+### 5. Generic functions
+
+*Lesson*
+
+**Which functions compile?**
+
+- Correct: `fn first<T>(a: T, b: T) -> T { a }`. *It only returns one of the values. That works for every type, so no bound is needed. The other value is dropped.*
+- Correct: `fn same<T: PartialEq>(a: T, b: T) -> bool { a == b }`. *`==` needs `PartialEq`, and the bound asks for it.*
+- Wrong: `fn same<T>(a: T, b: T) -> bool { a == b }`. *Not every type can be compared with `==`, and nothing in the signature asks for it.*
+- Wrong: `fn show<T: PartialOrd>(a: T) { println!("{a}"); }`. *`{}` needs the trait `Display`. A type with `PartialOrd` doesn't always have it.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 6. Trait bounds
+
+*Lesson*
+
+**`Car` and `Parcel` implement `Weight`, and `car` and `parcel` are one of each. Which calls compile?**
+
+```rust
+fn total<T: Weight>(items: &[T]) -> u32 { /* ... */ }
+fn both(a: &impl Weight, b: &impl Weight) -> u32 { /* ... */ }
+```
+
+- Correct: `both(&car, &parcel)`. *Each `impl Weight` can be a type of its own.*
+- Correct: `total(&[parcel])`. *`T` is `Parcel` in this call.*
+- Wrong: `total(&[car, parcel])`. *All elements of an array have the same type, and `T` is only one type.*
+- Wrong: `both(&car, &7)`. *Nobody has implemented `Weight` for an integer.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 7. Write functions for any type
+
+*Exercise*
+
+If you change nothing: the code compiles, but the tests cannot use it (E0432).
+
+#### Correct: Three functions, three kinds of bounds
+
+```rs
+use std::fmt::Display;
+
+pub fn limit<T: PartialOrd>(value: T, low: T, high: T) -> T {
+    if value < low {
+        low
+    } else if value > high {
+        high
+    } else {
+        value
+    }
+}
+
+pub fn without_repeats<T: PartialEq + Clone>(items: &[T]) -> Vec<T> {
+    let mut result = Vec::new();
+    for item in items {
+        if !result.contains(item) {
+            result.push(item.clone());
+        }
+    }
+    result
+}
+
+pub fn joined<T: Display>(items: &[T], separator: &str) -> String {
+    let mut text = String::new();
+    for (i, item) in items.iter().enumerate() {
+        if i > 0 {
+            text.push_str(separator);
+        }
+        text.push_str(&item.to_string());
+    }
+    text
+}
+```
+
+The app should accept it: all 6 tests pass.
+
+#### Wrong: Ask for Ord
+
+```rs
+use std::fmt::Display;
+
+pub fn limit<T: Ord>(value: T, low: T, high: T) -> T {
+    value.max(low).min(high)
+}
+
+pub fn without_repeats<T: PartialEq + Clone>(items: &[T]) -> Vec<T> {
+    let mut result = Vec::new();
+    for item in items {
+        if !result.contains(item) {
+            result.push(item.clone());
+        }
+    }
+    result
+}
+
+pub fn joined<T: Display>(items: &[T], separator: &str) -> String {
+    let mut text = String::new();
+    for (i, item) in items.iter().enumerate() {
+        if i > 0 {
+            text.push_str(separator);
+        }
+        text.push_str(&item.to_string());
+    }
+    text
+}
+```
+
+The app should reject it: the code compiles, but the tests cannot use it (E0277, E0277, E0277, E0277).
+
+Why it is wrong: `f64` has no `Ord`, so this function rejects floating-point numbers. `<` and `>` need only `PartialOrd`.
+
+#### Wrong: Compare only with the item before
+
+```rs
+use std::fmt::Display;
+
+pub fn limit<T: PartialOrd>(value: T, low: T, high: T) -> T {
+    if value < low {
+        low
+    } else if value > high {
+        high
+    } else {
+        value
+    }
+}
+
+pub fn without_repeats<T: PartialEq + Clone>(items: &[T]) -> Vec<T> {
+    let mut result: Vec<T> = Vec::new();
+    for item in items {
+        if result.last() != Some(item) {
+            result.push(item.clone());
+        }
+    }
+    result
+}
+
+pub fn joined<T: Display>(items: &[T], separator: &str) -> String {
+    let mut text = String::new();
+    for (i, item) in items.iter().enumerate() {
+        if i > 0 {
+            text.push_str(separator);
+        }
+        text.push_str(&item.to_string());
+    }
+    text
+}
+```
+
+The app should reject it: 2 of 6 tests fail: “Without repeats keeps the first of each”, “Without repeats with other types”.
+
+Why it is wrong: In `[3, 1, 3]`, the second 3 isn't next to the first one, but it is a repeat too.
+
+#### Wrong: Add the separator after every item
+
+```rs
+use std::fmt::Display;
+
+pub fn limit<T: PartialOrd>(value: T, low: T, high: T) -> T {
+    if value < low {
+        low
+    } else if value > high {
+        high
+    } else {
+        value
+    }
+}
+
+pub fn without_repeats<T: PartialEq + Clone>(items: &[T]) -> Vec<T> {
+    let mut result = Vec::new();
+    for item in items {
+        if !result.contains(item) {
+            result.push(item.clone());
+        }
+    }
+    result
+}
+
+pub fn joined<T: Display>(items: &[T], separator: &str) -> String {
+    let mut text = String::new();
+    for item in items {
+        text += &format!("{item}{separator}");
+    }
+    text
+}
+```
+
+The app should reject it: 2 of 6 tests fail: “Joined puts the separator between the items”, “Joined with other types”.
+
+Why it is wrong: The separator belongs between two items, and not after the last one.
+
+### 8. Generic structs
+
+*Lesson*
+
+**You write a type `Shelf<T>`. Its method `count` returns the number of elements, and `print_all` prints each one with `{}`. Which of these is best?**
+
+- Correct: `count` in `impl<T> Shelf<T>`, and `print_all` in `impl<T: Display> Shelf<T>`. *A shelf with values that can't be printed can still count them.*
+- Wrong: Both in `impl<T: Display> Shelf<T>`. *That compiles, but then `count` doesn't exist for a type without `Display`, although it doesn't need it.*
+- Wrong: Both in `impl<T> Shelf<T>`. *`print_all` doesn't compile there, because `T` could be a type without `Display`.*
+- Wrong: Both in `impl Shelf<T>`. *The parameter `T` isn't declared there.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 9. Default values
+
+*Lesson*
+
+**For which of these is the derived `Default` a good choice?**
+
+- Correct: The number of visitors for each hour of a day that has just begun. *0 visitors is a good start.*
+- Correct: An empty shopping basket with a `Vec` of items. *The derived default is an empty `Vec`.*
+- Wrong: The settings of a printer, with the number of copies. *0 copies would print nothing. Write the `impl` by hand, with 1.*
+- Wrong: A rectangle whose sides must never be 0. *The derived default would break that rule.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 10. Write a history with undo
+
+*Exercise*
+
+If you change nothing: the code compiles, but the tests cannot use it (E0432).
+
+#### Correct: Two blocks, one with a bound
+
+```rs
+pub struct History<T> {
+    entries: Vec<T>,
+    limit: usize,
+}
+
+impl<T> History<T> {
+    pub fn new(limit: usize) -> Self {
+        Self {
+            entries: Vec::new(),
+            limit,
+        }
+    }
+
+    pub fn push(&mut self, value: T) {
+        if self.entries.len() == self.limit {
+            self.entries.remove(0);
+        }
+        self.entries.push(value);
+    }
+
+    pub fn latest(&self) -> Option<&T> {
+        self.entries.last()
+    }
+
+    pub fn undo(&mut self) -> Option<T> {
+        self.entries.pop()
+    }
+}
+
+impl<T: PartialEq> History<T> {
+    pub fn contains(&self, value: &T) -> bool {
+        self.entries.contains(value)
+    }
+}
+
+impl<T> Default for History<T> {
+    fn default() -> Self {
+        Self::new(10)
+    }
+}
+```
+
+The app should accept it: all 7 tests pass.
+
+#### Wrong: Derive Default
+
+```rs
+#[derive(Default)]
+pub struct History<T> {
+    entries: Vec<T>,
+    limit: usize,
+}
+
+impl<T> History<T> {
+    pub fn new(limit: usize) -> Self {
+        Self {
+            entries: Vec::new(),
+            limit,
+        }
+    }
+
+    pub fn push(&mut self, value: T) {
+        if self.entries.len() == self.limit {
+            self.entries.remove(0);
+        }
+        self.entries.push(value);
+    }
+
+    pub fn latest(&self) -> Option<&T> {
+        self.entries.last()
+    }
+
+    pub fn undo(&mut self) -> Option<T> {
+        self.entries.pop()
+    }
+}
+
+impl<T: PartialEq> History<T> {
+    pub fn contains(&self, value: &T) -> bool {
+        self.entries.contains(value)
+    }
+}
+```
+
+The app should reject it: the code compiles, but the tests cannot use it (E0277).
+
+Why it is wrong: The derived `default` sets the limit to 0, because that is the default of a `usize`. It also asks for `T: Default`.
+
+#### Wrong: Ignore new values if the history is full
+
+```rs
+pub struct History<T> {
+    entries: Vec<T>,
+    limit: usize,
+}
+
+impl<T> History<T> {
+    pub fn new(limit: usize) -> Self {
+        Self {
+            entries: Vec::new(),
+            limit,
+        }
+    }
+
+    pub fn push(&mut self, value: T) {
+        if self.entries.len() < self.limit {
+            self.entries.push(value);
+        }
+    }
+
+    pub fn latest(&self) -> Option<&T> {
+        self.entries.last()
+    }
+
+    pub fn undo(&mut self) -> Option<T> {
+        self.entries.pop()
+    }
+}
+
+impl<T: PartialEq> History<T> {
+    pub fn contains(&self, value: &T) -> bool {
+        self.entries.contains(value)
+    }
+}
+
+impl<T> Default for History<T> {
+    fn default() -> Self {
+        Self::new(10)
+    }
+}
+```
+
+The app should reject it: 6 of 7 tests fail: “Contains looks at the values that are left”, “Default has room for 10”, “History works for a type without traits”, “Push after undo has room again”, “Push and latest”, “Push removes the oldest value if the history is full”.
+
+Why it is wrong: The oldest value has to go, and not the new one.
+
+#### Wrong: Put the bound on every method
+
+```rs
+pub struct History<T> {
+    entries: Vec<T>,
+    limit: usize,
+}
+
+impl<T: PartialEq> History<T> {
+    pub fn new(limit: usize) -> Self {
+        Self {
+            entries: Vec::new(),
+            limit,
+        }
+    }
+
+    pub fn push(&mut self, value: T) {
+        if self.entries.len() == self.limit {
+            self.entries.remove(0);
+        }
+        self.entries.push(value);
+    }
+
+    pub fn latest(&self) -> Option<&T> {
+        self.entries.last()
+    }
+
+    pub fn undo(&mut self) -> Option<T> {
+        self.entries.pop()
+    }
+}
+
+impl<T: PartialEq> History<T> {
+    pub fn contains(&self, value: &T) -> bool {
+        self.entries.contains(value)
+    }
+}
+
+impl<T> Default for History<T> {
+    fn default() -> Self {
+        Self::new(10)
+    }
+}
+```
+
+The app should reject it: it does not compile, with error E0599.
+
+Why it is wrong: `push` and `undo` don't compare anything. With the bound, nobody can use the history for a type without `PartialEq`.
+
+### 11. Put your own types in order
+
+*Lesson*
+
+**What is the order after `cards.sort()`?**
+
+```rust
+#[derive(PartialEq, Eq, PartialOrd, Ord)]
+struct Card {
+    colour: String,
+    number: u32,
+}
+```
+
+- Correct: By colour from A to Z, and cards of the same colour by number. *The fields are compared from top to bottom.*
+- Wrong: By number, and cards with the same number by colour. *For that, `number` would have to be the first field.*
+- Wrong: Only by colour. Cards of the same colour stay as they were. *If the first field is equal, the derived order looks at the next one.*
+- Wrong: It doesn't compile, because the two fields have different types. *`colour` is compared with `colour`, and `number` with `number`. Their types can be different.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 12. Sort a league table
+
+*Exercise*
+
+If you change nothing: the code compiles, but the tests cannot use it (E0432).
+
+#### Correct: One order for the type
+
+```rs
+use std::cmp::Ordering;
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Team {
+    pub name: String,
+    pub points: u32,
+    pub goal_difference: i32,
+}
+
+impl Ord for Team {
+    fn cmp(&self, other: &Self) -> Ordering {
+        other
+            .points
+            .cmp(&self.points)
+            .then(other.goal_difference.cmp(&self.goal_difference))
+            .then(self.name.cmp(&other.name))
+    }
+}
+
+impl PartialOrd for Team {
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
+pub fn top(teams: &[Team], n: usize) -> Vec<Team> {
+    let mut sorted = teams.to_vec();
+    sorted.sort();
+    if n < sorted.len() {
+        sorted[..n].to_vec()
+    } else {
+        sorted
+    }
+}
+
+pub fn place(teams: &[Team], name: &str) -> Option<usize> {
+    let sorted = top(teams, teams.len());
+    for (i, team) in sorted.iter().enumerate() {
+        if team.name == name {
+            return Some(i + 1);
+        }
+    }
+    None
+}
+```
+
+The app should accept it: all 3 tests pass.
+
+#### Wrong: Derive the order
+
+```rs
+#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
+pub struct Team {
+    pub name: String,
+    pub points: u32,
+    pub goal_difference: i32,
+}
+
+
+
+
+
+pub fn top(teams: &[Team], n: usize) -> Vec<Team> {
+    let mut sorted = teams.to_vec();
+    sorted.sort();
+    if n < sorted.len() {
+        sorted[..n].to_vec()
+    } else {
+        sorted
+    }
+}
+
+pub fn place(teams: &[Team], name: &str) -> Option<usize> {
+    let sorted = top(teams, teams.len());
+    for (i, team) in sorted.iter().enumerate() {
+        if team.name == name {
+            return Some(i + 1);
+        }
+    }
+    None
+}
+```
+
+The app should reject it: 3 of 3 tests fail: “Place starts at 1”, “Team compares points then goal difference then the name”, “Top returns the first teams in order”.
+
+Why it is wrong: `derive` compares the names first, and it puts the smallest number of points first.
+
+#### Wrong: Forget the name
+
+```rs
+use std::cmp::Ordering;
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Team {
+    pub name: String,
+    pub points: u32,
+    pub goal_difference: i32,
+}
+
+impl Ord for Team {
+    fn cmp(&self, other: &Self) -> Ordering {
+        other
+            .points
+            .cmp(&self.points)
+            .then(other.goal_difference.cmp(&self.goal_difference))
+    }
+}
+
+impl PartialOrd for Team {
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
+pub fn top(teams: &[Team], n: usize) -> Vec<Team> {
+    let mut sorted = teams.to_vec();
+    sorted.sort();
+    if n < sorted.len() {
+        sorted[..n].to_vec()
+    } else {
+        sorted
+    }
+}
+
+pub fn place(teams: &[Team], name: &str) -> Option<usize> {
+    let sorted = top(teams, teams.len());
+    for (i, team) in sorted.iter().enumerate() {
+        if team.name == name {
+            return Some(i + 1);
+        }
+    }
+    None
+}
+```
+
+The app should reject it: 2 of 3 tests fail: “Team compares points then goal difference then the name”, “Top returns the first teams in order”.
+
+Why it is wrong: Two teams with the same points and the same goal difference would be equal for `cmp`, but not for `==`.
+
+#### Wrong: Take n teams from a shorter list
+
+```rs
+use std::cmp::Ordering;
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Team {
+    pub name: String,
+    pub points: u32,
+    pub goal_difference: i32,
+}
+
+impl Ord for Team {
+    fn cmp(&self, other: &Self) -> Ordering {
+        other
+            .points
+            .cmp(&self.points)
+            .then(other.goal_difference.cmp(&self.goal_difference))
+            .then(self.name.cmp(&other.name))
+    }
+}
+
+impl PartialOrd for Team {
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
+pub fn top(teams: &[Team], n: usize) -> Vec<Team> {
+    let mut sorted = teams.to_vec();
+    sorted.sort();
+    sorted[..n].to_vec()
+}
+
+pub fn place(teams: &[Team], name: &str) -> Option<usize> {
+    let sorted = top(teams, teams.len());
+    for (i, team) in sorted.iter().enumerate() {
+        if team.name == name {
+            return Some(i + 1);
+        }
+    }
+    None
+}
+```
+
+The app should reject it: 1 of 3 tests fails: “Top returns the first teams in order”.
+
+Why it is wrong: A slice panics if it ends after the last element.
+
+### 13. Your trait or your type
+
+*Lesson*
+
+**`Boat` and the trait `Describe` are your own. Which of these does the compiler allow?**
+
+- Correct: `impl Describe for f64`. *The trait is yours, so the type can come from anywhere.*
+- Correct: `impl fmt::Display for Boat`. *The type is yours, so the trait can come from anywhere.*
+- Wrong: `impl Default for bool`. *Neither the trait nor the type is yours. This one even exists already.*
+- Wrong: `impl fmt::Display for Vec<Boat>`. *`Boat` is yours, but the type here is `Vec`. You need a type of your own around it.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 14. Operators for your own types
+
+*Lesson*
+
+**`Metres`, `Seconds` and `Speed` are three types of your own. `metres / seconds` should give a `Speed`. What does the `impl` look like?**
+
+- Correct: `impl Div<Seconds> for Metres` with `type Output = Speed;`. *`Metres` is on the left, `Seconds` on the right, and `Output` is the type of the result.*
+- Wrong: `impl Div<Metres> for Seconds` with `type Output = Speed;`. *That is for `seconds / metres`. The type on the left comes after `for`.*
+- Wrong: `impl Div<Speed> for Metres` with `type Output = Seconds;`. *That is for `metres / speed`.*
+- Wrong: It isn't possible, because all three types have to be the same. *Only the short form `impl Div for Metres` has the same type on both sides.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 15. Write a type for money
+
+*Exercise*
+
+If you change nothing: the code compiles, but the tests cannot use it (E0432, E0599, E0599, E0599, E0599, E0599, E0599).
+
+#### Correct: A small type with the usual operators
+
+```rs
+use std::fmt;
+use std::ops::{Add, Mul};
+
+#[derive(Debug, Clone, Copy, PartialEq, PartialOrd)]
+pub struct Money(pub u32);
+
+impl fmt::Display for Money {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        write!(f, "{}.{:02}", self.0 / 100, self.0 % 100)
+    }
+}
+
+impl Add for Money {
+    type Output = Money;
+
+    fn add(self, other: Money) -> Money {
+        Money(self.0 + other.0)
+    }
+}
+
+impl Mul<u32> for Money {
+    type Output = Money;
+
+    fn mul(self, times: u32) -> Money {
+        Money(self.0 * times)
+    }
+}
+
+pub trait ToMoney {
+    fn euros(self) -> Money;
+    fn cents(self) -> Money;
+}
+
+impl ToMoney for u32 {
+    fn euros(self) -> Money {
+        Money(self * 100)
+    }
+
+    fn cents(self) -> Money {
+        Money(self)
+    }
+}
+```
+
+The app should accept it: all 5 tests pass.
+
+#### Wrong: Forget the leading zero
+
+```rs
+use std::fmt;
+use std::ops::{Add, Mul};
+
+#[derive(Debug, Clone, Copy, PartialEq, PartialOrd)]
+pub struct Money(pub u32);
+
+impl fmt::Display for Money {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        write!(f, "{}.{}", self.0 / 100, self.0 % 100)
+    }
+}
+
+impl Add for Money {
+    type Output = Money;
+
+    fn add(self, other: Money) -> Money {
+        Money(self.0 + other.0)
+    }
+}
+
+impl Mul<u32> for Money {
+    type Output = Money;
+
+    fn mul(self, times: u32) -> Money {
+        Money(self.0 * times)
+    }
+}
+
+pub trait ToMoney {
+    fn euros(self) -> Money;
+    fn cents(self) -> Money;
+}
+
+impl ToMoney for u32 {
+    fn euros(self) -> Money {
+        Money(self * 100)
+    }
+
+    fn cents(self) -> Money {
+        Money(self)
+    }
+}
+```
+
+The app should reject it: 2 of 5 tests fail: “Euros and cents turn a number into money”, “Money prints euros and two digits for the cents”.
+
+Why it is wrong: `Money(405)` would be printed as `4.5`, which looks like 4.50.
+
+#### Wrong: Return a u32 from the multiplication
+
+```rs
+use std::fmt;
+use std::ops::{Add, Mul};
+
+#[derive(Debug, Clone, Copy, PartialEq, PartialOrd)]
+pub struct Money(pub u32);
+
+impl fmt::Display for Money {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        write!(f, "{}.{:02}", self.0 / 100, self.0 % 100)
+    }
+}
+
+impl Add for Money {
+    type Output = Money;
+
+    fn add(self, other: Money) -> Money {
+        Money(self.0 + other.0)
+    }
+}
+
+impl Mul<u32> for Money {
+    type Output = u32;
+
+    fn mul(self, times: u32) -> u32 {
+        self.0 * times
+    }
+}
+
+pub trait ToMoney {
+    fn euros(self) -> Money;
+    fn cents(self) -> Money;
+}
+
+impl ToMoney for u32 {
+    fn euros(self) -> Money {
+        Money(self * 100)
+    }
+
+    fn cents(self) -> Money {
+        Money(self)
+    }
+}
+```
+
+The app should reject it: the code compiles, but the tests cannot use it (E0308, E0277, E0277).
+
+Why it is wrong: The result is an amount of money again, so `Output` has to be `Money`.
+
+#### Wrong: Treat euros like cents
+
+```rs
+use std::fmt;
+use std::ops::{Add, Mul};
+
+#[derive(Debug, Clone, Copy, PartialEq, PartialOrd)]
+pub struct Money(pub u32);
+
+impl fmt::Display for Money {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        write!(f, "{}.{:02}", self.0 / 100, self.0 % 100)
+    }
+}
+
+impl Add for Money {
+    type Output = Money;
+
+    fn add(self, other: Money) -> Money {
+        Money(self.0 + other.0)
+    }
+}
+
+impl Mul<u32> for Money {
+    type Output = Money;
+
+    fn mul(self, times: u32) -> Money {
+        Money(self.0 * times)
+    }
+}
+
+pub trait ToMoney {
+    fn euros(self) -> Money;
+    fn cents(self) -> Money;
+}
+
+impl ToMoney for u32 {
+    fn euros(self) -> Money {
+        Money(self)
+    }
+
+    fn cents(self) -> Money {
+        Money(self)
+    }
+}
+```
+
+The app should reject it: 1 of 5 tests fails: “Euros and cents turn a number into money”.
+
+Why it is wrong: A euro has 100 cents.
+
+### 16. Trait objects
+
+*Lesson*
+
+**`load` is a `Vec<Box<dyn Weight>>` with cars and barrels. What is true?**
+
+- Correct: `load.push(Box::new(Barrel { litres: 50 }))` compiles. *`Barrel` has the trait `Weight`, so its box can become a `Box<dyn Weight>`.*
+- Correct: `load[0].kg()` compiles. *`kg` is in the trait, so every element has it.*
+- Wrong: `load[0].seats` compiles if the first element is a car. *The compiler only knows that the element has the trait `Weight`. It doesn't look at the value.*
+- Wrong: `load.push(Box::new(7))` compiles. *An integer has no `impl Weight` here.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 17. Two ways to call a method
+
+*Trace*
+
+Step to the end with **Next** or **Play**. The unit is finished at step 7 of 7, not before. Then press **Back**: each step should look the same as on the way forward.
+
+At the last step, the program output should read:
+
+```text
+980
+35
+980
+35
+```
+
+### 18. Build a chain of filters
+
+*Exercise*
+
+If you change nothing: the code compiles, but the tests cannot use it (E0432).
+
+#### Correct: A list of trait objects
+
+```rs
+pub trait Filter {
+    fn apply(&self, text: &str) -> String;
+}
+
+pub struct Trim;
+
+impl Filter for Trim {
+    fn apply(&self, text: &str) -> String {
+        text.trim().to_string()
+    }
+}
+
+pub struct Lowercase;
+
+impl Filter for Lowercase {
+    fn apply(&self, text: &str) -> String {
+        text.to_lowercase()
+    }
+}
+
+pub struct Replace {
+    pub from: String,
+    pub to: String,
+}
+
+impl Filter for Replace {
+    fn apply(&self, text: &str) -> String {
+        text.replace(&self.from, &self.to)
+    }
+}
+
+pub fn build(names: &[&str]) -> Result<Vec<Box<dyn Filter>>, String> {
+    let mut filters: Vec<Box<dyn Filter>> = Vec::new();
+    for name in names {
+        match *name {
+            "trim" => filters.push(Box::new(Trim)),
+            "lowercase" => filters.push(Box::new(Lowercase)),
+            "no-commas" => filters.push(Box::new(Replace {
+                from: String::from(","),
+                to: String::new(),
+            })),
+            other => return Err(format!("unknown filter: {other}")),
+        }
+    }
+    Ok(filters)
+}
+
+pub fn run(filters: &[Box<dyn Filter>], text: &str) -> String {
+    let mut result = text.to_string();
+    for filter in filters {
+        result = filter.apply(&result);
+    }
+    result
+}
+```
+
+The app should accept it: all 5 tests pass.
+
+#### Wrong: Give every filter the original text
+
+```rs
+pub trait Filter {
+    fn apply(&self, text: &str) -> String;
+}
+
+pub struct Trim;
+
+impl Filter for Trim {
+    fn apply(&self, text: &str) -> String {
+        text.trim().to_string()
+    }
+}
+
+pub struct Lowercase;
+
+impl Filter for Lowercase {
+    fn apply(&self, text: &str) -> String {
+        text.to_lowercase()
+    }
+}
+
+pub struct Replace {
+    pub from: String,
+    pub to: String,
+}
+
+impl Filter for Replace {
+    fn apply(&self, text: &str) -> String {
+        text.replace(&self.from, &self.to)
+    }
+}
+
+pub fn build(names: &[&str]) -> Result<Vec<Box<dyn Filter>>, String> {
+    let mut filters: Vec<Box<dyn Filter>> = Vec::new();
+    for name in names {
+        match *name {
+            "trim" => filters.push(Box::new(Trim)),
+            "lowercase" => filters.push(Box::new(Lowercase)),
+            "no-commas" => filters.push(Box::new(Replace {
+                from: String::from(","),
+                to: String::new(),
+            })),
+            other => return Err(format!("unknown filter: {other}")),
+        }
+    }
+    Ok(filters)
+}
+
+pub fn run(filters: &[Box<dyn Filter>], text: &str) -> String {
+    let mut result = text.to_string();
+    for filter in filters {
+        result = filter.apply(text);
+    }
+    result
+}
+```
+
+The app should reject it: 3 of 5 tests fail: “Build knows three names”, “Run applies the filters in order”, “Run works with filters from elsewhere”.
+
+Why it is wrong: Each filter has to work on the result of the one before. Here, only the last one has an effect.
+
+#### Wrong: Leave out unknown names
+
+```rs
+pub trait Filter {
+    fn apply(&self, text: &str) -> String;
+}
+
+pub struct Trim;
+
+impl Filter for Trim {
+    fn apply(&self, text: &str) -> String {
+        text.trim().to_string()
+    }
+}
+
+pub struct Lowercase;
+
+impl Filter for Lowercase {
+    fn apply(&self, text: &str) -> String {
+        text.to_lowercase()
+    }
+}
+
+pub struct Replace {
+    pub from: String,
+    pub to: String,
+}
+
+impl Filter for Replace {
+    fn apply(&self, text: &str) -> String {
+        text.replace(&self.from, &self.to)
+    }
+}
+
+pub fn build(names: &[&str]) -> Result<Vec<Box<dyn Filter>>, String> {
+    let mut filters: Vec<Box<dyn Filter>> = Vec::new();
+    for name in names {
+        match *name {
+            "trim" => filters.push(Box::new(Trim)),
+            "lowercase" => filters.push(Box::new(Lowercase)),
+            "no-commas" => filters.push(Box::new(Replace {
+                from: String::from(","),
+                to: String::new(),
+            })),
+            _ => {}
+        }
+    }
+    Ok(filters)
+}
+
+pub fn run(filters: &[Box<dyn Filter>], text: &str) -> String {
+    let mut result = text.to_string();
+    for filter in filters {
+        result = filter.apply(&result);
+    }
+    result
+}
+```
+
+The app should reject it: 1 of 5 tests fails: “Build returns an error for an unknown name”.
+
+Why it is wrong: The user wouldn't notice that a filter is missing.
+
+#### Wrong: Replace a comma with a space
+
+```rs
+pub trait Filter {
+    fn apply(&self, text: &str) -> String;
+}
+
+pub struct Trim;
+
+impl Filter for Trim {
+    fn apply(&self, text: &str) -> String {
+        text.trim().to_string()
+    }
+}
+
+pub struct Lowercase;
+
+impl Filter for Lowercase {
+    fn apply(&self, text: &str) -> String {
+        text.to_lowercase()
+    }
+}
+
+pub struct Replace {
+    pub from: String,
+    pub to: String,
+}
+
+impl Filter for Replace {
+    fn apply(&self, text: &str) -> String {
+        text.replace(&self.from, &self.to)
+    }
+}
+
+pub fn build(names: &[&str]) -> Result<Vec<Box<dyn Filter>>, String> {
+    let mut filters: Vec<Box<dyn Filter>> = Vec::new();
+    for name in names {
+        match *name {
+            "trim" => filters.push(Box::new(Trim)),
+            "lowercase" => filters.push(Box::new(Lowercase)),
+            "no-commas" => filters.push(Box::new(Replace {
+                from: String::from(","),
+                to: String::from(" "),
+            })),
+            other => return Err(format!("unknown filter: {other}")),
+        }
+    }
+    Ok(filters)
+}
+
+pub fn run(filters: &[Box<dyn Filter>], text: &str) -> String {
+    let mut result = text.to_string();
+    for filter in filters {
+        result = filter.apply(&result);
+    }
+    result
+}
+```
+
+The app should reject it: 1 of 5 tests fails: “Build knows three names”.
+
+Why it is wrong: `no-commas` removes them, so `to` is an empty string.
+
+### 19. Generics or trait objects?
+
+*Lesson*
+
+**Connect each task to the design that fits best.**
+
+- Return the smaller of two values of the same type goes to: `fn smaller<T: PartialOrd>(a: T, b: T) -> T`
+- Remember one value and when it was stored, for a type that the user of your library chooses goes to: `struct Saved<T> { value: T, minute: u32 }`
+- Keep all the windows of a program in one list. Other crates can add new kinds of windows goes to: `Vec<Box<dyn Window>>`
+- A payment is in cash or by card. There are no other ways, and each one needs different data goes to: `enum Payment { Cash(u32), Card(String) }`
+
+Why: The first two work with one type at a time, and the compiler knows it: generics. The windows are mixed, and nobody knows all the types: trait objects. For payments, all cases are known: an enum.
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 20. Box<dyn Error>
+
+*Lesson*
+
+**For which functions does `Box<dyn Error>` fit better than an enum?**
+
+- Correct: `run` in a small tool. It reads a file and calculates something, and `main` prints any error and ends the program. *Nobody needs to tell the errors apart.*
+- Correct: `main` in an experiment, in which you try three functions that return different errors. *`?` works for all of them, without any `From`.*
+- Wrong: `reserve` in a library. If the seat is taken, the caller offers another one, and if the name is missing, they ask for it. *The caller reacts in two different ways, so the type should name the cases.*
+- Wrong: A function that can only fail with a `ParseIntError`. *There is only one type of error, so return that one. It says more to the caller.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 21. Add up the numbers in a file
+
+*Exercise*
+
+If you change nothing: the code compiles, but the tests cannot use it (E0432).
+
+#### Correct: One box for three errors
+
+```rs
+use std::error::Error;
+use std::fmt;
+use std::fs;
+
+#[derive(Debug)]
+pub struct TooHeavy(pub u32);
+
+impl fmt::Display for TooHeavy {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        write!(f, "{} kg is more than 1000 kg", self.0)
+    }
+}
+
+impl Error for TooHeavy {}
+
+pub fn total_weight(path: &str) -> Result<u32, Box<dyn Error>> {
+    let text = fs::read_to_string(path)?;
+    let mut sum = 0;
+    for line in text.lines() {
+        sum += line.trim().parse::<u32>()?;
+    }
+    if sum > 1000 {
+        return Err(Box::new(TooHeavy(sum)));
+    }
+    Ok(sum)
+}
+```
+
+The app should accept it: all 6 tests pass.
+
+#### Wrong: Return a text as the error
+
+```rs
+use std::error::Error;
+use std::fmt;
+use std::fs;
+
+#[derive(Debug)]
+pub struct TooHeavy(pub u32);
+
+impl fmt::Display for TooHeavy {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        write!(f, "{} kg is more than 1000 kg", self.0)
+    }
+}
+
+impl Error for TooHeavy {}
+
+pub fn total_weight(path: &str) -> Result<u32, Box<dyn Error>> {
+    let text = fs::read_to_string(path)?;
+    let mut sum = 0;
+    for line in text.lines() {
+        sum += line.trim().parse::<u32>()?;
+    }
+    if sum > 1000 {
+        return Err(format!("{sum} kg is more than 1000 kg").into());
+    }
+    Ok(sum)
+}
+```
+
+The app should reject it: 1 of 6 tests fails: “Total weight returns too heavy above 1000”.
+
+Why it is wrong: `Box<dyn Error>` can contain a `String` too, but then the caller only gets a sentence. The task asks for a `TooHeavy`.
+
+#### Wrong: Stop at the first line above the limit
+
+```rs
+use std::error::Error;
+use std::fmt;
+use std::fs;
+
+#[derive(Debug)]
+pub struct TooHeavy(pub u32);
+
+impl fmt::Display for TooHeavy {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        write!(f, "{} kg is more than 1000 kg", self.0)
+    }
+}
+
+impl Error for TooHeavy {}
+
+pub fn total_weight(path: &str) -> Result<u32, Box<dyn Error>> {
+    let text = fs::read_to_string(path)?;
+    let mut sum = 0;
+    for line in text.lines() {
+        sum += line.trim().parse::<u32>()?;
+        if sum > 1000 {
+            return Err(Box::new(TooHeavy(sum)));
+        }
+    }
+    Ok(sum)
+}
+```
+
+The app should reject it: 1 of 6 tests fails: “Total weight returns too heavy above 1000”.
+
+Why it is wrong: The error should contain the sum of all lines, so compare it after the loop.
+
+#### Wrong: Leave out lines that aren't numbers
+
+```rs
+use std::error::Error;
+use std::fmt;
+use std::fs;
+
+#[derive(Debug)]
+pub struct TooHeavy(pub u32);
+
+impl fmt::Display for TooHeavy {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        write!(f, "{} kg is more than 1000 kg", self.0)
+    }
+}
+
+impl Error for TooHeavy {}
+
+pub fn total_weight(path: &str) -> Result<u32, Box<dyn Error>> {
+    let text = fs::read_to_string(path)?;
+    let mut sum = 0;
+    for line in text.lines() {
+        if let Ok(kilos) = line.trim().parse::<u32>() {
+            sum += kilos;
+        }
+    }
+    if sum > 1000 {
+        return Err(Box::new(TooHeavy(sum)));
+    }
+    Ok(sum)
+}
+```
+
+The app should reject it: 1 of 6 tests fails: “Total weight returns the error of parse”.
+
+Why it is wrong: The sum would be too low, and nobody would notice.
+
+### 22. Associated types
+
+*Lesson*
+
+**For which traits does an associated type fit better than a type parameter?**
+
+- Correct: A trait for collections, with a method that returns the first element. *A given collection always has the same type of elements.*
+- Correct: A trait for file formats, with a method that reads a file. A picture format gives a `Picture`, a text format a `String`. *Each format has exactly one type that comes out.*
+- Wrong: A trait for converting a value to another type. A length can become metres, feet or miles. *One type should implement it several times, so the target has to be a type parameter.*
+- Wrong: A trait whose method `describe` returns a `String` for every type. *The result has the same type everywhere. Write `String` in the signature.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 23. Machines with different products
+
+*Exercise*
+
+If you change nothing: the code compiles, but the tests cannot use it (E0432).
+
+#### Correct: Each machine chooses its product
+
+```rs
+pub trait Machine {
+    type Product;
+
+    fn next_product(&mut self) -> Option<Self::Product>;
+}
+
+pub struct Countdown {
+    pub left: u32,
+}
+
+impl Machine for Countdown {
+    type Product = u32;
+
+    fn next_product(&mut self) -> Option<u32> {
+        if self.left == 0 {
+            return None;
+        }
+        let number = self.left;
+        self.left -= 1;
+        Some(number)
+    }
+}
+
+pub struct Tickets {
+    pub next: u32,
+    pub last: u32,
+}
+
+impl Machine for Tickets {
+    type Product = String;
+
+    fn next_product(&mut self) -> Option<String> {
+        if self.next > self.last {
+            return None;
+        }
+        let ticket = format!("ticket {}", self.next);
+        self.next += 1;
+        Some(ticket)
+    }
+}
+
+pub fn all_products<M: Machine>(machine: &mut M) -> Vec<M::Product> {
+    let mut products = Vec::new();
+    while let Some(product) = machine.next_product() {
+        products.push(product);
+    }
+    products
+}
+```
+
+The app should accept it: all 5 tests pass.
+
+#### Wrong: Return the number after the change
+
+```rs
+pub trait Machine {
+    type Product;
+
+    fn next_product(&mut self) -> Option<Self::Product>;
+}
+
+pub struct Countdown {
+    pub left: u32,
+}
+
+impl Machine for Countdown {
+    type Product = u32;
+
+    fn next_product(&mut self) -> Option<u32> {
+        if self.left == 0 {
+            return None;
+        }
+        self.left -= 1;
+        Some(self.left)
+    }
+}
+
+pub struct Tickets {
+    pub next: u32,
+    pub last: u32,
+}
+
+impl Machine for Tickets {
+    type Product = String;
+
+    fn next_product(&mut self) -> Option<String> {
+        if self.next > self.last {
+            return None;
+        }
+        let ticket = format!("ticket {}", self.next);
+        self.next += 1;
+        Some(ticket)
+    }
+}
+
+pub fn all_products<M: Machine>(machine: &mut M) -> Vec<M::Product> {
+    let mut products = Vec::new();
+    while let Some(product) = machine.next_product() {
+        products.push(product);
+    }
+    products
+}
+```
+
+The app should reject it: 3 of 5 tests fail: “All products collects everything”, “All products takes what is left”, “Countdown goes down to 1”.
+
+Why it is wrong: The countdown would start one too low and end with 0.
+
+#### Wrong: Stop before the last ticket
+
+```rs
+pub trait Machine {
+    type Product;
+
+    fn next_product(&mut self) -> Option<Self::Product>;
+}
+
+pub struct Countdown {
+    pub left: u32,
+}
+
+impl Machine for Countdown {
+    type Product = u32;
+
+    fn next_product(&mut self) -> Option<u32> {
+        if self.left == 0 {
+            return None;
+        }
+        let number = self.left;
+        self.left -= 1;
+        Some(number)
+    }
+}
+
+pub struct Tickets {
+    pub next: u32,
+    pub last: u32,
+}
+
+impl Machine for Tickets {
+    type Product = String;
+
+    fn next_product(&mut self) -> Option<String> {
+        if self.next >= self.last {
+            return None;
+        }
+        let ticket = format!("ticket {}", self.next);
+        self.next += 1;
+        Some(ticket)
+    }
+}
+
+pub fn all_products<M: Machine>(machine: &mut M) -> Vec<M::Product> {
+    let mut products = Vec::new();
+    while let Some(product) = machine.next_product() {
+        products.push(product);
+    }
+    products
+}
+```
+
+The app should reject it: 2 of 5 tests fail: “All products collects everything”, “Tickets go up to the last one”.
+
+Why it is wrong: The task says up to and including `last`.
+
+#### Wrong: Return only one product
+
+```rs
+pub trait Machine {
+    type Product;
+
+    fn next_product(&mut self) -> Option<Self::Product>;
+}
+
+pub struct Countdown {
+    pub left: u32,
+}
+
+impl Machine for Countdown {
+    type Product = u32;
+
+    fn next_product(&mut self) -> Option<u32> {
+        if self.left == 0 {
+            return None;
+        }
+        let number = self.left;
+        self.left -= 1;
+        Some(number)
+    }
+}
+
+pub struct Tickets {
+    pub next: u32,
+    pub last: u32,
+}
+
+impl Machine for Tickets {
+    type Product = String;
+
+    fn next_product(&mut self) -> Option<String> {
+        if self.next > self.last {
+            return None;
+        }
+        let ticket = format!("ticket {}", self.next);
+        self.next += 1;
+        Some(ticket)
+    }
+}
+
+pub fn all_products<M: Machine>(machine: &mut M) -> Vec<M::Product> {
+    let mut products = Vec::new();
+    if let Some(product) = machine.next_product() {
+        products.push(product);
+    }
+    products
+}
+```
+
+The app should reject it: 3 of 5 tests fail: “All products collects everything”, “All products takes what is left”, “All products works for any machine”.
+
+Why it is wrong: `if let` runs at most once. `while let` goes on until there is a `None`.
+
+### 24. Quiz: traits and generics
+
+*Quiz*
+
+The pass mark is 8 of 10. Get more than 2 wrong on the first try and the unit should stay unfinished and offer another round. Later tries are possible, but do not count.
+
+1. **This program doesn't compile. Why?**
+   
+   ```rust
+   trait Animal {
+       fn name(&self) -> String;
+       fn legs(&self) -> u32 {
+           4
+       }
+   }
+   
+   struct Hen;
+   
+   impl Animal for Hen {
+       fn legs(&self) -> u32 {
+           2
+       }
+   }
+   ```
+   
+   - Correct: `name` is missing in the `impl`. *`name` has no body in the trait, so each type has to write it.*
+   - Wrong: A type can't replace `legs`, because it has a body in the trait. *That is exactly what a default method allows.*
+   - Wrong: `Hen` has no fields. *A struct without fields can have traits like any other.*
+   - Wrong: `Hen` needs a `derive` for `Animal`. *`derive` only works for certain traits, such as `Debug`. For your own trait, you write an `impl`.*
+
+2. **Which bounds does this function need?**
+   
+   ```rust
+   fn report<T>(old: T, new: T) {
+       if old != new {
+           println!("now {new}");
+       }
+   }
+   ```
+   
+   - Correct: `PartialEq` and `Display`. *`!=` needs `PartialEq`, and `{}` needs `Display`.*
+   - Wrong: `PartialOrd` and `Debug`. *The function asks whether the values differ, and not which one is larger. `Debug` is for `{:?}`.*
+   - Wrong: `Clone` and `Display`. *Nothing is copied here, but `!=` needs a trait too.*
+   - Wrong: None, because `T` stands for any type. *For that reason, the function can only do what every type can do. Not every type can be compared or printed.*
+
+3. **`Cat` and `Dog` both have the trait `Animal`. Which signature allows the call `meet(&cat, &dog)`?**
+   
+   - Correct: `fn meet(a: &impl Animal, b: &impl Animal)`. *Each `impl Animal` can be another type.*
+   - Correct: `fn meet(a: &dyn Animal, b: &dyn Animal)`. *A `&dyn Animal` can point to any type with the trait.*
+   - Wrong: `fn meet<T: Animal>(a: &T, b: &T)`. *Both arguments need the same type here, because there is only one `T`.*
+   - Wrong: `fn meet<T>(a: &T, b: &T)`. *`T` is still only one type. And without a bound, the function couldn't call any method of `Animal`.*
+
+4. **What does this print?**
+   
+   ```rust
+   #[derive(PartialEq, Eq, PartialOrd, Ord)]
+   struct Version {
+       major: u32,
+       minor: u32,
+   }
+   
+   fn main() {
+       let a = Version { major: 2, minor: 0 };
+       let b = Version { major: 1, minor: 9 };
+       println!("{}", a < b);
+   }
+   ```
+   
+   - Correct: `false`. *The first field decides, and 2 isn't less than 1. `minor` would only count if `major` were equal.*
+   - Wrong: `true`. *That would be right if `minor` were compared first.*
+   - Wrong: Nothing, because a struct can't be compared with `<`. *It can, with the derived `PartialOrd`.*
+
+5. **You want to print a `HashMap<String, u32>` with `{}`, in a format of your own. What works?**
+   
+   - Correct: A tuple struct around the `HashMap`, with an `impl Display`. *Then the type is yours.*
+   - Wrong: A trait of your own with a method that returns the text, and an `impl` for `HashMap<String, u32>`. *You are allowed to do that, but `{}` needs the trait `Display`.*
+   - Wrong: `impl Display for HashMap<String, u32>`. *Neither the trait nor the type is yours.*
+   - Wrong: `#[derive(Display)]` on the variable. *`derive` belongs above a type definition, and it doesn't work for `Display`.*
+
+6. **Connect each type to what a variable of this type contains on the stack.**
+   
+   - `&Car` goes to: One pointer to a value that belongs to somebody else
+   - `Box<Car>` goes to: One pointer to a value on the heap that it owns
+   - `&dyn Weight` goes to: One pointer to a value, and one to a vtable
+   - `Car` goes to: The fields themselves
+   
+   Why: `dyn` adds the second pointer, because the type is only known at run time. A `Box` frees its value at the end of its scope, and a reference doesn't.
+
+7. **For which of these do you need a trait object?**
+   
+   - Correct: A list with buttons, pictures and texts, and other crates may add more types. *The types are mixed, and you don't know all of them.*
+   - Wrong: A function that prints the larger of two values. *Generics are enough. The type is known in every call.*
+   - Wrong: A struct that stores two values of the same type. *That is a generic struct, with one type parameter.*
+   - Wrong: A value that is either a number or a text, and nothing else. *If you know all the cases, an enum fits better.*
+
+8. **A trait has `type Output;` and the method `fn run(&self) -> Self::Output;`. Who chooses the type?**
+   
+   - Correct: The `impl` for each type. *It contains a line such as `type Output = u32;`.*
+   - Wrong: The caller of `run`. *The caller can't choose. It depends on the type that `run` is called on.*
+   - Wrong: The trait. *The trait only says that there has to be a type.*
+
+9. **From “Errors”: In a function that returns `Result<u32, SizeError>`, `text.parse::<u32>()?` doesn't compile. The message says that `?` couldn't convert the error. Which changes repair it?**
+   
+   - Correct: Write `impl From<ParseIntError> for SizeError`. *`?` uses `From` to convert the error.*
+   - Correct: Change the return type to `Result<u32, Box<dyn Error>>`. *A `ParseIntError` has the trait `Error`, so `?` can put it into the box. The other errors in the function need the trait too.*
+   - Wrong: Write `impl From<SizeError> for ParseIntError`. *That is the wrong direction. The `ParseIntError` is there, and the `SizeError` is needed.*
+   - Wrong: Derive `Debug` for `SizeError`. *That makes it possible to print the error, and not to convert to it.*
+
+10. **From “Crates and tests”: The function `clean` in `src/lib.rs` has no `pub`. Which tests can call it?**
+   
+   - Correct: A test in a `mod tests` in `src/lib.rs`. *Code in a module can use the private functions of the module around it.*
+   - Wrong: A test in the file `tests/clean.rs`. *That file is a crate of its own and sees only what is public.*
+   - Wrong: No test, because it is private. *Private only means that code outside of the module can't use it.*
