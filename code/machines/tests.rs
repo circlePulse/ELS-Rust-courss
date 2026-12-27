@@ -42,7 +42,7 @@ fn countdown_goes_down_to_1() {
 
 #[test]
 fn tickets_go_up_to_the_last_one() {
-    for (next, last) in [(1, 3), (7, 7), (8, 12), (0, 1), (5, 4), (1, 0), (98, 101)] {
+    for (next, last) in [(1, 3), (7, 7), (8, 12), (0, 1), (5, 4), (9, 4), (1, 0), (98, 101)] {
         let mut tickets = Tickets { next, last };
         for number in next..=last {
             let product: Option<String> = tickets.next_product();

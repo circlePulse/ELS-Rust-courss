@@ -47,7 +47,7 @@ fn price(per_day: u32, days: u32) -> u32 {
 
 #[test]
 fn bike_has_a_name_and_a_price() {
-    for gears in [1, 3, 7, 21, 30] {
+    for gears in [2, 3, 7, 21, 30] {
         let mut bike = Bike { gears };
         assert_eq!(bike.name(), format!("bike with {gears} gears"), "the name of a bike with {gears} gears");
         assert_eq!(bike.price_per_day(), 10 + gears, "the price per day of a bike with {gears} gears");

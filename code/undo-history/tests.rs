@@ -6,6 +6,12 @@ struct Drawing {
     lines: u32,
 }
 
+// Another one, which can only be compared.
+#[derive(PartialEq)]
+struct Colour {
+    red: u8,
+}
+
 #[test]
 fn push_and_latest() {
     let mut history = History::new(3);
@@ -35,8 +41,8 @@ fn undo_returns_the_values_from_the_newest_to_the_oldest() {
 
 #[test]
 fn push_removes_the_oldest_value_if_the_history_is_full() {
-    for limit in [1, 2, 3, 4, 10, 100] {
-        for count in [1, 2, 3, 4, 5, 11, 250] {
+    for limit in [1, 2, 3, 4, 10, 100, 300] {
+        for count in [1, 2, 3, 4, 5, 11, 250, 400] {
             let mut history = History::new(limit);
             for value in 1..=count {
                 history.push(value);
@@ -86,6 +92,10 @@ fn contains_looks_at_the_values_that_are_left() {
     let mut depths = History::new(2);
     depths.push(2.5);
     assert!(depths.contains(&2.5), "contains(2.5) in a History<f64>");
+    let mut colours = History::new(2);
+    colours.push(Colour { red: 9 });
+    assert!(colours.contains(&Colour { red: 9 }), "contains() with a type that only has PartialEq, and a value that is there");
+    assert!(!colours.contains(&Colour { red: 8 }), "contains() with a type that only has PartialEq, and a value that isn't there");
 }
 
 #[test]

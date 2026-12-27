@@ -36,7 +36,7 @@ fn total_weight_returns_the_error_for_a_missing_file() {
 
 #[test]
 fn total_weight_returns_the_error_of_parse() {
-    for (text, wrong) in [("ten\n", "ten"), ("4\nx\n", "x"), ("4\n\n5\n", ""), ("-3\n", "-3"), ("4 5\n", "4 5"), ("1.5", "1.5")] {
+    for (text, wrong) in [("ten\n", "ten"), ("4\nx\n", "x"), ("4\n\n5\n", ""), ("5\n\n", ""), ("-3\n", "-3"), ("4 5\n", "4 5"), ("1.5", "1.5")] {
         let Err(error) = file_with(text) else { panic!("total_weight() with a file that contains {text:?} should return an error") };
         let expected = wrong.parse::<u32>().unwrap_err();
         assert_eq!(error.downcast_ref::<ParseIntError>(), Some(&expected), "the ParseIntError in the box, with a file that contains {text:?}");

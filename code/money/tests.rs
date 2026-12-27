@@ -38,7 +38,7 @@ fn money_can_be_compared_and_copied() {
     let copy = price;
     assert_eq!(price, copy, "a copy of an amount");
     assert!(price != Money(406), "Money(405) != Money(406)");
-    for (a, b) in [(0, 1), (99, 100), (405, 450), (199, 1000)] {
+    for (a, b) in [(0, 1), (99, 100), (405, 450), (199, 1000), (900, 1000)] {
         assert!(Money(a) < Money(b), "Money({a}) < Money({b})");
         assert!(Money(b) > Money(a), "Money({b}) > Money({a})");
         assert!(!(Money(a) < Money(a)), "Money({a}) isn't less than itself");

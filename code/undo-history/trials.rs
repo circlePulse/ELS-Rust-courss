@@ -1025,3 +1025,188 @@ impl<T: PartialEq> Default for History<T> {
         Self::new(10)
     }
 }
+
+// === reject: contains asks for Clone too
+pub struct History<T> {
+    entries: Vec<T>,
+    limit: usize,
+}
+
+impl<T> History<T> {
+    pub fn new(limit: usize) -> Self {
+        Self {
+            entries: Vec::new(),
+            limit,
+        }
+    }
+
+    pub fn push(&mut self, value: T) {
+        if self.entries.len() == self.limit {
+            self.entries.remove(0);
+        }
+        self.entries.push(value);
+    }
+
+    pub fn latest(&self) -> Option<&T> {
+        self.entries.last()
+    }
+
+    pub fn undo(&mut self) -> Option<T> {
+        self.entries.pop()
+    }
+}
+
+impl<T: PartialEq + Clone> History<T> {
+    pub fn contains(&self, value: &T) -> bool {
+        self.entries.contains(value)
+    }
+}
+
+impl<T> Default for History<T> {
+    fn default() -> Self {
+        Self::new(10)
+    }
+}
+
+// === reject: contains asks for Debug too
+pub struct History<T> {
+    entries: Vec<T>,
+    limit: usize,
+}
+
+impl<T> History<T> {
+    pub fn new(limit: usize) -> Self {
+        Self {
+            entries: Vec::new(),
+            limit,
+        }
+    }
+
+    pub fn push(&mut self, value: T) {
+        if self.entries.len() == self.limit {
+            self.entries.remove(0);
+        }
+        self.entries.push(value);
+    }
+
+    pub fn latest(&self) -> Option<&T> {
+        self.entries.last()
+    }
+
+    pub fn undo(&mut self) -> Option<T> {
+        self.entries.pop()
+    }
+}
+
+impl<T: PartialEq + std::fmt::Debug> History<T> {
+    pub fn contains(&self, value: &T) -> bool {
+        self.entries.contains(value)
+    }
+}
+
+impl<T> Default for History<T> {
+    fn default() -> Self {
+        Self::new(10)
+    }
+}
+
+// === reject: the limit as a u8
+pub struct History<T> {
+    entries: Vec<T>,
+    limit: u8,
+}
+
+impl<T> History<T> {
+    pub fn new(limit: usize) -> Self {
+        Self {
+            entries: Vec::new(),
+            limit: limit as u8,
+        }
+    }
+
+    pub fn push(&mut self, value: T) {
+        if self.entries.len() == self.limit as usize {
+            self.entries.remove(0);
+        }
+        self.entries.push(value);
+    }
+
+    pub fn latest(&self) -> Option<&T> {
+        self.entries.last()
+    }
+
+    pub fn undo(&mut self) -> Option<T> {
+        self.entries.pop()
+    }
+}
+
+impl<T: PartialEq> History<T> {
+    pub fn contains(&self, value: &T) -> bool {
+        self.entries.contains(value)
+    }
+}
+
+impl<T> Default for History<T> {
+    fn default() -> Self {
+        Self::new(10)
+    }
+}
+
+// === accept: a chain of boxes
+struct Entry<T> {
+    value: T,
+    before: Option<Box<Entry<T>>>,
+}
+
+pub struct History<T> {
+    newest: Option<Box<Entry<T>>>,
+    limit: usize,
+}
+
+impl<T> History<T> {
+    pub fn new(limit: usize) -> Self {
+        Self { newest: None, limit }
+    }
+
+    pub fn push(&mut self, value: T) {
+        let before = self.newest.take();
+        self.newest = Some(Box::new(Entry { value, before }));
+        let mut last = self.newest.as_mut().unwrap();
+        for _ in 1..self.limit {
+            match last.before {
+                Some(ref mut entry) => last = entry,
+                None => return,
+            }
+        }
+        last.before = None;
+    }
+
+    pub fn latest(&self) -> Option<&T> {
+        self.newest.as_ref().map(|entry| &entry.value)
+    }
+
+    pub fn undo(&mut self) -> Option<T> {
+        let entry = *self.newest.take()?;
+        self.newest = entry.before;
+        Some(entry.value)
+    }
+}
+
+impl<T: PartialEq> History<T> {
+    pub fn contains(&self, value: &T) -> bool {
+        let mut next = &self.newest;
+        while let Some(entry) = next {
+            if entry.value == *value {
+                return true;
+            }
+            next = &entry.before;
+        }
+        false
+    }
+}
+
+impl<T> Default for History<T> {
+    fn default() -> Self {
+        Self::new(10)
+    }
+}

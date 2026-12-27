@@ -1440,3 +1440,227 @@ pub fn run(filters: &[Filter], text: &str) -> String {
     }
     result
 }
+
+// === accept: types with empty braces
+pub trait Filter {
+    fn apply(&self, text: &str) -> String;
+}
+
+pub struct Trim {}
+
+impl Filter for Trim {
+    fn apply(&self, text: &str) -> String {
+        text.trim().to_string()
+    }
+}
+
+pub struct Lowercase {}
+
+impl Filter for Lowercase {
+    fn apply(&self, text: &str) -> String {
+        text.to_lowercase()
+    }
+}
+
+pub struct Replace {
+    pub from: String,
+    pub to: String,
+}
+
+impl Filter for Replace {
+    fn apply(&self, text: &str) -> String {
+        text.replace(&self.from, &self.to)
+    }
+}
+
+pub fn run(filters: &[Box<dyn Filter>], text: &str) -> String {
+    let mut result = text.to_string();
+    for filter in filters {
+        result = filter.apply(&result);
+    }
+    result
+}
+
+pub fn build(names: &[&str]) -> Result<Vec<Box<dyn Filter>>, String> {
+    let mut filters: Vec<Box<dyn Filter>> = Vec::new();
+    for name in names {
+        match *name {
+            "trim" => filters.push(Box::new(Trim {})),
+            "lowercase" => filters.push(Box::new(Lowercase {})),
+            "no-commas" => filters.push(Box::new(Replace {
+                from: String::from(","),
+                to: String::new(),
+            })),
+            other => return Err(format!("unknown filter: {other}")),
+        }
+    }
+    Ok(filters)
+}
+
+// === reject: ignores spaces in the names
+pub trait Filter {
+    fn apply(&self, text: &str) -> String;
+}
+
+pub struct Trim;
+
+impl Filter for Trim {
+    fn apply(&self, text: &str) -> String {
+        text.trim().to_string()
+    }
+}
+
+pub struct Lowercase;
+
+impl Filter for Lowercase {
+    fn apply(&self, text: &str) -> String {
+        text.to_lowercase()
+    }
+}
+
+pub struct Replace {
+    pub from: String,
+    pub to: String,
+}
+
+impl Filter for Replace {
+    fn apply(&self, text: &str) -> String {
+        text.replace(&self.from, &self.to)
+    }
+}
+
+pub fn run(filters: &[Box<dyn Filter>], text: &str) -> String {
+    let mut result = text.to_string();
+    for filter in filters {
+        result = filter.apply(&result);
+    }
+    result
+}
+
+pub fn build(names: &[&str]) -> Result<Vec<Box<dyn Filter>>, String> {
+    let mut filters: Vec<Box<dyn Filter>> = Vec::new();
+    for name in names {
+        match name.trim() {
+            "trim" => filters.push(Box::new(Trim)),
+            "lowercase" => filters.push(Box::new(Lowercase)),
+            "no-commas" => filters.push(Box::new(Replace {
+                from: String::from(","),
+                to: String::new(),
+            })),
+            other => return Err(format!("unknown filter: {other}")),
+        }
+    }
+    Ok(filters)
+}
+
+// === reject: names that only start in the right way
+pub trait Filter {
+    fn apply(&self, text: &str) -> String;
+}
+
+pub struct Trim;
+
+impl Filter for Trim {
+    fn apply(&self, text: &str) -> String {
+        text.trim().to_string()
+    }
+}
+
+pub struct Lowercase;
+
+impl Filter for Lowercase {
+    fn apply(&self, text: &str) -> String {
+        text.to_lowercase()
+    }
+}
+
+pub struct Replace {
+    pub from: String,
+    pub to: String,
+}
+
+impl Filter for Replace {
+    fn apply(&self, text: &str) -> String {
+        text.replace(&self.from, &self.to)
+    }
+}
+
+pub fn run(filters: &[Box<dyn Filter>], text: &str) -> String {
+    let mut result = text.to_string();
+    for filter in filters {
+        result = filter.apply(&result);
+    }
+    result
+}
+
+pub fn build(names: &[&str]) -> Result<Vec<Box<dyn Filter>>, String> {
+    let mut filters: Vec<Box<dyn Filter>> = Vec::new();
+    for name in names {
+        match *name {
+            name if name.starts_with("trim") => filters.push(Box::new(Trim)),
+            "lowercase" => filters.push(Box::new(Lowercase)),
+            "no-commas" => filters.push(Box::new(Replace {
+                from: String::from(","),
+                to: String::new(),
+            })),
+            other => return Err(format!("unknown filter: {other}")),
+        }
+    }
+    Ok(filters)
+}
+
+// === reject: lowercase always comes first
+pub trait Filter {
+    fn apply(&self, text: &str) -> String;
+}
+
+pub struct Trim;
+
+impl Filter for Trim {
+    fn apply(&self, text: &str) -> String {
+        text.trim().to_string()
+    }
+}
+
+pub struct Lowercase;
+
+impl Filter for Lowercase {
+    fn apply(&self, text: &str) -> String {
+        text.to_lowercase()
+    }
+}
+
+pub struct Replace {
+    pub from: String,
+    pub to: String,
+}
+
+impl Filter for Replace {
+    fn apply(&self, text: &str) -> String {
+        text.replace(&self.from, &self.to)
+    }
+}
+
+pub fn run(filters: &[Box<dyn Filter>], text: &str) -> String {
+    let mut result = text.to_string();
+    for filter in filters {
+        result = filter.apply(&result);
+    }
+    result
+}
+
+pub fn build(names: &[&str]) -> Result<Vec<Box<dyn Filter>>, String> {
+    let mut filters: Vec<Box<dyn Filter>> = Vec::new();
+    for name in names {
+        match *name {
+            "trim" => filters.push(Box::new(Trim)),
+            "lowercase" => filters.insert(0, Box::new(Lowercase)),
+            "no-commas" => filters.push(Box::new(Replace {
+                from: String::from(","),
+                to: String::new(),
+            })),
+            other => return Err(format!("unknown filter: {other}")),
+        }
+    }
+    Ok(filters)
+}
