@@ -4,5 +4,5 @@ struct Car {
 
 fn main() {
     let car = Box::new(Car { seats: 4 });
-    println!("{}", car.seats);
+    assert!(car.seats == 4);
 }

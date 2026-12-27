@@ -1,1 +1,1 @@
-// Write Filter, Trim, Lowercase, Replace, run and build here.
+// Write the filters, run and build here.

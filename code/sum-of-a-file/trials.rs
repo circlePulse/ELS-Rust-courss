@@ -20,7 +20,7 @@ fn check(sum: u32) -> Result<(), TooHeavy> {
     if sum > 1000 { Err(TooHeavy(sum)) } else { Ok(()) }
 }
 
-pub fn load(path: &str) -> Result<u32, Box<dyn Error>> {
+pub fn total_weight(path: &str) -> Result<u32, Box<dyn Error>> {
     let mut sum = 0;
     for line in fs::read_to_string(path)?.lines() {
         let kilos: u32 = line.trim().parse()?;
@@ -46,7 +46,7 @@ impl fmt::Display for TooHeavy {
 
 impl Error for TooHeavy {}
 
-pub fn load(path: &str) -> Result<u32, Box<dyn Error>> {
+pub fn total_weight(path: &str) -> Result<u32, Box<dyn Error>> {
     let text = fs::read_to_string(path)?;
     let mut sum = 0;
     for line in text.lines() {
@@ -74,7 +74,7 @@ impl fmt::Display for TooHeavy {
 
 impl Error for TooHeavy {}
 
-pub fn load(path: &str) -> Result<u32, Box<dyn Error>> {
+pub fn total_weight(path: &str) -> Result<u32, Box<dyn Error>> {
     let text = fs::read_to_string(path)?;
     let mut sum = 0;
     for line in text.lines() {
@@ -102,7 +102,7 @@ impl fmt::Display for TooHeavy {
 
 impl Error for TooHeavy {}
 
-pub fn load(path: &str) -> Result<u32, Box<dyn Error>> {
+pub fn total_weight(path: &str) -> Result<u32, Box<dyn Error>> {
     let text = match fs::read_to_string(path) {
         Ok(text) => text,
         Err(error) => return Err(Box::new(error)),
@@ -133,7 +133,7 @@ impl fmt::Display for TooHeavy {
 
 impl Error for TooHeavy {}
 
-pub fn load(path: &str) -> Result<u32, Box<dyn Error>> {
+pub fn total_weight(path: &str) -> Result<u32, Box<dyn Error>> {
     let text = fs::read_to_string(path)?;
     let numbers: Result<Vec<u32>, _> = text.lines().map(|line| line.trim().parse::<u32>()).collect();
     let sum: u32 = numbers?.iter().sum();
@@ -160,7 +160,7 @@ impl fmt::Display for TooHeavy {
 
 impl Error for TooHeavy {}
 
-pub fn load(path: &str) -> Result<u32, Box<dyn Error>> {
+pub fn total_weight(path: &str) -> Result<u32, Box<dyn Error>> {
     let file = io::BufReader::new(fs::File::open(path)?);
     let mut sum = 0;
     for line in file.lines() {
@@ -189,7 +189,7 @@ impl fmt::Display for TooHeavy {
 
 impl Error for TooHeavy {}
 
-pub fn load(path: &str) -> Result<u32, Box<dyn Error>> {
+pub fn total_weight(path: &str) -> Result<u32, Box<dyn Error>> {
     let text = fs::read_to_string(path)?;
     let mut sum = 0;
     for line in text.lines() {
@@ -222,7 +222,7 @@ impl fmt::Display for TooHeavy {
 
 impl Error for TooHeavy {}
 
-pub fn load(path: &str) -> Result<u32, Box<dyn Error>> {
+pub fn total_weight(path: &str) -> Result<u32, Box<dyn Error>> {
     let text = fs::read_to_string(path)?;
     let mut sum = 0;
     for line in text.lines() {
@@ -252,7 +252,7 @@ impl fmt::Display for TooHeavy {
 
 impl Error for TooHeavy {}
 
-pub fn load(path: &str) -> Result<u32, Box<dyn Error>> {
+pub fn total_weight(path: &str) -> Result<u32, Box<dyn Error>> {
     let text = fs::read_to_string(path)?;
     let mut sum = 0;
     for line in text.lines() {
@@ -280,7 +280,7 @@ impl fmt::Display for TooHeavy {
 
 impl Error for TooHeavy {}
 
-pub fn load(path: &str) -> Result<u32, Box<dyn Error>> {
+pub fn total_weight(path: &str) -> Result<u32, Box<dyn Error>> {
     let text = fs::read_to_string(path)?;
     let mut sum = 0;
     for line in text.lines() {
@@ -308,7 +308,7 @@ impl fmt::Display for TooHeavy {
 
 impl Error for TooHeavy {}
 
-pub fn load(path: &str) -> Result<u32, Box<dyn Error>> {
+pub fn total_weight(path: &str) -> Result<u32, Box<dyn Error>> {
     let text = std::fs::read_to_string(path)?;
     let mut sum = 0;
     for line in text.lines() {
@@ -336,7 +336,7 @@ impl fmt::Display for TooHeavy {
 
 impl Error for TooHeavy {}
 
-pub fn load(path: &str) -> Result<u32, Box<dyn Error>> {
+pub fn total_weight(path: &str) -> Result<u32, Box<dyn Error>> {
     let text = fs::read_to_string(path)?;
     let mut sum = 0;
     for line in text.lines() {
@@ -364,7 +364,7 @@ impl fmt::Display for TooHeavy {
 
 impl Error for TooHeavy {}
 
-pub fn load(path: &str) -> Result<u32, Box<dyn Error>> {
+pub fn total_weight(path: &str) -> Result<u32, Box<dyn Error>> {
     let text = fs::read_to_string(path)?;
     let mut sum = 0;
     for line in text.lines() {
@@ -394,7 +394,7 @@ impl fmt::Display for TooHeavy {
 
 impl Error for TooHeavy {}
 
-pub fn load(path: &str) -> Result<u32, Box<dyn Error>> {
+pub fn total_weight(path: &str) -> Result<u32, Box<dyn Error>> {
     let text = fs::read_to_string(path)?;
     let mut sum = 0;
     for line in text.lines() {
@@ -425,7 +425,7 @@ impl fmt::Display for TooHeavy {
 
 impl Error for TooHeavy {}
 
-pub fn load(path: &str) -> Result<u32, Box<dyn Error>> {
+pub fn total_weight(path: &str) -> Result<u32, Box<dyn Error>> {
     let text = fs::read_to_string(path)?;
     let mut sum = 0;
     for line in text.lines() {
@@ -453,7 +453,7 @@ impl fmt::Display for TooHeavy {
 
 impl Error for TooHeavy {}
 
-pub fn load(path: &str) -> Result<u32, Box<dyn Error>> {
+pub fn total_weight(path: &str) -> Result<u32, Box<dyn Error>> {
     let text = fs::read_to_string(path).unwrap_or_default();
     let mut sum = 0;
     for line in text.lines() {
@@ -481,7 +481,7 @@ impl fmt::Display for TooHeavy {
 
 impl Error for TooHeavy {}
 
-pub fn load(path: &str) -> Result<u32, Box<dyn Error>> {
+pub fn total_weight(path: &str) -> Result<u32, Box<dyn Error>> {
     let text = fs::read_to_string(path)?;
     let mut sum = 0;
     for line in text.lines() {
@@ -509,7 +509,7 @@ impl fmt::Display for TooHeavy {
 
 impl Error for TooHeavy {}
 
-pub fn load(path: &str) -> Result<u32, Box<dyn Error>> {
+pub fn total_weight(path: &str) -> Result<u32, Box<dyn Error>> {
     let text = fs::read_to_string(path)?;
     let mut sum = 0;
     for line in text.lines() {
@@ -540,7 +540,7 @@ impl fmt::Display for TooHeavy {
 
 impl Error for TooHeavy {}
 
-pub fn load(path: &str) -> Result<u32, Box<dyn Error>> {
+pub fn total_weight(path: &str) -> Result<u32, Box<dyn Error>> {
     let text = fs::read_to_string(path).unwrap();
     let mut sum = 0;
     for line in text.lines() {
@@ -568,7 +568,7 @@ impl fmt::Display for TooHeavy {
 
 impl Error for TooHeavy {}
 
-pub fn load(path: &str) -> Result<u32, Box<dyn Error>> {
+pub fn total_weight(path: &str) -> Result<u32, Box<dyn Error>> {
     let text = fs::read_to_string(path)?;
     let mut sum = 0;
     for line in text.lines() {
@@ -597,7 +597,7 @@ impl fmt::Display for TooHeavy {
 
 impl Error for TooHeavy {}
 
-pub fn load(path: &str) -> Result<u32, Box<dyn Error>> {
+pub fn total_weight(path: &str) -> Result<u32, Box<dyn Error>> {
     let text = fs::read_to_string(path)?;
     let mut sum = 0;
     for line in text.lines() {
@@ -625,7 +625,7 @@ impl fmt::Display for TooHeavy {
 
 impl Error for TooHeavy {}
 
-pub fn load(path: &str) -> Result<u32, Box<dyn Error>> {
+pub fn total_weight(path: &str) -> Result<u32, Box<dyn Error>> {
     let text = fs::read_to_string(path)?;
     let mut sum = 0;
     for line in text.lines() {
@@ -653,7 +653,7 @@ impl fmt::Display for TooHeavy {
 
 impl Error for TooHeavy {}
 
-pub fn load(_path: &str) -> Result<u32, Box<dyn Error>> {
+pub fn total_weight(_path: &str) -> Result<u32, Box<dyn Error>> {
     let text = fs::read_to_string("parcels.txt")?;
     let mut sum = 0;
     for line in text.lines() {
@@ -680,7 +680,7 @@ impl fmt::Display for TooHeavy {
 }
 
 
-pub fn load(path: &str) -> Result<u32, Box<dyn Error>> {
+pub fn total_weight(path: &str) -> Result<u32, Box<dyn Error>> {
     let text = fs::read_to_string(path)?;
     let mut sum = 0;
     for line in text.lines() {
@@ -708,7 +708,7 @@ impl fmt::Display for TooHeavy {
 
 impl Error for TooHeavy {}
 
-pub fn load(path: &str) -> Result<u32, Box<dyn Error>> {
+pub fn total_weight(path: &str) -> Result<u32, Box<dyn Error>> {
     let text = fs::read_to_string(path)?;
     let mut sum = 0;
     for line in text.lines().take(1) {
@@ -736,7 +736,7 @@ impl fmt::Display for TooHeavy {
 
 impl Error for TooHeavy {}
 
-pub fn load(path: &str) -> Result<u32, Box<dyn Error>> {
+pub fn total_weight(path: &str) -> Result<u32, Box<dyn Error>> {
     let text = fs::read_to_string(path)?;
     let mut sum = 0;
     for line in text.lines() {

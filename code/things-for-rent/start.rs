@@ -1,1 +1,1 @@
-// Write the trait Rental and the types Bike and Canoe here.
+// Write Rental, Bike and Canoe here.

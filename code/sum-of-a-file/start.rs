@@ -1,1 +1,1 @@
-// Write TooHeavy and load here.
+// Write TooHeavy and total_weight here.

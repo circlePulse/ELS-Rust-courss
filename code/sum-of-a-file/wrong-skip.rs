@@ -13,7 +13,7 @@ impl fmt::Display for TooHeavy {
 
 impl Error for TooHeavy {}
 
-pub fn load(path: &str) -> Result<u32, Box<dyn Error>> {
+pub fn total_weight(path: &str) -> Result<u32, Box<dyn Error>> {
     let text = fs::read_to_string(path)?;
     let mut sum = 0;
     for line in text.lines() {
