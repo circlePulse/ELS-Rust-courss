@@ -8637,7 +8637,26 @@
             {
               "type": "callout",
               "tone": "warning",
-              "text": "A shared reference is `Copy`, but a mutable reference is not. So this loop moves the reference, and `double_all` can't use `depths` after the loop. The `Vec` itself still belongs to `main`. If you need `depths` again in the function, loop over the indexes with `for i in 0..depths.len()`."
+              "text": "A shared reference is `Copy`, but a mutable reference is not. So this loop moves the reference, and `double_all` can't use `depths` after the loop. The `Vec` itself still belongs to `main`."
+            },
+            {
+              "type": "prose",
+              "text": "### If you need the reference again\n\nTo use `depths` after the loop, loop over `&mut *depths`:"
+            },
+            {
+              "type": "code",
+              "code": "fn double_all(depths: &mut Vec<i32>) {\n    for depth in &mut *depths {\n        *depth *= 2;\n    }\n    println!(\"{} depths doubled\", depths.len());\n}\n\nfn main() {\n    let mut depths = vec![4, 7, 9];\n    double_all(&mut depths);\n    println!(\"{depths:?}\");\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "3 depths doubled\n[8, 14, 18]\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "`*depths` is the `Vec` that the reference points to, and `&mut` borrows it again, only for the loop. This is called a **reborrow**. The loop gets the new reference, so `depths` isn't moved.\n\nWhen you pass a mutable reference to a function, as in `raise_twice` in *Dereferencing*, Rust reborrows it for you. A `for` loop doesn't. Remove the `&mut *` and run the program again. The `help` in the message suggests putting it back."
             },
             {
               "type": "check",
@@ -8802,7 +8821,7 @@
             },
             {
               "title": "Loop over the indexes",
-              "tradeoff": "`depths[i]` is the element itself, so it needs no `*`. You need this kind of loop if the function uses `depths` again afterwards.",
+              "tradeoff": "`depths[i]` is the element itself, so it needs no `*`. This works too, but it is longer, and it is easier to get the range wrong.",
               "files": [
                 {
                   "path": "src/lib.rs",
