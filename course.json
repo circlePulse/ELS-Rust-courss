@@ -9,6 +9,10 @@
       "edition": "2024"
     }
   },
+  "libraries": {
+    "strsim": "0.11",
+    "unicode-segmentation": "1.12"
+  },
   "parts": [
     {
       "id": "start",
@@ -24527,6 +24531,3232 @@
                 {
                   "text": "`errors.entry(message).or_insert(0) += 1;`",
                   "why": "`or_insert` returns a reference to the count. To change the number, you need `*`."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "crates-and-tests",
+      "part": "everyday",
+      "title": "Crates and tests",
+      "goal": "Split a program into a tested library and a thin executable.",
+      "units": [
+        {
+          "id": "modules",
+          "type": "lesson",
+          "title": "Modules: mod and pub",
+          "concepts": [
+            "modules",
+            "privacy"
+          ],
+          "blocks": [
+            {
+              "type": "prose",
+              "text": "`fs::write` is the function `write` in the module `fs` of the standard library. A **module** is a named group of functions and types, and you can write your own. This program has a module `tide` with two functions. Run it and read the error:"
+            },
+            {
+              "type": "code",
+              "code": "mod tide {\n    fn is_high(metres: f64) -> bool {\n        metres > 3.0\n    }\n\n    pub fn describe(metres: f64) -> String {\n        if is_high(metres) {\n            format!(\"{metres} m, high tide\")\n        } else {\n            format!(\"{metres} m, low tide\")\n        }\n    }\n}\n\nfn main() {\n    println!(\"{}\", tide::describe(3.4));\n    println!(\"{}\", tide::is_high(2.1));\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": false,
+                "errorCode": "E0603"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "`mod tide { ... }` creates the module. From outside, you call its functions with `tide::` in front.\n\nThe error says that `is_high` is **private**. Everything in a module is private at first, so code outside of the module can't use it. `describe` can call `is_high`, because both are in the same module.\n\n`pub` makes a function public. Write it in front of `fn is_high`, and run the program again. It prints `3.4 m, high tide` and `false`.\n\n### Shorten the path\n\n`use` works for your own modules too. Write `use tide::describe;` as the first line of the file. Then `describe(3.4)` is enough in `main`.\n\nFor functions, most people keep the name of the module, as in `fs::write`, because it shows where the function comes from. Types are usually imported, as in `use std::collections::HashMap;`."
+            },
+            {
+              "type": "callout",
+              "tone": "rule",
+              "text": "Make public only what other code needs. You can rename or change a private function at any time, because only its own module can use it."
+            },
+            {
+              "type": "callout",
+              "tone": "contrast",
+              "text": "In many high-level languages, code outside can use everything unless you mark it as private. In Rust, it is the other way round: everything is private until you write `pub`."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "outside-calls",
+                "ask": "A program has this module. Which lines compile in `main`?\n\n```rust\nmod prices {\n    fn discount(price: u32) -> u32 {\n        price / 10\n    }\n\n    pub fn reduced(price: u32) -> u32 {\n        price - discount(price)\n    }\n}\n```",
+                "options": [
+                  {
+                    "text": "`let price = prices::reduced(50);`",
+                    "correct": true,
+                    "why": "`reduced` is public. It can use the private `discount`, because both are in the same module."
+                  },
+                  {
+                    "text": "`let price = prices::discount(50);`",
+                    "why": "`discount` is private, so only code in `prices` can call it."
+                  },
+                  {
+                    "text": "`let price = reduced(50);`",
+                    "why": "Without `use prices::reduced;`, `main` needs the whole path, `prices::reduced`."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "private-fields",
+          "type": "lesson",
+          "title": "Private fields",
+          "concepts": [
+            "privacy",
+            "modules",
+            "struct"
+          ],
+          "blocks": [
+            {
+              "type": "prose",
+              "text": "The `Percent` that you wrote in *Errors* had a private field, so no code outside could create a `Percent` with 120. This thermostat has a rule too: it accepts at most 30 degrees. Run the program and read the error:"
+            },
+            {
+              "type": "code",
+              "code": "use heating::Thermostat;\n\nmod heating {\n    pub struct Thermostat {\n        degrees: u32,\n    }\n\n    impl Thermostat {\n        pub fn new() -> Self {\n            Self { degrees: 20 }\n        }\n\n        pub fn set(&mut self, degrees: u32) {\n            if degrees <= 30 {\n                self.degrees = degrees;\n            }\n        }\n    }\n}\n\nfn main() {\n    let mut room = Thermostat::new();\n    room.set(90);\n    println!(\"{} degrees\", room.degrees);\n}\n",
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": false,
+                "errorCode": "E0616"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "`pub struct` makes the type public, but not its fields. Each field would need a `pub` of its own.\n\nHere, a public field would break the rule, because anybody could write `room.degrees = 90`. The program only wants to read the number, so give it a method for that:\n\n1. In the `impl` block, write a public method `degrees` that takes `&self` and returns the field.\n2. In `main`, call `room.degrees()`.\n\nThe program then prints `20 degrees`, because `set` ignored the 90. A method and a field can have the same name.\n\n### No other way in\n\nNow add this line at the end of `main`, and run the program again:\n\n```rust\nlet sauna = Thermostat { degrees: 90 };\n```\n\nThe compiler rejects it, because you can't write a private field from outside either. So outside of the module, `new` is the only way to get a `Thermostat`, and `set` is the only way to change one. If the code in `heating` is right, no other code can break the rule.\n\n### When to use public fields\n\nIf any value is fine, as for the `x` and `y` of a point, there is no rule to protect. Then public fields are simpler than methods.\n\nAn enum is different. The variants of a `pub enum` are always public, and so is the data in them. Otherwise, code outside couldn't use them in a `match`."
+            },
+            {
+              "type": "callout",
+              "tone": "contrast",
+              "text": "In many high-level languages, a private field belongs to the class. In Rust, privacy is about the module: any function in `heating` can use `degrees`, even outside of the `impl` block."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "account-fields",
+                "ask": "A module contains this struct. What can code outside of the module do?\n\n```rust\npub struct Account {\n    pub owner: String,\n    balance: u32,\n}\n```",
+                "options": [
+                  {
+                    "text": "Read `account.owner`",
+                    "correct": true,
+                    "why": "The field has its own `pub`."
+                  },
+                  {
+                    "text": "Call a public method that changes the balance",
+                    "correct": true,
+                    "why": "The method is inside the module, so it can use the private field."
+                  },
+                  {
+                    "text": "Read `account.balance`",
+                    "why": "`pub struct` doesn't make the fields public. This one is private."
+                  },
+                  {
+                    "text": "Create one with `Account { owner, balance: 5 }`",
+                    "why": "You would have to write every field, but `balance` is private."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "who-can-use-what",
+          "type": "predict",
+          "title": "What can main use?",
+          "concepts": [
+            "privacy",
+            "modules"
+          ],
+          "intro": "The module `shelf` contains a type, two methods and a function. Look for `pub` before you answer.",
+          "code": "use shelf::Book;\n\nmod shelf {\n    pub struct Book {\n        pub title: String,\n        copies: u32,\n    }\n\n    impl Book {\n        pub fn new(title: &str) -> Self {\n            Self { title: title.to_string(), copies: 2 }\n        }\n\n        fn lend(&mut self) {\n            self.copies -= 1;\n        }\n    }\n\n    pub fn lend_all(books: &mut [Book]) {\n        for book in books {\n            book.lend();\n        }\n    }\n}\n\nfn main() {\n    let mut books = vec![Book::new(\"Dune\")];\n    shelf::lend_all(&mut books);\n    books[0].lend();\n    println!(\"{}\", books[0].title);\n}\n",
+          "question": {
+            "id": "allowed-lines",
+            "ask": "Which lines in `main` does the compiler accept?",
+            "options": [
+              {
+                "text": "`let mut books = vec![Book::new(\"Dune\")];`",
+                "correct": true,
+                "why": "`new` is public. It is in the module, so it can write the private field `copies`."
+              },
+              {
+                "text": "`shelf::lend_all(&mut books);`",
+                "correct": true,
+                "why": "`lend_all` is public. It can call the private `lend`, because both are in the same module."
+              },
+              {
+                "text": "`println!(\"{}\", books[0].title);`",
+                "correct": true,
+                "why": "The field `title` has its own `pub`."
+              },
+              {
+                "text": "`books[0].lend();`",
+                "why": "`lend` has no `pub`. Does it help that the type is public?"
+              }
+            ]
+          },
+          "outcome": {
+            "builds": false,
+            "errorCode": "E0624"
+          },
+          "explain": "Every item needs its own `pub`: the struct, each field, each method and each function. `lend` has none, so the compiler reports E0624, a private method.\n\n`lend_all` calls `lend` too, and that is fine, because it is in the same module. So code outside can lend all books at once, but it can't lend a single one. To allow that, you would write `pub fn lend`."
+        },
+        {
+          "id": "vault",
+          "type": "exercise",
+          "mode": "write",
+          "title": "Write a module for a vault",
+          "concepts": [
+            "privacy",
+            "modules",
+            "methods"
+          ],
+          "prompt": "Write a public module `vault` that contains a public struct `Vault`. You open a vault with a number, its code. After three wrong codes in a row, it is blocked forever.\n\n- **`Vault::new(code)`** creates a vault with this code, a `u32`.\n- **`open(code)`** returns `true` if the code is right. After that, there are three tries again. If the vault is blocked, `open` returns `false` even for the right code.\n- **`tries_left()`** returns how many tries are left, as a `u32`. That is 3 for a new vault, and 0 for a blocked one.\n\nCode outside of the module must not be able to find out the code of a vault, or to reset the number of tries. So decide what has to be public, and keep everything else private. One test reads your source code to check that.\n\nThe tests use the type as `exercise::vault::Vault`. None of them runs until the module, the struct and the three functions exist.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/vault/start.rs",
+              "editable": true
+            }
+          ],
+          "tests": [
+            {
+              "path": "tests/vault.rs",
+              "from": "code/vault/tests.rs"
+            }
+          ],
+          "hints": [
+            "The outer frame is `pub mod vault { ... }`. The struct and its `impl` block are both inside.",
+            "A vault has to remember two things: its code, and how many tries are left. What could code outside do if one of these fields were public?",
+            "In `open`, first check whether the vault is blocked, and compare the codes only after that.",
+            "`open` changes the vault, so it takes `&mut self`. A right code sets the number of tries back to 3."
+          ],
+          "mustReject": [
+            {
+              "title": "Make the fields public",
+              "why": "With a public field, anybody can write `vault.tries = 3` and try all codes.",
+              "caughtBy": "nothing_else_is_public",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/vault/wrong-public-fields.rs"
+                }
+              ]
+            },
+            {
+              "title": "Forget pub in front of the methods",
+              "why": "`impl` blocks don't make their methods public, even if the type is public.",
+              "caughtBy": "E0624",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/vault/wrong-private-methods.rs"
+                }
+              ]
+            },
+            {
+              "title": "Let the right code open a blocked vault",
+              "why": "The task says that a blocked vault stays closed forever.",
+              "caughtBy": "open_is_blocked_after_three_wrong_codes",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/vault/wrong-not-blocked.rs"
+                }
+              ]
+            },
+            {
+              "title": "Count all wrong codes",
+              "why": "Only wrong codes in a row count. After a right one, there are three tries again.",
+              "caughtBy": "open_gives_the_tries_back",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/vault/wrong-no-reset.rs"
+                }
+              ]
+            }
+          ],
+          "solutions": [
+            {
+              "title": "Two private fields",
+              "tradeoff": "The type, the module and the three functions are public, and nothing else is. So every change of `tries` goes through `open`, and the rule holds whatever other code does. `Vault` also has no `#[derive(Debug)]`, because `{:?}` would print the code.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/vault/solution.rs"
+                }
+              ]
+            }
+          ],
+          "trials": {
+            "from": "code/vault/trials.rs"
+          }
+        },
+        {
+          "id": "module-files",
+          "type": "lesson",
+          "title": "One file for each module",
+          "concepts": [
+            "modules",
+            "module-files"
+          ],
+          "blocks": [
+            {
+              "type": "prose",
+              "text": "A large program is easier to read if each module has its own file. In this one, `src/tide.rs` contains the functions of the module `tide`. Run it and read the error:"
+            },
+            {
+              "type": "program",
+              "files": [
+                {
+                  "path": "src/main.rs",
+                  "content": "fn main() {\n    println!(\"{}\", tide::describe(3.4));\n}\n",
+                  "editable": true
+                },
+                {
+                  "path": "src/tide.rs",
+                  "content": "pub fn is_high(metres: f64) -> bool {\n    metres > 3.0\n}\n\npub fn describe(metres: f64) -> String {\n    if is_high(metres) {\n        format!(\"{metres} m, high tide\")\n    } else {\n        format!(\"{metres} m, low tide\")\n    }\n}\n",
+                  "editable": true
+                }
+              ],
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": false,
+                "errorCode": "E0433"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "The file is there, but the compiler doesn't look for files by itself. It starts with `src/main.rs`, and it reads another file only if a `mod` line names it. Write this as the first line of `src/main.rs`, and run the program again:\n\n```rust\nmod tide;\n```\n\nWith a semicolon instead of braces, `mod` takes the content of the module from `src/tide.rs`. In that file, you don't write `mod tide { }` around the functions. The name of the file is the name of the module. As before, everything without `pub` is private.\n\n### From one module to another\n\nHere, a second module wants to use `tide`:"
+            },
+            {
+              "type": "program",
+              "files": [
+                {
+                  "path": "src/main.rs",
+                  "content": "mod boats;\nmod tide;\n\nfn main() {\n    println!(\"can leave: {}\", boats::can_leave(3.4));\n    println!(\"high tide: {}\", tide::is_high(3.4));\n}\n",
+                  "editable": true
+                },
+                {
+                  "path": "src/boats.rs",
+                  "content": "pub fn can_leave(metres: f64) -> bool {\n    tide::is_high(metres)\n}\n",
+                  "editable": true
+                },
+                {
+                  "path": "src/tide.rs",
+                  "content": "pub fn is_high(metres: f64) -> bool {\n    metres > 3.0\n}\n",
+                  "editable": true
+                }
+              ],
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": false,
+                "errorCode": "E0433"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "The same call works in `src/main.rs`, but not in `src/boats.rs`. A path starts in the module where you write it, and `boats` contains nothing called `tide`.\n\nA **crate** is everything that the compiler compiles together, here your whole program. The file at the top is called the **crate root**. In a program it is `src/main.rs`, and in a library, such as the ones you write in most exercises, it is `src/lib.rs`. A path that starts with `crate::` starts there. So there are two repairs:\n\n- Write the whole path: `crate::tide::is_high(metres)`.\n- Or import the module with `use crate::tide;` at the top of `src/boats.rs`. The second `help` suggests this one.\n\nTry both. The first `help` doesn't fit here, because `src/main.rs` already has the line `mod tide;`."
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "text": "Name each file only once, in the crate root. A `mod tide;` in `src/boats.rs` would mean a module inside `boats`, and the compiler would look for `src/boats/tide.rs`."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "menu-and-prices",
+                "ask": "A program consists of `src/main.rs`, `src/menu.rs` and `src/prices.rs`. A function in `src/menu.rs` calls `prices::total(4)`. Which lines does the program need for that?",
+                "options": [
+                  {
+                    "text": "`mod menu;` in `src/main.rs`",
+                    "correct": true,
+                    "why": "Otherwise, the compiler never reads `src/menu.rs`."
+                  },
+                  {
+                    "text": "`mod prices;` in `src/main.rs`",
+                    "correct": true,
+                    "why": "All files are named in the crate root, including those that `main` doesn't use itself."
+                  },
+                  {
+                    "text": "`use crate::prices;` in `src/menu.rs`",
+                    "correct": true,
+                    "why": "The path has to start at the crate root, because `prices` isn't inside `menu`."
+                  },
+                  {
+                    "text": "`mod prices;` in `src/menu.rs`",
+                    "why": "That would be a module inside `menu`, in a file `src/menu/prices.rs`."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "scattered-files",
+          "type": "exercise",
+          "mode": "fix",
+          "title": "Repair a library in several files",
+          "concepts": [
+            "module-files",
+            "modules",
+            "privacy"
+          ],
+          "prompt": "## Repair the library\n\nThis library sells cinema tickets. Somebody moved its code into four files, and now it doesn't compile any more. Repair it. The functions do the right thing, so don't change what they return.\n\n- The fields of `Hall` have to stay private.\n- The tests use `price`, `Hall` and `group_price`, so these need to be public, and so do their modules.\n\n## Add a module\n\nAdd a public module `snacks` in a new file, `src/snacks.rs`. The button **Add file** is beside the names of the files.\n\nWrite a public function **`popcorn(people)`** in it. Two people share a bag of popcorn, and for an odd number, one of them gets a bag of their own. The function gets the number of people and returns the number of bags, both as a `u32`. There are at most 1,000 people.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/scattered-files/start/src/lib.rs",
+              "editable": true
+            },
+            {
+              "path": "src/tickets.rs",
+              "from": "code/scattered-files/start/src/tickets.rs",
+              "editable": true
+            },
+            {
+              "path": "src/prices.rs",
+              "from": "code/scattered-files/start/src/prices.rs",
+              "editable": true
+            },
+            {
+              "path": "src/seats.rs",
+              "from": "code/scattered-files/start/src/seats.rs",
+              "editable": true
+            }
+          ],
+          "learnerMayAddFiles": true,
+          "tests": [
+            {
+              "path": "tests/cinema.rs",
+              "from": "code/scattered-files/tests.rs"
+            }
+          ],
+          "hints": [
+            "Start with `src/lib.rs`. Does it name every file?",
+            "`src/tickets.rs` uses things from two other modules. *One file for each module* shows how a path gets from one module to another.",
+            "If the compiler says that something is private, there are two repairs: write `pub`, or use something that is public already. Look at the methods of `Hall`.",
+            "The new file contains only the function, without `mod snacks { }` around it. The module needs a line in `src/lib.rs`, like the others."
+          ],
+          "mustReject": [
+            {
+              "title": "Make the fields of Hall public",
+              "why": "It compiles, but now all other code depends on these fields. The method `size` returns the same number.",
+              "caughtBy": "hall_keeps_its_fields_private",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/scattered-files/wrong-public-fields/src/lib.rs"
+                },
+                {
+                  "path": "src/prices.rs",
+                  "from": "code/scattered-files/wrong-public-fields/src/prices.rs"
+                },
+                {
+                  "path": "src/tickets.rs",
+                  "from": "code/scattered-files/wrong-public-fields/src/tickets.rs"
+                },
+                {
+                  "path": "src/snacks.rs",
+                  "from": "code/scattered-files/wrong-public-fields/src/snacks.rs"
+                },
+                {
+                  "path": "src/seats.rs",
+                  "from": "code/scattered-files/wrong-public-fields/src/seats.rs"
+                }
+              ]
+            },
+            {
+              "title": "Write mod prices in tickets.rs",
+              "why": "That is a new module inside `tickets`, so the compiler looks for `src/tickets/prices.rs`.",
+              "caughtBy": "E0583",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/scattered-files/wrong-mod-line/src/lib.rs"
+                },
+                {
+                  "path": "src/prices.rs",
+                  "from": "code/scattered-files/wrong-mod-line/src/prices.rs"
+                },
+                {
+                  "path": "src/tickets.rs",
+                  "from": "code/scattered-files/wrong-mod-line/src/tickets.rs"
+                },
+                {
+                  "path": "src/snacks.rs",
+                  "from": "code/scattered-files/wrong-mod-line/src/snacks.rs"
+                }
+              ]
+            },
+            {
+              "title": "Forget the line for snacks",
+              "why": "The compiler doesn't read `src/snacks.rs` until `src/lib.rs` names it.",
+              "caughtBy": "E0432",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/scattered-files/wrong-not-named/src/lib.rs"
+                },
+                {
+                  "path": "src/prices.rs",
+                  "from": "code/scattered-files/wrong-not-named/src/prices.rs"
+                },
+                {
+                  "path": "src/tickets.rs",
+                  "from": "code/scattered-files/wrong-not-named/src/tickets.rs"
+                },
+                {
+                  "path": "src/snacks.rs",
+                  "from": "code/scattered-files/wrong-not-named/src/snacks.rs"
+                }
+              ]
+            },
+            {
+              "title": "Round down",
+              "why": "For 3 people, `3 / 2` is 1, and one person gets nothing.",
+              "caughtBy": "popcorn_is_one_bag_for_two",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/scattered-files/wrong-round-down/src/lib.rs"
+                },
+                {
+                  "path": "src/prices.rs",
+                  "from": "code/scattered-files/wrong-round-down/src/prices.rs"
+                },
+                {
+                  "path": "src/tickets.rs",
+                  "from": "code/scattered-files/wrong-round-down/src/tickets.rs"
+                },
+                {
+                  "path": "src/snacks.rs",
+                  "from": "code/scattered-files/wrong-round-down/src/snacks.rs"
+                }
+              ]
+            }
+          ],
+          "solutions": [
+            {
+              "title": "Name the files, import with crate",
+              "tradeoff": "`src/lib.rs` names all modules. `src/tickets.rs` imports what it needs from the crate root, and it asks `Hall` for its size instead of reading its fields.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/scattered-files/solution/src/lib.rs"
+                },
+                {
+                  "path": "src/prices.rs",
+                  "from": "code/scattered-files/solution/src/prices.rs"
+                },
+                {
+                  "path": "src/tickets.rs",
+                  "from": "code/scattered-files/solution/src/tickets.rs"
+                },
+                {
+                  "path": "src/snacks.rs",
+                  "from": "code/scattered-files/solution/src/snacks.rs"
+                }
+              ]
+            }
+          ],
+          "trials": {
+            "from": "code/scattered-files/trials.rs"
+          }
+        },
+        {
+          "id": "library-and-program",
+          "type": "lesson",
+          "title": "A library and a program",
+          "concepts": [
+            "lib-and-bin",
+            "modules"
+          ],
+          "blocks": [
+            {
+              "type": "prose",
+              "text": "Cargo calls a project a **package**. A package can contain two crates: a program and a library. Each one has its own crate root.\n\n- `src/main.rs` is the crate root of the program, with the function `main`.\n- `src/lib.rs` is the crate root of the library, which has no `main`. Other code can use what is public in it.\n\nIn Terminal, Cargo's messages call the program `bin` and the library `lib`.\n\nYou know libraries already: in most exercises, you wrote one, and the tests used it. This package contains both. Run it and read the error:"
+            },
+            {
+              "type": "program",
+              "files": [
+                {
+                  "path": "src/main.rs",
+                  "content": "use crate::tide;\n\nfn main() {\n    println!(\"{}\", tide::describe(3.4));\n}\n",
+                  "editable": true
+                },
+                {
+                  "path": "src/lib.rs",
+                  "content": "pub mod tide;\n",
+                  "editable": true
+                },
+                {
+                  "path": "src/tide.rs",
+                  "content": "pub fn describe(metres: f64) -> String {\n    if metres > 3.0 {\n        format!(\"{metres} m, high tide\")\n    } else {\n        format!(\"{metres} m, low tide\")\n    }\n}\n",
+                  "editable": true
+                }
+              ],
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": false,
+                "errorCode": "E0432"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "In `src/main.rs`, `crate` means the program. The message says that there is no `tide` in the root, because `src/main.rs` has no such module. The library is another crate, so the path has to start with its name. That is the name of the package, which is in `Cargo.toml`. In this app, the package of an exercise is always called `exercise`.\n\nChange the first line to `use exercise::tide;`, and run the program again.\n\nThe program now uses its library like any other code from outside. So it sees only what is public, and that includes the module: remove the `pub` in `src/lib.rs`, and the compiler tells you that `tide` is private.\n\n### What goes where\n\nKeep `src/main.rs` short. It reads the input, calls the library and prints the result. Everything else belongs in the library, for two reasons:\n\n- Tests in other files can call the functions of a library, but not those in `src/main.rs`.\n- Another program can use the library too."
+            },
+            {
+              "type": "callout",
+              "tone": "warning",
+              "text": "Don't write `mod tide;` in `src/main.rs` as well. Then the file would be compiled twice, once for each crate. If it contains a type, there would be two different types with the same name."
+            },
+            {
+              "type": "check",
+              "question": {
+                "kind": "connect",
+                "id": "where-paths-start",
+                "ask": "A package called `harbour` has a library with the modules `boats` and `tide`, and a program. Connect each place to the path that finds `tide` there.",
+                "left": [
+                  "In `src/main.rs`",
+                  "In `src/boats.rs`",
+                  "In `src/lib.rs`"
+                ],
+                "right": [
+                  "`crate::tide`",
+                  "`tide`",
+                  "`harbour::tide`"
+                ],
+                "pairs": [
+                  [
+                    "In `src/main.rs`",
+                    "`harbour::tide`"
+                  ],
+                  [
+                    "In `src/boats.rs`",
+                    "`crate::tide`"
+                  ],
+                  [
+                    "In `src/lib.rs`",
+                    "`tide`"
+                  ]
+                ],
+                "why": "For the program, the library is another crate, so the path starts with its name. In the library, `crate::` starts at its crate root. In `src/lib.rs` you are there already, so `tide` is enough."
+              }
+            }
+          ]
+        },
+        {
+          "id": "split-the-program",
+          "type": "exercise",
+          "mode": "write",
+          "title": "Split a program into modules",
+          "concepts": [
+            "lib-and-bin",
+            "module-files",
+            "privacy"
+          ],
+          "prompt": "This program counts votes for drinks and prints them as a table. It works, but everything is in `src/main.rs`. Turn it into a library with two modules, and a short program that uses it.\n\n- **`src/lib.rs`** names the two modules. Both are public.\n- **`src/votes.rs`** contains `count_votes`.\n- **`src/report.rs`** contains `table` and `bar`. `bar` is private, because only `table` needs it.\n- **`src/main.rs`** contains only the function `main`, and the `use` lines that it needs. It prints the same as before.\n\nCreate the three new files with **Add file**. You only have to move the functions, and you don't need to change their bodies.",
+          "files": [
+            {
+              "path": "src/main.rs",
+              "from": "code/split-the-program/start.rs",
+              "editable": true
+            }
+          ],
+          "learnerMayAddFiles": true,
+          "tests": [
+            {
+              "path": "tests/split.rs",
+              "from": "code/split-the-program/tests.rs"
+            }
+          ],
+          "hints": [
+            "Start with `src/lib.rs`, which needs two lines. Then move one function after the other.",
+            "Every file needs its own `use` lines. Which of the new files use `BTreeMap`?",
+            "In `src/main.rs`, the paths start with the name of the library: `exercise::votes::count_votes`.",
+            "What the program calls from outside needs `pub`: two functions and two modules."
+          ],
+          "mustReject": [
+            {
+              "title": "Name the modules in main.rs",
+              "why": "`mod` lines in `src/main.rs` compile both files a second time, as part of the program. The library is there already, so use it.",
+              "caughtBy": "main_contains_only_main",
+              "files": [
+                {
+                  "path": "src/main.rs",
+                  "from": "code/split-the-program/wrong-mod-in-main/src/main.rs"
+                },
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/split-the-program/wrong-mod-in-main/src/lib.rs"
+                },
+                {
+                  "path": "src/votes.rs",
+                  "from": "code/split-the-program/wrong-mod-in-main/src/votes.rs"
+                },
+                {
+                  "path": "src/report.rs",
+                  "from": "code/split-the-program/wrong-mod-in-main/src/report.rs"
+                }
+              ]
+            },
+            {
+              "title": "Use crate in main.rs",
+              "why": "In `src/main.rs`, `crate` means the program. The modules are in the library, and that is called `exercise`.",
+              "caughtBy": "E0432",
+              "files": [
+                {
+                  "path": "src/main.rs",
+                  "from": "code/split-the-program/wrong-crate-path/src/main.rs"
+                },
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/split-the-program/wrong-crate-path/src/lib.rs"
+                },
+                {
+                  "path": "src/votes.rs",
+                  "from": "code/split-the-program/wrong-crate-path/src/votes.rs"
+                },
+                {
+                  "path": "src/report.rs",
+                  "from": "code/split-the-program/wrong-crate-path/src/report.rs"
+                }
+              ]
+            },
+            {
+              "title": "Make bar public",
+              "why": "It works, but now other code can use `bar` too. A function that only one module needs stays private.",
+              "caughtBy": "bar_is_private",
+              "files": [
+                {
+                  "path": "src/main.rs",
+                  "from": "code/split-the-program/wrong-public-bar/src/main.rs"
+                },
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/split-the-program/wrong-public-bar/src/lib.rs"
+                },
+                {
+                  "path": "src/votes.rs",
+                  "from": "code/split-the-program/wrong-public-bar/src/votes.rs"
+                },
+                {
+                  "path": "src/report.rs",
+                  "from": "code/split-the-program/wrong-public-bar/src/report.rs"
+                }
+              ]
+            },
+            {
+              "title": "Forget the use line in report.rs",
+              "why": "A `use` line works only in its own file.",
+              "caughtBy": "E0425",
+              "files": [
+                {
+                  "path": "src/main.rs",
+                  "from": "code/split-the-program/wrong-no-import/src/main.rs"
+                },
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/split-the-program/wrong-no-import/src/lib.rs"
+                },
+                {
+                  "path": "src/votes.rs",
+                  "from": "code/split-the-program/wrong-no-import/src/votes.rs"
+                },
+                {
+                  "path": "src/report.rs",
+                  "from": "code/split-the-program/wrong-no-import/src/report.rs"
+                }
+              ]
+            }
+          ],
+          "solutions": [
+            {
+              "title": "Two modules and a short main",
+              "tradeoff": "`main` reads like a summary: count, then print. The tests can call `count_votes` and `table`, because both are in the library.",
+              "files": [
+                {
+                  "path": "src/main.rs",
+                  "from": "code/split-the-program/solution/src/main.rs"
+                },
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/split-the-program/solution/src/lib.rs"
+                },
+                {
+                  "path": "src/votes.rs",
+                  "from": "code/split-the-program/solution/src/votes.rs"
+                },
+                {
+                  "path": "src/report.rs",
+                  "from": "code/split-the-program/solution/src/report.rs"
+                }
+              ]
+            }
+          ],
+          "trials": {
+            "from": "code/split-the-program/trials.rs"
+          }
+        },
+        {
+          "id": "arguments",
+          "type": "lesson",
+          "title": "Command-line arguments",
+          "concepts": [
+            "args",
+            "cargo-commands"
+          ],
+          "blocks": [
+            {
+              "type": "prose",
+              "text": "When you type `cargo new tide` in Terminal, the program `cargo` gets two **arguments**: `new` and `tide`. In your own program, `std::env::args` returns them. Run this one, then change the arguments beside the button and run it again:"
+            },
+            {
+              "type": "program",
+              "files": [
+                {
+                  "path": "src/main.rs",
+                  "content": "use std::env;\n\nfn main() {\n    let args: Vec<String> = env::args().collect();\n    println!(\"{} arguments\", args.len());\n    for arg in &args[1..] {\n        println!(\"[{arg}]\");\n    }\n}\n",
+                  "editable": true
+                }
+              ],
+              "actions": [
+                "run"
+              ],
+              "args": [
+                "buy",
+                "red rope"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "3 arguments\n[buy]\n[red rope]\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "- `env::args()` returns the arguments one after the other, and `collect` puts them all in a `Vec`. It needs the type `Vec<String>` there, because it can also create other collections. *Closures and iterators* covers `collect`.\n- The first element is the program itself, so your own arguments start at index 1. `&args[1..]` is a slice of all arguments without the program, so you can pass it to a function that takes a `&[String]`.\n- A space ends an argument. Quotes keep `\"red rope\"` together, and they aren't part of the argument.\n\nIn Terminal, you would type this:\n\n```sh\ncargo run -- buy \"red rope\"\n```\n\nEverything after `--` goes to your program, and not to Cargo.\n\n### Compare an argument with a string literal\n\nThis program answers a single word. Run it and read the error:"
+            },
+            {
+              "type": "program",
+              "files": [
+                {
+                  "path": "src/main.rs",
+                  "content": "use std::env;\n\nfn answer(args: &[String]) -> String {\n    let Some(word) = args.first() else {\n        return String::from(\"say something\");\n    };\n    match word {\n        \"hello\" => String::from(\"hello to you\"),\n        \"bye\" => String::from(\"see you soon\"),\n        other => format!(\"what does {other} mean?\"),\n    }\n}\n\nfn main() {\n    let args: Vec<String> = env::args().collect();\n    println!(\"{}\", answer(&args[1..]));\n}\n",
+                  "editable": true
+                }
+              ],
+              "actions": [
+                "run"
+              ],
+              "args": [
+                "hello"
+              ],
+              "outcome": {
+                "builds": false,
+                "errorCode": "E0308"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "`word` is a `&String`, but the patterns are string literals, so they are `&str`. In a `match`, the compiler doesn't convert one to the other. The method `as_str` does: write `match word.as_str() {`, and run the program with different words, and without any.\n\n`first` returns an `Option`, because there may be no argument. For the ones after it, use `get(1)`, `get(2)` and so on. With `args[1]`, the program would panic if the user forgot the argument.\n\nEvery argument is a `String`, even `40`. For a number, you need `parse`."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "count-the-arguments",
+                "ask": "You type `cargo run -- add 3 \"two words\"`. The program starts with `let args: Vec<String> = env::args().collect();`. What is true?",
+                "options": [
+                  {
+                    "text": "`args.len()` is 4",
+                    "correct": true,
+                    "why": "The program itself comes first, followed by `add`, `3` and `two words`."
+                  },
+                  {
+                    "text": "`args[2]` is the string `3`",
+                    "correct": true,
+                    "why": "`args[1]` is `add`, and the next one is `3`. It is a `String` and not a number."
+                  },
+                  {
+                    "text": "`args.len()` is 5",
+                    "why": "The quotes keep `two words` together as one argument."
+                  },
+                  {
+                    "text": "`args[0]` is `add`",
+                    "why": "The first element is the program itself."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "player-commands",
+          "type": "exercise",
+          "mode": "write",
+          "title": "Turn arguments into a command",
+          "concepts": [
+            "args",
+            "enum-data",
+            "result",
+            "match"
+          ],
+          "prompt": "A music player gets commands from the command line. Write an enum for the commands and a function that recognises them. Both have to be public.\n\n- **`Command`** has four variants: `Stop` without data, `Skip` and `Volume` with a `u32` each, and `Play` with a `String`. Tests print and compare commands, so derive what they need.\n- **`parse_command(args)`** takes the arguments without the program itself, as a `&[String]`. It returns a `Result<Command, String>`.\n\n| Arguments | Result |\n| --- | --- |\n| `stop` | `Stop` |\n| `skip 3` | `Skip(3)` |\n| `skip` | `Skip(1)` |\n| `volume 40` | `Volume(40)` |\n| `play \"Harbour Lights\"` | `Play` with the title |\n\nA volume is from 0 to 100. A title can be any string, even an empty one. These are the errors:\n\n```\nno command\nunknown command: jump\ntoo many arguments\nvolume needs a number\nplay needs a title\nnot a number: loud\nthe volume goes up to 100, not 120\n```\n\nIf several things are wrong, the first error in this list counts. *Not a number* means that the argument isn't a `u32`, for `skip` as well as for `volume`.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/player-commands/start.rs",
+              "editable": true
+            }
+          ],
+          "tests": [
+            {
+              "path": "tests/player.rs",
+              "from": "code/player-commands/tests.rs"
+            }
+          ],
+          "hints": [
+            "`first` returns the name of the command, if there is one. Then use `match` with `as_str`, one arm for each command.",
+            "`args.get(1)` is an `Option`. For `skip`, `None` means 1. For `volume` and `play`, it is an error.",
+            "`skip` and `volume` both turn a string into a number, with the same error. A private function of your own saves you from writing that twice.",
+            "The number of arguments comes before the number itself: `volume a b` has too many arguments."
+          ],
+          "mustReject": [
+            {
+              "title": "Forget as_str",
+              "why": "`name` is a `&String`, and the patterns are `&str`.",
+              "caughtBy": "E0308",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/player-commands/wrong-no-as-str.rs"
+                }
+              ]
+            },
+            {
+              "title": "Take the last argument as the title",
+              "why": "Without quotes, `play Harbour Lights` has two arguments after the command. The task calls that too many.",
+              "caughtBy": "parse_command_refuses_too_many_arguments",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/player-commands/wrong-ignores-more.rs"
+                }
+              ]
+            },
+            {
+              "title": "Use [] for the arguments",
+              "why": "`args[0]` panics if there is no command. The user should get a message.",
+              "caughtBy": "parse_command_needs_a_command_that_exists",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/player-commands/wrong-index.rs"
+                }
+              ]
+            },
+            {
+              "title": "Move the title out of the slice",
+              "why": "`args` is only borrowed. The command needs a string of its own, so clone the title.",
+              "caughtBy": "E0507",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/player-commands/wrong-move-title.rs"
+                }
+              ]
+            },
+            {
+              "title": "Accept every volume",
+              "why": "The largest volume is 100.",
+              "caughtBy": "parse_command_volume",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/player-commands/wrong-no-limit.rs"
+                }
+              ]
+            }
+          ],
+          "solutions": [
+            {
+              "title": "One arm for each command",
+              "tradeoff": "`argument` and `number` do what several commands need, and `?` passes their errors on. In `argument`, the result contains an `Option`: too many arguments are an error, but a missing one isn't, because `skip` allows that.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/player-commands/solution.rs"
+                }
+              ]
+            }
+          ],
+          "trials": {
+            "from": "code/player-commands/trials.rs"
+          }
+        },
+        {
+          "id": "exit-codes",
+          "type": "lesson",
+          "title": "Error messages and exit codes",
+          "concepts": [
+            "exit-codes",
+            "args",
+            "lib-and-bin"
+          ],
+          "blocks": [
+            {
+              "type": "prose",
+              "text": "This program converts metres to feet. Run it with `12`. Then change the argument to `deep`, run it again, and look at the last line of the output:"
+            },
+            {
+              "type": "program",
+              "files": [
+                {
+                  "path": "src/main.rs",
+                  "content": "use std::env;\nuse std::process;\n\nfn run(args: &[String]) -> Result<String, String> {\n    let Some(text) = args.first() else {\n        return Err(String::from(\"how many metres?\"));\n    };\n    let Ok(metres) = text.parse::<u32>() else {\n        return Err(format!(\"not a number: {text}\"));\n    };\n    Ok(format!(\"{} feet\", metres * 328 / 100))\n}\n\nfn main() {\n    let args: Vec<String> = env::args().collect();\n    match run(&args[1..]) {\n        Ok(text) => println!(\"{text}\"),\n        Err(error) => {\n            eprintln!(\"{error}\");\n            process::exit(1);\n        }\n    }\n}\n",
+                  "editable": true
+                }
+              ],
+              "actions": [
+                "run"
+              ],
+              "args": [
+                "12"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "39 feet\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "### Two outputs\n\nEvery program has two outputs. `println!` writes to the **standard output**, which is for results. `eprintln!` writes to the **standard error**, which is for messages about problems. In Terminal, both appear on the screen, but you can send the result somewhere else:\n\n```sh\ncargo run -- 12 > depth.txt\n```\n\n`>` writes the standard output to a file. If something goes wrong, the user still sees the message, and it doesn't end up in the file.\n\n### The exit code\n\nWhen a program ends, it returns a number, the **exit code**. 0 means that everything went well, and any other number means a failure. Which number means what is up to the program. Other programs and scripts look at it. In Terminal, `cargo run -- 12 && echo done` prints `done` only if your program succeeds.\n\n`process::exit(1)` ends the program right away with the exit code 1. Without it, the program would print the message, reach the end of `main` and report a success.\n\nYou know a shorter way: `main` can return a `Result`. For an `Err`, the exit code is 1 then too. But the message is printed as `{:?}` does it, such as `Error: \"not a number: deep\"`. That is fine for your own tools, but not for users."
+            },
+            {
+              "type": "callout",
+              "tone": "rule",
+              "text": "Let a function such as `run` do the work and return a `Result`. `main` is the only place that prints the error and calls `process::exit`. Then the other functions stay easy to test."
+            },
+            {
+              "type": "check",
+              "question": {
+                "kind": "connect",
+                "id": "which-output",
+                "ask": "Connect each situation in a command-line program to what fits. Use every answer once.",
+                "left": [
+                  "Show the number that the user asked for",
+                  "Tell the user that an argument is missing",
+                  "Let a script know that something failed",
+                  "Stop because of a mistake in the code"
+                ],
+                "right": [
+                  "`process::exit(1)`",
+                  "`println!`",
+                  "`panic!`",
+                  "`eprintln!`"
+                ],
+                "pairs": [
+                  [
+                    "Show the number that the user asked for",
+                    "`println!`"
+                  ],
+                  [
+                    "Tell the user that an argument is missing",
+                    "`eprintln!`"
+                  ],
+                  [
+                    "Let a script know that something failed",
+                    "`process::exit(1)`"
+                  ],
+                  [
+                    "Stop because of a mistake in the code",
+                    "`panic!`"
+                  ]
+                ],
+                "why": "Results go to the standard output, and messages about problems to the standard error. A script can't read a message, so it looks at the exit code. A panic is for mistakes that only a programmer can repair."
+              }
+            }
+          ]
+        },
+        {
+          "id": "typed-input",
+          "type": "lesson",
+          "title": "Read what the user types",
+          "concepts": [
+            "stdin",
+            "result",
+            "loops"
+          ],
+          "blocks": [
+            {
+              "type": "prose",
+              "text": "Arguments are there when a program starts. With `io::stdin()`, a program can also read while it runs. Run this one, type a few words with Enter after each, and press **End input**:"
+            },
+            {
+              "type": "program",
+              "files": [
+                {
+                  "path": "src/main.rs",
+                  "content": "use std::io;\n\nfn main() -> io::Result<()> {\n    println!(\"Type some words, one in each line.\");\n    for line in io::stdin().lines() {\n        let line = line?;\n        let count = line.chars().count();\n        println!(\"{line} has {count} characters\");\n    }\n    println!(\"Goodbye\");\n    Ok(())\n}\n",
+                  "editable": true
+                }
+              ],
+              "actions": [
+                "run"
+              ],
+              "typed": "rope\nanchor\n",
+              "outcome": {
+                "builds": true,
+                "stdout": "Type some words, one in each line.\nrope has 4 characters\nanchor has 6 characters\nGoodbye\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "`stdin` is short for **standard input**. `lines` returns one line after the other, without the newline at the end. Reading can fail, so each line is an `io::Result<String>`, and `line?` takes the string out.\n\nIf there is no line yet, the program waits. The loop ends only when the input ends. An empty line is an ordinary line, with an empty string.\n\nMake the program end earlier too: if the line is `stop`, leave the loop with `break`.\n\n### In Terminal\n\nYou end the input with Control+D, at the start of a line. The input can also come from a file:\n\n```sh\ncargo run < words.txt\n```\n\n`<` connects the file to the standard input. The program doesn't notice the difference, and the loop ends at the end of the file."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "when-the-loop-ends",
+                "ask": "A program contains `for line in io::stdin().lines()`, without a `break` or a `?` in the loop. When does the loop end?",
+                "options": [
+                  {
+                    "text": "When the input ends, for example with Control+D",
+                    "correct": true,
+                    "why": "The same happens at the end of a file."
+                  },
+                  {
+                    "text": "When the user presses Enter without typing anything",
+                    "why": "That is an empty line, so the loop runs once more with an empty string."
+                  },
+                  {
+                    "text": "After the first line",
+                    "why": "The loop goes through all lines, and it waits for the next one."
+                  },
+                  {
+                    "text": "When a line isn't a number",
+                    "why": "Every line is a string. Only `parse` checks if it is a number."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "adding-machine",
+          "type": "project",
+          "title": "An adding machine",
+          "concepts": [
+            "stdin",
+            "args",
+            "exit-codes",
+            "result"
+          ],
+          "intro": "Write a whole program, from the first `use` line to the last brace. It adds up amounts of money, one in each line. The currency is its argument:\n\n```sh\ncargo run -- EUR < amounts.txt\n```\n\nFor the lines 5, 12 and 25, it prints `total: 42 EUR`.\n\n**Run** starts your program with the argument in the box beside it. Type an amount and press Enter, as often as you like, and press **End input** to get the sum.\n\nThe tests start your program too. They look only at what it prints and at its exit code, so you decide which functions it has.",
+          "files": [
+            {
+              "path": "src/main.rs",
+              "from": "code/adding-machine/start.rs",
+              "editable": true
+            }
+          ],
+          "learnerMayAddFiles": true,
+          "tools": [
+            "format"
+          ],
+          "run": {
+            "args": [
+              "EUR"
+            ],
+            "stdin": "5\n12\n",
+            "seconds": 10
+          },
+          "milestones": [
+            {
+              "id": "sum",
+              "title": "The sum",
+              "prompt": "Read all lines of the standard input, and print one line at the end, such as `total: 42 EUR`. Print nothing else on the standard output.\n\n- Each line contains a whole number from 0 to 1,000,000. There are at most 1000 lines.\n- Ignore spaces around a number, and lines that are empty or contain only spaces.\n- Without any numbers, the total is 0.\n- The currency can be any string. For now, there is always exactly one argument.",
+              "tests": [
+                {
+                  "path": "tests/sum.rs",
+                  "from": "code/adding-machine/test-sum.rs"
+                }
+              ],
+              "hints": [
+                "The program needs `std::env` for the currency and `std::io` for the lines. Start with a loop that only prints each line.",
+                "Each line that you get from `lines` is a `Result`. In this milestone, nothing goes wrong, so `unwrap` is fine.",
+                "`trim` removes the spaces around a line. If nothing is left, skip the line with `continue`. Otherwise, turn it into a `u32` with `parse`."
+              ],
+              "mustReject": [
+                {
+                  "title": "Parse every line",
+                  "why": "An empty string isn't a number, so `unwrap` panics at the first empty line.",
+                  "caughtBy": "ignores_empty_lines_and_spaces",
+                  "files": [
+                    {
+                      "path": "src/main.rs",
+                      "from": "code/adding-machine/wrong-sum-empty.rs"
+                    }
+                  ]
+                },
+                {
+                  "title": "Stop at an empty line",
+                  "why": "An empty line isn't the end of the input. More amounts can follow.",
+                  "caughtBy": "ignores_empty_lines_and_spaces",
+                  "files": [
+                    {
+                      "path": "src/main.rs",
+                      "from": "code/adding-machine/wrong-sum-break.rs"
+                    }
+                  ]
+                },
+                {
+                  "title": "Print a question first",
+                  "why": "Another program that reads the output would find a line that isn't the total.",
+                  "caughtBy": "adds_all_lines",
+                  "files": [
+                    {
+                      "path": "src/main.rs",
+                      "from": "code/adding-machine/wrong-sum-prompt.rs"
+                    }
+                  ]
+                },
+                {
+                  "title": "Forget the Result",
+                  "why": "`lines` returns a `Result` for each line, because reading can fail. It has no method `trim`.",
+                  "caughtBy": "E0599",
+                  "files": [
+                    {
+                      "path": "src/main.rs",
+                      "from": "code/adding-machine/wrong-sum-no-unwrap.rs"
+                    }
+                  ]
+                }
+              ],
+              "trials": {
+                "from": "code/adding-machine/trials-sum.rs"
+              }
+            },
+            {
+              "id": "mistakes",
+              "title": "Mistakes",
+              "prompt": "Users make mistakes. A wrong total would be worse than none, so the program must not print one then.\n\n- **Wrong line:** if a line isn't empty and isn't a `u32`, the program stops there and prints exactly one line, such as `line 3: not a number: abc`. The first line has the number 1, and empty lines count too. The text is shown without the spaces around it. The exit code is 1.\n- **Wrong arguments:** if there is no argument, or more than one, it prints a short message of your choice. The exit code is 2 here, so that a script can tell the two kinds of mistakes apart. This is checked first, whatever the input is.\n\nBoth messages go to the standard error, and the standard output stays empty. Nothing else goes to the standard error, not even a question for the user.",
+              "tests": [
+                {
+                  "path": "tests/mistakes.rs",
+                  "from": "code/adding-machine/test-mistakes.rs"
+                }
+              ],
+              "hints": [
+                "A program is easier to follow if only `main` ends it. Let another function read the lines and return a `Result<u32, String>`.",
+                "`enumerate` works for the lines of the input too. It counts from 0.",
+                "Check the number of arguments before you read anything. The program itself is one of them.",
+                "`eprintln!` writes to the standard error, and `std::process::exit(1)` ends the program with the exit code 1."
+              ],
+              "mustReject": [
+                {
+                  "title": "Skip empty lines before counting",
+                  "why": "The user looks for the line in a file, and an editor counts the empty ones too.",
+                  "caughtBy": "counts_empty_lines_too",
+                  "files": [
+                    {
+                      "path": "src/main.rs",
+                      "from": "code/adding-machine/wrong-mistakes-count.rs"
+                    }
+                  ]
+                },
+                {
+                  "title": "Print the message with println!",
+                  "why": "The message ends up where the total should be. With `> total.txt`, the user wouldn't see it.",
+                  "caughtBy": "names_the_wrong_line",
+                  "files": [
+                    {
+                      "path": "src/main.rs",
+                      "from": "code/adding-machine/wrong-mistakes-println.rs"
+                    }
+                  ]
+                },
+                {
+                  "title": "Forget the exit code",
+                  "why": "The message is there, but for a script, the program was successful.",
+                  "caughtBy": "names_the_wrong_line",
+                  "files": [
+                    {
+                      "path": "src/main.rs",
+                      "from": "code/adding-machine/wrong-mistakes-exit.rs"
+                    }
+                  ]
+                },
+                {
+                  "title": "Report the mistake and carry on",
+                  "why": "The program prints a total although a line is missing in it.",
+                  "caughtBy": "names_the_wrong_line",
+                  "files": [
+                    {
+                      "path": "src/main.rs",
+                      "from": "code/adding-machine/wrong-mistakes-carry-on.rs"
+                    }
+                  ]
+                }
+              ],
+              "trials": {
+                "from": "code/adding-machine/trials-mistakes.rs"
+              }
+            }
+          ],
+          "solutions": [
+            {
+              "title": "One function that can fail",
+              "tradeoff": "`sum` returns every mistake as an `Err`, and only `main` prints and ends the program. If you want to test `sum` by itself later, it can move to a library.",
+              "files": [
+                {
+                  "path": "src/main.rs",
+                  "from": "code/adding-machine/solution.rs"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "first-tests",
+          "type": "lesson",
+          "title": "Write a test",
+          "concepts": [
+            "unit-tests",
+            "cargo-commands"
+          ],
+          "blocks": [
+            {
+              "type": "prose",
+              "text": "In every exercise, tests checked your code. Now you write them yourself. A letter costs 1 up to 20 grams, 2 up to 50 grams, and 4 if it is heavier. Press **Run tests** and read the message of the test that fails:"
+            },
+            {
+              "type": "program",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "content": "pub fn postage(grams: u32) -> u32 {\n    if grams < 20 {\n        1\n    } else if grams <= 50 {\n        2\n    } else {\n        4\n    }\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn a_light_letter_costs_1() {\n        assert_eq!(postage(5), 1);\n    }\n\n    #[test]\n    fn exactly_20_grams_cost_1() {\n        assert_eq!(postage(20), 1);\n    }\n}\n",
+                  "editable": true
+                }
+              ],
+              "actions": [
+                "test"
+              ],
+              "failing": [
+                "tests::exactly_20_grams_cost_1"
+              ]
+            },
+            {
+              "type": "prose",
+              "text": "A test is a function without parameters, with `#[test]` in the line above it. It passes if it doesn't panic, and `assert_eq!` panics if its two values differ. In the message, `left` is what `postage` returned, and `right` is what the test expected.\n\nSo the test is right and the function is wrong. Repair the condition, and run the tests again.\n\n### The module around the tests\n\n- `mod tests` is an ordinary module. It keeps the tests apart from the rest of the file.\n- `#[cfg(test)]` tells the compiler to include this module only when it builds the tests. It isn't part of the finished program.\n- `use super::*;` imports what the tests need. `super` is the module around this one, here the whole file, and `*` stands for everything in it. That includes private functions, because `tests` is inside the same module.\n\n### Write the next one\n\nWrite a third test for a letter of exactly 50 grams, and a fourth one for 51 grams. The name of a test says what it checks, because that is the first thing you see when it fails.\n\nIn Terminal, `cargo test` runs all tests of the project. `cargo test grams` runs only those with `grams` in their names."
+            },
+            {
+              "type": "callout",
+              "tone": "rule",
+              "text": "When you find a mistake in your program, write a test that fails because of it. Then repair the code. The test shows that the repair works, and it stays there in case the mistake comes back."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "which-tests-pass",
+                "ask": "These are the tests of a function `double`, which contains only `n + 2`. Which of them pass?\n\n```rust\n#[test]\nfn doubles_2() {\n    assert_eq!(double(2), 4);\n}\n\n#[test]\nfn doubles_0() {\n    assert_eq!(double(0), 0);\n}\n\n#[test]\nfn gets_larger() {\n    assert!(double(5) > 5);\n}\n```",
+                "options": [
+                  {
+                    "text": "`doubles_2`",
+                    "correct": true,
+                    "why": "2 + 2 is 4 as well. The test passes, although the function is wrong."
+                  },
+                  {
+                    "text": "`gets_larger`",
+                    "correct": true,
+                    "why": "`double(5)` is 7. This test asks for too little to find the mistake."
+                  },
+                  {
+                    "text": "`doubles_0`",
+                    "why": "`double(0)` returns 2, so this test finds the mistake."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "useful-tests",
+          "type": "lesson",
+          "title": "Tests that can fail",
+          "concepts": [
+            "unit-tests",
+            "panic"
+          ],
+          "blocks": [
+            {
+              "type": "prose",
+              "text": "A user name has 3 to 12 characters. All tests of `is_valid` pass. Run them, and then try to find out what is wrong with the function, and why no test notices it:"
+            },
+            {
+              "type": "program",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "content": "pub fn is_valid(name: &str) -> bool {\n    let length = name.chars().count();\n    length > 3 && length < 12\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn accepts_an_ordinary_name() {\n        assert!(is_valid(\"harbour\"));\n    }\n\n    #[test]\n    fn accepts_a_short_name() {\n        assert_eq!(is_valid(\"Ada\"), is_valid(\"Ada\"));\n    }\n\n    #[test]\n    fn accepts_all_good_names() {\n        let names: [&str; 0] = [];\n        for name in names {\n            assert!(is_valid(name));\n        }\n    }\n}\n",
+                  "editable": true
+                }
+              ],
+              "actions": [
+                "test"
+              ]
+            },
+            {
+              "type": "prose",
+              "text": "The function rejects names with 3 or with 12 characters. The three tests miss that for different reasons:\n\n- `accepts_an_ordinary_name` uses a name from the middle, and there the function is right.\n- `accepts_a_short_name` compares the function with itself. That is always equal, whatever the function does. Write down the result that you expect: `assert!(is_valid(\"Ada\"));`.\n- `accepts_all_good_names` goes through an empty array, so it never calls the function.\n\n### Test both sides of a limit\n\nMost mistakes are at the limits, such as `<` instead of `<=`. The rule has two limits, so four lengths matter: 2 and 3, and 12 and 13. Replace the three tests with better ones, until two of them fail. Then repair the function.\n\n### Results and panics\n\nFor a function that returns a `Result`, compare the whole error: `assert_eq!(read_age(\"x\"), Err(String::from(\"not a number: x\")));`. With `is_err()`, a test would pass for a wrong message too.\n\nSome functions should panic in certain cases, as `share` does here without people. An ordinary test can't check that, because every panic makes it fail. Run this one:"
+            },
+            {
+              "type": "program",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "content": "pub fn share(cents: u32, people: u32) -> u32 {\n    assert!(people > 0, \"nobody is there to pay\");\n    cents / people\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn two_people_pay_half() {\n        assert_eq!(share(900, 2), 450);\n    }\n\n    #[test]\n    fn panics_without_people() {\n        share(900, 0);\n    }\n}\n",
+                  "editable": true
+                }
+              ],
+              "actions": [
+                "test"
+              ],
+              "failing": [
+                "tests::panics_without_people"
+              ]
+            },
+            {
+              "type": "prose",
+              "text": "Write `#[should_panic]` between `#[test]` and `fn panics_without_people`. Then the test passes if its code panics, and fails if it doesn't. Such a test should contain only one call, because the first panic ends it."
+            },
+            {
+              "type": "callout",
+              "tone": "rule",
+              "text": "Trust a test only after you have seen it fail. If it passes at once, break the function on purpose, for example by changing a limit, and check that the test notices it."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "limits-of-a-rule",
+                "ask": "In a cinema, children up to the age of 11 pay half. You want to find a wrong limit in `pays_half(age)`. Which two calls are the most useful?",
+                "options": [
+                  {
+                    "text": "`pays_half(11)`",
+                    "correct": true,
+                    "why": "This is the last age that pays half. A `<` instead of `<=` shows up here."
+                  },
+                  {
+                    "text": "`pays_half(12)`",
+                    "correct": true,
+                    "why": "This is the first age that doesn't. A limit that is too high shows up here."
+                  },
+                  {
+                    "text": "`pays_half(5)`",
+                    "why": "This is the easy middle. Nearly every version gets it right."
+                  },
+                  {
+                    "text": "`pays_half(40)`",
+                    "why": "This is far away from the limit, so it doesn't find a small mistake."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "parking-tests",
+          "type": "exercise",
+          "mode": "write",
+          "title": "Write tests for a parking fee",
+          "concepts": [
+            "unit-tests",
+            "panic"
+          ],
+          "prompt": "`parking_fee(minutes)` returns the price for a car in a car park. The function in `src/lib.rs` is right. These are its rules:\n\n- Up to 30 minutes are free.\n- If a car stays longer, every started hour costs 3, counted from the beginning. So 31 minutes cost 3, and 61 minutes cost 6.\n- A day costs 20 at most.\n- For more than 1440 minutes, which is a whole day, the function panics.\n\nWrite tests for these rules in `tests/mine.rs`. The app tries them on this function and on others that you can't see. Your tests have to accept every right version, and at least one of them has to fail for each broken version.\n\nThe right versions return the same prices, but the message of the panic can be different.\n\n**Run tests** tries your tests only on the function in `src/lib.rs`. The tests are in a file of their own, so they need a `use` line, but no `mod tests`.",
+          "files": [
+            {
+              "path": "tests/mine.rs",
+              "from": "code/parking-tests/start/tests/mine.rs",
+              "editable": true
+            },
+            {
+              "path": "src/lib.rs",
+              "from": "code/parking-tests/start/src/lib.rs"
+            }
+          ],
+          "tools": [
+            "test"
+          ],
+          "ownTests": {
+            "path": "tests/mine.rs",
+            "versions": [
+              {
+                "title": "divides and rounds up",
+                "right": true,
+                "why": "It gives the same results in another way, and its panic has another message.",
+                "files": [
+                  {
+                    "path": "src/lib.rs",
+                    "from": "code/parking-tests/version-divides-and-rounds-up.rs"
+                  }
+                ]
+              },
+              {
+                "title": "uses a table",
+                "right": true,
+                "why": "It gives the same results in another way, and its panic has another message.",
+                "files": [
+                  {
+                    "path": "src/lib.rs",
+                    "from": "code/parking-tests/version-uses-a-table.rs"
+                  }
+                ]
+              },
+              {
+                "title": "30 minutes cost 3",
+                "why": "The first 30 minutes are free, including the thirtieth.",
+                "files": [
+                  {
+                    "path": "src/lib.rs",
+                    "from": "code/parking-tests/version-30-minutes-cost-3.rs"
+                  }
+                ]
+              },
+              {
+                "title": "free for a whole hour",
+                "why": "After 30 minutes, the first hour has to be paid.",
+                "files": [
+                  {
+                    "path": "src/lib.rs",
+                    "from": "code/parking-tests/version-free-for-a-whole-hour.rs"
+                  }
+                ]
+              },
+              {
+                "title": "a full hour counts as two",
+                "why": "At exactly 60 minutes, the second hour hasn't started yet.",
+                "files": [
+                  {
+                    "path": "src/lib.rs",
+                    "from": "code/parking-tests/version-a-full-hour-counts-as-two.rs"
+                  }
+                ]
+              },
+              {
+                "title": "the free time is subtracted",
+                "why": "If somebody stays longer than 30 minutes, all hours count from the beginning.",
+                "files": [
+                  {
+                    "path": "src/lib.rs",
+                    "from": "code/parking-tests/version-the-free-time-is-subtracted.rs"
+                  }
+                ]
+              },
+              {
+                "title": "no maximum",
+                "why": "A day costs 20 at most.",
+                "files": [
+                  {
+                    "path": "src/lib.rs",
+                    "from": "code/parking-tests/version-no-maximum.rs"
+                  }
+                ]
+              },
+              {
+                "title": "the maximum comes too early",
+                "why": "Six hours cost 18, which is less than the maximum.",
+                "files": [
+                  {
+                    "path": "src/lib.rs",
+                    "from": "code/parking-tests/version-the-maximum-comes-too-early.rs"
+                  }
+                ]
+              },
+              {
+                "title": "accepts more than a day",
+                "why": "More than 1440 minutes should cause a panic.",
+                "files": [
+                  {
+                    "path": "src/lib.rs",
+                    "from": "code/parking-tests/version-accepts-more-than-a-day.rs"
+                  }
+                ]
+              },
+              {
+                "title": "panics for a full day",
+                "why": "Exactly 1440 minutes are allowed.",
+                "files": [
+                  {
+                    "path": "src/lib.rs",
+                    "from": "code/parking-tests/version-panics-for-a-full-day.rs"
+                  }
+                ]
+              }
+            ]
+          },
+          "hints": [
+            "Every rule has at least one limit. Test both sides of it.",
+            "Go through the rules and ask how somebody could get each one wrong. For example, a full hour could be counted as two.",
+            "From which minute on does the maximum matter? Test the last price below it too.",
+            "A test for the panic needs `#[should_panic]`, and it contains only one call."
+          ],
+          "mustReject": [
+            {
+              "title": "Forget exactly 30 minutes",
+              "why": "A test with 20 minutes doesn't show whether the thirtieth minute is free.",
+              "caughtBy": "30 minutes cost 3",
+              "files": [
+                {
+                  "path": "tests/mine.rs",
+                  "from": "code/parking-tests/wrong-no-30.rs"
+                }
+              ]
+            },
+            {
+              "title": "Forget the time after 30 minutes",
+              "why": "No test asks for a price between 31 and 59 minutes.",
+              "caughtBy": "free for a whole hour",
+              "files": [
+                {
+                  "path": "tests/mine.rs",
+                  "from": "code/parking-tests/wrong-no-31.rs"
+                }
+              ]
+            },
+            {
+              "title": "Forget the full hours",
+              "why": "61 minutes are two started hours, but nobody asks about exactly 60 or 120.",
+              "caughtBy": "a full hour counts as two",
+              "files": [
+                {
+                  "path": "tests/mine.rs",
+                  "from": "code/parking-tests/wrong-no-60.rs"
+                }
+              ]
+            },
+            {
+              "title": "Test only full hours",
+              "why": "For 60, 120 and 360 minutes, the free half hour makes no difference.",
+              "caughtBy": "the free time is subtracted",
+              "files": [
+                {
+                  "path": "tests/mine.rs",
+                  "from": "code/parking-tests/wrong-only-full-hours.rs"
+                }
+              ]
+            },
+            {
+              "title": "Forget the maximum",
+              "why": "Without a test above six hours, the price could rise further.",
+              "caughtBy": "no maximum",
+              "files": [
+                {
+                  "path": "tests/mine.rs",
+                  "from": "code/parking-tests/wrong-no-maximum.rs"
+                }
+              ]
+            },
+            {
+              "title": "Forget the last price below the maximum",
+              "why": "A test with 1440 minutes shows that there is a maximum, but not where it starts.",
+              "caughtBy": "the maximum comes too early",
+              "files": [
+                {
+                  "path": "tests/mine.rs",
+                  "from": "code/parking-tests/wrong-no-360.rs"
+                }
+              ]
+            },
+            {
+              "title": "Forget the panic",
+              "why": "The last rule has no test at all.",
+              "caughtBy": "accepts more than a day",
+              "files": [
+                {
+                  "path": "tests/mine.rs",
+                  "from": "code/parking-tests/wrong-no-panic.rs"
+                }
+              ]
+            },
+            {
+              "title": "Forget the whole day",
+              "why": "1440 minutes are the last allowed value, but the largest value in these tests is 1400.",
+              "caughtBy": "panics for a full day",
+              "files": [
+                {
+                  "path": "tests/mine.rs",
+                  "from": "code/parking-tests/wrong-no-1440.rs"
+                }
+              ]
+            }
+          ],
+          "solutions": [
+            {
+              "title": "One test for each rule",
+              "tradeoff": "Each name says which rule is broken when the test fails. Every limit is tested on both sides.",
+              "files": [
+                {
+                  "path": "tests/mine.rs",
+                  "from": "code/parking-tests/solution.rs"
+                }
+              ]
+            }
+          ],
+          "trials": {
+            "from": "code/parking-tests/trials.rs"
+          }
+        },
+        {
+          "id": "integration-tests",
+          "type": "lesson",
+          "title": "Unit tests and integration tests",
+          "concepts": [
+            "integration-tests",
+            "unit-tests",
+            "privacy"
+          ],
+          "blocks": [
+            {
+              "type": "prose",
+              "text": "Tests can be in two places. A **unit test** is in the same file as the code, in `mod tests`. An **integration test** is in a file in the folder `tests`, beside `src`. In the last exercise, you wrote integration tests. This package has one of each:"
+            },
+            {
+              "type": "program",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "content": "fn is_high(metres: f64) -> bool {\n    metres > 3.0\n}\n\npub fn describe(metres: f64) -> String {\n    if is_high(metres) {\n        format!(\"{metres} m, high tide\")\n    } else {\n        format!(\"{metres} m, low tide\")\n    }\n}\n\n#[cfg(test)]\nmod tests {\n    use super::*;\n\n    #[test]\n    fn three_metres_are_not_high() {\n        assert!(!is_high(3.0));\n    }\n}\n",
+                  "editable": true
+                },
+                {
+                  "path": "tests/tide.rs",
+                  "content": "use exercise::describe;\n\n#[test]\nfn describes_a_high_tide() {\n    assert_eq!(describe(3.4), \"3.4 m, high tide\");\n}\n",
+                  "editable": true
+                }
+              ],
+              "actions": [
+                "test"
+              ]
+            },
+            {
+              "type": "prose",
+              "text": "Move the test `three_metres_are_not_high` to `tests/tide.rs`. It needs `is_high` there, so change the first line to `use exercise::{describe, is_high};`. Then run the tests and read the error.\n\nCargo compiles each file in `tests` as a crate of its own. It uses your library from outside, as another program would. So it needs a `use` line with the name of the package, and it sees only what is public. Don't make `is_high` public only for a test. Put the test back into `src/lib.rs`.\n\nIn `tests`, you need no `#[cfg(test)]` and no `mod tests`, because Cargo compiles this folder only for testing.\n\n### Which one to write\n\n- **Integration tests** check that the library does what other code needs. They use only what is public, so you can rewrite everything private, and they still have to pass.\n- **Unit tests** check a private function that has rules of its own. They are also useful if many cases are easier to test in a small function than in the large one that calls it.\n\nA file in `tests` can't call the functions in `src/main.rs`, because other code can use only a library. That is one more reason to keep `src/main.rs` short."
+            },
+            {
+              "type": "check",
+              "question": {
+                "kind": "connect",
+                "id": "where-the-test-goes",
+                "ask": "A library has a public function `route`, which uses the private function `distance`. Connect each goal to what you need.",
+                "left": [
+                  "Test `distance` directly",
+                  "Test `route` as another program would use it",
+                  "Import `distance` in `mod tests`",
+                  "Import `route` in the folder `tests`"
+                ],
+                "right": [
+                  "A file in the folder `tests`",
+                  "A `use` line with the name of the package",
+                  "`mod tests` in the file of the function",
+                  "`use super::*;`"
+                ],
+                "pairs": [
+                  [
+                    "Test `distance` directly",
+                    "`mod tests` in the file of the function"
+                  ],
+                  [
+                    "Test `route` as another program would use it",
+                    "A file in the folder `tests`"
+                  ],
+                  [
+                    "Import `distance` in `mod tests`",
+                    "`use super::*;`"
+                  ],
+                  [
+                    "Import `route` in the folder `tests`",
+                    "A `use` line with the name of the package"
+                  ]
+                ],
+                "why": "A module inside the file can use private functions through `super`. A file in `tests` is another crate, so it uses the name of the package and sees only what is public."
+              }
+            }
+          ]
+        },
+        {
+          "id": "use-a-library",
+          "type": "lesson",
+          "title": "Use a library from crates.io",
+          "concepts": [
+            "dependencies",
+            "cargo-commands"
+          ],
+          "blocks": [
+            {
+              "type": "prose",
+              "text": "In *Slices and strings*, `chars().count()` counted an accent as a character of its own. The standard library can't count what a reader sees, but there is a library for it, `unicode-segmentation`.\n\n### Find it and add it\n\nMost Rust libraries are on [crates.io](https://crates.io). There you can search for them, and see how many people use one and when it was last changed. In Terminal, this command adds a library to your project:\n\n```sh\ncargo add unicode-segmentation\n```\n\nIt writes the name and the version to `Cargo.toml`, below `[dependencies]`. You can also type this line yourself. The next build downloads the library, so you need the internet once. The libraries of this course are on your computer already.\n\nHere, the line is in `Cargo.toml`. Run the program and read the error:"
+            },
+            {
+              "type": "program",
+              "files": [
+                {
+                  "path": "src/main.rs",
+                  "content": "fn main() {\n    let name = \"Zoe\\u{308}\";\n    println!(\"{} characters\", name.chars().count());\n    println!(\"{} letters\", name.graphemes(true).count());\n}\n",
+                  "editable": true
+                },
+                {
+                  "path": "Cargo.toml",
+                  "content": "[package]\nname = \"exercise\"\nversion = \"0.1.0\"\nedition = \"2024\"\n\n[dependencies]\nunicode-segmentation = \"1.12\"\n",
+                  "editable": true
+                }
+              ],
+              "actions": [
+                "run"
+              ],
+              "outcome": {
+                "builds": false,
+                "errorCode": "E0599"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "### Call it\n\nThe library gives strings the method `graphemes`, which returns the letters as a reader sees them. The method belongs to a trait, `UnicodeSegmentation`, and you can call the methods of a trait only after you have imported it. Write this as the first line of `src/main.rs`:\n\n```rust\nuse unicode_segmentation::UnicodeSegmentation;\n```\n\nNow the program prints `4 characters` and `3 letters`. In code, a `-` in the name of a library becomes `_`, because a name in Rust can't contain a `-`.\n\nThen delete the last line of `Cargo.toml` and run the program again. The first error is the one for a library that is missing there. Its `help` even shows the command that adds it.\n\n### Read its documentation\n\nHow do you find out that the method is called `graphemes`, and what the `true` means? The documentation of every library on crates.io is on docs.rs, at an address with its name. Open [docs.rs/unicode-segmentation](https://docs.rs/unicode-segmentation) and click on the trait `UnicodeSegmentation`. For each method, you find the signature, an explanation and an example.\n\n### Which version you get\n\n`\"1.12\"` means version 1.12 or a newer one, but not 2.0. A new first number says that code written for the old version may no longer compile. `Cargo.lock` records the exact version, so everybody who builds the project gets the same one."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "a-library-with-a-dash",
+                "ask": "A project uses the library `tide-table`. Its `Cargo.toml` contains `tide-table = \"2.3\"`. Which statements are true?",
+                "options": [
+                  {
+                    "text": "In the code, a path to it starts with `tide_table::`",
+                    "correct": true,
+                    "why": "The `-` becomes `_`."
+                  },
+                  {
+                    "text": "Cargo may use version 2.5",
+                    "correct": true,
+                    "why": "It is newer than 2.3, and the first number is the same."
+                  },
+                  {
+                    "text": "Cargo may use version 3.0",
+                    "why": "The first number is different, so old code may not compile with it. You would have to change `Cargo.toml` yourself."
+                  },
+                  {
+                    "text": "Every build needs the internet",
+                    "why": "Cargo keeps the library after the first download."
+                  }
+                ]
+              }
+            }
+          ],
+          "libraries": [
+            "unicode-segmentation"
+          ]
+        },
+        {
+          "id": "did-you-mean",
+          "type": "exercise",
+          "mode": "write",
+          "title": "Suggest a similar command",
+          "concepts": [
+            "dependencies",
+            "option"
+          ],
+          "prompt": "Many programs help with typos: `cargo tset` answers that a similar command, `test`, exists. Write such a function, with the help of the library `strsim`.\n\n1. Add `strsim` to `Cargo.toml`, in version 0.11.\n2. Open [docs.rs/strsim](https://docs.rs/strsim) and find the function for this distance: how many single characters you have to insert, delete or replace to turn one string into the other. From `lst` to `list` that is 1, and from `lsit` to `list` it is 2.\n3. Write a public function **`suggest(word, commands)`**. It gets a word as a `&str` and the commands as a `&[&str]`, and returns an `Option<String>`.\n\n`suggest` returns the command with the smallest distance to the word, but only if that distance is 2 or less. If two commands are equally close, the first one in the slice wins. If no command is close enough, the function returns `None`.\n\nA word that is a command itself has the distance 0, so `suggest` returns the same word. Capital and lower-case letters are different characters.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/did-you-mean/start/src/lib.rs",
+              "editable": true
+            },
+            {
+              "path": "Cargo.toml",
+              "from": "code/did-you-mean/start/Cargo.toml",
+              "editable": true
+            }
+          ],
+          "libraries": [
+            "strsim"
+          ],
+          "tests": [
+            {
+              "path": "tests/suggest.rs",
+              "from": "code/did-you-mean/tests.rs"
+            }
+          ],
+          "hints": [
+            "The page on docs.rs has one line about each function. Several of them measure a distance, so look for the three words insertions, deletions and substitutions.",
+            "Remember the smallest distance so far, and the command that it belongs to.",
+            "The distance is a `usize`. The commands are `&str`, but the result contains a `String`."
+          ],
+          "mustReject": [
+            {
+              "title": "Forget the line in Cargo.toml",
+              "why": "The compiler only knows the libraries that are in `Cargo.toml`.",
+              "caughtBy": "E0432",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/did-you-mean/wrong-no-dependency/src/lib.rs"
+                },
+                {
+                  "path": "Cargo.toml",
+                  "from": "code/did-you-mean/wrong-no-dependency/Cargo.toml"
+                }
+              ]
+            },
+            {
+              "title": "Take the first command that is close enough",
+              "why": "A later command can be closer to the word.",
+              "caughtBy": "the_closest_command_wins",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/did-you-mean/wrong-first/src/lib.rs"
+                },
+                {
+                  "path": "Cargo.toml",
+                  "from": "code/did-you-mean/wrong-first/Cargo.toml"
+                }
+              ]
+            },
+            {
+              "title": "Use osa_distance",
+              "why": "For this function, two swapped characters are a single change. In the task, they are two.",
+              "caughtBy": "a_distance_of_3_is_too_large",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/did-you-mean/wrong-osa/src/lib.rs"
+                },
+                {
+                  "path": "Cargo.toml",
+                  "from": "code/did-you-mean/wrong-osa/Cargo.toml"
+                }
+              ]
+            },
+            {
+              "title": "Compare with <=",
+              "why": "With `<=`, the last of two equally close commands wins.",
+              "caughtBy": "the_first_one_wins_if_two_are_equally_close",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/did-you-mean/wrong-last-wins/src/lib.rs"
+                },
+                {
+                  "path": "Cargo.toml",
+                  "from": "code/did-you-mean/wrong-last-wins/Cargo.toml"
+                }
+              ]
+            }
+          ],
+          "solutions": [
+            {
+              "title": "Remember the smallest distance",
+              "tradeoff": "`smallest` starts at 3, so a command with a distance of 3 or more is never taken. With `<` and not `<=`, the first of two equally close commands stays.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/did-you-mean/solution/src/lib.rs"
+                },
+                {
+                  "path": "Cargo.toml",
+                  "from": "code/did-you-mean/solution/Cargo.toml"
+                }
+              ]
+            }
+          ],
+          "trials": {
+            "from": "code/did-you-mean/trials.rs"
+          }
+        },
+        {
+          "id": "fmt-and-clippy",
+          "type": "lesson",
+          "title": "cargo fmt and cargo clippy",
+          "concepts": [
+            "fmt-and-clippy",
+            "cargo-commands"
+          ],
+          "blocks": [
+            {
+              "type": "prose",
+              "text": "This program works, but it is hard to read. Run it, then press **Format**:"
+            },
+            {
+              "type": "program",
+              "files": [
+                {
+                  "path": "src/main.rs",
+                  "content": "fn show(names: &[&str], open: &[bool]) {\n  let mut count=0;\n  for (i,name) in names.iter().enumerate() {\n      if open[i]==true { println!(\"{name} is open\");\n        count = count + 1; }\n  }\n    println!( \"{count} of {} are open\",names.len() );\n}\n\nfn main() {\n    show(&[\"bank\",\"museum\",\"inn\"], &[true,false,true]);\n}\n",
+                  "editable": true
+                }
+              ],
+              "actions": [
+                "run",
+                "format",
+                "style"
+              ],
+              "messy": true,
+              "advice": [
+                "clippy::bool_comparison",
+                "clippy::assign_op_pattern"
+              ],
+              "outcome": {
+                "builds": true,
+                "stdout": "bank is open\ninn is open\n2 of 3 are open\n"
+              }
+            },
+            {
+              "type": "prose",
+              "text": "**Format** calls `cargo fmt`. It changes only the layout: spaces, line breaks and indentation. The program does the same as before. Nearly all Rust code is formatted this way, so you never have to discuss the layout or think about it. Many editors do it whenever you save a file.\n\n### Advice on your code\n\nNow press **Check style**. It calls `cargo clippy`. **Clippy** compiles your code and looks for things that work, but could be simpler or are often a mistake. It has two pieces of advice for this program. Each one consists of:\n\n- what it found, with the place in your code\n- a `help` with a suggestion\n- a link that explains the reason\n- the name of the rule, such as `clippy::bool_comparison` in the last lines\n\nFollow both, and check the style again until nothing is left.\n\nClippy only gives advice. It doesn't know what your program is for, so read the reason before you follow a suggestion. When the two tools have nothing more to say, a reader can look at what your code does, and not at how it is written."
+            },
+            {
+              "type": "callout",
+              "tone": "note",
+              "text": "In Terminal, run `cargo fmt`, `cargo clippy` and `cargo test` before you share your code. `cargo clippy` also shows all warnings of the compiler."
+            },
+            {
+              "type": "check",
+              "question": {
+                "kind": "connect",
+                "id": "which-tool",
+                "ask": "Connect each question to the tool that answers it.",
+                "left": [
+                  "Does the code compile?",
+                  "Does the code do what it should?",
+                  "Can this code be simpler?",
+                  "Is every line indented as usual?"
+                ],
+                "right": [
+                  "`cargo clippy`",
+                  "`cargo build`",
+                  "`cargo fmt`",
+                  "`cargo test`"
+                ],
+                "pairs": [
+                  [
+                    "Does the code compile?",
+                    "`cargo build`"
+                  ],
+                  [
+                    "Does the code do what it should?",
+                    "`cargo test`"
+                  ],
+                  [
+                    "Can this code be simpler?",
+                    "`cargo clippy`"
+                  ],
+                  [
+                    "Is every line indented as usual?",
+                    "`cargo fmt`"
+                  ]
+                ],
+                "why": "`cargo fmt` looks only at the layout, and `cargo clippy` at how the code is written. Neither of them knows what the program should do. Only your tests check that."
+              }
+            }
+          ]
+        },
+        {
+          "id": "doc-comments",
+          "type": "lesson",
+          "title": "Doc comments",
+          "concepts": [
+            "doc-comments",
+            "cargo-commands",
+            "unit-tests"
+          ],
+          "blocks": [
+            {
+              "type": "prose",
+              "text": "On docs.rs, you read the documentation of a library. It comes from comments in its source code. A comment that starts with `///` is a **doc comment**, and it describes the item below it:\n\n```rust\n//! Calculates what each person at a table has to pay.\n\n/// Splits an amount equally.\n///\n/// The amounts are in cents, and a remainder is left out.\n///\n/// # Panics\n///\n/// Panics if `people` is 0.\n///\n/// # Examples\n///\n/// ```\n/// use table::share;\n///\n/// assert_eq!(share(1000, 3), 333);\n/// ```\npub fn share(cents: u32, people: u32) -> u32 {\n    assert!(people > 0, \"nobody is there to pay\");\n    cents / people\n}\n```\n\nThe comment on `share` starts with one sentence that says what the function does. An empty line follows, because this first part also appears alone, in lists. A line with `# Panics` or `# Examples` is a heading, and these two are the usual names. `//!` describes the whole file, so it is always at the top.\n\n### Try it\n\n1. In Terminal, create a library with `cargo new --lib table`, and go to the folder with `cd table`. The option `--lib` creates `src/lib.rs` instead of `src/main.rs`.\n2. Replace the content of `src/lib.rs` with the code above.\n3. Run `cargo doc --open`. Your browser shows the documentation of your library, in the same style as docs.rs.\n4. Run `cargo test`. At the end, below `Doc-tests table`, you see that the example was compiled and run. It is a test too.\n5. Change 333 to 334 in the example, and run `cargo test` again.\n\nSo an example in the documentation can't become wrong without anybody noticing. Like an integration test, it is a crate of its own, so it needs the `use` line.\n\n### What to write\n\nThe signature already shows the names and the types. Write what it doesn't show: units, rounding, limits, and when the function panics or returns an error. `/// Takes cents and people and returns a u32.` tells nobody anything new."
+            },
+            {
+              "type": "check",
+              "question": {
+                "id": "useful-doc-comment",
+                "ask": "This is the signature of a function. Which doc comments help its users?\n\n```rust\npub fn remove_first(queue: &mut Vec<String>, count: usize)\n```",
+                "options": [
+                  {
+                    "text": "`/// Removes everything if count is larger than the queue.`",
+                    "correct": true,
+                    "why": "The signature doesn't show what happens then."
+                  },
+                  {
+                    "text": "`/// The order of the others stays the same.`",
+                    "correct": true,
+                    "why": "This is a promise that users can rely on."
+                  },
+                  {
+                    "text": "`/// queue is a mutable reference to a Vec.`",
+                    "why": "The signature already says so."
+                  },
+                  {
+                    "text": "`/// Uses a while loop.`",
+                    "why": "That is how the function works inside. Users don't need it, and it can change."
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "clean-up",
+          "type": "exercise",
+          "mode": "fix",
+          "title": "Clean up working code",
+          "concepts": [
+            "fmt-and-clippy",
+            "doc-comments",
+            "slices"
+          ],
+          "prompt": "This library is about hikes. All three functions do the right thing, and they have to do the same afterwards. Clean up the code until all of this is true:\n\n- **Layout:** the code is formatted.\n- **Advice:** Clippy has nothing more to say. Press **Check style** to see its advice.\n- **A doc comment for `longest`:** it says when the function panics, below the heading `# Panics`. The app checks this with a stricter rule of Clippy, which **Check style** doesn't show.\n- **A doc comment for `walking_time`:** the signature shows neither the unit of the result nor the rounding. Read the code and describe both. Add an example with `assert_eq!`.\n\nFor `walking_time`, the app checks only that the comment has an example, and it doesn't run it. Compare your description with the solution afterwards. If you want to see the example as a test, copy your code to the library `table` from the last lesson and use `cargo test` there. The example then needs `table` in its `use` line, and not `exercise`.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/clean-up/start.rs",
+              "editable": true
+            }
+          ],
+          "tools": [
+            "format",
+            "style"
+          ],
+          "style": {
+            "rules": [
+              "clippy::ptr_arg",
+              "clippy::needless_return",
+              "clippy::len_zero",
+              "clippy::needless_range_loop",
+              "clippy::missing_panics_doc"
+            ],
+            "formatted": true
+          },
+          "tests": [
+            {
+              "path": "tests/hikes.rs",
+              "from": "code/clean-up/tests.rs"
+            }
+          ],
+          "hints": [
+            "Start with **Format**, because then the advice is easier to follow.",
+            "With `&[String]` as the parameter, `report` works for a `Vec` and for an array. Its callers don't change.",
+            "One loop needs only the elements. The other one uses the index for a second slice too. Clippy accepts that, but `enumerate` would give you both.",
+            "An example stands between two lines with three backticks. Each line of it starts with `///` as well."
+          ],
+          "mustReject": [
+            {
+              "title": "Keep the &Vec parameter",
+              "why": "A function that only reads the elements should take a slice. Then it works for arrays too.",
+              "caughtBy": "clippy::ptr_arg",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/clean-up/wrong-vec.rs"
+                }
+              ]
+            },
+            {
+              "title": "Keep a return at the end",
+              "why": "The last expression of a function is its result, so `return` isn't needed there.",
+              "caughtBy": "clippy::needless_return",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/clean-up/wrong-return.rs"
+                }
+              ]
+            },
+            {
+              "title": "Keep len() == 0",
+              "why": "`is_empty` says directly what you want to know.",
+              "caughtBy": "clippy::len_zero",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/clean-up/wrong-len.rs"
+                }
+              ]
+            },
+            {
+              "title": "Keep an index loop",
+              "why": "The index is used only to get the element, so go through the elements.",
+              "caughtBy": "clippy::needless_range_loop",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/clean-up/wrong-range.rs"
+                }
+              ]
+            },
+            {
+              "title": "Leave out the heading",
+              "why": "The comment mentions the panic, but without `# Panics`, readers and Clippy don't find it.",
+              "caughtBy": "clippy::missing_panics_doc",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/clean-up/wrong-no-heading.rs"
+                }
+              ]
+            },
+            {
+              "title": "Forget to format at the end",
+              "why": "The code is right, but one line was typed by hand and never formatted.",
+              "caughtBy": "formatted",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/clean-up/wrong-layout.rs"
+                }
+              ]
+            },
+            {
+              "title": "Use an ordinary comment",
+              "why": "`//` is a note for people who read the source code. It doesn't appear in the documentation, and its example is never tested.",
+              "caughtBy": "walking_time_has_a_doc_comment_with_an_example",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/clean-up/wrong-comment.rs"
+                }
+              ]
+            }
+          ],
+          "solutions": [
+            {
+              "title": "Two loops over elements",
+              "tradeoff": "In `longest`, the loop needs no index at all. In `report`, `enumerate` supplies the index for the second slice. The example shows the rounding, because 1200 metres count as two kilometres.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/clean-up/solution.rs"
+                }
+              ]
+            }
+          ],
+          "trials": {
+            "from": "code/clean-up/trials.rs"
+          }
+        },
+        {
+          "id": "crates-quiz",
+          "type": "quiz",
+          "title": "Quiz: crates and tests",
+          "concepts": [
+            "modules",
+            "privacy",
+            "lib-and-bin",
+            "unit-tests",
+            "exit-codes",
+            "dependencies"
+          ],
+          "passAt": 0.8,
+          "questions": [
+            {
+              "id": "private-struct-field",
+              "ask": "A library contains this module. Which lines compile in the `main` of the program that uses it, after `use harbour::berths::Berth;`?\n\n```rust\npub struct Berth {\n    pub number: u32,\n    boat: Option<String>,\n}\n\nimpl Berth {\n    pub fn new(number: u32) -> Self {\n        Self { number, boat: None }\n    }\n\n    fn clear(&mut self) {\n        self.boat = None;\n    }\n}\n```",
+              "options": [
+                {
+                  "text": "`let berth = Berth::new(4);`",
+                  "correct": true,
+                  "why": "`new` is public, and it may use the private field, because it is in the same module."
+                },
+                {
+                  "text": "`println!(\"{}\", Berth::new(4).number);`",
+                  "correct": true,
+                  "why": "The field `number` has its own `pub`."
+                },
+                {
+                  "text": "`let berth = Berth { number: 4, boat: None };`",
+                  "why": "You would have to write the private field `boat`, and that is only possible inside the module."
+                },
+                {
+                  "text": "`Berth::new(4).clear();`",
+                  "why": "The type is public, but the method has no `pub`."
+                }
+              ]
+            },
+            {
+              "kind": "connect",
+              "id": "find-the-line",
+              "ask": "A program doesn't compile. Connect each cause to the repair.",
+              "left": [
+                "The file `src/tide.rs` exists, but nothing in it is found",
+                "`boats.rs` calls `tide::is_high`, and `tide` isn't found there",
+                "`main.rs` can't find a module of the library",
+                "The function is found, but it is private"
+              ],
+              "right": [
+                "Start the path with the name of the package",
+                "Write `mod tide;` in the crate root",
+                "Write `pub` in front of the function",
+                "Write `use crate::tide;` in `boats.rs`"
+              ],
+              "pairs": [
+                [
+                  "The file `src/tide.rs` exists, but nothing in it is found",
+                  "Write `mod tide;` in the crate root"
+                ],
+                [
+                  "`boats.rs` calls `tide::is_high`, and `tide` isn't found there",
+                  "Write `use crate::tide;` in `boats.rs`"
+                ],
+                [
+                  "`main.rs` can't find a module of the library",
+                  "Start the path with the name of the package"
+                ],
+                [
+                  "The function is found, but it is private",
+                  "Write `pub` in front of the function"
+                ]
+              ],
+              "why": "The compiler reads only files that a `mod` line names. A path starts in the module where it is, unless it starts with `crate::`. The library and the program are two crates. And in every module, everything is private without `pub`."
+            },
+            {
+              "id": "thin-main",
+              "ask": "A package contains a library and a program. Which statements are true?",
+              "options": [
+                {
+                  "text": "Integration tests can call the public functions in `src/lib.rs`",
+                  "correct": true,
+                  "why": "They use the library from outside, as the program does."
+                },
+                {
+                  "text": "Integration tests can't call the functions in `src/main.rs`",
+                  "correct": true,
+                  "why": "The program isn't a library, so nobody can import anything from it."
+                },
+                {
+                  "text": "`src/main.rs` can use the private functions of `src/lib.rs`",
+                  "why": "They are two crates. The program sees only what is public."
+                },
+                {
+                  "text": "`src/main.rs` needs `mod` lines for the modules of the library",
+                  "why": "Then the files would be compiled a second time, as part of the program. A `use` line with the name of the package is enough."
+                }
+              ]
+            },
+            {
+              "id": "args-of-a-program",
+              "ask": "A program starts with `let args: Vec<String> = env::args().collect();`. You start it with `cargo run -- send \"see you soon\" 3`. Which statements are true?",
+              "options": [
+                {
+                  "text": "`args[2]` is `see you soon`",
+                  "correct": true,
+                  "why": "The quotes keep the three words together, and `args[0]` is the program."
+                },
+                {
+                  "text": "`args.get(4)` is `None`",
+                  "correct": true,
+                  "why": "The last index is 3."
+                },
+                {
+                  "text": "`args[3] + 1` is 4",
+                  "why": "Every argument is a `String`. You need `parse` before you can calculate with it."
+                },
+                {
+                  "text": "`match args[1] { \"send\" => ... }` compiles",
+                  "why": "The value is a `String`, and the pattern is a `&str`. Use `args[1].as_str()`."
+                }
+              ]
+            },
+            {
+              "id": "quiet-failure",
+              "ask": "This is the end of a program. A script starts it with `backup > log.txt && echo saved`. What happens if `run` returns an error?\n\n```rust\nif let Err(error) = run() {\n    println!(\"{error}\");\n}\n```",
+              "options": [
+                {
+                  "text": "The message ends up in `log.txt`, and the script prints `saved`",
+                  "correct": true,
+                  "why": "`println!` writes to the standard output, and the exit code is 0. It should be `eprintln!`, followed by `process::exit(1)`."
+                },
+                {
+                  "text": "The message appears on the screen, and the script prints nothing",
+                  "why": "That would need `eprintln!` and an exit code other than 0."
+                },
+                {
+                  "text": "The program panics",
+                  "why": "Nothing here panics. The error is just printed."
+                },
+                {
+                  "text": "The exit code is 1, because `run` returned an `Err`",
+                  "why": "Only an `Err` that `main` itself returns does that. Here, `main` handles it and ends normally."
+                }
+              ]
+            },
+            {
+              "id": "tests-that-find-it",
+              "ask": "`discount(age)` should return 50 up to the age of 12, and otherwise 0. The code says `age < 12`. Which tests find the mistake?",
+              "options": [
+                {
+                  "text": "`assert_eq!(discount(12), 50);`",
+                  "correct": true,
+                  "why": "12 is the last age with a discount, and here the function returns 0."
+                },
+                {
+                  "text": "`for age in 0..=12 { assert_eq!(discount(age), 50); }`",
+                  "correct": true,
+                  "why": "The last iteration tries 12."
+                },
+                {
+                  "text": "`assert_eq!(discount(13), 0);`",
+                  "why": "13 is right even with the mistake. It would find a limit that is too high."
+                },
+                {
+                  "text": "`assert_eq!(discount(12), discount(12));`",
+                  "why": "This compares the function with itself, so it can't fail."
+                }
+              ]
+            },
+            {
+              "id": "where-tests-live",
+              "ask": "Which statements about tests are true?",
+              "options": [
+                {
+                  "text": "`mod tests` in `src/lib.rs` can test private functions",
+                  "correct": true,
+                  "why": "It is inside the same module, and `use super::*;` imports them."
+                },
+                {
+                  "text": "A test with `#[should_panic]` fails if nothing panics",
+                  "correct": true,
+                  "why": "It passes only if the code in it panics."
+                },
+                {
+                  "text": "The finished program contains the tests in `mod tests`",
+                  "why": "With `#[cfg(test)]`, the module is compiled only for testing."
+                },
+                {
+                  "text": "A file in the folder `tests` needs `use super::*;`",
+                  "why": "It is a crate of its own. It needs a `use` line with the name of the package."
+                }
+              ]
+            },
+            {
+              "id": "use-a-new-library",
+              "ask": "You run `cargo add sun-times`. Then you write `let time = day.sunrise();`, but the compiler finds no method `sunrise`. On docs.rs, you see that it belongs to the trait `SunTimes`. What is missing?",
+              "options": [
+                {
+                  "text": "`use sun_times::SunTimes;`",
+                  "correct": true,
+                  "why": "You can call the methods of a trait only after you have imported it. The `-` in the name becomes `_`."
+                },
+                {
+                  "text": "`mod sun_times;`",
+                  "why": "`mod` is for your own files. Cargo finds a library through `Cargo.toml`."
+                },
+                {
+                  "text": "`use crate::SunTimes;`",
+                  "why": "`crate::` starts in your own crate, and the trait is in another one."
+                },
+                {
+                  "text": "`cargo run`, because only that downloads the library",
+                  "why": "The compiler has the library already. Otherwise, the message would say that it can't find the crate."
+                }
+              ]
+            },
+            {
+              "id": "review-entry",
+              "ask": "From *Collections*: `count` is a `HashMap<String, u32>` that contains only the entry `tea` with 2. What does it contain after these lines?\n\n```rust\nfor drink in [\"tea\", \"water\", \"tea\"] {\n    *count.entry(drink.to_string()).or_insert(1) += 1;\n}\n```",
+              "options": [
+                {
+                  "text": "`tea` with 4 and `water` with 2",
+                  "correct": true,
+                  "why": "`or_insert` inserts 1 for `water`, and then 1 is added. To count, it should be `or_insert(0)`."
+                },
+                {
+                  "text": "`tea` with 4 and `water` with 1",
+                  "why": "That would be the result with `or_insert(0)`. Here, a new entry starts at 1, and `+= 1` follows."
+                },
+                {
+                  "text": "`tea` with 2 and `water` with 1",
+                  "why": "`or_insert` returns a mutable reference to the value, so `*... += 1` changes the map in every iteration."
+                },
+                {
+                  "text": "`tea` with 3 and `water` with 2",
+                  "why": "`tea` appears twice in the array."
+                }
+              ]
+            },
+            {
+              "id": "review-question-mark",
+              "ask": "From *Errors*: a function returns a `Result<u32, LoadError>`. It contains the line `let text = fs::read_to_string(path)?;`. What does the `?` need here?",
+              "options": [
+                {
+                  "text": "An `impl From<io::Error> for LoadError`",
+                  "correct": true,
+                  "why": "`?` converts the error to the error type of the function, and `From` tells it how."
+                },
+                {
+                  "text": "An `impl From<LoadError> for io::Error`",
+                  "why": "This is the wrong direction. The function starts with an `io::Error` and returns a `LoadError`."
+                },
+                {
+                  "text": "An `impl fmt::Display for LoadError`",
+                  "why": "That is only for printing the error."
+                },
+                {
+                  "text": "Nothing, because `?` works with every error type",
+                  "why": "Without the conversion, the compiler reports that `?` couldn't convert the error."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "task-tracker",
+          "type": "project",
+          "title": "A task tracker",
+          "concepts": [
+            "lib-and-bin",
+            "module-files",
+            "error-type",
+            "files",
+            "args",
+            "unit-tests"
+          ],
+          "intro": "Write a task list for Terminal, with everything from this part of the course. At the end, you can use it like this:\n\n```sh\ncargo run -- add \"buy rope\"\ncargo run -- add \"call Ada\"\ncargo run -- done 2\ncargo run -- list\n```\n\nThe last command prints:\n\n```\n1 [ ] buy rope\n2 [x] call Ada\n```\n\nYou write every file yourself. The library has two modules, `tasks` and `storage`, and `src/main.rs` contains the program. The button **Add file** is beside the names of the files. Each milestone gives the names and types that the tests use. Everything else is up to you: private functions, more types, more files.\n\n**Check style** may suggest an `impl Default` for `TaskList`. A later module, *Traits and generics*, explains it, so you can ignore that advice for now.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/task-tracker/start/lib.rs",
+              "editable": true
+            },
+            {
+              "path": "src/main.rs",
+              "from": "code/task-tracker/start/main.rs",
+              "editable": true
+            },
+            {
+              "path": "tests/mine.rs",
+              "from": "code/task-tracker/start/mine.rs",
+              "editable": true
+            }
+          ],
+          "learnerMayAddFiles": true,
+          "tools": [
+            "test",
+            "format",
+            "style"
+          ],
+          "run": {
+            "args": [
+              "list"
+            ],
+            "seconds": 10
+          },
+          "milestones": [
+            {
+              "id": "list",
+              "title": "The list",
+              "prompt": "Write the public module `tasks` in a file of its own. It contains the struct `TaskList` and the enum `TaskError`. Derive `Debug` and `PartialEq` for both, so that tests can compare them.\n\n**`TaskList`** has these public functions. Other code must not be able to change a list in any other way.\n\n- **`TaskList::new()`** creates an empty list.\n- **`add(text)`** gets a `&str`, trims it and appends it as a new task.\n- **`complete(number)`** marks a task as done. The number is a `usize`, and the first task has the number 1.\n- **`lines()`** returns a `Vec<String>` with one line for each task, such as `1 [ ] buy rope` or `2 [x] call Ada`.\n\n`add` and `complete` return a `Result<(), TaskError>`. After an error, the list is the same as before.\n\n**`TaskError`** has four variants, and `Display` gives each one a message:\n\n- **`NoText`:** nothing is left of the text after trimming. The message is `a task needs a text`.\n- **`SeveralLines`:** the trimmed text contains a newline. The message is `a task must fit on one line`.\n- **`NoSuchTask(usize)`:** no task has this number. The message is, for example, `there is no task 7`.\n- **`AlreadyDone(usize)`:** the task was completed before. The message is, for example, `task 2 is already done`.\n\nTwo tasks can have the same text.",
+              "tests": [
+                {
+                  "path": "tests/list.rs",
+                  "from": "code/task-tracker/test-list.rs"
+                }
+              ],
+              "hints": [
+                "`src/lib.rs` needs only one line. The code goes into `src/tasks.rs`.",
+                "A task has a text and can be done or not. A small private struct for it makes the rest easier.",
+                "The number of a task is its index plus 1. Check for 0 before you subtract.",
+                "*Display: a message for your error* shows how to implement `Display` for an enum. It needs `use std::fmt;`."
+              ],
+              "mustReject": [
+                {
+                  "title": "Forget the number 0",
+                  "why": "`number - 1` overflows for 0, and the program panics.",
+                  "caughtBy": "complete_needs_an_existing_number",
+                  "files": [
+                    {
+                      "path": "src/lib.rs",
+                      "from": "code/task-tracker/wrong-list-zero/src/lib.rs"
+                    },
+                    {
+                      "path": "src/tasks.rs",
+                      "from": "code/task-tracker/wrong-list-zero/src/tasks.rs"
+                    }
+                  ]
+                },
+                {
+                  "title": "Check the text before trimming",
+                  "why": "A text with three spaces isn't empty, but nothing is left of it after trimming.",
+                  "caughtBy": "add_needs_a_text",
+                  "files": [
+                    {
+                      "path": "src/lib.rs",
+                      "from": "code/task-tracker/wrong-list-trim/src/lib.rs"
+                    },
+                    {
+                      "path": "src/tasks.rs",
+                      "from": "code/task-tracker/wrong-list-trim/src/tasks.rs"
+                    }
+                  ]
+                },
+                {
+                  "title": "Complete a task twice",
+                  "why": "The second call should say that the task is already done.",
+                  "caughtBy": "complete_works_only_once",
+                  "files": [
+                    {
+                      "path": "src/lib.rs",
+                      "from": "code/task-tracker/wrong-list-twice/src/lib.rs"
+                    },
+                    {
+                      "path": "src/tasks.rs",
+                      "from": "code/task-tracker/wrong-list-twice/src/tasks.rs"
+                    }
+                  ]
+                },
+                {
+                  "title": "Forget the pub in lib.rs",
+                  "why": "The module exists, but nobody outside of the library can use it.",
+                  "caughtBy": "E0603",
+                  "files": [
+                    {
+                      "path": "src/lib.rs",
+                      "from": "code/task-tracker/wrong-list-private/src/lib.rs"
+                    },
+                    {
+                      "path": "src/tasks.rs",
+                      "from": "code/task-tracker/wrong-list-private/src/tasks.rs"
+                    }
+                  ]
+                },
+                {
+                  "title": "Make the fields public",
+                  "why": "Other code could then add an empty task without `add`.",
+                  "caughtBy": "other_code_cannot_change_the_fields",
+                  "files": [
+                    {
+                      "path": "src/lib.rs",
+                      "from": "code/task-tracker/wrong-list-public/src/lib.rs"
+                    },
+                    {
+                      "path": "src/tasks.rs",
+                      "from": "code/task-tracker/wrong-list-public/src/tasks.rs"
+                    }
+                  ]
+                }
+              ],
+              "trials": {
+                "from": "code/task-tracker/trials-list.rs"
+              }
+            },
+            {
+              "id": "text",
+              "title": "The text format",
+              "prompt": "The list will be saved in a text file with one line for each task:\n\n```\n[ ] buy rope\n[x] call Ada\n```\n\nWrite two more public functions for `TaskList`. They only work with strings, and the file comes later.\n\n- **`to_text()`** returns this text as a `String`. Every line ends with a newline, including the last one. An empty list returns an empty string.\n- **`TaskList::from_text(text)`** gets a `&str` and returns a `Result<TaskList, TaskError>`. The newline at the end may be missing, and an empty string returns an empty list.\n\nPeople can change the file in an editor, so `from_text` has to check it. Every line must start with `[ ] ` or `[x] `, including the space, followed by a text that `add` accepts. An empty line is wrong too. For the first wrong line, return the new variant **`WrongLine(usize)`** with the number of the line. The first line is 1, and the message is `line 3 is not a task`.\n\n`strip_prefix` is the counterpart of `strip_suffix`, which you used for `Percent`: `line.strip_prefix(\"[ ] \")` returns an `Option`. If the line starts with `[ ] `, you get a `Some` with the rest of the line, and otherwise `None`.",
+              "tests": [
+                {
+                  "path": "tests/text.rs",
+                  "from": "code/task-tracker/test-text.rs"
+                }
+              ],
+              "hints": [
+                "`lines` of a string returns the lines without the newlines, and `enumerate` counts them from 0.",
+                "Try `strip_prefix` with `[ ] ` first, and then with `[x] `. If neither fits, the line is wrong.",
+                "`from_text` can start with an empty list and use `add` and `complete`. Then the rules are in only one place.",
+                "If `add` returns an error in `from_text`, the caller should get `WrongLine` and not `NoText`."
+              ],
+              "mustReject": [
+                {
+                  "title": "Pass on the error of add",
+                  "why": "The user wants to know which line of the file is wrong. `NoText` doesn't say that.",
+                  "caughtBy": "from_text_needs_a_text_in_every_line",
+                  "files": [
+                    {
+                      "path": "src/lib.rs",
+                      "from": "code/task-tracker/wrong-text-error/src/lib.rs"
+                    },
+                    {
+                      "path": "src/tasks.rs",
+                      "from": "code/task-tracker/wrong-text-error/src/tasks.rs"
+                    }
+                  ]
+                },
+                {
+                  "title": "Skip wrong lines",
+                  "why": "The list would be saved without them later, and a task would be lost.",
+                  "caughtBy": "from_text_names_the_first_wrong_line",
+                  "files": [
+                    {
+                      "path": "src/lib.rs",
+                      "from": "code/task-tracker/wrong-text-skip/src/lib.rs"
+                    },
+                    {
+                      "path": "src/tasks.rs",
+                      "from": "code/task-tracker/wrong-text-skip/src/tasks.rs"
+                    }
+                  ]
+                },
+                {
+                  "title": "Count the lines from 0",
+                  "why": "An editor shows the first line as line 1.",
+                  "caughtBy": "from_text_names_the_first_wrong_line",
+                  "files": [
+                    {
+                      "path": "src/lib.rs",
+                      "from": "code/task-tracker/wrong-text-zero/src/lib.rs"
+                    },
+                    {
+                      "path": "src/tasks.rs",
+                      "from": "code/task-tracker/wrong-text-zero/src/tasks.rs"
+                    }
+                  ]
+                },
+                {
+                  "title": "Lose the marks",
+                  "why": "All tasks are open again after loading.",
+                  "caughtBy": "from_text_reads_every_line",
+                  "files": [
+                    {
+                      "path": "src/lib.rs",
+                      "from": "code/task-tracker/wrong-text-marks/src/lib.rs"
+                    },
+                    {
+                      "path": "src/tasks.rs",
+                      "from": "code/task-tracker/wrong-text-marks/src/tasks.rs"
+                    }
+                  ]
+                }
+              ],
+              "trials": {
+                "from": "code/task-tracker/trials-text.rs"
+              }
+            },
+            {
+              "id": "own-tests",
+              "title": "Your own tests",
+              "prompt": "The file and the commands build on this module, so test it well first. Write tests in `tests/mine.rs` for the rules of the first two milestones.\n\nThe app tries your tests on your own `tasks`, on two other right versions, and on eight broken ones. Your tests have to accept every right version, and at least one of them has to fail for each broken version. Use only the functions, variants and messages from the task, because the other versions don't have your private or additional functions.\n\nEach broken version gets one rule wrong, in `add`, `complete`, `to_text` or `from_text`.",
+              "tests": [],
+              "hints": [
+                "The file needs a line such as `use task_tracker::tasks::{TaskError, TaskList};`.",
+                "A function that creates a list with three tasks saves you from writing the same lines in every test. Without `#[test]`, it is an ordinary function.",
+                "For `complete`, use a list with several tasks and don't complete the first one. Then compare all lines.",
+                "`TaskList` and `TaskError` can both be compared, so you can compare the whole `Result` of `from_text` with an `Err`."
+              ],
+              "ownTests": {
+                "path": "tests/mine.rs",
+                "versions": [
+                  {
+                    "title": "keeps the numbers of finished tasks in a set",
+                    "right": true,
+                    "why": "It stores the list in another way, but it does the same.",
+                    "files": [
+                      {
+                        "path": "src/lib.rs",
+                        "from": "code/task-tracker/version-keeps-the-numbers-of-finished-tasks-in-a-set/src/lib.rs"
+                      },
+                      {
+                        "path": "src/tasks.rs",
+                        "from": "code/task-tracker/version-keeps-the-numbers-of-finished-tasks-in-a-set/src/tasks.rs"
+                      }
+                    ]
+                  },
+                  {
+                    "title": "finds the mark with starts_with",
+                    "right": true,
+                    "why": "It reads the lines in another way, but it does the same.",
+                    "files": [
+                      {
+                        "path": "src/lib.rs",
+                        "from": "code/task-tracker/version-finds-the-mark-with-starts_with/src/lib.rs"
+                      },
+                      {
+                        "path": "src/tasks.rs",
+                        "from": "code/task-tracker/version-finds-the-mark-with-starts_with/src/tasks.rs"
+                      }
+                    ]
+                  },
+                  {
+                    "title": "add accepts a text with only spaces",
+                    "why": "It compares with an empty string before it trims the text.",
+                    "files": [
+                      {
+                        "path": "src/lib.rs",
+                        "from": "code/task-tracker/version-add-accepts-a-text-with-only-spaces/src/lib.rs"
+                      },
+                      {
+                        "path": "src/tasks.rs",
+                        "from": "code/task-tracker/version-add-accepts-a-text-with-only-spaces/src/tasks.rs"
+                      }
+                    ]
+                  },
+                  {
+                    "title": "add accepts several lines",
+                    "why": "It never looks for a newline in the text.",
+                    "files": [
+                      {
+                        "path": "src/lib.rs",
+                        "from": "code/task-tracker/version-add-accepts-several-lines/src/lib.rs"
+                      },
+                      {
+                        "path": "src/tasks.rs",
+                        "from": "code/task-tracker/version-add-accepts-several-lines/src/tasks.rs"
+                      }
+                    ]
+                  },
+                  {
+                    "title": "complete takes the first open task",
+                    "why": "It checks the number, but then it marks the first task that isn't done yet.",
+                    "files": [
+                      {
+                        "path": "src/lib.rs",
+                        "from": "code/task-tracker/version-complete-takes-the-first-open-task/src/lib.rs"
+                      },
+                      {
+                        "path": "src/tasks.rs",
+                        "from": "code/task-tracker/version-complete-takes-the-first-open-task/src/tasks.rs"
+                      }
+                    ]
+                  },
+                  {
+                    "title": "complete works twice",
+                    "why": "It returns Ok although the task is already done.",
+                    "files": [
+                      {
+                        "path": "src/lib.rs",
+                        "from": "code/task-tracker/version-complete-works-twice/src/lib.rs"
+                      },
+                      {
+                        "path": "src/tasks.rs",
+                        "from": "code/task-tracker/version-complete-works-twice/src/tasks.rs"
+                      }
+                    ]
+                  },
+                  {
+                    "title": "complete panics for the number 0",
+                    "why": "It subtracts 1 from the number without checking for 0.",
+                    "files": [
+                      {
+                        "path": "src/lib.rs",
+                        "from": "code/task-tracker/version-complete-panics-for-the-number-0/src/lib.rs"
+                      },
+                      {
+                        "path": "src/tasks.rs",
+                        "from": "code/task-tracker/version-complete-panics-for-the-number-0/src/tasks.rs"
+                      }
+                    ]
+                  },
+                  {
+                    "title": "to_text forgets what is done",
+                    "why": "It writes [ ] in front of every task.",
+                    "files": [
+                      {
+                        "path": "src/lib.rs",
+                        "from": "code/task-tracker/version-to_text-forgets-what-is-done/src/lib.rs"
+                      },
+                      {
+                        "path": "src/tasks.rs",
+                        "from": "code/task-tracker/version-to_text-forgets-what-is-done/src/tasks.rs"
+                      }
+                    ]
+                  },
+                  {
+                    "title": "from_text skips empty lines",
+                    "why": "An empty line isn't a task, so it should be reported.",
+                    "files": [
+                      {
+                        "path": "src/lib.rs",
+                        "from": "code/task-tracker/version-from_text-skips-empty-lines/src/lib.rs"
+                      },
+                      {
+                        "path": "src/tasks.rs",
+                        "from": "code/task-tracker/version-from_text-skips-empty-lines/src/tasks.rs"
+                      }
+                    ]
+                  },
+                  {
+                    "title": "from_text counts lines from 0",
+                    "why": "The first line has the number 1.",
+                    "files": [
+                      {
+                        "path": "src/lib.rs",
+                        "from": "code/task-tracker/version-from_text-counts-lines-from-0/src/lib.rs"
+                      },
+                      {
+                        "path": "src/tasks.rs",
+                        "from": "code/task-tracker/version-from_text-counts-lines-from-0/src/tasks.rs"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "mustReject": [
+                {
+                  "title": "Test only an empty string",
+                  "why": "`add(\"\")` returns the right error, but a text with only spaces gets through.",
+                  "caughtBy": "add accepts a text with only spaces",
+                  "files": [
+                    {
+                      "path": "tests/mine.rs",
+                      "from": "code/task-tracker/wrong-own-spaces.rs"
+                    }
+                  ]
+                },
+                {
+                  "title": "Forget texts with a newline",
+                  "why": "No test calls `add` with two lines.",
+                  "caughtBy": "add accepts several lines",
+                  "files": [
+                    {
+                      "path": "tests/mine.rs",
+                      "from": "code/task-tracker/wrong-own-several.rs"
+                    }
+                  ]
+                },
+                {
+                  "title": "Complete only the first task",
+                  "why": "With the number 1, the first open task happens to be the right one.",
+                  "caughtBy": "complete takes the first open task",
+                  "files": [
+                    {
+                      "path": "tests/mine.rs",
+                      "from": "code/task-tracker/wrong-own-first.rs"
+                    }
+                  ]
+                },
+                {
+                  "title": "Forget the second call of complete",
+                  "why": "No test completes the same task twice.",
+                  "caughtBy": "complete works twice",
+                  "files": [
+                    {
+                      "path": "tests/mine.rs",
+                      "from": "code/task-tracker/wrong-own-twice.rs"
+                    }
+                  ]
+                },
+                {
+                  "title": "Forget the number 0",
+                  "why": "A number that is too large isn't the only wrong number.",
+                  "caughtBy": "complete panics for the number 0",
+                  "files": [
+                    {
+                      "path": "tests/mine.rs",
+                      "from": "code/task-tracker/wrong-own-zero.rs"
+                    }
+                  ]
+                },
+                {
+                  "title": "Test to_text only with open tasks",
+                  "why": "Then nobody notices that the marks are missing.",
+                  "caughtBy": "to_text forgets what is done",
+                  "files": [
+                    {
+                      "path": "tests/mine.rs",
+                      "from": "code/task-tracker/wrong-own-marks.rs"
+                    }
+                  ]
+                },
+                {
+                  "title": "Forget empty lines",
+                  "why": "The wrong lines in these tests all contain something.",
+                  "caughtBy": "from_text skips empty lines",
+                  "files": [
+                    {
+                      "path": "tests/mine.rs",
+                      "from": "code/task-tracker/wrong-own-empty.rs"
+                    }
+                  ]
+                },
+                {
+                  "title": "Ask only whether there is an error",
+                  "why": "`is_err` doesn't check the number of the line.",
+                  "caughtBy": "from_text counts lines from 0",
+                  "files": [
+                    {
+                      "path": "tests/mine.rs",
+                      "from": "code/task-tracker/wrong-own-is-err.rs"
+                    }
+                  ]
+                }
+              ],
+              "trials": {
+                "from": "code/task-tracker/trials-own.rs"
+              }
+            },
+            {
+              "id": "file",
+              "title": "The file",
+              "prompt": "Write the public module `storage`, also in a file of its own. The paths are `&str`.\n\n- **`load(path)`** reads a file in the text format and returns a `Result<TaskList, StorageError>`. If the file doesn't exist, it returns an empty list, because that is how everybody starts. Any other problem is an error.\n- **`save(path, list)`** gets a `&TaskList` and writes it to the file. An old file is replaced. It returns an `io::Result<()>`.\n\n**`StorageError`** is an enum with two variants: `Io` with an `io::Error`, and `Task` with a `TaskError`. Derive `Debug`, and implement `From` for both types of errors. `Display` shows the message of the error inside, without adding anything.",
+              "tests": [
+                {
+                  "path": "tests/file.rs",
+                  "from": "code/task-tracker/test-file.rs"
+                }
+              ],
+              "hints": [
+                "`storage` needs `TaskList` and `TaskError` from the other module. The path starts with `crate::`.",
+                "For a missing file, `error.kind()` is `io::ErrorKind::NotFound`. *Read and write files* shows how to compare it.",
+                "With the two `From` implementations, `?` works for both types of errors in `load`.",
+                "In `Display`, each arm of the `match` has the inner error. `write!(f, \"{error}\")` uses its message."
+              ],
+              "mustReject": [
+                {
+                  "title": "Treat every error like a missing file",
+                  "why": "If the file exists but can't be read, the user sees an empty list. The next `save` would delete all tasks.",
+                  "caughtBy": "load_reports_a_file_that_cannot_be_read",
+                  "files": [
+                    {
+                      "path": "src/lib.rs",
+                      "from": "code/task-tracker/wrong-file-all/src/lib.rs"
+                    },
+                    {
+                      "path": "src/tasks.rs",
+                      "from": "code/task-tracker/wrong-file-all/src/tasks.rs"
+                    },
+                    {
+                      "path": "src/storage.rs",
+                      "from": "code/task-tracker/wrong-file-all/src/storage.rs"
+                    }
+                  ]
+                },
+                {
+                  "title": "Return an error for a missing file",
+                  "why": "The first time somebody uses the program, there is no file yet.",
+                  "caughtBy": "load_without_a_file_returns_an_empty_list",
+                  "files": [
+                    {
+                      "path": "src/lib.rs",
+                      "from": "code/task-tracker/wrong-file-missing/src/lib.rs"
+                    },
+                    {
+                      "path": "src/tasks.rs",
+                      "from": "code/task-tracker/wrong-file-missing/src/tasks.rs"
+                    },
+                    {
+                      "path": "src/storage.rs",
+                      "from": "code/task-tracker/wrong-file-missing/src/storage.rs"
+                    }
+                  ]
+                },
+                {
+                  "title": "Forget one From",
+                  "why": "`?` can't convert a `TaskError` to a `StorageError` without it.",
+                  "caughtBy": "E0277",
+                  "files": [
+                    {
+                      "path": "src/lib.rs",
+                      "from": "code/task-tracker/wrong-file-from/src/lib.rs"
+                    },
+                    {
+                      "path": "src/tasks.rs",
+                      "from": "code/task-tracker/wrong-file-from/src/tasks.rs"
+                    },
+                    {
+                      "path": "src/storage.rs",
+                      "from": "code/task-tracker/wrong-file-from/src/storage.rs"
+                    }
+                  ]
+                },
+                {
+                  "title": "Look for tasks in the wrong place",
+                  "why": "In `src/storage.rs`, a path without `crate::` starts in the module `storage`.",
+                  "caughtBy": "E0432",
+                  "files": [
+                    {
+                      "path": "src/lib.rs",
+                      "from": "code/task-tracker/wrong-file-path/src/lib.rs"
+                    },
+                    {
+                      "path": "src/tasks.rs",
+                      "from": "code/task-tracker/wrong-file-path/src/tasks.rs"
+                    },
+                    {
+                      "path": "src/storage.rs",
+                      "from": "code/task-tracker/wrong-file-path/src/storage.rs"
+                    }
+                  ]
+                }
+              ],
+              "trials": {
+                "from": "code/task-tracker/trials-file.rs"
+              }
+            },
+            {
+              "id": "commands",
+              "title": "Commands",
+              "prompt": "Now write the program in `src/main.rs`. It keeps the tasks in the file `tasks.txt`, in the folder where it runs.\n\n| Arguments | What happens |\n| --- | --- |\n| `add \"buy rope\"` | Adds a task and saves the list. Prints nothing. |\n| `done 2` | Completes a task and saves the list. Prints nothing. |\n| `list` | Prints all tasks, one in each line, as `lines` returns them. |\n\nIf something goes wrong, the program writes a message to the standard error and ends with the exit code 1. It prints nothing on the standard output then, and the file stays as it was.\n\n- For a `TaskError`, the message is the one from `Display`, such as `there is no task 7`. That includes a wrong line in the file.\n- The message of an `io::Error` doesn't say which file it is about. Write the name of the file in front of it, as in `tasks.txt: Permission denied (os error 13)`.\n- For everything else, choose the message yourself: no command, an unknown command, `done two`, or too few or too many arguments, as in `add buy rope` without quotes.\n\nHow you divide the program into functions is up to you. **Run** starts it with the arguments in the box, so try your own program there or in Terminal.",
+              "tests": [
+                {
+                  "path": "tests/commands.rs",
+                  "from": "code/task-tracker/test-commands.rs"
+                }
+              ],
+              "hints": [
+                "The program is a crate of its own, so its paths to the library start with `task_tracker::`.",
+                "Separate the work as in *Turn arguments into a command*: one function recognises the command, and another one carries it out.",
+                "The function that carries it out can return a `Result<(), StorageError>`. Then `?` works for `load`, `add`, `complete` and `save`.",
+                "Save only at the end, after `add` or `complete` has succeeded. Then a mistake can't change the file."
+              ],
+              "mustReject": [
+                {
+                  "title": "Forget to save",
+                  "why": "Everything works, but the next start of the program doesn't know about it.",
+                  "caughtBy": "add_saves_a_task",
+                  "files": [
+                    {
+                      "path": "src/lib.rs",
+                      "from": "code/task-tracker/wrong-commands-save/src/lib.rs"
+                    },
+                    {
+                      "path": "src/tasks.rs",
+                      "from": "code/task-tracker/wrong-commands-save/src/tasks.rs"
+                    },
+                    {
+                      "path": "src/storage.rs",
+                      "from": "code/task-tracker/wrong-commands-save/src/storage.rs"
+                    },
+                    {
+                      "path": "src/main.rs",
+                      "from": "code/task-tracker/wrong-commands-save/src/main.rs"
+                    }
+                  ]
+                },
+                {
+                  "title": "Print messages with println!",
+                  "why": "`cargo run -- list > today.txt` would write the message to the file, and the user wouldn't see it.",
+                  "caughtBy": "mistakes_have_the_message_of_the_library",
+                  "files": [
+                    {
+                      "path": "src/lib.rs",
+                      "from": "code/task-tracker/wrong-commands-println/src/lib.rs"
+                    },
+                    {
+                      "path": "src/tasks.rs",
+                      "from": "code/task-tracker/wrong-commands-println/src/tasks.rs"
+                    },
+                    {
+                      "path": "src/storage.rs",
+                      "from": "code/task-tracker/wrong-commands-println/src/storage.rs"
+                    },
+                    {
+                      "path": "src/main.rs",
+                      "from": "code/task-tracker/wrong-commands-println/src/main.rs"
+                    }
+                  ]
+                },
+                {
+                  "title": "Print the error with {:?}",
+                  "why": "The user sees `Task(NoSuchTask(7))` instead of a sentence.",
+                  "caughtBy": "mistakes_have_the_message_of_the_library",
+                  "files": [
+                    {
+                      "path": "src/lib.rs",
+                      "from": "code/task-tracker/wrong-commands-debug/src/lib.rs"
+                    },
+                    {
+                      "path": "src/tasks.rs",
+                      "from": "code/task-tracker/wrong-commands-debug/src/tasks.rs"
+                    },
+                    {
+                      "path": "src/storage.rs",
+                      "from": "code/task-tracker/wrong-commands-debug/src/storage.rs"
+                    },
+                    {
+                      "path": "src/main.rs",
+                      "from": "code/task-tracker/wrong-commands-debug/src/main.rs"
+                    }
+                  ]
+                },
+                {
+                  "title": "Start with an empty list after an error",
+                  "why": "One wrong line in the file, and the next `add` deletes all tasks.",
+                  "caughtBy": "a_damaged_file_stays_as_it_is",
+                  "files": [
+                    {
+                      "path": "src/lib.rs",
+                      "from": "code/task-tracker/wrong-commands-empty/src/lib.rs"
+                    },
+                    {
+                      "path": "src/tasks.rs",
+                      "from": "code/task-tracker/wrong-commands-empty/src/tasks.rs"
+                    },
+                    {
+                      "path": "src/storage.rs",
+                      "from": "code/task-tracker/wrong-commands-empty/src/storage.rs"
+                    },
+                    {
+                      "path": "src/main.rs",
+                      "from": "code/task-tracker/wrong-commands-empty/src/main.rs"
+                    }
+                  ]
+                },
+                {
+                  "title": "Use crate:: in main.rs",
+                  "why": "In `src/main.rs`, `crate` means the program. The modules are in the library.",
+                  "caughtBy": "E0432",
+                  "files": [
+                    {
+                      "path": "src/lib.rs",
+                      "from": "code/task-tracker/wrong-commands-crate/src/lib.rs"
+                    },
+                    {
+                      "path": "src/tasks.rs",
+                      "from": "code/task-tracker/wrong-commands-crate/src/tasks.rs"
+                    },
+                    {
+                      "path": "src/storage.rs",
+                      "from": "code/task-tracker/wrong-commands-crate/src/storage.rs"
+                    },
+                    {
+                      "path": "src/main.rs",
+                      "from": "code/task-tracker/wrong-commands-crate/src/main.rs"
+                    }
+                  ]
+                }
+              ],
+              "trials": {
+                "from": "code/task-tracker/trials-commands.rs"
+              }
+            }
+          ],
+          "solutions": [
+            {
+              "title": "Every layer has one job",
+              "tradeoff": "`tasks` knows the rules, `storage` knows the file, and `src/main.rs` knows the user. Because `StorageError` can contain both types of errors, `run` uses `?` for everything. Only `main` and `fail` print messages and end the program.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/task-tracker/solution/src/lib.rs"
+                },
+                {
+                  "path": "src/tasks.rs",
+                  "from": "code/task-tracker/solution/src/tasks.rs"
+                },
+                {
+                  "path": "src/storage.rs",
+                  "from": "code/task-tracker/solution/src/storage.rs"
+                },
+                {
+                  "path": "src/main.rs",
+                  "from": "code/task-tracker/solution/src/main.rs"
+                },
+                {
+                  "path": "tests/mine.rs",
+                  "from": "code/task-tracker/solution/tests/mine.rs"
                 }
               ]
             }

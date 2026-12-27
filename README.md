@@ -2,7 +2,7 @@
 
 A Rust course for people who already write code in a high-level language and have never had to think about memory. It is played with the [Extensible Learning System](https://github.com/circlePulse/Extensible-Learning-System), whose README explains how to set it up.
 
-So far there are ten modules, with 181 units: **Toolchain and Cargo**, **Rust syntax, fast**, **Stack and heap**, **Ownership**, **Borrowing**, **Slices and strings**, the **Borrow checker clinic**, **Structs and enums**, **Collections**, and **Errors**.
+So far there are eleven modules, with 205 units: **Toolchain and Cargo**, **Rust syntax, fast**, **Stack and heap**, **Ownership**, **Borrowing**, **Slices and strings**, the **Borrow checker clinic**, **Structs and enums**, **Collections**, **Errors**, and **Crates and tests**.
 
 ## What is in here
 

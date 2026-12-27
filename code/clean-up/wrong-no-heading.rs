@@ -1,0 +1,41 @@
+/// Returns the length of the longest hike. Panics if `lengths` is empty.
+pub fn longest(lengths: &[u32]) -> u32 {
+    assert!(!lengths.is_empty(), "there are no hikes");
+    let mut longest = lengths[0];
+    for length in lengths {
+        if *length > longest {
+            longest = *length;
+        }
+    }
+    longest
+}
+
+pub fn report(names: &[String], lengths: &[u32]) -> String {
+    if names.is_empty() {
+        return String::from("no hikes");
+    }
+    let mut report = String::new();
+    for (i, name) in names.iter().enumerate() {
+        report.push_str(&format!("{name}: {} m\n", lengths[i]));
+    }
+    report
+}
+
+/// Returns the time for a hike in minutes, with 15 minutes for each started kilometre.
+///
+/// # Examples
+///
+/// ```
+/// use exercise::walking_time;
+///
+/// assert_eq!(walking_time(1200), 30);
+/// ```
+pub fn walking_time(metres: u32) -> u32 {
+    let mut walked = 0;
+    let mut time = 0;
+    while walked < metres {
+        walked += 1000;
+        time += 15;
+    }
+    time
+}
