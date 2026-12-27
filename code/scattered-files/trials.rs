@@ -338,7 +338,7 @@ pub fn popcorn(people: u32) -> u32 {
     people / 2 + people % 2
 }
 
-// === accept: snacks inside lib.rs
+// === reject: snacks inside lib.rs
 pub mod prices;
 pub mod seats;
 pub mod tickets;

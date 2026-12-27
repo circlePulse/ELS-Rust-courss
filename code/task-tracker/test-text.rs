@@ -54,7 +54,7 @@ fn unusual_texts_survive() {
 fn from_text_names_the_first_wrong_line() {
     for (text, number) in [
         ("rope\n", 1), ("[ ] a\nrope\n", 2), ("[ ] a\n[x] b\n[y] c\n[ ] d\nrope\n", 3), ("[ ] a\n[X] b", 2), ("[]a", 1), ("[ ]a\n", 1), ("[x]a\n", 1), ("[x] a\n x] b\n", 2),
-        ("[ ] a\n1 [ ] b\n", 2), ("[ ] a\n- [ ] b\n", 2), ("[é] a", 1), ("[", 1),
+        ("[ ] a\n1 [ ] b\n", 2), ("[ ] a\n- [ ] b\n", 2), ("[é] a", 1), ("[", 1), ("[ ]é", 1), ("[x]é a", 1), ("éé", 1), (" [ ] a", 1), ("[ ] a\n\t[x] b\n", 2),
     ] {
         assert_eq!(TaskList::from_text(text).err(), Some(TaskError::WrongLine(number)), "the error of from_text({text:?})");
     }
@@ -62,7 +62,7 @@ fn from_text_names_the_first_wrong_line() {
 
 #[test]
 fn from_text_needs_a_text_in_every_line() {
-    for (text, number) in [("[ ] a\n[ ] \n", 2), ("[ ] a\n[ ] b\n[x]   \n", 3), ("[ ] a\n\n[ ] b\n", 2), ("\n", 1), ("[ ] a\n[x] b\n\n", 3), ("[ ]\n", 1)] {
+    for (text, number) in [("[ ] a\n[ ] \n", 2), ("[ ] a\n[ ] b\n[x]   \n", 3), ("[ ] a\n\n[ ] b\n", 2), ("\n", 1), ("[ ] a\n   \n[ ] b\n", 2), ("[ ] a\n[x] b\n\n", 3), ("[ ]\n", 1)] {
         assert_eq!(TaskList::from_text(text).err(), Some(TaskError::WrongLine(number)), "the error of from_text({text:?})");
     }
 }

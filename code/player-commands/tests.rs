@@ -54,7 +54,7 @@ fn parse_command_needs_numbers() {
 #[test]
 fn parse_command_refuses_too_many_arguments() {
     for args in [
-        vec!["stop", "now"], vec!["stop", "1", "2"], vec!["stop", ""], vec!["skip", "3", "4"], vec!["skip", "three", "songs"], vec!["volume", "40", "50"], vec!["volume", "120", "0"],
+        vec!["stop", "now"], vec!["stop", "1", "2"], vec!["stop", ""], vec!["skip", "3", "4"], vec!["skip", "three", "songs"], vec!["volume", "40", "50"], vec!["volume", "loud", "3"], vec!["volume", "120", "0"],
         vec!["play", "Harbour", "Lights"], vec!["play", "a", "b", "c", "d"],
     ] {
         assert_eq!(command(&args), error("too many arguments"), "{args:?}");

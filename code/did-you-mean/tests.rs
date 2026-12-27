@@ -51,6 +51,7 @@ fn the_first_one_wins_if_two_are_equally_close() {
     check("sta", &["stay", "stab", "star"], Some("stay"));
     check("sabe", &["load", "safe", "save"], Some("safe"));
     check("abcd", &["ab", "cd", "abcdef"], Some("ab"));
+    check("ab", &["abc", "a"], Some("abc"));
 }
 
 #[test]

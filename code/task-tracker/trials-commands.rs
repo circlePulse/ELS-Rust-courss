@@ -6436,3 +6436,209 @@ fn main() {
     }
 }
 
+// === reject: the io error without its reason
+pub mod storage;
+pub mod tasks;
+// --- file: src/tasks.rs
+use std::fmt;
+
+#[derive(Debug, PartialEq)]
+pub enum TaskError {
+    NoText,
+    SeveralLines,
+    NoSuchTask(usize),
+    AlreadyDone(usize),
+    WrongLine(usize),
+}
+
+impl fmt::Display for TaskError {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            TaskError::NoText => write!(f, "a task needs a text"),
+            TaskError::SeveralLines => write!(f, "a task must fit on one line"),
+            TaskError::NoSuchTask(n) => write!(f, "there is no task {n}"),
+            TaskError::AlreadyDone(n) => write!(f, "task {n} is already done"),
+            TaskError::WrongLine(n) => write!(f, "line {n} is not a task"),
+        }
+    }
+}
+
+#[derive(Debug, PartialEq)]
+struct Task {
+    text: String,
+    done: bool,
+}
+
+#[derive(Debug, PartialEq)]
+pub struct TaskList {
+    tasks: Vec<Task>,
+}
+
+impl TaskList {
+    pub fn new() -> TaskList {
+        TaskList { tasks: Vec::new() }
+    }
+
+    pub fn add(&mut self, text: &str) -> Result<(), TaskError> {
+        let text = text.trim();
+        if text.is_empty() {
+            return Err(TaskError::NoText);
+        }
+        if text.contains('\n') {
+            return Err(TaskError::SeveralLines);
+        }
+        self.tasks.push(Task { text: text.to_string(), done: false });
+        Ok(())
+    }
+
+    pub fn complete(&mut self, number: usize) -> Result<(), TaskError> {
+        if number == 0 || number > self.tasks.len() {
+            return Err(TaskError::NoSuchTask(number));
+        }
+        let task = &mut self.tasks[number - 1];
+        if task.done {
+            return Err(TaskError::AlreadyDone(number));
+        }
+        task.done = true;
+        Ok(())
+    }
+
+    pub fn lines(&self) -> Vec<String> {
+        let mut lines = Vec::new();
+        for (i, task) in self.tasks.iter().enumerate() {
+            let mark = if task.done { 'x' } else { ' ' };
+            lines.push(format!("{} [{mark}] {}", i + 1, task.text));
+        }
+        lines
+    }
+
+    pub fn to_text(&self) -> String {
+        let mut text = String::new();
+        for task in &self.tasks {
+            text.push_str(if task.done { "[x] " } else { "[ ] " });
+            text.push_str(&task.text);
+            text.push('\n');
+        }
+        text
+    }
+
+    pub fn from_text(text: &str) -> Result<TaskList, TaskError> {
+        let mut list = TaskList::new();
+        for (i, line) in text.lines().enumerate() {
+            let wrong = Err(TaskError::WrongLine(i + 1));
+            let (rest, done) = if let Some(rest) = line.strip_prefix("[ ] ") {
+                (rest, false)
+            } else if let Some(rest) = line.strip_prefix("[x] ") {
+                (rest, true)
+            } else {
+                return wrong;
+            };
+            if list.add(rest).is_err() {
+                return wrong;
+            }
+            if done {
+                list.complete(i + 1)?;
+            }
+        }
+        Ok(list)
+    }
+}
+// --- file: src/storage.rs
+use crate::tasks::{TaskError, TaskList};
+use std::fmt;
+use std::fs;
+use std::io;
+
+#[derive(Debug)]
+pub enum StorageError {
+    Io(io::Error),
+    Task(TaskError),
+}
+
+impl From<io::Error> for StorageError {
+    fn from(error: io::Error) -> StorageError {
+        StorageError::Io(error)
+    }
+}
+
+impl From<TaskError> for StorageError {
+    fn from(error: TaskError) -> StorageError {
+        StorageError::Task(error)
+    }
+}
+
+impl fmt::Display for StorageError {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            StorageError::Io(error) => write!(f, "{error}"),
+            StorageError::Task(error) => write!(f, "{error}"),
+        }
+    }
+}
+
+pub fn load(path: &str) -> Result<TaskList, StorageError> {
+    let text = match fs::read_to_string(path) {
+        Ok(text) => text,
+        Err(error) if error.kind() == io::ErrorKind::NotFound => String::new(),
+        Err(error) => return Err(StorageError::Io(error)),
+    };
+    Ok(TaskList::from_text(&text)?)
+}
+
+pub fn save(path: &str, list: &TaskList) -> io::Result<()> {
+    fs::write(path, list.to_text())
+}
+// --- file: src/main.rs
+use std::env;
+use std::process;
+use task_tracker::storage::{self, StorageError};
+
+const FILE: &str = "tasks.txt";
+
+fn run(args: &[String]) -> Result<(), String> {
+    let Some(name) = args.first() else {
+        return Err(String::from("commands: add, done, list"));
+    };
+    match (name.as_str(), args.len()) {
+        ("add", 2) => {
+            let mut list = storage::load(FILE).map_err(message)?;
+            list.add(&args[1]).map_err(|e| e.to_string())?;
+            save(&list)
+        }
+        ("done", 2) => {
+            let Ok(number) = args[1].parse::<usize>() else {
+                return Err(format!("not a number: {}", args[1]));
+            };
+            let mut list = storage::load(FILE).map_err(message)?;
+            list.complete(number).map_err(|e| e.to_string())?;
+            save(&list)
+        }
+        ("list", 1) => {
+            for line in storage::load(FILE).map_err(message)?.lines() {
+                println!("{line}");
+            }
+            Ok(())
+        }
+        ("add" | "done" | "list", _) => Err(format!("wrong number of arguments for {name}")),
+        _ => Err(format!("unknown command: {name}")),
+    }
+}
+
+fn save(list: &task_tracker::tasks::TaskList) -> Result<(), String> {
+    storage::save(FILE, list).map_err(|e| message(e.into()))
+}
+
+fn message(error: StorageError) -> String {
+    match error {
+        StorageError::Io(_) => format!("can't read {FILE}"),
+        StorageError::Task(error) => error.to_string(),
+    }
+}
+
+fn main() {
+    let args: Vec<String> = env::args().skip(1).collect();
+    if let Err(message) = run(&args) {
+        eprintln!("{message}");
+        process::exit(1);
+    }
+}

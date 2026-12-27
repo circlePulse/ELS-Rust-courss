@@ -105,9 +105,12 @@ fn a_damaged_file_stays_as_it_is() {
 #[test]
 fn a_file_that_cannot_be_read_is_an_error() {
     let folder = Folder::new("folder");
-    fs::create_dir_all(folder.0.join("tasks.txt")).unwrap();
+    let path = folder.0.join("tasks.txt");
+    fs::create_dir_all(&path).unwrap();
+    let reason = fs::read_to_string(&path).unwrap_err().to_string();
     for args in [&["list"][..], &["add", "c"]] {
         let message = folder.fails(args);
         assert!(message.contains("tasks.txt"), "the message for {args:?} should name the file tasks.txt, but it is {message:?}");
+        assert!(message.contains(&reason), "the message for {args:?} should also contain the message of the io::Error, {reason:?}, but it is {message:?}");
     }
 }

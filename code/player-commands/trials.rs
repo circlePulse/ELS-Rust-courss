@@ -1585,3 +1585,50 @@ fn number(text: &str) -> Result<u32, String> {
         Err(_) => Err(format!("unknown command: {text}")),
     }
 }
+
+// === reject: volume checks the number before it counts the arguments
+#[derive(Debug, PartialEq)]
+pub enum Command {
+    Stop,
+    Skip(u32),
+    Volume(u32),
+    Play(String),
+}
+
+pub fn parse_command(args: &[String]) -> Result<Command, String> {
+    let Some(name) = args.first() else {
+        return Err(String::from("no command"));
+    };
+    let most = match name.as_str() {
+        "stop" => 1,
+        "skip" | "volume" | "play" => 2,
+        other => return Err(format!("unknown command: {other}")),
+    };
+    if name == "volume" && args.len() > 2 && args[1].parse::<u32>().is_err() {
+        return Err(format!("not a number: {}", args[1]));
+    }
+    if args.len() > most {
+        return Err(String::from("too many arguments"));
+    }
+    let Some(argument) = args.get(1) else {
+        return match name.as_str() {
+            "stop" => Ok(Command::Stop),
+            "skip" => Ok(Command::Skip(1)),
+            "volume" => Err(String::from("volume needs a number")),
+            _ => Err(String::from("play needs a title")),
+        };
+    };
+    if name == "play" {
+        return Ok(Command::Play(argument.clone()));
+    }
+    let Ok(number) = argument.parse::<u32>() else {
+        return Err(format!("not a number: {argument}"));
+    };
+    if name == "skip" {
+        return Ok(Command::Skip(number));
+    }
+    if number > 100 {
+        return Err(format!("the volume goes up to 100, not {number}"));
+    }
+    Ok(Command::Volume(number))
+}

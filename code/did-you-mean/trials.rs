@@ -608,3 +608,29 @@ edition = "2024"
 
 strsim = "0.11"
 [dependencies]
+
+// === reject: the shortest one wins if they are equally close
+use strsim::levenshtein;
+
+pub fn suggest(word: &str, commands: &[&str]) -> Option<String> {
+    let mut closest = None;
+    let mut smallest = 3;
+    let mut sorted = commands.to_vec();
+    sorted.sort_by_key(|c| c.len());
+    for command in sorted {
+        let distance = levenshtein(word, command);
+        if distance < smallest {
+            smallest = distance;
+            closest = Some(command.to_string());
+        }
+    }
+    closest
+}
+// --- file: Cargo.toml
+[package]
+name = "exercise"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+strsim = "0.11"

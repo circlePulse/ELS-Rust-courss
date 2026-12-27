@@ -24789,7 +24789,7 @@
           "solutions": [
             {
               "title": "Two private fields",
-              "tradeoff": "The type, the module and the three functions are public, and nothing else is. So every change of `tries` goes through `open`, and the rule holds whatever other code does.",
+              "tradeoff": "The type, the module and the three functions are public, and nothing else is. So every change of `tries` goes through `open`, and the rule holds whatever other code does. `Vault` also has no `#[derive(Debug)]`, because `{:?}` would print the code.",
               "files": [
                 {
                   "path": "src/lib.rs",
@@ -25757,7 +25757,7 @@
             {
               "id": "mistakes",
               "title": "Mistakes",
-              "prompt": "Users make mistakes. A wrong total would be worse than none, so the program must not print one then.\n\n- **Wrong line:** if a line isn't empty and isn't a `u32`, the program stops there and prints a message such as `line 3: not a number: abc`. The first line has the number 1, and empty lines count too. The text is shown without the spaces around it. The exit code is 1.\n- **Wrong arguments:** if there is no argument, or more than one, it prints a short message of your choice. The exit code is 2 here, so that a script can tell the two kinds of mistakes apart. This is checked first, whatever the input is.\n\nBoth messages go to the standard error, and the standard output stays empty.",
+              "prompt": "Users make mistakes. A wrong total would be worse than none, so the program must not print one then.\n\n- **Wrong line:** if a line isn't empty and isn't a `u32`, the program stops there and prints exactly one line, such as `line 3: not a number: abc`. The first line has the number 1, and empty lines count too. The text is shown without the spaces around it. The exit code is 1.\n- **Wrong arguments:** if there is no argument, or more than one, it prints a short message of your choice. The exit code is 2 here, so that a script can tell the two kinds of mistakes apart. This is checked first, whatever the input is.\n\nBoth messages go to the standard error, and the standard output stays empty. Nothing else goes to the standard error, not even a question for the user.",
               "tests": [
                 {
                   "path": "tests/mistakes.rs",
@@ -26630,7 +26630,7 @@
             "doc-comments",
             "slices"
           ],
-          "prompt": "This library is about hikes. All three functions do the right thing, and they have to do the same afterwards. Clean up the code until all of this is true:\n\n- **Layout:** the code is formatted.\n- **Advice:** Clippy has nothing more to say. Press **Check style** to see its advice.\n- **A doc comment for `longest`:** it says when the function panics, below the heading `# Panics`. The app checks this with a stricter rule of Clippy, which **Check style** doesn't show.\n- **A doc comment for `walking_time`:** the signature shows neither the unit of the result nor the rounding. Read the code and describe both. Add an example with `assert_eq!`.\n\nThe app doesn't run the example. If you want to see it as a test, copy your code to the library `table` from the last lesson and use `cargo test` there. The example then needs `table` in its `use` line, and not `exercise`.",
+          "prompt": "This library is about hikes. All three functions do the right thing, and they have to do the same afterwards. Clean up the code until all of this is true:\n\n- **Layout:** the code is formatted.\n- **Advice:** Clippy has nothing more to say. Press **Check style** to see its advice.\n- **A doc comment for `longest`:** it says when the function panics, below the heading `# Panics`. The app checks this with a stricter rule of Clippy, which **Check style** doesn't show.\n- **A doc comment for `walking_time`:** the signature shows neither the unit of the result nor the rounding. Read the code and describe both. Add an example with `assert_eq!`.\n\nFor `walking_time`, the app only checks that the comment has an example. Compare your description with the solution afterwards. The app doesn't run the example either. If you want to see it as a test, copy your code to the library `table` from the last lesson and use `cargo test` there. The example then needs `table` in its `use` line, and not `exercise`.",
           "files": [
             {
               "path": "src/lib.rs",
@@ -26661,7 +26661,7 @@
           "hints": [
             "Start with **Format**, because then the advice is easier to follow.",
             "With `&[String]` as the parameter, `report` works for a `Vec` and for an array. Its callers don't change.",
-            "One loop needs only the elements. The other one uses the index for a second slice, so `enumerate` gives you both.",
+            "One loop needs only the elements. The other one uses the index for a second slice too. Clippy accepts that, but `enumerate` would give you both.",
             "An example stands between two lines with three backticks. Each line of it starts with `///` as well."
           ],
           "mustReject": [

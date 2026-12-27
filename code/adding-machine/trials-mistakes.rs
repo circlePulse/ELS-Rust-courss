@@ -930,3 +930,38 @@ fn main() {
     println!("total: {sum} {}", args[1]);
 }
 
+// === reject: an empty currency is missing
+use std::env;
+use std::io;
+use std::process;
+
+fn sum() -> Result<u32, String> {
+    let mut sum = 0;
+    for (index, line) in io::stdin().lines().enumerate() {
+        let line = line.unwrap();
+        let text = line.trim();
+        if text.is_empty() {
+            continue;
+        }
+        let Ok(amount) = text.parse::<u32>() else {
+            return Err(format!("line {}: not a number: {text}", index + 1));
+        };
+        sum += amount;
+    }
+    Ok(sum)
+}
+
+fn main() {
+    let args: Vec<String> = env::args().collect();
+    if args.len() != 2 || args[1].is_empty() {
+        eprintln!("please give one currency");
+        process::exit(2);
+    }
+    match sum() {
+        Ok(sum) => println!("total: {sum} {}", args[1]),
+        Err(error) => {
+            eprintln!("{error}");
+            process::exit(1);
+        }
+    }
+}

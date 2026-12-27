@@ -650,3 +650,100 @@ pub mod vault {
         }
     }
 }
+
+// === accept: pub(self) on the fields
+pub mod vault {
+    pub struct Vault {
+        pub(self) code: u32,
+        pub(self) tries: u32,
+    }
+
+    impl Vault {
+        pub fn new(code: u32) -> Vault {
+            Vault { code, tries: 3 }
+        }
+
+        pub fn open(&mut self, code: u32) -> bool {
+            if self.tries == 0 {
+                return false;
+            }
+            if code == self.code {
+                self.tries = 3;
+                true
+            } else {
+                self.tries -= 1;
+                false
+            }
+        }
+
+        pub fn tries_left(&self) -> u32 {
+            self.tries
+        }
+    }
+}
+
+// === reject: pub(super) on a method
+pub mod vault {
+    pub struct Vault {
+        code: u32,
+        tries: u32,
+    }
+
+    impl Vault {
+        pub fn new(code: u32) -> Vault {
+            Vault { code, tries: 3 }
+        }
+
+        pub fn open(&mut self, code: u32) -> bool {
+            if self.tries == 0 {
+                return false;
+            }
+            if code == self.code {
+                self.tries = 3;
+                true
+            } else {
+                self.tries -= 1;
+                false
+            }
+        }
+
+        pub(super) fn reset(&mut self) {
+            self.tries = 3;
+        }
+
+        pub fn tries_left(&self) -> u32 {
+            self.tries
+        }
+    }
+}
+
+// === reject: pub(crate) on a field
+pub mod vault {
+    pub struct Vault {
+        pub(crate) code: u32,
+        tries: u32,
+    }
+
+    impl Vault {
+        pub fn new(code: u32) -> Vault {
+            Vault { code, tries: 3 }
+        }
+
+        pub fn open(&mut self, code: u32) -> bool {
+            if self.tries == 0 {
+                return false;
+            }
+            if code == self.code {
+                self.tries = 3;
+                true
+            } else {
+                self.tries -= 1;
+                false
+            }
+        }
+
+        pub fn tries_left(&self) -> u32 {
+            self.tries
+        }
+    }
+}

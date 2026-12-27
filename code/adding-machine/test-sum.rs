@@ -38,7 +38,7 @@ fn adds_all_lines() {
 
 #[test]
 fn prints_the_currency() {
-    for currency in ["USD", "kr", "€", "New Zealand dollars", "5"] {
+    for currency in ["USD", "kr", "€", "New Zealand dollars", "5", ""] {
         total(currency, "20\n3\n", 23);
     }
 }
@@ -65,5 +65,6 @@ fn the_last_line_may_end_without_a_newline() {
 #[test]
 fn adds_many_large_numbers() {
     total("EUR", &"1000000\n".repeat(1000), 1_000_000_000);
+    total("EUR", &"999999\n".repeat(1000), 999_999_000);
     total("EUR", "255\n1\n65535\n1\n", 65_792);
 }

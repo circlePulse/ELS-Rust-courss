@@ -87,11 +87,11 @@ fn nothing_else_is_public() {
     let words = words("src/lib.rs");
     let start = words.windows(2).position(|w| w[0] == "struct" && w[1] == "Vault").expect("a struct called Vault") + 2;
     let mut depth = 0;
-    for word in &words[start..] {
+    for (i, word) in words.iter().enumerate().skip(start) {
+        assert!(!is_public(&words[i..]), "a field of `Vault` is public, so code outside can read or change it");
         match word.as_str() {
             "{" | "(" => depth += 1,
             "}" | ")" => depth -= 1,
-            "pub" => panic!("a field of `Vault` is public, so code outside can read or change it"),
             _ => {}
         }
         if depth == 0 && matches!(word.as_str(), "}" | ")" | ";") {
@@ -99,14 +99,20 @@ fn nothing_else_is_public() {
         }
     }
     for (i, word) in words.iter().enumerate() {
-        if word == "pub" {
-            let rest: Vec<&str> = words[i + 1..].iter().map(|w| w.as_str()).filter(|w| *w != "const").take(2).collect();
+        if is_public(&words[i..]) {
+            let after = if words[i + 1] == "(" { words[i..].iter().position(|w| w == ")").unwrap() + 1 } else { 1 };
+            let rest: Vec<&str> = words[i + after..].iter().map(|w| w.as_str()).filter(|w| *w != "const").take(2).collect();
             if rest.first() == Some(&"fn") {
                 let name = rest.get(1).unwrap_or(&"");
                 assert!(["new", "open", "tries_left"].contains(name), "the function `{name}` is public, but the task doesn't ask for it");
             }
         }
     }
+}
+
+/// `pub`, `pub(crate)` and so on. Only `pub(self)` means private.
+fn is_public(words: &[String]) -> bool {
+    words[0] == "pub" && !(words.len() > 2 && words[1] == "(" && words[2] == "self")
 }
 
 /// The words and signs of a source file, without its comments and strings.

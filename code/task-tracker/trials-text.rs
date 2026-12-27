@@ -2741,3 +2741,329 @@ impl TaskList {
     }
 }
 
+// === reject: from_text panics if byte 4 is inside a letter
+pub mod tasks;
+// --- file: src/tasks.rs
+use std::fmt;
+
+#[derive(Debug, PartialEq)]
+pub enum TaskError {
+    NoText,
+    SeveralLines,
+    NoSuchTask(usize),
+    AlreadyDone(usize),
+    WrongLine(usize),
+}
+
+impl fmt::Display for TaskError {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            TaskError::NoText => write!(f, "a task needs a text"),
+            TaskError::SeveralLines => write!(f, "a task must fit on one line"),
+            TaskError::NoSuchTask(n) => write!(f, "there is no task {n}"),
+            TaskError::AlreadyDone(n) => write!(f, "task {n} is already done"),
+            TaskError::WrongLine(n) => write!(f, "line {n} is not a task"),
+        }
+    }
+}
+
+#[derive(Debug, PartialEq)]
+struct Task {
+    text: String,
+    done: bool,
+}
+
+#[derive(Debug, PartialEq)]
+pub struct TaskList {
+    tasks: Vec<Task>,
+}
+
+impl TaskList {
+    pub fn new() -> TaskList {
+        TaskList { tasks: Vec::new() }
+    }
+
+    pub fn add(&mut self, text: &str) -> Result<(), TaskError> {
+        let text = text.trim();
+        if text.is_empty() {
+            return Err(TaskError::NoText);
+        }
+        if text.contains('\n') {
+            return Err(TaskError::SeveralLines);
+        }
+        self.tasks.push(Task { text: text.to_string(), done: false });
+        Ok(())
+    }
+
+    pub fn complete(&mut self, number: usize) -> Result<(), TaskError> {
+        if number == 0 || number > self.tasks.len() {
+            return Err(TaskError::NoSuchTask(number));
+        }
+        let task = &mut self.tasks[number - 1];
+        if task.done {
+            return Err(TaskError::AlreadyDone(number));
+        }
+        task.done = true;
+        Ok(())
+    }
+
+    pub fn lines(&self) -> Vec<String> {
+        let mut lines = Vec::new();
+        for (i, task) in self.tasks.iter().enumerate() {
+            let mark = if task.done { 'x' } else { ' ' };
+            lines.push(format!("{} [{mark}] {}", i + 1, task.text));
+        }
+        lines
+    }
+
+    pub fn to_text(&self) -> String {
+        let mut text = String::new();
+        for task in &self.tasks {
+            text.push_str(if task.done { "[x] " } else { "[ ] " });
+            text.push_str(&task.text);
+            text.push('\n');
+        }
+        text
+    }
+
+    pub fn from_text(text: &str) -> Result<TaskList, TaskError> {
+        let mut list = TaskList::new();
+        for (i, line) in text.lines().enumerate() {
+            let wrong = Err(TaskError::WrongLine(i + 1));
+            if line.len() < 4 || (&line[..4] != "[ ] " && &line[..4] != "[x] ") {
+                return wrong;
+            }
+            let (rest, done) = if let Some(rest) = line.strip_prefix("[ ] ") {
+                (rest, false)
+            } else if let Some(rest) = line.strip_prefix("[x] ") {
+                (rest, true)
+            } else {
+                return wrong;
+            };
+            if list.add(rest).is_err() {
+                return wrong;
+            }
+            if done {
+                list.complete(i + 1)?;
+            }
+        }
+        Ok(list)
+    }
+}
+
+// === reject: a line with only spaces is skipped
+pub mod tasks;
+// --- file: src/tasks.rs
+use std::fmt;
+
+#[derive(Debug, PartialEq)]
+pub enum TaskError {
+    NoText,
+    SeveralLines,
+    NoSuchTask(usize),
+    AlreadyDone(usize),
+    WrongLine(usize),
+}
+
+impl fmt::Display for TaskError {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            TaskError::NoText => write!(f, "a task needs a text"),
+            TaskError::SeveralLines => write!(f, "a task must fit on one line"),
+            TaskError::NoSuchTask(n) => write!(f, "there is no task {n}"),
+            TaskError::AlreadyDone(n) => write!(f, "task {n} is already done"),
+            TaskError::WrongLine(n) => write!(f, "line {n} is not a task"),
+        }
+    }
+}
+
+#[derive(Debug, PartialEq)]
+struct Task {
+    text: String,
+    done: bool,
+}
+
+#[derive(Debug, PartialEq)]
+pub struct TaskList {
+    tasks: Vec<Task>,
+}
+
+impl TaskList {
+    pub fn new() -> TaskList {
+        TaskList { tasks: Vec::new() }
+    }
+
+    pub fn add(&mut self, text: &str) -> Result<(), TaskError> {
+        let text = text.trim();
+        if text.is_empty() {
+            return Err(TaskError::NoText);
+        }
+        if text.contains('\n') {
+            return Err(TaskError::SeveralLines);
+        }
+        self.tasks.push(Task { text: text.to_string(), done: false });
+        Ok(())
+    }
+
+    pub fn complete(&mut self, number: usize) -> Result<(), TaskError> {
+        if number == 0 || number > self.tasks.len() {
+            return Err(TaskError::NoSuchTask(number));
+        }
+        let task = &mut self.tasks[number - 1];
+        if task.done {
+            return Err(TaskError::AlreadyDone(number));
+        }
+        task.done = true;
+        Ok(())
+    }
+
+    pub fn lines(&self) -> Vec<String> {
+        let mut lines = Vec::new();
+        for (i, task) in self.tasks.iter().enumerate() {
+            let mark = if task.done { 'x' } else { ' ' };
+            lines.push(format!("{} [{mark}] {}", i + 1, task.text));
+        }
+        lines
+    }
+
+    pub fn to_text(&self) -> String {
+        let mut text = String::new();
+        for task in &self.tasks {
+            text.push_str(if task.done { "[x] " } else { "[ ] " });
+            text.push_str(&task.text);
+            text.push('\n');
+        }
+        text
+    }
+
+    pub fn from_text(text: &str) -> Result<TaskList, TaskError> {
+        let mut list = TaskList::new();
+        for (i, line) in text.lines().enumerate() {
+            if line.trim().is_empty() && !line.is_empty() {
+                continue;
+            }
+            let wrong = Err(TaskError::WrongLine(i + 1));
+            let (rest, done) = if let Some(rest) = line.strip_prefix("[ ] ") {
+                (rest, false)
+            } else if let Some(rest) = line.strip_prefix("[x] ") {
+                (rest, true)
+            } else {
+                return wrong;
+            };
+            if list.add(rest).is_err() {
+                return wrong;
+            }
+            if done {
+                list.complete(i + 1)?;
+            }
+        }
+        Ok(list)
+    }
+}
+
+// === reject: the lines are trimmed first
+pub mod tasks;
+// --- file: src/tasks.rs
+use std::fmt;
+
+#[derive(Debug, PartialEq)]
+pub enum TaskError {
+    NoText,
+    SeveralLines,
+    NoSuchTask(usize),
+    AlreadyDone(usize),
+    WrongLine(usize),
+}
+
+impl fmt::Display for TaskError {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            TaskError::NoText => write!(f, "a task needs a text"),
+            TaskError::SeveralLines => write!(f, "a task must fit on one line"),
+            TaskError::NoSuchTask(n) => write!(f, "there is no task {n}"),
+            TaskError::AlreadyDone(n) => write!(f, "task {n} is already done"),
+            TaskError::WrongLine(n) => write!(f, "line {n} is not a task"),
+        }
+    }
+}
+
+#[derive(Debug, PartialEq)]
+struct Task {
+    text: String,
+    done: bool,
+}
+
+#[derive(Debug, PartialEq)]
+pub struct TaskList {
+    tasks: Vec<Task>,
+}
+
+impl TaskList {
+    pub fn new() -> TaskList {
+        TaskList { tasks: Vec::new() }
+    }
+
+    pub fn add(&mut self, text: &str) -> Result<(), TaskError> {
+        let text = text.trim();
+        if text.is_empty() {
+            return Err(TaskError::NoText);
+        }
+        if text.contains('\n') {
+            return Err(TaskError::SeveralLines);
+        }
+        self.tasks.push(Task { text: text.to_string(), done: false });
+        Ok(())
+    }
+
+    pub fn complete(&mut self, number: usize) -> Result<(), TaskError> {
+        if number == 0 || number > self.tasks.len() {
+            return Err(TaskError::NoSuchTask(number));
+        }
+        let task = &mut self.tasks[number - 1];
+        if task.done {
+            return Err(TaskError::AlreadyDone(number));
+        }
+        task.done = true;
+        Ok(())
+    }
+
+    pub fn lines(&self) -> Vec<String> {
+        let mut lines = Vec::new();
+        for (i, task) in self.tasks.iter().enumerate() {
+            let mark = if task.done { 'x' } else { ' ' };
+            lines.push(format!("{} [{mark}] {}", i + 1, task.text));
+        }
+        lines
+    }
+
+    pub fn to_text(&self) -> String {
+        let mut text = String::new();
+        for task in &self.tasks {
+            text.push_str(if task.done { "[x] " } else { "[ ] " });
+            text.push_str(&task.text);
+            text.push('\n');
+        }
+        text
+    }
+
+    pub fn from_text(text: &str) -> Result<TaskList, TaskError> {
+        let mut list = TaskList::new();
+        for (i, line) in text.lines().enumerate() {
+            let wrong = Err(TaskError::WrongLine(i + 1));
+            let (rest, done) = if let Some(rest) = line.trim_start().strip_prefix("[ ] ") {
+                (rest, false)
+            } else if let Some(rest) = line.trim_start().strip_prefix("[x] ") {
+                (rest, true)
+            } else {
+                return wrong;
+            };
+            if list.add(rest).is_err() {
+                return wrong;
+            }
+            if done {
+                list.complete(i + 1)?;
+            }
+        }
+        Ok(list)
+    }
+}

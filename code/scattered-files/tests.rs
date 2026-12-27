@@ -45,6 +45,12 @@ fn popcorn_is_one_bag_for_two() {
     }
 }
 
+#[test]
+fn snacks_has_a_file_of_its_own() {
+    let found = ["src/snacks.rs", "src/snacks/mod.rs"].iter().any(|path| std::path::Path::new(path).exists());
+    assert!(found, "there is no file src/snacks.rs");
+}
+
 /// Reads your code, because a test can't use what is private.
 #[test]
 fn hall_keeps_its_fields_private() {
