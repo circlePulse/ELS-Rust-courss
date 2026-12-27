@@ -16077,3 +16077,6794 @@ The pass mark is 8 of 10. Get more than 2 wrong on the first try and the unit sh
    - Wrong: `errors.insert(message, 1);`. *This replaces the old count.*
    - Wrong: `errors.get_mut(&message).unwrap() += 1;`. *It needs a `*` in front, and it would still panic for a new message.*
    - Wrong: `errors.entry(message).or_insert(0) += 1;`. *`or_insert` returns a reference to the count. To change the number, you need `*`.*
+
+## Crates and tests
+
+### 1. Modules: mod and pub
+
+*Lesson*
+
+**A program has this module. Which lines compile in `main`?**
+
+```rust
+mod prices {
+    fn discount(price: u32) -> u32 {
+        price / 10
+    }
+
+    pub fn reduced(price: u32) -> u32 {
+        price - discount(price)
+    }
+}
+```
+
+- Correct: `let price = prices::reduced(50);`. *`reduced` is public. It can use the private `discount`, because both are in the same module.*
+- Wrong: `let price = prices::discount(50);`. *`discount` is private, so only code in `prices` can call it.*
+- Wrong: `let price = reduced(50);`. *Without `use prices::reduced;`, `main` needs the whole path, `prices::reduced`.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 2. Private fields
+
+*Lesson*
+
+**A module contains this struct. What can code outside of the module do?**
+
+```rust
+pub struct Account {
+    pub owner: String,
+    balance: u32,
+}
+```
+
+- Correct: Read `account.owner`. *The field has its own `pub`.*
+- Correct: Call a public method that changes the balance. *The method is inside the module, so it can use the private field.*
+- Wrong: Read `account.balance`. *`pub struct` doesn't make the fields public. This one is private.*
+- Wrong: Create one with `Account { owner, balance: 5 }`. *You would have to write every field, but `balance` is private.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 3. What can main use?
+
+*Predict*
+
+**Which lines in `main` does the compiler accept?**
+
+- Correct: `let mut books = vec![Book::new("Dune")];`. *`new` is public. It is in the module, so it can write the private field `copies`.*
+- Correct: `shelf::lend_all(&mut books);`. *`lend_all` is public. It can call the private `lend`, because both are in the same module.*
+- Correct: `println!("{}", books[0].title);`. *The field `title` has its own `pub`.*
+- Wrong: `books[0].lend();`. *`lend` has no `pub`. Does it help that the type is public?*
+
+A wrong guess is marked, without giving the right one away. Once the guess is right, or its answer was shown, the unit is finished and the app runs the program. It shows the compiler's error, E0624.
+
+### 4. Write a module for a vault
+
+*Exercise*
+
+If you change nothing: the code compiles, but the tests cannot use it (nothing_else_is_public, E0432).
+
+#### Correct: Two private fields
+
+```rs
+pub mod vault {
+    pub struct Vault {
+        code: u32,
+        tries: u32,
+    }
+
+    impl Vault {
+        pub fn new(code: u32) -> Self {
+            Self { code, tries: 3 }
+        }
+
+        pub fn open(&mut self, code: u32) -> bool {
+            if self.tries == 0 {
+                return false;
+            }
+            if code == self.code {
+                self.tries = 3;
+                return true;
+            }
+            self.tries -= 1;
+            false
+        }
+
+        pub fn tries_left(&self) -> u32 {
+            self.tries
+        }
+    }
+}
+```
+
+The app should accept it: all 8 tests pass.
+
+#### Wrong: Make the fields public
+
+```rs
+pub mod vault {
+    pub struct Vault {
+        pub code: u32,
+        pub tries: u32,
+    }
+
+    impl Vault {
+        pub fn new(code: u32) -> Self {
+            Self { code, tries: 3 }
+        }
+
+        pub fn open(&mut self, code: u32) -> bool {
+            if self.tries == 0 {
+                return false;
+            }
+            if code == self.code {
+                self.tries = 3;
+                return true;
+            }
+            self.tries -= 1;
+            false
+        }
+
+        pub fn tries_left(&self) -> u32 {
+            self.tries
+        }
+    }
+}
+```
+
+The app should reject it: 1 of 8 tests fails: “Nothing else is public”.
+
+Why it is wrong: With a public field, anybody can write `vault.tries = 3` and try all codes.
+
+#### Wrong: Forget pub in front of the methods
+
+```rs
+pub mod vault {
+    pub struct Vault {
+        code: u32,
+        tries: u32,
+    }
+
+    impl Vault {
+        pub fn new(code: u32) -> Self {
+            Self { code, tries: 3 }
+        }
+
+        fn open(&mut self, code: u32) -> bool {
+            if self.tries == 0 {
+                return false;
+            }
+            if code == self.code {
+                self.tries = 3;
+                return true;
+            }
+            self.tries -= 1;
+            false
+        }
+
+        fn tries_left(&self) -> u32 {
+            self.tries
+        }
+    }
+}
+```
+
+The app should reject it: the code compiles, but the tests cannot use it (E0624, E0624, E0624, E0624, E0624, E0624, E0624, E0624, E0624, E0624, E0624, E0624, E0624, E0624, E0624, E0624, E0624, E0624, E0624, E0624, E0624).
+
+Why it is wrong: `impl` blocks don't make their methods public, even if the type is public.
+
+#### Wrong: Let the right code open a blocked vault
+
+```rs
+pub mod vault {
+    pub struct Vault {
+        code: u32,
+        tries: u32,
+    }
+
+    impl Vault {
+        pub fn new(code: u32) -> Self {
+            Self { code, tries: 3 }
+        }
+
+        pub fn open(&mut self, code: u32) -> bool {
+            if code == self.code {
+                self.tries = 3;
+                return true;
+            }
+            if self.tries > 0 {
+                self.tries -= 1;
+            }
+            false
+        }
+
+        pub fn tries_left(&self) -> u32 {
+            self.tries
+        }
+    }
+}
+```
+
+The app should reject it: 1 of 8 tests fails: “Open is blocked after three wrong codes”.
+
+Why it is wrong: The task says that a blocked vault stays closed forever.
+
+#### Wrong: Count all wrong codes
+
+```rs
+pub mod vault {
+    pub struct Vault {
+        code: u32,
+        tries: u32,
+    }
+
+    impl Vault {
+        pub fn new(code: u32) -> Self {
+            Self { code, tries: 3 }
+        }
+
+        pub fn open(&mut self, code: u32) -> bool {
+            if self.tries == 0 {
+                return false;
+            }
+            if code == self.code {
+                return true;
+            }
+            self.tries -= 1;
+            false
+        }
+
+        pub fn tries_left(&self) -> u32 {
+            self.tries
+        }
+    }
+}
+```
+
+The app should reject it: 1 of 8 tests fails: “Open gives the tries back”.
+
+Why it is wrong: Only wrong codes in a row count. After a right one, there are three tries again.
+
+### 5. One file for each module
+
+*Lesson*
+
+**A program consists of `src/main.rs`, `src/menu.rs` and `src/prices.rs`. A function in `src/menu.rs` calls `prices::total(4)`. Which lines does the program need for that?**
+
+- Correct: `mod menu;` in `src/main.rs`. *Otherwise, the compiler never reads `src/menu.rs`.*
+- Correct: `mod prices;` in `src/main.rs`. *All files are named in the crate root, including those that `main` doesn't use itself.*
+- Correct: `use crate::prices;` in `src/menu.rs`. *The path has to start at the crate root, because `prices` isn't inside `menu`.*
+- Wrong: `mod prices;` in `src/menu.rs`. *That would be a module inside `menu`, in a file `src/menu/prices.rs`.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 6. Repair a library in several files
+
+*Exercise*
+
+If you change nothing: it does not compile, with error E0425, E0433.
+
+#### Correct: Name the files, import with crate
+
+In `src/lib.rs`:
+
+```rs
+pub mod prices;
+pub mod seats;
+pub mod snacks;
+pub mod tickets;
+```
+
+In `src/prices.rs`:
+
+```rs
+/// The price of a ticket for a person of this age.
+pub fn price(age: u32) -> u32 {
+    if age < 14 { 6 } else { 11 }
+}
+```
+
+In `src/tickets.rs`:
+
+```rs
+use crate::prices;
+use crate::seats::Hall;
+
+/// What the tickets of a group cost, or `None` if
+/// the hall has too few seats for the group.
+pub fn group_price(hall: &Hall, ages: &[u32]) -> Option<u32> {
+    let mut people = 0;
+    let mut sum = 0;
+    for age in ages {
+        people += 1;
+        sum += prices::price(*age);
+    }
+    if people > hall.size() {
+        return None;
+    }
+    Some(sum)
+}
+```
+
+In `src/snacks.rs`:
+
+```rs
+pub fn popcorn(people: u32) -> u32 {
+    people / 2 + people % 2
+}
+```
+
+The app should accept it: all 7 tests pass.
+
+#### Wrong: Make the fields of Hall public
+
+In `src/lib.rs`:
+
+```rs
+pub mod prices;
+pub mod seats;
+pub mod snacks;
+pub mod tickets;
+```
+
+In `src/prices.rs`:
+
+```rs
+/// The price of a ticket for a person of this age.
+pub fn price(age: u32) -> u32 {
+    if age < 14 { 6 } else { 11 }
+}
+```
+
+In `src/tickets.rs`:
+
+```rs
+use crate::prices;
+use crate::seats::Hall;
+
+/// What the tickets of a group cost, or `None` if
+/// the hall has too few seats for the group.
+pub fn group_price(hall: &Hall, ages: &[u32]) -> Option<u32> {
+    let mut people = 0;
+    let mut sum = 0;
+    for age in ages {
+        people += 1;
+        sum += prices::price(*age);
+    }
+    if people > hall.rows * hall.seats_per_row {
+        return None;
+    }
+    Some(sum)
+}
+```
+
+In `src/snacks.rs`:
+
+```rs
+pub fn popcorn(people: u32) -> u32 {
+    people / 2 + people % 2
+}
+```
+
+In `src/seats.rs`:
+
+```rs
+pub struct Hall {
+    pub rows: u32,
+    pub seats_per_row: u32,
+}
+
+impl Hall {
+    pub fn new(rows: u32, seats_per_row: u32) -> Self {
+        Self { rows, seats_per_row }
+    }
+
+    /// The number of seats in the whole hall.
+    pub fn size(&self) -> u32 {
+        self.rows * self.seats_per_row
+    }
+}
+```
+
+The app should reject it: 1 of 7 tests fails: “Hall keeps its fields private”.
+
+Why it is wrong: It compiles, but now all other code depends on these fields. The method `size` returns the same number.
+
+#### Wrong: Write mod prices in tickets.rs
+
+In `src/lib.rs`:
+
+```rs
+pub mod prices;
+pub mod seats;
+pub mod snacks;
+pub mod tickets;
+```
+
+In `src/prices.rs`:
+
+```rs
+/// The price of a ticket for a person of this age.
+pub fn price(age: u32) -> u32 {
+    if age < 14 { 6 } else { 11 }
+}
+```
+
+In `src/tickets.rs`:
+
+```rs
+mod prices;
+use crate::seats::Hall;
+
+/// What the tickets of a group cost, or `None` if
+/// the hall has too few seats for the group.
+pub fn group_price(hall: &Hall, ages: &[u32]) -> Option<u32> {
+    let mut people = 0;
+    let mut sum = 0;
+    for age in ages {
+        people += 1;
+        sum += prices::price(*age);
+    }
+    if people > hall.size() {
+        return None;
+    }
+    Some(sum)
+}
+```
+
+In `src/snacks.rs`:
+
+```rs
+pub fn popcorn(people: u32) -> u32 {
+    people / 2 + people % 2
+}
+```
+
+The app should reject it: it does not compile, with error E0583.
+
+Why it is wrong: That is a new module inside `tickets`, so the compiler looks for `src/tickets/prices.rs`.
+
+#### Wrong: Forget the line for snacks
+
+In `src/lib.rs`:
+
+```rs
+pub mod prices;
+pub mod seats;
+pub mod tickets;
+```
+
+In `src/prices.rs`:
+
+```rs
+/// The price of a ticket for a person of this age.
+pub fn price(age: u32) -> u32 {
+    if age < 14 { 6 } else { 11 }
+}
+```
+
+In `src/tickets.rs`:
+
+```rs
+use crate::prices;
+use crate::seats::Hall;
+
+/// What the tickets of a group cost, or `None` if
+/// the hall has too few seats for the group.
+pub fn group_price(hall: &Hall, ages: &[u32]) -> Option<u32> {
+    let mut people = 0;
+    let mut sum = 0;
+    for age in ages {
+        people += 1;
+        sum += prices::price(*age);
+    }
+    if people > hall.size() {
+        return None;
+    }
+    Some(sum)
+}
+```
+
+In `src/snacks.rs`:
+
+```rs
+pub fn popcorn(people: u32) -> u32 {
+    people / 2 + people % 2
+}
+```
+
+The app should reject it: the code compiles, but the tests cannot use it (E0432).
+
+Why it is wrong: The compiler doesn't read `src/snacks.rs` until `src/lib.rs` names it.
+
+#### Wrong: Round down
+
+In `src/lib.rs`:
+
+```rs
+pub mod prices;
+pub mod seats;
+pub mod snacks;
+pub mod tickets;
+```
+
+In `src/prices.rs`:
+
+```rs
+/// The price of a ticket for a person of this age.
+pub fn price(age: u32) -> u32 {
+    if age < 14 { 6 } else { 11 }
+}
+```
+
+In `src/tickets.rs`:
+
+```rs
+use crate::prices;
+use crate::seats::Hall;
+
+/// What the tickets of a group cost, or `None` if
+/// the hall has too few seats for the group.
+pub fn group_price(hall: &Hall, ages: &[u32]) -> Option<u32> {
+    let mut people = 0;
+    let mut sum = 0;
+    for age in ages {
+        people += 1;
+        sum += prices::price(*age);
+    }
+    if people > hall.size() {
+        return None;
+    }
+    Some(sum)
+}
+```
+
+In `src/snacks.rs`:
+
+```rs
+pub fn popcorn(people: u32) -> u32 {
+    people / 2
+}
+```
+
+The app should reject it: 1 of 7 tests fails: “Popcorn is one bag for two”.
+
+Why it is wrong: For 3 people, `3 / 2` is 1, and one person gets nothing.
+
+### 7. A library and a program
+
+*Lesson*
+
+**A package called `harbour` has a library with the modules `boats` and `tide`, and a program. Connect each place to the path that finds `tide` there.**
+
+- In `src/main.rs` goes to: `harbour::tide`
+- In `src/boats.rs` goes to: `crate::tide`
+- In `src/lib.rs` goes to: `tide`
+
+Why: For the program, the library is another crate, so the path starts with its name. In the library, `crate::` starts at its crate root. In `src/lib.rs` you are there already, so `tide` is enough.
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 8. Split a program into modules
+
+*Exercise*
+
+If you change nothing: the code compiles, but the tests cannot use it (E0433, E0433).
+
+#### Correct: Two modules and a short main
+
+In `src/main.rs`:
+
+```rs
+use exercise::report::table;
+use exercise::votes::count_votes;
+
+fn main() {
+    let text = "tea\nmilk\ntea\n\nwater\ntea\nmilk\n";
+    let votes = count_votes(text);
+    print!("{}", table(&votes));
+}
+```
+
+In `src/lib.rs`:
+
+```rs
+pub mod report;
+pub mod votes;
+```
+
+In `src/votes.rs`:
+
+```rs
+use std::collections::BTreeMap;
+
+pub fn count_votes(text: &str) -> BTreeMap<String, u32> {
+    let mut votes = BTreeMap::new();
+    for line in text.lines() {
+        let name = line.trim();
+        if !name.is_empty() {
+            let entry = votes.entry(name.to_string());
+            *entry.or_insert(0) += 1;
+        }
+    }
+    votes
+}
+```
+
+In `src/report.rs`:
+
+```rs
+use std::collections::BTreeMap;
+
+fn bar(count: u32) -> String {
+    let mut bar = String::new();
+    for _ in 0..count {
+        bar.push('#');
+    }
+    bar
+}
+
+pub fn table(votes: &BTreeMap<String, u32>) -> String {
+    let mut table = String::new();
+    for (drink, count) in votes {
+        let marks = bar(*count);
+        let line = format!("{drink}: {marks} {count}");
+        table.push_str(&line);
+        table.push('\n');
+    }
+    table
+}
+```
+
+The app should accept it: all 5 tests pass.
+
+#### Wrong: Name the modules in main.rs
+
+In `src/main.rs`:
+
+```rs
+mod report;
+mod votes;
+
+use report::table;
+use votes::count_votes;
+
+fn main() {
+    let text = "tea\nmilk\ntea\n\nwater\ntea\nmilk\n";
+    let votes = count_votes(text);
+    print!("{}", table(&votes));
+}
+```
+
+In `src/lib.rs`:
+
+```rs
+pub mod report;
+pub mod votes;
+```
+
+In `src/votes.rs`:
+
+```rs
+use std::collections::BTreeMap;
+
+pub fn count_votes(text: &str) -> BTreeMap<String, u32> {
+    let mut votes = BTreeMap::new();
+    for line in text.lines() {
+        let name = line.trim();
+        if !name.is_empty() {
+            let entry = votes.entry(name.to_string());
+            *entry.or_insert(0) += 1;
+        }
+    }
+    votes
+}
+```
+
+In `src/report.rs`:
+
+```rs
+use std::collections::BTreeMap;
+
+fn bar(count: u32) -> String {
+    let mut bar = String::new();
+    for _ in 0..count {
+        bar.push('#');
+    }
+    bar
+}
+
+pub fn table(votes: &BTreeMap<String, u32>) -> String {
+    let mut table = String::new();
+    for (drink, count) in votes {
+        let marks = bar(*count);
+        let line = format!("{drink}: {marks} {count}");
+        table.push_str(&line);
+        table.push('\n');
+    }
+    table
+}
+```
+
+The app should reject it: 1 of 5 tests fails: “Main contains only main”.
+
+Why it is wrong: `mod` lines in `src/main.rs` compile both files a second time, as part of the program. The library is there already, so use it.
+
+#### Wrong: Use crate in main.rs
+
+In `src/main.rs`:
+
+```rs
+use crate::report::table;
+use crate::votes::count_votes;
+
+fn main() {
+    let text = "tea\nmilk\ntea\n\nwater\ntea\nmilk\n";
+    let votes = count_votes(text);
+    print!("{}", table(&votes));
+}
+```
+
+In `src/lib.rs`:
+
+```rs
+pub mod report;
+pub mod votes;
+```
+
+In `src/votes.rs`:
+
+```rs
+use std::collections::BTreeMap;
+
+pub fn count_votes(text: &str) -> BTreeMap<String, u32> {
+    let mut votes = BTreeMap::new();
+    for line in text.lines() {
+        let name = line.trim();
+        if !name.is_empty() {
+            let entry = votes.entry(name.to_string());
+            *entry.or_insert(0) += 1;
+        }
+    }
+    votes
+}
+```
+
+In `src/report.rs`:
+
+```rs
+use std::collections::BTreeMap;
+
+fn bar(count: u32) -> String {
+    let mut bar = String::new();
+    for _ in 0..count {
+        bar.push('#');
+    }
+    bar
+}
+
+pub fn table(votes: &BTreeMap<String, u32>) -> String {
+    let mut table = String::new();
+    for (drink, count) in votes {
+        let marks = bar(*count);
+        let line = format!("{drink}: {marks} {count}");
+        table.push_str(&line);
+        table.push('\n');
+    }
+    table
+}
+```
+
+The app should reject it: it does not compile, with error E0432, E0432.
+
+Why it is wrong: In `src/main.rs`, `crate` means the program. The modules are in the library, and that is called `exercise`.
+
+#### Wrong: Make bar public
+
+In `src/main.rs`:
+
+```rs
+use exercise::report::table;
+use exercise::votes::count_votes;
+
+fn main() {
+    let text = "tea\nmilk\ntea\n\nwater\ntea\nmilk\n";
+    let votes = count_votes(text);
+    print!("{}", table(&votes));
+}
+```
+
+In `src/lib.rs`:
+
+```rs
+pub mod report;
+pub mod votes;
+```
+
+In `src/votes.rs`:
+
+```rs
+use std::collections::BTreeMap;
+
+pub fn count_votes(text: &str) -> BTreeMap<String, u32> {
+    let mut votes = BTreeMap::new();
+    for line in text.lines() {
+        let name = line.trim();
+        if !name.is_empty() {
+            let entry = votes.entry(name.to_string());
+            *entry.or_insert(0) += 1;
+        }
+    }
+    votes
+}
+```
+
+In `src/report.rs`:
+
+```rs
+use std::collections::BTreeMap;
+
+pub fn bar(count: u32) -> String {
+    let mut bar = String::new();
+    for _ in 0..count {
+        bar.push('#');
+    }
+    bar
+}
+
+pub fn table(votes: &BTreeMap<String, u32>) -> String {
+    let mut table = String::new();
+    for (drink, count) in votes {
+        let marks = bar(*count);
+        let line = format!("{drink}: {marks} {count}");
+        table.push_str(&line);
+        table.push('\n');
+    }
+    table
+}
+```
+
+The app should reject it: 1 of 5 tests fails: “Bar is private”.
+
+Why it is wrong: It works, but now other code can use `bar` too. A function that only one module needs stays private.
+
+#### Wrong: Forget the use line in report.rs
+
+In `src/main.rs`:
+
+```rs
+use exercise::report::table;
+use exercise::votes::count_votes;
+
+fn main() {
+    let text = "tea\nmilk\ntea\n\nwater\ntea\nmilk\n";
+    let votes = count_votes(text);
+    print!("{}", table(&votes));
+}
+```
+
+In `src/lib.rs`:
+
+```rs
+pub mod report;
+pub mod votes;
+```
+
+In `src/votes.rs`:
+
+```rs
+use std::collections::BTreeMap;
+
+pub fn count_votes(text: &str) -> BTreeMap<String, u32> {
+    let mut votes = BTreeMap::new();
+    for line in text.lines() {
+        let name = line.trim();
+        if !name.is_empty() {
+            let entry = votes.entry(name.to_string());
+            *entry.or_insert(0) += 1;
+        }
+    }
+    votes
+}
+```
+
+In `src/report.rs`:
+
+```rs
+fn bar(count: u32) -> String {
+    let mut bar = String::new();
+    for _ in 0..count {
+        bar.push('#');
+    }
+    bar
+}
+
+pub fn table(votes: &BTreeMap<String, u32>) -> String {
+    let mut table = String::new();
+    for (drink, count) in votes {
+        let marks = bar(*count);
+        let line = format!("{drink}: {marks} {count}");
+        table.push_str(&line);
+        table.push('\n');
+    }
+    table
+}
+```
+
+The app should reject it: it does not compile, with error E0425.
+
+Why it is wrong: A `use` line works only in its own file.
+
+### 9. Command-line arguments
+
+*Lesson*
+
+**You type `cargo run -- add 3 "two words"`. The program starts with `let args: Vec<String> = env::args().collect();`. What is true?**
+
+- Correct: `args.len()` is 4. *The program itself comes first, followed by `add`, `3` and `two words`.*
+- Correct: `args[2]` is the string `3`. *`args[1]` is `add`, and the next one is `3`. It is a `String` and not a number.*
+- Wrong: `args.len()` is 5. *The quotes keep `two words` together as one argument.*
+- Wrong: `args[0]` is `add`. *The first element is the program itself.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 10. Turn arguments into a command
+
+*Exercise*
+
+If you change nothing: the code compiles, but the tests cannot use it (E0432).
+
+#### Correct: One arm for each command
+
+```rs
+#[derive(Debug, PartialEq)]
+pub enum Command {
+    Stop,
+    Skip(u32),
+    Volume(u32),
+    Play(String),
+}
+
+pub fn parse_command(args: &[String]) -> Result<Command, String> {
+    let Some(name) = args.first() else {
+        return Err(String::from("no command"));
+    };
+    match name.as_str() {
+        "stop" => {
+            if args.len() > 1 {
+                return Err(String::from("too many arguments"));
+            }
+            Ok(Command::Stop)
+        }
+        "skip" => match argument(args)? {
+            Some(text) => Ok(Command::Skip(number(text)?)),
+            None => Ok(Command::Skip(1)),
+        },
+        "volume" => {
+            let Some(text) = argument(args)? else {
+                return Err(String::from("volume needs a number"));
+            };
+            let volume = number(text)?;
+            if volume > 100 {
+                return Err(format!("the volume goes up to 100, not {volume}"));
+            }
+            Ok(Command::Volume(volume))
+        }
+        "play" => {
+            let Some(title) = argument(args)? else {
+                return Err(String::from("play needs a title"));
+            };
+            Ok(Command::Play(title.clone()))
+        }
+        other => Err(format!("unknown command: {other}")),
+    }
+}
+
+/// The argument after the name of the command, if there is one.
+fn argument(args: &[String]) -> Result<Option<&String>, String> {
+    if args.len() > 2 {
+        return Err(String::from("too many arguments"));
+    }
+    Ok(args.get(1))
+}
+
+fn number(text: &str) -> Result<u32, String> {
+    match text.parse::<u32>() {
+        Ok(number) => Ok(number),
+        Err(_) => Err(format!("not a number: {text}")),
+    }
+}
+```
+
+The app should accept it: all 7 tests pass.
+
+#### Wrong: Forget as_str
+
+```rs
+#[derive(Debug, PartialEq)]
+pub enum Command {
+    Stop,
+    Skip(u32),
+    Volume(u32),
+    Play(String),
+}
+
+pub fn parse_command(args: &[String]) -> Result<Command, String> {
+    let Some(name) = args.first() else {
+        return Err(String::from("no command"));
+    };
+    match name {
+        "stop" => {
+            if args.len() > 1 {
+                return Err(String::from("too many arguments"));
+            }
+            Ok(Command::Stop)
+        }
+        "skip" => match argument(args)? {
+            Some(text) => Ok(Command::Skip(number(text)?)),
+            None => Ok(Command::Skip(1)),
+        },
+        "volume" => {
+            let Some(text) = argument(args)? else {
+                return Err(String::from("volume needs a number"));
+            };
+            let volume = number(text)?;
+            if volume > 100 {
+                return Err(format!("the volume goes up to 100, not {volume}"));
+            }
+            Ok(Command::Volume(volume))
+        }
+        "play" => {
+            let Some(title) = argument(args)? else {
+                return Err(String::from("play needs a title"));
+            };
+            Ok(Command::Play(title.clone()))
+        }
+        other => Err(format!("unknown command: {other}")),
+    }
+}
+
+/// The argument after the name of the command, if there is one.
+fn argument(args: &[String]) -> Result<Option<&String>, String> {
+    if args.len() > 2 {
+        return Err(String::from("too many arguments"));
+    }
+    Ok(args.get(1))
+}
+
+fn number(text: &str) -> Result<u32, String> {
+    match text.parse::<u32>() {
+        Ok(number) => Ok(number),
+        Err(_) => Err(format!("not a number: {text}")),
+    }
+}
+```
+
+The app should reject it: it does not compile, with error E0308, E0308, E0308, E0308.
+
+Why it is wrong: `name` is a `&String`, and the patterns are `&str`.
+
+#### Wrong: Take the last argument as the title
+
+```rs
+#[derive(Debug, PartialEq)]
+pub enum Command {
+    Stop,
+    Skip(u32),
+    Volume(u32),
+    Play(String),
+}
+
+pub fn parse_command(args: &[String]) -> Result<Command, String> {
+    let Some(name) = args.first() else {
+        return Err(String::from("no command"));
+    };
+    match name.as_str() {
+        "stop" => {
+            if args.len() > 1 {
+                return Err(String::from("too many arguments"));
+            }
+            Ok(Command::Stop)
+        }
+        "skip" => match argument(args)? {
+            Some(text) => Ok(Command::Skip(number(text)?)),
+            None => Ok(Command::Skip(1)),
+        },
+        "volume" => {
+            let Some(text) = argument(args)? else {
+                return Err(String::from("volume needs a number"));
+            };
+            let volume = number(text)?;
+            if volume > 100 {
+                return Err(format!("the volume goes up to 100, not {volume}"));
+            }
+            Ok(Command::Volume(volume))
+        }
+        "play" => {
+            let Some(title) = argument(args)? else {
+                return Err(String::from("play needs a title"));
+            };
+            Ok(Command::Play(title.clone()))
+        }
+        other => Err(format!("unknown command: {other}")),
+    }
+}
+
+fn argument(args: &[String]) -> Result<Option<&String>, String> {
+    Ok(args.get(1))
+}
+
+fn number(text: &str) -> Result<u32, String> {
+    match text.parse::<u32>() {
+        Ok(number) => Ok(number),
+        Err(_) => Err(format!("not a number: {text}")),
+    }
+}
+```
+
+The app should reject it: 1 of 7 tests fails: “Parse command refuses too many arguments”.
+
+Why it is wrong: Without quotes, `play Harbour Lights` has two arguments after the command. The task calls that too many.
+
+#### Wrong: Use [] for the arguments
+
+```rs
+#[derive(Debug, PartialEq)]
+pub enum Command {
+    Stop,
+    Skip(u32),
+    Volume(u32),
+    Play(String),
+}
+
+pub fn parse_command(args: &[String]) -> Result<Command, String> {
+    let name = &args[0];
+    match name.as_str() {
+        "stop" => {
+            if args.len() > 1 {
+                return Err(String::from("too many arguments"));
+            }
+            Ok(Command::Stop)
+        }
+        "skip" => match argument(args)? {
+            Some(text) => Ok(Command::Skip(number(text)?)),
+            None => Ok(Command::Skip(1)),
+        },
+        "volume" => {
+            let Some(text) = argument(args)? else {
+                return Err(String::from("volume needs a number"));
+            };
+            let volume = number(text)?;
+            if volume > 100 {
+                return Err(format!("the volume goes up to 100, not {volume}"));
+            }
+            Ok(Command::Volume(volume))
+        }
+        "play" => {
+            let Some(title) = argument(args)? else {
+                return Err(String::from("play needs a title"));
+            };
+            Ok(Command::Play(title.clone()))
+        }
+        other => Err(format!("unknown command: {other}")),
+    }
+}
+
+/// The argument after the name of the command, if there is one.
+fn argument(args: &[String]) -> Result<Option<&String>, String> {
+    if args.len() > 2 {
+        return Err(String::from("too many arguments"));
+    }
+    Ok(args.get(1))
+}
+
+fn number(text: &str) -> Result<u32, String> {
+    match text.parse::<u32>() {
+        Ok(number) => Ok(number),
+        Err(_) => Err(format!("not a number: {text}")),
+    }
+}
+```
+
+The app should reject it: 1 of 7 tests fails: “Parse command needs a command that exists”.
+
+Why it is wrong: `args[0]` panics if there is no command. The user should get a message.
+
+#### Wrong: Move the title out of the slice
+
+```rs
+#[derive(Debug, PartialEq)]
+pub enum Command {
+    Stop,
+    Skip(u32),
+    Volume(u32),
+    Play(String),
+}
+
+pub fn parse_command(args: &[String]) -> Result<Command, String> {
+    let Some(name) = args.first() else {
+        return Err(String::from("no command"));
+    };
+    match name.as_str() {
+        "stop" => {
+            if args.len() > 1 {
+                return Err(String::from("too many arguments"));
+            }
+            Ok(Command::Stop)
+        }
+        "skip" => match argument(args)? {
+            Some(text) => Ok(Command::Skip(number(text)?)),
+            None => Ok(Command::Skip(1)),
+        },
+        "volume" => {
+            let Some(text) = argument(args)? else {
+                return Err(String::from("volume needs a number"));
+            };
+            let volume = number(text)?;
+            if volume > 100 {
+                return Err(format!("the volume goes up to 100, not {volume}"));
+            }
+            Ok(Command::Volume(volume))
+        }
+        "play" => {
+            let Some(title) = argument(args)? else {
+                return Err(String::from("play needs a title"));
+            };
+            Ok(Command::Play(*title))
+        }
+        other => Err(format!("unknown command: {other}")),
+    }
+}
+
+/// The argument after the name of the command, if there is one.
+fn argument(args: &[String]) -> Result<Option<&String>, String> {
+    if args.len() > 2 {
+        return Err(String::from("too many arguments"));
+    }
+    Ok(args.get(1))
+}
+
+fn number(text: &str) -> Result<u32, String> {
+    match text.parse::<u32>() {
+        Ok(number) => Ok(number),
+        Err(_) => Err(format!("not a number: {text}")),
+    }
+}
+```
+
+The app should reject it: it does not compile, with error E0507.
+
+Why it is wrong: `args` is only borrowed. The command needs a string of its own, so clone the title.
+
+#### Wrong: Accept every volume
+
+```rs
+#[derive(Debug, PartialEq)]
+pub enum Command {
+    Stop,
+    Skip(u32),
+    Volume(u32),
+    Play(String),
+}
+
+pub fn parse_command(args: &[String]) -> Result<Command, String> {
+    let Some(name) = args.first() else {
+        return Err(String::from("no command"));
+    };
+    match name.as_str() {
+        "stop" => {
+            if args.len() > 1 {
+                return Err(String::from("too many arguments"));
+            }
+            Ok(Command::Stop)
+        }
+        "skip" => match argument(args)? {
+            Some(text) => Ok(Command::Skip(number(text)?)),
+            None => Ok(Command::Skip(1)),
+        },
+        "volume" => {
+            let Some(text) = argument(args)? else {
+                return Err(String::from("volume needs a number"));
+            };
+            let volume = number(text)?;
+            Ok(Command::Volume(volume))
+        }
+        "play" => {
+            let Some(title) = argument(args)? else {
+                return Err(String::from("play needs a title"));
+            };
+            Ok(Command::Play(title.clone()))
+        }
+        other => Err(format!("unknown command: {other}")),
+    }
+}
+
+/// The argument after the name of the command, if there is one.
+fn argument(args: &[String]) -> Result<Option<&String>, String> {
+    if args.len() > 2 {
+        return Err(String::from("too many arguments"));
+    }
+    Ok(args.get(1))
+}
+
+fn number(text: &str) -> Result<u32, String> {
+    match text.parse::<u32>() {
+        Ok(number) => Ok(number),
+        Err(_) => Err(format!("not a number: {text}")),
+    }
+}
+```
+
+The app should reject it: 1 of 7 tests fails: “Parse command volume”.
+
+Why it is wrong: The largest volume is 100.
+
+### 11. Error messages and exit codes
+
+*Lesson*
+
+**Connect each situation in a command-line program to what fits. Use every answer once.**
+
+- Show the number that the user asked for goes to: `println!`
+- Tell the user that an argument is missing goes to: `eprintln!`
+- Let a script know that something failed goes to: `process::exit(1)`
+- Stop because of a mistake in the code goes to: `panic!`
+
+Why: Results go to the standard output, and messages about problems to the standard error. A script can't read a message, so it looks at the exit code. A panic is for mistakes that only a programmer can repair.
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 12. Read what the user types
+
+*Lesson*
+
+**A program contains `for line in io::stdin().lines()`, without a `break` or a `?` in the loop. When does the loop end?**
+
+- Correct: When the input ends, for example with Control+D. *The same happens at the end of a file.*
+- Wrong: When the user presses Enter without typing anything. *That is an empty line, so the loop runs once more with an empty string.*
+- Wrong: After the first line. *The loop goes through all lines, and it waits for the next one.*
+- Wrong: When a line isn't a number. *Every line is a string. Only `parse` checks if it is a number.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 13. An adding machine
+
+*Project*
+
+Press **Start project** first. If you change nothing and check milestone 1: 6 of 6 tests fail: “Adds all lines”, “Adds many large numbers”, “Ignores empty lines and spaces”, “No numbers give 0”, “Prints the currency”, “The last line may end without a newline”.
+
+#### Correct, all milestones: One function that can fail
+
+```rs
+use std::env;
+use std::io;
+use std::process;
+
+fn sum() -> Result<u32, String> {
+    let mut sum = 0;
+    for (index, line) in io::stdin().lines().enumerate() {
+        let number = index + 1;
+        let Ok(line) = line else {
+            return Err(format!("line {number}: can't be read"));
+        };
+        let text = line.trim();
+        if text.is_empty() {
+            continue;
+        }
+        match text.parse::<u32>() {
+            Ok(amount) => sum += amount,
+            Err(_) => return Err(format!("line {number}: not a number: {text}")),
+        }
+    }
+    Ok(sum)
+}
+
+fn main() {
+    let args: Vec<String> = env::args().collect();
+    if args.len() != 2 {
+        eprintln!("usage: adding_machine CURRENCY");
+        process::exit(2);
+    }
+    match sum() {
+        Ok(sum) => println!("total: {sum} {}", args[1]),
+        Err(error) => {
+            eprintln!("{error}");
+            process::exit(1);
+        }
+    }
+}
+```
+
+Check milestone 2 and the app should accept it: all 13 tests pass.
+
+#### Wrong, milestone 1: Parse every line
+
+```rs
+use std::env;
+use std::io;
+
+fn main() {
+    let args: Vec<String> = env::args().collect();
+    let mut sum = 0;
+    for line in io::stdin().lines() {
+        let line = line.unwrap();
+        let text = line.trim();
+        sum += text.parse::<u32>().unwrap();
+    }
+    println!("total: {sum} {}", args[1]);
+}
+```
+
+Check milestone 1 and the app should reject it: 2 of 6 tests fail: “Ignores empty lines and spaces”, “No numbers give 0”.
+
+Why it is wrong: An empty string isn't a number, so `unwrap` panics at the first empty line.
+
+#### Wrong, milestone 1: Stop at an empty line
+
+```rs
+use std::env;
+use std::io;
+
+fn main() {
+    let args: Vec<String> = env::args().collect();
+    let mut sum = 0;
+    for line in io::stdin().lines() {
+        let line = line.unwrap();
+        let text = line.trim();
+        if text.is_empty() {
+            break;
+        }
+        sum += text.parse::<u32>().unwrap();
+    }
+    println!("total: {sum} {}", args[1]);
+}
+```
+
+Check milestone 1 and the app should reject it: 1 of 6 tests fails: “Ignores empty lines and spaces”.
+
+Why it is wrong: An empty line isn't the end of the input. More amounts can follow.
+
+#### Wrong, milestone 1: Print a question first
+
+```rs
+use std::env;
+use std::io;
+
+fn main() {
+    let args: Vec<String> = env::args().collect();
+    println!("Type the amounts:");
+    let mut sum = 0;
+    for line in io::stdin().lines() {
+        let line = line.unwrap();
+        let text = line.trim();
+        if text.is_empty() {
+            continue;
+        }
+        sum += text.parse::<u32>().unwrap();
+    }
+    println!("total: {sum} {}", args[1]);
+}
+```
+
+Check milestone 1 and the app should reject it: 6 of 6 tests fail: “Adds all lines”, “Adds many large numbers”, “Ignores empty lines and spaces”, “No numbers give 0”, “Prints the currency”, “The last line may end without a newline”.
+
+Why it is wrong: Another program that reads the output would find a line that isn't the total.
+
+#### Wrong, milestone 1: Forget the Result
+
+```rs
+use std::env;
+use std::io;
+
+fn main() {
+    let args: Vec<String> = env::args().collect();
+    let mut sum = 0;
+    for line in io::stdin().lines() {
+        let text = line.trim();
+        if text.is_empty() {
+            continue;
+        }
+        sum += text.parse::<u32>().unwrap();
+    }
+    println!("total: {sum} {}", args[1]);
+}
+```
+
+Check milestone 1 and the app should reject it: it does not compile, with error E0599.
+
+Why it is wrong: `lines` returns a `Result` for each line, because reading can fail. It has no method `trim`.
+
+#### Wrong, milestone 2: Skip empty lines before counting
+
+```rs
+use std::env;
+use std::io;
+use std::process;
+
+fn main() {
+    let args: Vec<String> = env::args().collect();
+    if args.len() != 2 {
+        eprintln!("usage: adding_machine CURRENCY");
+        process::exit(2);
+    }
+    let mut sum = 0;
+    let mut number = 0;
+    for line in io::stdin().lines() {
+        let line = line.unwrap();
+        let text = line.trim();
+        if text.is_empty() {
+            continue;
+        }
+        number += 1;
+        match text.parse::<u32>() {
+            Ok(amount) => sum += amount,
+            Err(_) => {
+                eprintln!("line {number}: not a number: {text}");
+                process::exit(1);
+            }
+        }
+    }
+    println!("total: {sum} {}", args[1]);
+}
+```
+
+Check milestone 2 and the app should reject it: 1 of 13 tests fails: “Counts empty lines too”.
+
+Why it is wrong: The user looks for the line in a file, and an editor counts the empty ones too.
+
+#### Wrong, milestone 2: Print the message with println!
+
+```rs
+use std::env;
+use std::io;
+use std::process;
+
+fn sum() -> Result<u32, String> {
+    let mut sum = 0;
+    for (index, line) in io::stdin().lines().enumerate() {
+        let number = index + 1;
+        let Ok(line) = line else {
+            return Err(format!("line {number}: can't be read"));
+        };
+        let text = line.trim();
+        if text.is_empty() {
+            continue;
+        }
+        match text.parse::<u32>() {
+            Ok(amount) => sum += amount,
+            Err(_) => return Err(format!("line {number}: not a number: {text}")),
+        }
+    }
+    Ok(sum)
+}
+
+fn main() {
+    let args: Vec<String> = env::args().collect();
+    if args.len() != 2 {
+        eprintln!("usage: adding_machine CURRENCY");
+        process::exit(2);
+    }
+    match sum() {
+        Ok(sum) => println!("total: {sum} {}", args[1]),
+        Err(error) => {
+            println!("{error}");
+            process::exit(1);
+        }
+    }
+}
+```
+
+Check milestone 2 and the app should reject it: 5 of 13 tests fail: “Accepts only numbers that fit into a u32”, “Counts empty lines too”, “Names the wrong line”, “Shows the text without the spaces around it”, “Stops at the first wrong line”.
+
+Why it is wrong: The message ends up where the total should be. With `> total.txt`, the user wouldn't see it.
+
+#### Wrong, milestone 2: Forget the exit code
+
+```rs
+use std::env;
+use std::io;
+use std::process;
+
+fn sum() -> Result<u32, String> {
+    let mut sum = 0;
+    for (index, line) in io::stdin().lines().enumerate() {
+        let number = index + 1;
+        let Ok(line) = line else {
+            return Err(format!("line {number}: can't be read"));
+        };
+        let text = line.trim();
+        if text.is_empty() {
+            continue;
+        }
+        match text.parse::<u32>() {
+            Ok(amount) => sum += amount,
+            Err(_) => return Err(format!("line {number}: not a number: {text}")),
+        }
+    }
+    Ok(sum)
+}
+
+fn main() {
+    let args: Vec<String> = env::args().collect();
+    if args.len() != 2 {
+        eprintln!("usage: adding_machine CURRENCY");
+        process::exit(2);
+    }
+    match sum() {
+        Ok(sum) => println!("total: {sum} {}", args[1]),
+        Err(error) => {
+            eprintln!("{error}");
+        }
+    }
+}
+```
+
+Check milestone 2 and the app should reject it: 5 of 13 tests fail: “Accepts only numbers that fit into a u32”, “Counts empty lines too”, “Names the wrong line”, “Shows the text without the spaces around it”, “Stops at the first wrong line”.
+
+Why it is wrong: The message is there, but for a script, the program was successful.
+
+#### Wrong, milestone 2: Report the mistake and carry on
+
+```rs
+use std::env;
+use std::io;
+use std::process;
+
+fn sum() -> Result<u32, String> {
+    let mut sum = 0;
+    for (index, line) in io::stdin().lines().enumerate() {
+        let number = index + 1;
+        let Ok(line) = line else {
+            return Err(format!("line {number}: can't be read"));
+        };
+        let text = line.trim();
+        if text.is_empty() {
+            continue;
+        }
+        match text.parse::<u32>() {
+            Ok(amount) => sum += amount,
+            Err(_) => eprintln!("line {number}: not a number: {text}"),
+        }
+    }
+    Ok(sum)
+}
+
+fn main() {
+    let args: Vec<String> = env::args().collect();
+    if args.len() != 2 {
+        eprintln!("usage: adding_machine CURRENCY");
+        process::exit(2);
+    }
+    match sum() {
+        Ok(sum) => println!("total: {sum} {}", args[1]),
+        Err(error) => {
+            eprintln!("{error}");
+            process::exit(1);
+        }
+    }
+}
+```
+
+Check milestone 2 and the app should reject it: 5 of 13 tests fail: “Accepts only numbers that fit into a u32”, “Counts empty lines too”, “Names the wrong line”, “Shows the text without the spaces around it”, “Stops at the first wrong line”.
+
+Why it is wrong: The program prints a total although a line is missing in it.
+
+#### Running the finished program
+
+With a correct answer in place, press **Run** with the arguments that are there, type the text below, and press **End input**.
+
+```text
+5
+12
+```
+
+It should show:
+
+```text
+total: 17 EUR
+```
+
+### 14. Write a test
+
+*Lesson*
+
+**These are the tests of a function `double`, which contains only `n + 2`. Which of them pass?**
+
+```rust
+#[test]
+fn doubles_2() {
+    assert_eq!(double(2), 4);
+}
+
+#[test]
+fn doubles_0() {
+    assert_eq!(double(0), 0);
+}
+
+#[test]
+fn gets_larger() {
+    assert!(double(5) > 5);
+}
+```
+
+- Correct: `doubles_2`. *2 + 2 is 4 as well. The test passes, although the function is wrong.*
+- Correct: `gets_larger`. *`double(5)` is 7. This test asks for too little to find the mistake.*
+- Wrong: `doubles_0`. *`double(0)` returns 2, so this test finds the mistake.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 15. Tests that can fail
+
+*Lesson*
+
+**In a cinema, children up to the age of 11 pay half. You want to find a wrong limit in `pays_half(age)`. Which two calls are the most useful?**
+
+- Correct: `pays_half(11)`. *This is the last age that pays half. A `<` instead of `<=` shows up here.*
+- Correct: `pays_half(12)`. *This is the first age that doesn't. A limit that is too high shows up here.*
+- Wrong: `pays_half(5)`. *This is the easy middle. Nearly every version gets it right.*
+- Wrong: `pays_half(40)`. *This is far away from the limit, so it doesn't find a small mistake.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 16. Write tests for a parking fee
+
+*Exercise*
+
+If you change nothing: there are no tests yet.
+
+#### Correct: One test for each rule
+
+```rs
+use exercise::parking_fee;
+
+#[test]
+fn half_an_hour_is_free() {
+    assert_eq!(parking_fee(0), 0);
+    assert_eq!(parking_fee(30), 0);
+}
+
+#[test]
+fn after_that_the_first_hour_costs_3() {
+    assert_eq!(parking_fee(31), 3);
+    assert_eq!(parking_fee(60), 3);
+}
+
+#[test]
+fn every_started_hour_counts() {
+    assert_eq!(parking_fee(61), 6);
+    assert_eq!(parking_fee(120), 6);
+    assert_eq!(parking_fee(121), 9);
+}
+
+#[test]
+fn a_day_costs_20_at_most() {
+    assert_eq!(parking_fee(360), 18);
+    assert_eq!(parking_fee(361), 20);
+    assert_eq!(parking_fee(1440), 20);
+}
+
+#[test]
+#[should_panic]
+fn more_than_a_day_panics() {
+    parking_fee(1441);
+}
+```
+
+The app should accept it: every right version was accepted and every broken one was caught.
+
+#### Wrong: Forget exactly 30 minutes
+
+```rs
+use exercise::parking_fee;
+
+#[test]
+fn a_short_stay_is_free() {
+    assert_eq!(parking_fee(0), 0);
+    assert_eq!(parking_fee(20), 0);
+}
+
+#[test]
+fn after_that_the_first_hour_costs_3() {
+    assert_eq!(parking_fee(31), 3);
+    assert_eq!(parking_fee(60), 3);
+}
+
+#[test]
+fn every_started_hour_counts() {
+    assert_eq!(parking_fee(61), 6);
+    assert_eq!(parking_fee(120), 6);
+    assert_eq!(parking_fee(121), 9);
+}
+
+#[test]
+fn a_day_costs_20_at_most() {
+    assert_eq!(parking_fee(360), 18);
+    assert_eq!(parking_fee(361), 20);
+    assert_eq!(parking_fee(1440), 20);
+}
+
+#[test]
+#[should_panic]
+fn more_than_a_day_panics() {
+    parking_fee(1441);
+}
+```
+
+The app should reject it: Broken version 1 was not caught.
+
+Why it is wrong: A test with 20 minutes doesn't show whether the thirtieth minute is free.
+
+#### Wrong: Forget the time after 30 minutes
+
+```rs
+use exercise::parking_fee;
+
+#[test]
+fn half_an_hour_is_free() {
+    assert_eq!(parking_fee(0), 0);
+    assert_eq!(parking_fee(30), 0);
+}
+
+#[test]
+fn an_hour_costs_3() {
+    assert_eq!(parking_fee(60), 3);
+}
+
+#[test]
+fn every_started_hour_counts() {
+    assert_eq!(parking_fee(61), 6);
+    assert_eq!(parking_fee(120), 6);
+    assert_eq!(parking_fee(121), 9);
+}
+
+#[test]
+fn a_day_costs_20_at_most() {
+    assert_eq!(parking_fee(360), 18);
+    assert_eq!(parking_fee(361), 20);
+    assert_eq!(parking_fee(1440), 20);
+}
+
+#[test]
+#[should_panic]
+fn more_than_a_day_panics() {
+    parking_fee(1441);
+}
+```
+
+The app should reject it: Broken version 2 was not caught.
+
+Why it is wrong: No test asks for a price between 31 and 59 minutes.
+
+#### Wrong: Forget the full hours
+
+```rs
+use exercise::parking_fee;
+
+#[test]
+fn half_an_hour_is_free() {
+    assert_eq!(parking_fee(0), 0);
+    assert_eq!(parking_fee(30), 0);
+}
+
+#[test]
+fn the_first_hour_costs_3() {
+    assert_eq!(parking_fee(31), 3);
+}
+
+#[test]
+fn the_second_hour_costs_6() {
+    assert_eq!(parking_fee(61), 6);
+}
+
+#[test]
+fn a_day_costs_20_at_most() {
+    assert_eq!(parking_fee(350), 18);
+    assert_eq!(parking_fee(400), 20);
+    assert_eq!(parking_fee(1440), 20);
+}
+
+#[test]
+#[should_panic]
+fn more_than_a_day_panics() {
+    parking_fee(1441);
+}
+```
+
+The app should reject it: Broken version 3 was not caught.
+
+Why it is wrong: 61 minutes are two started hours, but nobody asks about exactly 60 or 120.
+
+#### Wrong: Test only full hours
+
+```rs
+use exercise::parking_fee;
+
+#[test]
+fn half_an_hour_is_free() {
+    assert_eq!(parking_fee(0), 0);
+    assert_eq!(parking_fee(30), 0);
+}
+
+#[test]
+fn after_that_the_first_hour_costs_3() {
+    assert_eq!(parking_fee(31), 3);
+    assert_eq!(parking_fee(60), 3);
+}
+
+#[test]
+fn every_hour_counts() {
+    assert_eq!(parking_fee(120), 6);
+}
+
+#[test]
+fn a_day_costs_20_at_most() {
+    assert_eq!(parking_fee(360), 18);
+    assert_eq!(parking_fee(1440), 20);
+}
+
+#[test]
+#[should_panic]
+fn more_than_a_day_panics() {
+    parking_fee(1441);
+}
+```
+
+The app should reject it: Broken version 4 was not caught.
+
+Why it is wrong: For 60, 120 and 360 minutes, the free half hour makes no difference.
+
+#### Wrong: Forget the maximum
+
+```rs
+use exercise::parking_fee;
+
+#[test]
+fn half_an_hour_is_free() {
+    assert_eq!(parking_fee(0), 0);
+    assert_eq!(parking_fee(30), 0);
+}
+
+#[test]
+fn after_that_the_first_hour_costs_3() {
+    assert_eq!(parking_fee(31), 3);
+    assert_eq!(parking_fee(60), 3);
+}
+
+#[test]
+fn every_started_hour_counts() {
+    assert_eq!(parking_fee(61), 6);
+    assert_eq!(parking_fee(120), 6);
+    assert_eq!(parking_fee(121), 9);
+}
+
+#[test]
+fn six_hours_cost_18() {
+    assert_eq!(parking_fee(360), 18);
+}
+
+#[test]
+#[should_panic]
+fn more_than_a_day_panics() {
+    parking_fee(1441);
+}
+
+#[test]
+fn a_whole_day_is_allowed() {
+    assert!(parking_fee(1440) > 0);
+}
+```
+
+The app should reject it: Broken version 5 was not caught.
+
+Why it is wrong: Without a test above six hours, the price could rise further.
+
+#### Wrong: Forget the last price below the maximum
+
+```rs
+use exercise::parking_fee;
+
+#[test]
+fn half_an_hour_is_free() {
+    assert_eq!(parking_fee(0), 0);
+    assert_eq!(parking_fee(30), 0);
+}
+
+#[test]
+fn after_that_the_first_hour_costs_3() {
+    assert_eq!(parking_fee(31), 3);
+    assert_eq!(parking_fee(60), 3);
+}
+
+#[test]
+fn every_started_hour_counts() {
+    assert_eq!(parking_fee(61), 6);
+    assert_eq!(parking_fee(120), 6);
+    assert_eq!(parking_fee(121), 9);
+}
+
+#[test]
+fn a_day_costs_20_at_most() {
+    assert_eq!(parking_fee(1440), 20);
+}
+
+#[test]
+#[should_panic]
+fn more_than_a_day_panics() {
+    parking_fee(1441);
+}
+```
+
+The app should reject it: Broken version 6 was not caught.
+
+Why it is wrong: A test with 1440 minutes shows that there is a maximum, but not where it starts.
+
+#### Wrong: Forget the panic
+
+```rs
+use exercise::parking_fee;
+
+#[test]
+fn half_an_hour_is_free() {
+    assert_eq!(parking_fee(0), 0);
+    assert_eq!(parking_fee(30), 0);
+}
+
+#[test]
+fn after_that_the_first_hour_costs_3() {
+    assert_eq!(parking_fee(31), 3);
+    assert_eq!(parking_fee(60), 3);
+}
+
+#[test]
+fn every_started_hour_counts() {
+    assert_eq!(parking_fee(61), 6);
+    assert_eq!(parking_fee(120), 6);
+    assert_eq!(parking_fee(121), 9);
+}
+
+#[test]
+fn a_day_costs_20_at_most() {
+    assert_eq!(parking_fee(360), 18);
+    assert_eq!(parking_fee(361), 20);
+    assert_eq!(parking_fee(1440), 20);
+}
+```
+
+The app should reject it: Broken version 7 was not caught.
+
+Why it is wrong: The last rule has no test at all.
+
+#### Wrong: Forget the whole day
+
+```rs
+use exercise::parking_fee;
+
+#[test]
+fn half_an_hour_is_free() {
+    assert_eq!(parking_fee(0), 0);
+    assert_eq!(parking_fee(30), 0);
+}
+
+#[test]
+fn after_that_the_first_hour_costs_3() {
+    assert_eq!(parking_fee(31), 3);
+    assert_eq!(parking_fee(60), 3);
+}
+
+#[test]
+fn every_started_hour_counts() {
+    assert_eq!(parking_fee(61), 6);
+    assert_eq!(parking_fee(120), 6);
+    assert_eq!(parking_fee(121), 9);
+}
+
+#[test]
+fn a_day_costs_20_at_most() {
+    assert_eq!(parking_fee(360), 18);
+    assert_eq!(parking_fee(361), 20);
+    assert_eq!(parking_fee(1400), 20);
+}
+
+#[test]
+#[should_panic]
+fn more_than_a_day_panics() {
+    parking_fee(1441);
+}
+```
+
+The app should reject it: Broken version 8 was not caught.
+
+Why it is wrong: 1440 minutes are the last allowed value, but the largest value in these tests is 1400.
+
+### 17. Unit tests and integration tests
+
+*Lesson*
+
+**A library has a public function `route`, which uses the private function `distance`. Connect each goal to what you need.**
+
+- Test `distance` directly goes to: `mod tests` in the file of the function
+- Test `route` as another program would use it goes to: A file in the folder `tests`
+- Import `distance` in `mod tests` goes to: `use super::*;`
+- Import `route` in the folder `tests` goes to: A `use` line with the name of the package
+
+Why: A module inside the file can use private functions through `super`. A file in `tests` is another crate, so it uses the name of the package and sees only what is public.
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 18. Use a library from crates.io
+
+*Lesson*
+
+**A project uses the library `tide-table`. Its `Cargo.toml` contains `tide-table = "2.3"`. Which statements are true?**
+
+- Correct: In the code, a path to it starts with `tide_table::`. *The `-` becomes `_`.*
+- Correct: Cargo may use version 2.5. *It is newer than 2.3, and the first number is the same.*
+- Wrong: Cargo may use version 3.0. *The first number is different, so old code may not compile with it. You would have to change `Cargo.toml` yourself.*
+- Wrong: Every build needs the internet. *Cargo keeps the library after the first download.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 19. Suggest a similar command
+
+*Exercise*
+
+If you change nothing: the code compiles, but the tests cannot use it (E0432).
+
+#### Correct: Remember the smallest distance
+
+In `src/lib.rs`:
+
+```rs
+use strsim::levenshtein;
+
+pub fn suggest(word: &str, commands: &[&str]) -> Option<String> {
+    let mut closest = None;
+    let mut smallest = 3;
+    for command in commands {
+        let distance = levenshtein(word, command);
+        if distance < smallest {
+            smallest = distance;
+            closest = Some(command.to_string());
+        }
+    }
+    closest
+}
+```
+
+In `Cargo.toml`:
+
+```toml
+[package]
+name = "exercise"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+strsim = "0.11"
+```
+
+The app should accept it: all 8 tests pass.
+
+#### Wrong: Forget the line in Cargo.toml
+
+In `src/lib.rs`:
+
+```rs
+use strsim::levenshtein;
+
+pub fn suggest(word: &str, commands: &[&str]) -> Option<String> {
+    let mut closest = None;
+    let mut smallest = 3;
+    for command in commands {
+        let distance = levenshtein(word, command);
+        if distance < smallest {
+            smallest = distance;
+            closest = Some(command.to_string());
+        }
+    }
+    closest
+}
+```
+
+In `Cargo.toml`:
+
+```toml
+[package]
+name = "exercise"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+```
+
+The app should reject it: it does not compile, with error E0432.
+
+Why it is wrong: The compiler only knows the libraries that are in `Cargo.toml`.
+
+#### Wrong: Take the first command that is close enough
+
+In `src/lib.rs`:
+
+```rs
+use strsim::levenshtein;
+
+pub fn suggest(word: &str, commands: &[&str]) -> Option<String> {
+    for command in commands {
+        if levenshtein(word, command) <= 2 {
+            return Some(command.to_string());
+        }
+    }
+    None
+}
+```
+
+In `Cargo.toml`:
+
+```toml
+[package]
+name = "exercise"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+strsim = "0.11"
+```
+
+The app should reject it: 2 of 8 tests fail: “A correct word is the closest”, “The closest command wins”.
+
+Why it is wrong: A later command can be closer to the word.
+
+#### Wrong: Use osa_distance
+
+In `src/lib.rs`:
+
+```rs
+use strsim::osa_distance;
+
+pub fn suggest(word: &str, commands: &[&str]) -> Option<String> {
+    let mut closest = None;
+    let mut smallest = 3;
+    for command in commands {
+        let distance = osa_distance(word, command);
+        if distance < smallest {
+            smallest = distance;
+            closest = Some(command.to_string());
+        }
+    }
+    closest
+}
+```
+
+In `Cargo.toml`:
+
+```toml
+[package]
+name = "exercise"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+strsim = "0.11"
+```
+
+The app should reject it: 1 of 8 tests fails: “A distance of 3 is too large”.
+
+Why it is wrong: For this function, two swapped characters are a single change. In the task, they are two.
+
+#### Wrong: Compare with <=
+
+In `src/lib.rs`:
+
+```rs
+use strsim::levenshtein;
+
+pub fn suggest(word: &str, commands: &[&str]) -> Option<String> {
+    let mut closest = None;
+    let mut smallest = 2;
+    for command in commands {
+        let distance = levenshtein(word, command);
+        if distance <= smallest {
+            smallest = distance;
+            closest = Some(command.to_string());
+        }
+    }
+    closest
+}
+```
+
+In `Cargo.toml`:
+
+```toml
+[package]
+name = "exercise"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+strsim = "0.11"
+```
+
+The app should reject it: 1 of 8 tests fails: “The first one wins if two are equally close”.
+
+Why it is wrong: With `<=`, the last of two equally close commands wins.
+
+### 20. cargo fmt and cargo clippy
+
+*Lesson*
+
+**Connect each question to the tool that answers it.**
+
+- Does the code compile? goes to: `cargo build`
+- Does the code do what it should? goes to: `cargo test`
+- Can this code be simpler? goes to: `cargo clippy`
+- Is every line indented as usual? goes to: `cargo fmt`
+
+Why: `cargo fmt` looks only at the layout, and `cargo clippy` at how the code is written. Neither of them knows what the program should do. Only your tests check that.
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 21. Doc comments
+
+*Lesson*
+
+**This is the signature of a function. Which doc comments help its users?**
+
+```rust
+pub fn remove_first(queue: &mut Vec<String>, count: usize)
+```
+
+- Correct: `/// Removes everything if count is larger than the queue.`. *The signature doesn't show what happens then.*
+- Correct: `/// The order of the others stays the same.`. *This is a promise that users can rely on.*
+- Wrong: `/// queue is a mutable reference to a Vec.`. *The signature already says so.*
+- Wrong: `/// Uses a while loop.`. *That is how the function works inside. Users don't need it, and it can change.*
+
+A wrong answer is marked, without giving the right one away. The unit is finished once every question is answered right or its answer was shown.
+
+### 22. Clean up working code
+
+*Exercise*
+
+If you change nothing: 1 of 5 tests fails: “Walking time has a doc comment with an example”.
+
+#### Correct: Two loops over elements
+
+````rs
+/// Returns the length of the longest hike.
+///
+/// # Panics
+///
+/// Panics if `lengths` is empty.
+pub fn longest(lengths: &[u32]) -> u32 {
+    assert!(!lengths.is_empty(), "there are no hikes");
+    let mut longest = lengths[0];
+    for length in lengths {
+        if *length > longest {
+            longest = *length;
+        }
+    }
+    longest
+}
+
+pub fn report(names: &[String], lengths: &[u32]) -> String {
+    if names.is_empty() {
+        return String::from("no hikes");
+    }
+    let mut report = String::new();
+    for (i, name) in names.iter().enumerate() {
+        report.push_str(&format!("{name}: {} m\n", lengths[i]));
+    }
+    report
+}
+
+/// Returns the time for a hike in minutes, with 15 minutes for each started kilometre.
+///
+/// # Examples
+///
+/// ```
+/// use exercise::walking_time;
+///
+/// assert_eq!(walking_time(1200), 30);
+/// ```
+pub fn walking_time(metres: u32) -> u32 {
+    let mut walked = 0;
+    let mut time = 0;
+    while walked < metres {
+        walked += 1000;
+        time += 15;
+    }
+    time
+}
+````
+
+The app should accept it: all 5 tests pass.
+
+#### Wrong: Keep the &Vec parameter
+
+````rs
+/// Returns the length of the longest hike.
+///
+/// # Panics
+///
+/// Panics if `lengths` is empty.
+pub fn longest(lengths: &[u32]) -> u32 {
+    assert!(!lengths.is_empty(), "there are no hikes");
+    let mut longest = lengths[0];
+    for length in lengths {
+        if *length > longest {
+            longest = *length;
+        }
+    }
+    longest
+}
+
+pub fn report(names: &Vec<String>, lengths: &[u32]) -> String {
+    if names.is_empty() {
+        return String::from("no hikes");
+    }
+    let mut report = String::new();
+    for (i, name) in names.iter().enumerate() {
+        report.push_str(&format!("{name}: {} m\n", lengths[i]));
+    }
+    report
+}
+
+/// Returns the time for a hike in minutes, with 15 minutes for each started kilometre.
+///
+/// # Examples
+///
+/// ```
+/// use exercise::walking_time;
+///
+/// assert_eq!(walking_time(1200), 30);
+/// ```
+pub fn walking_time(metres: u32) -> u32 {
+    let mut walked = 0;
+    let mut time = 0;
+    while walked < metres {
+        walked += 1000;
+        time += 15;
+    }
+    time
+}
+````
+
+The app should reject it: it works, but the style is not there yet: clippy::ptr_arg.
+
+Why it is wrong: A function that only reads the elements should take a slice. Then it works for arrays too.
+
+#### Wrong: Keep a return at the end
+
+````rs
+/// Returns the length of the longest hike.
+///
+/// # Panics
+///
+/// Panics if `lengths` is empty.
+pub fn longest(lengths: &[u32]) -> u32 {
+    assert!(!lengths.is_empty(), "there are no hikes");
+    let mut longest = lengths[0];
+    for length in lengths {
+        if *length > longest {
+            longest = *length;
+        }
+    }
+    longest
+}
+
+pub fn report(names: &[String], lengths: &[u32]) -> String {
+    if names.is_empty() {
+        return String::from("no hikes");
+    }
+    let mut report = String::new();
+    for (i, name) in names.iter().enumerate() {
+        report.push_str(&format!("{name}: {} m\n", lengths[i]));
+    }
+    return report;
+}
+
+/// Returns the time for a hike in minutes, with 15 minutes for each started kilometre.
+///
+/// # Examples
+///
+/// ```
+/// use exercise::walking_time;
+///
+/// assert_eq!(walking_time(1200), 30);
+/// ```
+pub fn walking_time(metres: u32) -> u32 {
+    let mut walked = 0;
+    let mut time = 0;
+    while walked < metres {
+        walked += 1000;
+        time += 15;
+    }
+    time
+}
+````
+
+The app should reject it: it works, but the style is not there yet: clippy::needless_return.
+
+Why it is wrong: The last expression of a function is its result, so `return` isn't needed there.
+
+#### Wrong: Keep len() == 0
+
+````rs
+/// Returns the length of the longest hike.
+///
+/// # Panics
+///
+/// Panics if `lengths` is empty.
+pub fn longest(lengths: &[u32]) -> u32 {
+    assert!(!lengths.is_empty(), "there are no hikes");
+    let mut longest = lengths[0];
+    for length in lengths {
+        if *length > longest {
+            longest = *length;
+        }
+    }
+    longest
+}
+
+pub fn report(names: &[String], lengths: &[u32]) -> String {
+    if names.len() == 0 {
+        return String::from("no hikes");
+    }
+    let mut report = String::new();
+    for (i, name) in names.iter().enumerate() {
+        report.push_str(&format!("{name}: {} m\n", lengths[i]));
+    }
+    report
+}
+
+/// Returns the time for a hike in minutes, with 15 minutes for each started kilometre.
+///
+/// # Examples
+///
+/// ```
+/// use exercise::walking_time;
+///
+/// assert_eq!(walking_time(1200), 30);
+/// ```
+pub fn walking_time(metres: u32) -> u32 {
+    let mut walked = 0;
+    let mut time = 0;
+    while walked < metres {
+        walked += 1000;
+        time += 15;
+    }
+    time
+}
+````
+
+The app should reject it: it works, but the style is not there yet: clippy::len_zero.
+
+Why it is wrong: `is_empty` says directly what you want to know.
+
+#### Wrong: Keep an index loop
+
+````rs
+/// Returns the length of the longest hike.
+///
+/// # Panics
+///
+/// Panics if `lengths` is empty.
+pub fn longest(lengths: &[u32]) -> u32 {
+    assert!(!lengths.is_empty(), "there are no hikes");
+    let mut longest = lengths[0];
+    for i in 0..lengths.len() {
+        if lengths[i] > longest {
+            longest = lengths[i];
+        }
+    }
+    longest
+}
+
+pub fn report(names: &[String], lengths: &[u32]) -> String {
+    if names.is_empty() {
+        return String::from("no hikes");
+    }
+    let mut report = String::new();
+    for (i, name) in names.iter().enumerate() {
+        report.push_str(&format!("{name}: {} m\n", lengths[i]));
+    }
+    report
+}
+
+/// Returns the time for a hike in minutes, with 15 minutes for each started kilometre.
+///
+/// # Examples
+///
+/// ```
+/// use exercise::walking_time;
+///
+/// assert_eq!(walking_time(1200), 30);
+/// ```
+pub fn walking_time(metres: u32) -> u32 {
+    let mut walked = 0;
+    let mut time = 0;
+    while walked < metres {
+        walked += 1000;
+        time += 15;
+    }
+    time
+}
+````
+
+The app should reject it: it works, but the style is not there yet: clippy::needless_range_loop.
+
+Why it is wrong: The index is used only to get the element, so go through the elements.
+
+#### Wrong: Leave out the heading
+
+````rs
+/// Returns the length of the longest hike. Panics if `lengths` is empty.
+pub fn longest(lengths: &[u32]) -> u32 {
+    assert!(!lengths.is_empty(), "there are no hikes");
+    let mut longest = lengths[0];
+    for length in lengths {
+        if *length > longest {
+            longest = *length;
+        }
+    }
+    longest
+}
+
+pub fn report(names: &[String], lengths: &[u32]) -> String {
+    if names.is_empty() {
+        return String::from("no hikes");
+    }
+    let mut report = String::new();
+    for (i, name) in names.iter().enumerate() {
+        report.push_str(&format!("{name}: {} m\n", lengths[i]));
+    }
+    report
+}
+
+/// Returns the time for a hike in minutes, with 15 minutes for each started kilometre.
+///
+/// # Examples
+///
+/// ```
+/// use exercise::walking_time;
+///
+/// assert_eq!(walking_time(1200), 30);
+/// ```
+pub fn walking_time(metres: u32) -> u32 {
+    let mut walked = 0;
+    let mut time = 0;
+    while walked < metres {
+        walked += 1000;
+        time += 15;
+    }
+    time
+}
+````
+
+The app should reject it: it works, but the style is not there yet: clippy::missing_panics_doc.
+
+Why it is wrong: The comment mentions the panic, but without `# Panics`, readers and Clippy don't find it.
+
+#### Wrong: Forget to format at the end
+
+````rs
+/// Returns the length of the longest hike.
+///
+/// # Panics
+///
+/// Panics if `lengths` is empty.
+pub fn longest(lengths: &[u32]) -> u32 {
+    assert!(!lengths.is_empty(), "there are no hikes");
+    let mut longest = lengths[0];
+    for length in lengths {
+        if *length > longest {
+            longest = *length;
+        }
+    }
+    longest
+}
+
+pub fn report(names: &[String], lengths: &[u32]) -> String {
+    if names.is_empty() {
+        return String::from("no hikes");
+    }
+    let mut report = String::new();
+    for (i, name) in names.iter().enumerate() {
+        report.push_str(&format!("{name}: {} m\n", lengths[i]));
+    }
+    report
+}
+
+/// Returns the time for a hike in minutes, with 15 minutes for each started kilometre.
+///
+/// # Examples
+///
+/// ```
+/// use exercise::walking_time;
+///
+/// assert_eq!(walking_time(1200), 30);
+/// ```
+pub fn walking_time(metres: u32) -> u32 {
+    let mut walked = 0;
+    let mut time=0;
+    while walked < metres {
+        walked += 1000;
+        time += 15;
+    }
+    time
+}
+````
+
+The app should reject it: it works, but the style is not there yet: formatted.
+
+Why it is wrong: The code is right, but one line was typed by hand and never formatted.
+
+#### Wrong: Use an ordinary comment
+
+````rs
+/// Returns the length of the longest hike.
+///
+/// # Panics
+///
+/// Panics if `lengths` is empty.
+pub fn longest(lengths: &[u32]) -> u32 {
+    assert!(!lengths.is_empty(), "there are no hikes");
+    let mut longest = lengths[0];
+    for length in lengths {
+        if *length > longest {
+            longest = *length;
+        }
+    }
+    longest
+}
+
+pub fn report(names: &[String], lengths: &[u32]) -> String {
+    if names.is_empty() {
+        return String::from("no hikes");
+    }
+    let mut report = String::new();
+    for (i, name) in names.iter().enumerate() {
+        report.push_str(&format!("{name}: {} m\n", lengths[i]));
+    }
+    report
+}
+
+// Returns the time for a hike in minutes, with 15 minutes for each started kilometre.
+//
+// # Examples
+//
+// ```
+// use exercise::walking_time;
+//
+// assert_eq!(walking_time(1200), 30);
+// ```
+pub fn walking_time(metres: u32) -> u32 {
+    let mut walked = 0;
+    let mut time = 0;
+    while walked < metres {
+        walked += 1000;
+        time += 15;
+    }
+    time
+}
+````
+
+The app should reject it: 1 of 5 tests fails: “Walking time has a doc comment with an example”.
+
+Why it is wrong: `//` is a note for people who read the source code. It doesn't appear in the documentation, and its example is never tested.
+
+### 23. Quiz: crates and tests
+
+*Quiz*
+
+The pass mark is 8 of 10. Get more than 2 wrong on the first try and the unit should stay unfinished and offer another round. Later tries are possible, but do not count.
+
+1. **A library contains this module. Which lines compile in the `main` of the program that uses it, after `use harbour::berths::Berth;`?**
+   
+   ```rust
+   pub struct Berth {
+       pub number: u32,
+       boat: Option<String>,
+   }
+   
+   impl Berth {
+       pub fn new(number: u32) -> Self {
+           Self { number, boat: None }
+       }
+   
+       fn clear(&mut self) {
+           self.boat = None;
+       }
+   }
+   ```
+   
+   - Correct: `let berth = Berth::new(4);`. *`new` is public, and it may use the private field, because it is in the same module.*
+   - Correct: `println!("{}", Berth::new(4).number);`. *The field `number` has its own `pub`.*
+   - Wrong: `let berth = Berth { number: 4, boat: None };`. *You would have to write the private field `boat`, and that is only possible inside the module.*
+   - Wrong: `Berth::new(4).clear();`. *The type is public, but the method has no `pub`.*
+
+2. **A program doesn't compile. Connect each cause to the repair.**
+   
+   - The file `src/tide.rs` exists, but nothing in it is found goes to: Write `mod tide;` in the crate root
+   - `boats.rs` calls `tide::is_high`, and `tide` isn't found there goes to: Write `use crate::tide;` in `boats.rs`
+   - `main.rs` can't find a module of the library goes to: Start the path with the name of the package
+   - The function is found, but it is private goes to: Write `pub` in front of the function
+   
+   Why: The compiler reads only files that a `mod` line names. A path starts in the module where it is, unless it starts with `crate::`. The library and the program are two crates. And in every module, everything is private without `pub`.
+
+3. **A package contains a library and a program. Which statements are true?**
+   
+   - Correct: Integration tests can call the public functions in `src/lib.rs`. *They use the library from outside, as the program does.*
+   - Correct: Integration tests can't call the functions in `src/main.rs`. *The program isn't a library, so nobody can import anything from it.*
+   - Wrong: `src/main.rs` can use the private functions of `src/lib.rs`. *They are two crates. The program sees only what is public.*
+   - Wrong: `src/main.rs` needs `mod` lines for the modules of the library. *Then the files would be compiled a second time, as part of the program. A `use` line with the name of the package is enough.*
+
+4. **A program starts with `let args: Vec<String> = env::args().collect();`. You start it with `cargo run -- send "see you soon" 3`. Which statements are true?**
+   
+   - Correct: `args[2]` is `see you soon`. *The quotes keep the three words together, and `args[0]` is the program.*
+   - Correct: `args.get(4)` is `None`. *The last index is 3.*
+   - Wrong: `args[3] + 1` is 4. *Every argument is a `String`. You need `parse` before you can calculate with it.*
+   - Wrong: `match args[1] { "send" => ... }` compiles. *The value is a `String`, and the pattern is a `&str`. Use `args[1].as_str()`.*
+
+5. **This is the end of a program. A script starts it with `backup > log.txt && echo saved`. What happens if `run` returns an error?**
+   
+   ```rust
+   if let Err(error) = run() {
+       println!("{error}");
+   }
+   ```
+   
+   - Correct: The message ends up in `log.txt`, and the script prints `saved`. *`println!` writes to the standard output, and the exit code is 0. It should be `eprintln!`, followed by `process::exit(1)`.*
+   - Wrong: The message appears on the screen, and the script prints nothing. *That would need `eprintln!` and an exit code other than 0.*
+   - Wrong: The program panics. *Nothing here panics. The error is just printed.*
+   - Wrong: The exit code is 1, because `run` returned an `Err`. *Only an `Err` that `main` itself returns does that. Here, `main` handles it and ends normally.*
+
+6. **`discount(age)` should return 50 up to the age of 12, and otherwise 0. The code says `age < 12`. Which tests find the mistake?**
+   
+   - Correct: `assert_eq!(discount(12), 50);`. *12 is the last age with a discount, and here the function returns 0.*
+   - Correct: `for age in 0..=12 { assert_eq!(discount(age), 50); }`. *The last iteration tries 12.*
+   - Wrong: `assert_eq!(discount(13), 0);`. *13 is right even with the mistake. It would find a limit that is too high.*
+   - Wrong: `assert_eq!(discount(12), discount(12));`. *This compares the function with itself, so it can't fail.*
+
+7. **Which statements about tests are true?**
+   
+   - Correct: `mod tests` in `src/lib.rs` can test private functions. *It is inside the same module, and `use super::*;` imports them.*
+   - Correct: A test with `#[should_panic]` fails if nothing panics. *It passes only if the code in it panics.*
+   - Wrong: The finished program contains the tests in `mod tests`. *With `#[cfg(test)]`, the module is compiled only for testing.*
+   - Wrong: A file in the folder `tests` needs `use super::*;`. *It is a crate of its own. It needs a `use` line with the name of the package.*
+
+8. **You run `cargo add sun-times`. Then you write `let time = day.sunrise();`, but the compiler finds no method `sunrise`. On docs.rs, you see that it belongs to the trait `SunTimes`. What is missing?**
+   
+   - Correct: `use sun_times::SunTimes;`. *You can call the methods of a trait only after you have imported it. The `-` in the name becomes `_`.*
+   - Wrong: `mod sun_times;`. *`mod` is for your own files. Cargo finds a library through `Cargo.toml`.*
+   - Wrong: `use crate::SunTimes;`. *`crate::` starts in your own crate, and the trait is in another one.*
+   - Wrong: `cargo run`, because only that downloads the library. *The compiler has the library already. Otherwise, the message would say that it can't find the crate.*
+
+9. **From *Collections*: `count` is a `HashMap<String, u32>` that contains only the entry `tea` with 2. What does it contain after these lines?**
+   
+   ```rust
+   for drink in ["tea", "water", "tea"] {
+       *count.entry(drink.to_string()).or_insert(1) += 1;
+   }
+   ```
+   
+   - Correct: `tea` with 4 and `water` with 2. *`or_insert` inserts 1 for `water`, and then 1 is added. To count, it should be `or_insert(0)`.*
+   - Wrong: `tea` with 4 and `water` with 1. *That would be the result with `or_insert(0)`. Here, a new entry starts at 1, and `+= 1` follows.*
+   - Wrong: `tea` with 2 and `water` with 1. *`or_insert` returns a mutable reference to the value, so `*... += 1` changes the map in every iteration.*
+   - Wrong: `tea` with 3 and `water` with 2. *`tea` appears twice in the array.*
+
+10. **From *Errors*: a function returns a `Result<u32, LoadError>`. It contains the line `let text = fs::read_to_string(path)?;`. What does the `?` need here?**
+   
+   - Correct: An `impl From<io::Error> for LoadError`. *`?` converts the error to the error type of the function, and `From` tells it how.*
+   - Wrong: An `impl From<LoadError> for io::Error`. *This is the wrong direction. The function starts with an `io::Error` and returns a `LoadError`.*
+   - Wrong: An `impl fmt::Display for LoadError`. *That is only for printing the error.*
+   - Wrong: Nothing, because `?` works with every error type. *Without the conversion, the compiler reports that `?` couldn't convert the error.*
+
+### 24. A task tracker
+
+*Project*
+
+Press **Start project** first. If you change nothing and check milestone 1: the code compiles, but the tests cannot use it (other_code_cannot_change_the_fields, E0432).
+
+#### Correct, all milestones: Every layer has one job
+
+In `src/lib.rs`:
+
+```rs
+pub mod storage;
+pub mod tasks;
+```
+
+In `src/tasks.rs`:
+
+```rs
+use std::fmt;
+
+#[derive(Debug, PartialEq)]
+pub enum TaskError {
+    NoText,
+    SeveralLines,
+    NoSuchTask(usize),
+    AlreadyDone(usize),
+    WrongLine(usize),
+}
+
+impl fmt::Display for TaskError {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            TaskError::NoText => write!(f, "a task needs a text"),
+            TaskError::SeveralLines => write!(f, "a task must fit on one line"),
+            TaskError::NoSuchTask(number) => write!(f, "there is no task {number}"),
+            TaskError::AlreadyDone(number) => write!(f, "task {number} is already done"),
+            TaskError::WrongLine(number) => write!(f, "line {number} is not a task"),
+        }
+    }
+}
+
+#[derive(Debug, PartialEq)]
+struct Task {
+    text: String,
+    done: bool,
+}
+
+impl Task {
+    fn line(&self) -> String {
+        let mark = if self.done { "[x]" } else { "[ ]" };
+        format!("{mark} {}", self.text)
+    }
+}
+
+#[derive(Debug, PartialEq)]
+pub struct TaskList {
+    tasks: Vec<Task>,
+}
+
+impl TaskList {
+    pub fn new() -> Self {
+        Self { tasks: Vec::new() }
+    }
+
+    pub fn add(&mut self, text: &str) -> Result<(), TaskError> {
+        let text = text.trim();
+        if text.is_empty() {
+            return Err(TaskError::NoText);
+        }
+        if text.contains('\n') {
+            return Err(TaskError::SeveralLines);
+        }
+        self.tasks.push(Task {
+            text: text.to_string(),
+            done: false,
+        });
+        Ok(())
+    }
+
+    pub fn complete(&mut self, number: usize) -> Result<(), TaskError> {
+        if number == 0 || number > self.tasks.len() {
+            return Err(TaskError::NoSuchTask(number));
+        }
+        let task = &mut self.tasks[number - 1];
+        if task.done {
+            return Err(TaskError::AlreadyDone(number));
+        }
+        task.done = true;
+        Ok(())
+    }
+
+    pub fn lines(&self) -> Vec<String> {
+        let mut lines = Vec::new();
+        for (index, task) in self.tasks.iter().enumerate() {
+            lines.push(format!("{} {}", index + 1, task.line()));
+        }
+        lines
+    }
+
+    pub fn to_text(&self) -> String {
+        let mut text = String::new();
+        for task in &self.tasks {
+            text.push_str(&task.line());
+            text.push('\n');
+        }
+        text
+    }
+
+    pub fn from_text(text: &str) -> Result<Self, TaskError> {
+        let mut list = Self::new();
+        for (index, line) in text.lines().enumerate() {
+            let number = index + 1;
+            let done = line.starts_with("[x] ");
+            let rest = if done {
+                line.strip_prefix("[x] ")
+            } else {
+                line.strip_prefix("[ ] ")
+            };
+            let Some(text) = rest else {
+                return Err(TaskError::WrongLine(number));
+            };
+            if list.add(text).is_err() {
+                return Err(TaskError::WrongLine(number));
+            }
+            if done {
+                list.complete(number)?;
+            }
+        }
+        Ok(list)
+    }
+}
+```
+
+In `src/storage.rs`:
+
+```rs
+use crate::tasks::{TaskError, TaskList};
+use std::fmt;
+use std::fs;
+use std::io;
+
+#[derive(Debug)]
+pub enum StorageError {
+    Io(io::Error),
+    Task(TaskError),
+}
+
+impl From<io::Error> for StorageError {
+    fn from(error: io::Error) -> Self {
+        StorageError::Io(error)
+    }
+}
+
+impl From<TaskError> for StorageError {
+    fn from(error: TaskError) -> Self {
+        StorageError::Task(error)
+    }
+}
+
+impl fmt::Display for StorageError {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            StorageError::Io(error) => write!(f, "{error}"),
+            StorageError::Task(error) => write!(f, "{error}"),
+        }
+    }
+}
+
+pub fn load(path: &str) -> Result<TaskList, StorageError> {
+    let text = match fs::read_to_string(path) {
+        Ok(text) => text,
+        Err(error) => {
+            if error.kind() == io::ErrorKind::NotFound {
+                return Ok(TaskList::new());
+            }
+            return Err(StorageError::from(error));
+        }
+    };
+    let list = TaskList::from_text(&text)?;
+    Ok(list)
+}
+
+pub fn save(path: &str, list: &TaskList) -> io::Result<()> {
+    fs::write(path, list.to_text())
+}
+```
+
+In `src/main.rs`:
+
+```rs
+use std::env;
+use std::process;
+use task_tracker::storage;
+use task_tracker::storage::StorageError;
+
+const FILE: &str = "tasks.txt";
+
+enum Command {
+    Add(String),
+    List,
+    Done(usize),
+}
+
+fn parse_command(args: &[String]) -> Result<Command, String> {
+    let usage = String::from("commands: add TEXT, list, done NUMBER");
+    let Some(name) = args.first() else {
+        return Err(usage);
+    };
+    if name == "list" && args.len() == 1 {
+        return Ok(Command::List);
+    }
+    if args.len() != 2 {
+        return Err(usage);
+    }
+    match name.as_str() {
+        "add" => Ok(Command::Add(args[1].clone())),
+        "done" => match args[1].parse::<usize>() {
+            Ok(number) => Ok(Command::Done(number)),
+            Err(_) => Err(format!("not a number: {}", args[1])),
+        },
+        _ => Err(usage),
+    }
+}
+
+fn run(command: Command) -> Result<(), StorageError> {
+    let mut list = storage::load(FILE)?;
+    match command {
+        Command::Add(text) => list.add(&text)?,
+        Command::Done(number) => list.complete(number)?,
+        Command::List => {
+            for line in list.lines() {
+                println!("{line}");
+            }
+            return Ok(());
+        }
+    }
+    storage::save(FILE, &list)?;
+    Ok(())
+}
+
+fn fail(message: &str) {
+    eprintln!("{message}");
+    process::exit(1);
+}
+
+fn main() {
+    let args: Vec<String> = env::args().collect();
+    match parse_command(&args[1..]) {
+        Ok(command) => {
+            if let Err(error) = run(command) {
+                match error {
+                    StorageError::Io(error) => fail(&format!("{FILE}: {error}")),
+                    StorageError::Task(error) => fail(&error.to_string()),
+                }
+            }
+        }
+        Err(message) => fail(&message),
+    }
+}
+```
+
+In `tests/mine.rs`:
+
+```rs
+use task_tracker::tasks::{TaskError, TaskList};
+
+/// A list with three tasks. The second one is done.
+fn three_tasks() -> TaskList {
+    let mut list = TaskList::new();
+    list.add("buy rope").unwrap();
+    list.add("call Ada").unwrap();
+    list.add("paint the door").unwrap();
+    list.complete(2).unwrap();
+    list
+}
+
+#[test]
+fn complete_marks_only_this_task() {
+    assert_eq!(
+        three_tasks().lines(),
+        ["1 [ ] buy rope", "2 [x] call Ada", "3 [ ] paint the door"]
+    );
+}
+
+#[test]
+fn a_task_needs_a_text() {
+    let mut list = TaskList::new();
+    assert_eq!(list.add(""), Err(TaskError::NoText));
+    assert_eq!(list.add("   "), Err(TaskError::NoText));
+}
+
+#[test]
+fn a_task_has_only_one_line() {
+    let mut list = TaskList::new();
+    assert_eq!(list.add("buy\nrope"), Err(TaskError::SeveralLines));
+}
+
+#[test]
+fn wrong_numbers_are_errors() {
+    let mut list = three_tasks();
+    assert_eq!(list.complete(0), Err(TaskError::NoSuchTask(0)));
+    assert_eq!(list.complete(4), Err(TaskError::NoSuchTask(4)));
+}
+
+#[test]
+fn a_task_can_be_completed_only_once() {
+    assert_eq!(three_tasks().complete(2), Err(TaskError::AlreadyDone(2)));
+}
+
+#[test]
+fn the_text_contains_every_task() {
+    let text = "[ ] buy rope\n[x] call Ada\n[ ] paint the door\n";
+    assert_eq!(three_tasks().to_text(), text);
+    let list = TaskList::from_text(text).unwrap();
+    assert_eq!(list.lines(), three_tasks().lines());
+}
+
+#[test]
+fn from_text_reports_the_first_wrong_line() {
+    let result = TaskList::from_text("[ ] buy rope\ncall Ada\n");
+    assert_eq!(result, Err(TaskError::WrongLine(2)));
+}
+
+#[test]
+fn an_empty_line_is_not_a_task() {
+    let result = TaskList::from_text("[ ] buy rope\n\n[ ] call Ada\n");
+    assert_eq!(result, Err(TaskError::WrongLine(2)));
+}
+```
+
+Check milestone 5 and the app should accept it: all 32 tests pass.
+
+#### Wrong, milestone 1: Forget the number 0
+
+In `src/lib.rs`:
+
+```rs
+pub mod tasks;
+```
+
+In `src/tasks.rs`:
+
+```rs
+use std::fmt;
+
+#[derive(Debug, PartialEq)]
+pub enum TaskError {
+    NoText,
+    SeveralLines,
+    NoSuchTask(usize),
+    AlreadyDone(usize),
+}
+
+impl fmt::Display for TaskError {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            TaskError::NoText => write!(f, "a task needs a text"),
+            TaskError::SeveralLines => write!(f, "a task must fit on one line"),
+            TaskError::NoSuchTask(number) => write!(f, "there is no task {number}"),
+            TaskError::AlreadyDone(number) => write!(f, "task {number} is already done"),
+        }
+    }
+}
+
+#[derive(Debug, PartialEq)]
+struct Task {
+    text: String,
+    done: bool,
+}
+
+impl Task {
+    fn line(&self) -> String {
+        let mark = if self.done { "[x]" } else { "[ ]" };
+        format!("{mark} {}", self.text)
+    }
+}
+
+#[derive(Debug, PartialEq)]
+pub struct TaskList {
+    tasks: Vec<Task>,
+}
+
+impl TaskList {
+    pub fn new() -> Self {
+        Self { tasks: Vec::new() }
+    }
+
+    pub fn add(&mut self, text: &str) -> Result<(), TaskError> {
+        let text = text.trim();
+        if text.is_empty() {
+            return Err(TaskError::NoText);
+        }
+        if text.contains('\n') {
+            return Err(TaskError::SeveralLines);
+        }
+        self.tasks.push(Task {
+            text: text.to_string(),
+            done: false,
+        });
+        Ok(())
+    }
+
+    pub fn complete(&mut self, number: usize) -> Result<(), TaskError> {
+        if number > self.tasks.len() {
+            return Err(TaskError::NoSuchTask(number));
+        }
+        let task = &mut self.tasks[number - 1];
+        if task.done {
+            return Err(TaskError::AlreadyDone(number));
+        }
+        task.done = true;
+        Ok(())
+    }
+
+    pub fn lines(&self) -> Vec<String> {
+        let mut lines = Vec::new();
+        for (index, task) in self.tasks.iter().enumerate() {
+            lines.push(format!("{} {}", index + 1, task.line()));
+        }
+        lines
+    }
+}
+```
+
+Check milestone 1 and the app should reject it: 1 of 10 tests fails: “Complete needs an existing number”.
+
+Why it is wrong: `number - 1` overflows for 0, and the program panics.
+
+#### Wrong, milestone 1: Check the text before trimming
+
+In `src/lib.rs`:
+
+```rs
+pub mod tasks;
+```
+
+In `src/tasks.rs`:
+
+```rs
+use std::fmt;
+
+#[derive(Debug, PartialEq)]
+pub enum TaskError {
+    NoText,
+    SeveralLines,
+    NoSuchTask(usize),
+    AlreadyDone(usize),
+}
+
+impl fmt::Display for TaskError {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            TaskError::NoText => write!(f, "a task needs a text"),
+            TaskError::SeveralLines => write!(f, "a task must fit on one line"),
+            TaskError::NoSuchTask(number) => write!(f, "there is no task {number}"),
+            TaskError::AlreadyDone(number) => write!(f, "task {number} is already done"),
+        }
+    }
+}
+
+#[derive(Debug, PartialEq)]
+struct Task {
+    text: String,
+    done: bool,
+}
+
+impl Task {
+    fn line(&self) -> String {
+        let mark = if self.done { "[x]" } else { "[ ]" };
+        format!("{mark} {}", self.text)
+    }
+}
+
+#[derive(Debug, PartialEq)]
+pub struct TaskList {
+    tasks: Vec<Task>,
+}
+
+impl TaskList {
+    pub fn new() -> Self {
+        Self { tasks: Vec::new() }
+    }
+
+    pub fn add(&mut self, text: &str) -> Result<(), TaskError> {
+        if text.is_empty() {
+            return Err(TaskError::NoText);
+        }
+        let text = text.trim();
+        if text.contains('\n') {
+            return Err(TaskError::SeveralLines);
+        }
+        self.tasks.push(Task {
+            text: text.to_string(),
+            done: false,
+        });
+        Ok(())
+    }
+
+    pub fn complete(&mut self, number: usize) -> Result<(), TaskError> {
+        if number == 0 || number > self.tasks.len() {
+            return Err(TaskError::NoSuchTask(number));
+        }
+        let task = &mut self.tasks[number - 1];
+        if task.done {
+            return Err(TaskError::AlreadyDone(number));
+        }
+        task.done = true;
+        Ok(())
+    }
+
+    pub fn lines(&self) -> Vec<String> {
+        let mut lines = Vec::new();
+        for (index, task) in self.tasks.iter().enumerate() {
+            lines.push(format!("{} {}", index + 1, task.line()));
+        }
+        lines
+    }
+}
+```
+
+Check milestone 1 and the app should reject it: 1 of 10 tests fails: “Add needs a text”.
+
+Why it is wrong: A text with three spaces isn't empty, but nothing is left of it after trimming.
+
+#### Wrong, milestone 1: Complete a task twice
+
+In `src/lib.rs`:
+
+```rs
+pub mod tasks;
+```
+
+In `src/tasks.rs`:
+
+```rs
+use std::fmt;
+
+#[derive(Debug, PartialEq)]
+pub enum TaskError {
+    NoText,
+    SeveralLines,
+    NoSuchTask(usize),
+    AlreadyDone(usize),
+}
+
+impl fmt::Display for TaskError {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            TaskError::NoText => write!(f, "a task needs a text"),
+            TaskError::SeveralLines => write!(f, "a task must fit on one line"),
+            TaskError::NoSuchTask(number) => write!(f, "there is no task {number}"),
+            TaskError::AlreadyDone(number) => write!(f, "task {number} is already done"),
+        }
+    }
+}
+
+#[derive(Debug, PartialEq)]
+struct Task {
+    text: String,
+    done: bool,
+}
+
+impl Task {
+    fn line(&self) -> String {
+        let mark = if self.done { "[x]" } else { "[ ]" };
+        format!("{mark} {}", self.text)
+    }
+}
+
+#[derive(Debug, PartialEq)]
+pub struct TaskList {
+    tasks: Vec<Task>,
+}
+
+impl TaskList {
+    pub fn new() -> Self {
+        Self { tasks: Vec::new() }
+    }
+
+    pub fn add(&mut self, text: &str) -> Result<(), TaskError> {
+        let text = text.trim();
+        if text.is_empty() {
+            return Err(TaskError::NoText);
+        }
+        if text.contains('\n') {
+            return Err(TaskError::SeveralLines);
+        }
+        self.tasks.push(Task {
+            text: text.to_string(),
+            done: false,
+        });
+        Ok(())
+    }
+
+    pub fn complete(&mut self, number: usize) -> Result<(), TaskError> {
+        if number == 0 || number > self.tasks.len() {
+            return Err(TaskError::NoSuchTask(number));
+        }
+        let task = &mut self.tasks[number - 1];
+        task.done = true;
+        Ok(())
+    }
+
+    pub fn lines(&self) -> Vec<String> {
+        let mut lines = Vec::new();
+        for (index, task) in self.tasks.iter().enumerate() {
+            lines.push(format!("{} {}", index + 1, task.line()));
+        }
+        lines
+    }
+}
+```
+
+Check milestone 1 and the app should reject it: 1 of 10 tests fails: “Complete works only once”.
+
+Why it is wrong: The second call should say that the task is already done.
+
+#### Wrong, milestone 1: Forget the pub in lib.rs
+
+In `src/lib.rs`:
+
+```rs
+mod tasks;
+```
+
+In `src/tasks.rs`:
+
+```rs
+use std::fmt;
+
+#[derive(Debug, PartialEq)]
+pub enum TaskError {
+    NoText,
+    SeveralLines,
+    NoSuchTask(usize),
+    AlreadyDone(usize),
+}
+
+impl fmt::Display for TaskError {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            TaskError::NoText => write!(f, "a task needs a text"),
+            TaskError::SeveralLines => write!(f, "a task must fit on one line"),
+            TaskError::NoSuchTask(number) => write!(f, "there is no task {number}"),
+            TaskError::AlreadyDone(number) => write!(f, "task {number} is already done"),
+        }
+    }
+}
+
+#[derive(Debug, PartialEq)]
+struct Task {
+    text: String,
+    done: bool,
+}
+
+impl Task {
+    fn line(&self) -> String {
+        let mark = if self.done { "[x]" } else { "[ ]" };
+        format!("{mark} {}", self.text)
+    }
+}
+
+#[derive(Debug, PartialEq)]
+pub struct TaskList {
+    tasks: Vec<Task>,
+}
+
+impl TaskList {
+    pub fn new() -> Self {
+        Self { tasks: Vec::new() }
+    }
+
+    pub fn add(&mut self, text: &str) -> Result<(), TaskError> {
+        let text = text.trim();
+        if text.is_empty() {
+            return Err(TaskError::NoText);
+        }
+        if text.contains('\n') {
+            return Err(TaskError::SeveralLines);
+        }
+        self.tasks.push(Task {
+            text: text.to_string(),
+            done: false,
+        });
+        Ok(())
+    }
+
+    pub fn complete(&mut self, number: usize) -> Result<(), TaskError> {
+        if number == 0 || number > self.tasks.len() {
+            return Err(TaskError::NoSuchTask(number));
+        }
+        let task = &mut self.tasks[number - 1];
+        if task.done {
+            return Err(TaskError::AlreadyDone(number));
+        }
+        task.done = true;
+        Ok(())
+    }
+
+    pub fn lines(&self) -> Vec<String> {
+        let mut lines = Vec::new();
+        for (index, task) in self.tasks.iter().enumerate() {
+            lines.push(format!("{} {}", index + 1, task.line()));
+        }
+        lines
+    }
+}
+```
+
+Check milestone 1 and the app should reject it: the code compiles, but the tests cannot use it (E0603, E0603).
+
+Why it is wrong: The module exists, but nobody outside of the library can use it.
+
+#### Wrong, milestone 1: Make the fields public
+
+In `src/lib.rs`:
+
+```rs
+pub mod tasks;
+```
+
+In `src/tasks.rs`:
+
+```rs
+use std::fmt;
+
+#[derive(Debug, PartialEq)]
+pub enum TaskError {
+    NoText,
+    SeveralLines,
+    NoSuchTask(usize),
+    AlreadyDone(usize),
+}
+
+impl fmt::Display for TaskError {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            TaskError::NoText => write!(f, "a task needs a text"),
+            TaskError::SeveralLines => write!(f, "a task must fit on one line"),
+            TaskError::NoSuchTask(number) => write!(f, "there is no task {number}"),
+            TaskError::AlreadyDone(number) => write!(f, "task {number} is already done"),
+        }
+    }
+}
+
+#[derive(Debug, PartialEq)]
+pub struct Task {
+    text: String,
+    done: bool,
+}
+
+impl Task {
+    fn line(&self) -> String {
+        let mark = if self.done { "[x]" } else { "[ ]" };
+        format!("{mark} {}", self.text)
+    }
+}
+
+#[derive(Debug, PartialEq)]
+pub struct TaskList {
+    pub tasks: Vec<Task>,
+}
+
+impl TaskList {
+    pub fn new() -> Self {
+        Self { tasks: Vec::new() }
+    }
+
+    pub fn add(&mut self, text: &str) -> Result<(), TaskError> {
+        let text = text.trim();
+        if text.is_empty() {
+            return Err(TaskError::NoText);
+        }
+        if text.contains('\n') {
+            return Err(TaskError::SeveralLines);
+        }
+        self.tasks.push(Task {
+            text: text.to_string(),
+            done: false,
+        });
+        Ok(())
+    }
+
+    pub fn complete(&mut self, number: usize) -> Result<(), TaskError> {
+        if number == 0 || number > self.tasks.len() {
+            return Err(TaskError::NoSuchTask(number));
+        }
+        let task = &mut self.tasks[number - 1];
+        if task.done {
+            return Err(TaskError::AlreadyDone(number));
+        }
+        task.done = true;
+        Ok(())
+    }
+
+    pub fn lines(&self) -> Vec<String> {
+        let mut lines = Vec::new();
+        for (index, task) in self.tasks.iter().enumerate() {
+            lines.push(format!("{} {}", index + 1, task.line()));
+        }
+        lines
+    }
+}
+```
+
+Check milestone 1 and the app should reject it: 1 of 10 tests fails: “Other code cannot change the fields”.
+
+Why it is wrong: Other code could then add an empty task without `add`.
+
+#### Wrong, milestone 2: Pass on the error of add
+
+In `src/lib.rs`:
+
+```rs
+pub mod tasks;
+```
+
+In `src/tasks.rs`:
+
+```rs
+use std::fmt;
+
+#[derive(Debug, PartialEq)]
+pub enum TaskError {
+    NoText,
+    SeveralLines,
+    NoSuchTask(usize),
+    AlreadyDone(usize),
+    WrongLine(usize),
+}
+
+impl fmt::Display for TaskError {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            TaskError::NoText => write!(f, "a task needs a text"),
+            TaskError::SeveralLines => write!(f, "a task must fit on one line"),
+            TaskError::NoSuchTask(number) => write!(f, "there is no task {number}"),
+            TaskError::AlreadyDone(number) => write!(f, "task {number} is already done"),
+            TaskError::WrongLine(number) => write!(f, "line {number} is not a task"),
+        }
+    }
+}
+
+#[derive(Debug, PartialEq)]
+struct Task {
+    text: String,
+    done: bool,
+}
+
+impl Task {
+    fn line(&self) -> String {
+        let mark = if self.done { "[x]" } else { "[ ]" };
+        format!("{mark} {}", self.text)
+    }
+}
+
+#[derive(Debug, PartialEq)]
+pub struct TaskList {
+    tasks: Vec<Task>,
+}
+
+impl TaskList {
+    pub fn new() -> Self {
+        Self { tasks: Vec::new() }
+    }
+
+    pub fn add(&mut self, text: &str) -> Result<(), TaskError> {
+        let text = text.trim();
+        if text.is_empty() {
+            return Err(TaskError::NoText);
+        }
+        if text.contains('\n') {
+            return Err(TaskError::SeveralLines);
+        }
+        self.tasks.push(Task {
+            text: text.to_string(),
+            done: false,
+        });
+        Ok(())
+    }
+
+    pub fn complete(&mut self, number: usize) -> Result<(), TaskError> {
+        if number == 0 || number > self.tasks.len() {
+            return Err(TaskError::NoSuchTask(number));
+        }
+        let task = &mut self.tasks[number - 1];
+        if task.done {
+            return Err(TaskError::AlreadyDone(number));
+        }
+        task.done = true;
+        Ok(())
+    }
+
+    pub fn lines(&self) -> Vec<String> {
+        let mut lines = Vec::new();
+        for (index, task) in self.tasks.iter().enumerate() {
+            lines.push(format!("{} {}", index + 1, task.line()));
+        }
+        lines
+    }
+
+    pub fn to_text(&self) -> String {
+        let mut text = String::new();
+        for task in &self.tasks {
+            text.push_str(&task.line());
+            text.push('\n');
+        }
+        text
+    }
+
+    pub fn from_text(text: &str) -> Result<Self, TaskError> {
+        let mut list = Self::new();
+        for (index, line) in text.lines().enumerate() {
+            let number = index + 1;
+            let done = line.starts_with("[x] ");
+            let rest = if done {
+                line.strip_prefix("[x] ")
+            } else {
+                line.strip_prefix("[ ] ")
+            };
+            let Some(text) = rest else {
+                return Err(TaskError::WrongLine(number));
+            };
+            list.add(text)?;
+            if done {
+                list.complete(number)?;
+            }
+        }
+        Ok(list)
+    }
+}
+```
+
+Check milestone 2 and the app should reject it: 1 of 17 tests fails: “From text needs a text in every line”.
+
+Why it is wrong: The user wants to know which line of the file is wrong. `NoText` doesn't say that.
+
+#### Wrong, milestone 2: Skip wrong lines
+
+In `src/lib.rs`:
+
+```rs
+pub mod tasks;
+```
+
+In `src/tasks.rs`:
+
+```rs
+use std::fmt;
+
+#[derive(Debug, PartialEq)]
+pub enum TaskError {
+    NoText,
+    SeveralLines,
+    NoSuchTask(usize),
+    AlreadyDone(usize),
+    WrongLine(usize),
+}
+
+impl fmt::Display for TaskError {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            TaskError::NoText => write!(f, "a task needs a text"),
+            TaskError::SeveralLines => write!(f, "a task must fit on one line"),
+            TaskError::NoSuchTask(number) => write!(f, "there is no task {number}"),
+            TaskError::AlreadyDone(number) => write!(f, "task {number} is already done"),
+            TaskError::WrongLine(number) => write!(f, "line {number} is not a task"),
+        }
+    }
+}
+
+#[derive(Debug, PartialEq)]
+struct Task {
+    text: String,
+    done: bool,
+}
+
+impl Task {
+    fn line(&self) -> String {
+        let mark = if self.done { "[x]" } else { "[ ]" };
+        format!("{mark} {}", self.text)
+    }
+}
+
+#[derive(Debug, PartialEq)]
+pub struct TaskList {
+    tasks: Vec<Task>,
+}
+
+impl TaskList {
+    pub fn new() -> Self {
+        Self { tasks: Vec::new() }
+    }
+
+    pub fn add(&mut self, text: &str) -> Result<(), TaskError> {
+        let text = text.trim();
+        if text.is_empty() {
+            return Err(TaskError::NoText);
+        }
+        if text.contains('\n') {
+            return Err(TaskError::SeveralLines);
+        }
+        self.tasks.push(Task {
+            text: text.to_string(),
+            done: false,
+        });
+        Ok(())
+    }
+
+    pub fn complete(&mut self, number: usize) -> Result<(), TaskError> {
+        if number == 0 || number > self.tasks.len() {
+            return Err(TaskError::NoSuchTask(number));
+        }
+        let task = &mut self.tasks[number - 1];
+        if task.done {
+            return Err(TaskError::AlreadyDone(number));
+        }
+        task.done = true;
+        Ok(())
+    }
+
+    pub fn lines(&self) -> Vec<String> {
+        let mut lines = Vec::new();
+        for (index, task) in self.tasks.iter().enumerate() {
+            lines.push(format!("{} {}", index + 1, task.line()));
+        }
+        lines
+    }
+
+    pub fn to_text(&self) -> String {
+        let mut text = String::new();
+        for task in &self.tasks {
+            text.push_str(&task.line());
+            text.push('\n');
+        }
+        text
+    }
+
+    pub fn from_text(text: &str) -> Result<Self, TaskError> {
+        let mut list = Self::new();
+        for (index, line) in text.lines().enumerate() {
+            let number = index + 1;
+            let done = line.starts_with("[x] ");
+            let rest = if done {
+                line.strip_prefix("[x] ")
+            } else {
+                line.strip_prefix("[ ] ")
+            };
+            let Some(text) = rest else {
+                continue;
+            };
+            if list.add(text).is_err() {
+                return Err(TaskError::WrongLine(number));
+            }
+            if done {
+                { let last = list.tasks.len(); list.complete(last)?; }
+            }
+        }
+        Ok(list)
+    }
+}
+```
+
+Check milestone 2 and the app should reject it: 2 of 17 tests fail: “From text names the first wrong line”, “From text needs a text in every line”.
+
+Why it is wrong: The list would be saved without them later, and a task would be lost.
+
+#### Wrong, milestone 2: Count the lines from 0
+
+In `src/lib.rs`:
+
+```rs
+pub mod tasks;
+```
+
+In `src/tasks.rs`:
+
+```rs
+use std::fmt;
+
+#[derive(Debug, PartialEq)]
+pub enum TaskError {
+    NoText,
+    SeveralLines,
+    NoSuchTask(usize),
+    AlreadyDone(usize),
+    WrongLine(usize),
+}
+
+impl fmt::Display for TaskError {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            TaskError::NoText => write!(f, "a task needs a text"),
+            TaskError::SeveralLines => write!(f, "a task must fit on one line"),
+            TaskError::NoSuchTask(number) => write!(f, "there is no task {number}"),
+            TaskError::AlreadyDone(number) => write!(f, "task {number} is already done"),
+            TaskError::WrongLine(number) => write!(f, "line {number} is not a task"),
+        }
+    }
+}
+
+#[derive(Debug, PartialEq)]
+struct Task {
+    text: String,
+    done: bool,
+}
+
+impl Task {
+    fn line(&self) -> String {
+        let mark = if self.done { "[x]" } else { "[ ]" };
+        format!("{mark} {}", self.text)
+    }
+}
+
+#[derive(Debug, PartialEq)]
+pub struct TaskList {
+    tasks: Vec<Task>,
+}
+
+impl TaskList {
+    pub fn new() -> Self {
+        Self { tasks: Vec::new() }
+    }
+
+    pub fn add(&mut self, text: &str) -> Result<(), TaskError> {
+        let text = text.trim();
+        if text.is_empty() {
+            return Err(TaskError::NoText);
+        }
+        if text.contains('\n') {
+            return Err(TaskError::SeveralLines);
+        }
+        self.tasks.push(Task {
+            text: text.to_string(),
+            done: false,
+        });
+        Ok(())
+    }
+
+    pub fn complete(&mut self, number: usize) -> Result<(), TaskError> {
+        if number == 0 || number > self.tasks.len() {
+            return Err(TaskError::NoSuchTask(number));
+        }
+        let task = &mut self.tasks[number - 1];
+        if task.done {
+            return Err(TaskError::AlreadyDone(number));
+        }
+        task.done = true;
+        Ok(())
+    }
+
+    pub fn lines(&self) -> Vec<String> {
+        let mut lines = Vec::new();
+        for (index, task) in self.tasks.iter().enumerate() {
+            lines.push(format!("{} {}", index + 1, task.line()));
+        }
+        lines
+    }
+
+    pub fn to_text(&self) -> String {
+        let mut text = String::new();
+        for task in &self.tasks {
+            text.push_str(&task.line());
+            text.push('\n');
+        }
+        text
+    }
+
+    pub fn from_text(text: &str) -> Result<Self, TaskError> {
+        let mut list = Self::new();
+        for (index, line) in text.lines().enumerate() {
+            let number = index + 1;
+            let done = line.starts_with("[x] ");
+            let rest = if done {
+                line.strip_prefix("[x] ")
+            } else {
+                line.strip_prefix("[ ] ")
+            };
+            let Some(text) = rest else {
+                return Err(TaskError::WrongLine(index));
+            };
+            if list.add(text).is_err() {
+                return Err(TaskError::WrongLine(index));
+            }
+            if done {
+                list.complete(number)?;
+            }
+        }
+        Ok(list)
+    }
+}
+```
+
+Check milestone 2 and the app should reject it: 2 of 17 tests fail: “From text names the first wrong line”, “From text needs a text in every line”.
+
+Why it is wrong: An editor shows the first line as line 1.
+
+#### Wrong, milestone 2: Lose the marks
+
+In `src/lib.rs`:
+
+```rs
+pub mod tasks;
+```
+
+In `src/tasks.rs`:
+
+```rs
+use std::fmt;
+
+#[derive(Debug, PartialEq)]
+pub enum TaskError {
+    NoText,
+    SeveralLines,
+    NoSuchTask(usize),
+    AlreadyDone(usize),
+    WrongLine(usize),
+}
+
+impl fmt::Display for TaskError {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            TaskError::NoText => write!(f, "a task needs a text"),
+            TaskError::SeveralLines => write!(f, "a task must fit on one line"),
+            TaskError::NoSuchTask(number) => write!(f, "there is no task {number}"),
+            TaskError::AlreadyDone(number) => write!(f, "task {number} is already done"),
+            TaskError::WrongLine(number) => write!(f, "line {number} is not a task"),
+        }
+    }
+}
+
+#[derive(Debug, PartialEq)]
+struct Task {
+    text: String,
+    done: bool,
+}
+
+impl Task {
+    fn line(&self) -> String {
+        let mark = if self.done { "[x]" } else { "[ ]" };
+        format!("{mark} {}", self.text)
+    }
+}
+
+#[derive(Debug, PartialEq)]
+pub struct TaskList {
+    tasks: Vec<Task>,
+}
+
+impl TaskList {
+    pub fn new() -> Self {
+        Self { tasks: Vec::new() }
+    }
+
+    pub fn add(&mut self, text: &str) -> Result<(), TaskError> {
+        let text = text.trim();
+        if text.is_empty() {
+            return Err(TaskError::NoText);
+        }
+        if text.contains('\n') {
+            return Err(TaskError::SeveralLines);
+        }
+        self.tasks.push(Task {
+            text: text.to_string(),
+            done: false,
+        });
+        Ok(())
+    }
+
+    pub fn complete(&mut self, number: usize) -> Result<(), TaskError> {
+        if number == 0 || number > self.tasks.len() {
+            return Err(TaskError::NoSuchTask(number));
+        }
+        let task = &mut self.tasks[number - 1];
+        if task.done {
+            return Err(TaskError::AlreadyDone(number));
+        }
+        task.done = true;
+        Ok(())
+    }
+
+    pub fn lines(&self) -> Vec<String> {
+        let mut lines = Vec::new();
+        for (index, task) in self.tasks.iter().enumerate() {
+            lines.push(format!("{} {}", index + 1, task.line()));
+        }
+        lines
+    }
+
+    pub fn to_text(&self) -> String {
+        let mut text = String::new();
+        for task in &self.tasks {
+            text.push_str(&task.line());
+            text.push('\n');
+        }
+        text
+    }
+
+    pub fn from_text(text: &str) -> Result<Self, TaskError> {
+        let mut list = Self::new();
+        for (index, line) in text.lines().enumerate() {
+            let number = index + 1;
+            let done = line.starts_with("[x] ");
+            let rest = if done {
+                line.strip_prefix("[x] ")
+            } else {
+                line.strip_prefix("[ ] ")
+            };
+            let Some(text) = rest else {
+                return Err(TaskError::WrongLine(number));
+            };
+            if list.add(text).is_err() {
+                return Err(TaskError::WrongLine(number));
+            }
+        }
+        Ok(list)
+    }
+}
+```
+
+Check milestone 2 and the app should reject it: 3 of 17 tests fail: “From text reads every line”, “From text returns a list that works”, “Unusual texts survive”.
+
+Why it is wrong: All tasks are open again after loading.
+
+#### Wrong, milestone 3: Test only an empty string
+
+```rs
+use task_tracker::tasks::{TaskError, TaskList};
+
+/// A list with three tasks. The second one is done.
+fn three_tasks() -> TaskList {
+    let mut list = TaskList::new();
+    list.add("buy rope").unwrap();
+    list.add("call Ada").unwrap();
+    list.add("paint the door").unwrap();
+    list.complete(2).unwrap();
+    list
+}
+
+#[test]
+fn complete_marks_only_this_task() {
+    assert_eq!(
+        three_tasks().lines(),
+        ["1 [ ] buy rope", "2 [x] call Ada", "3 [ ] paint the door"]
+    );
+}
+
+#[test]
+fn a_task_needs_a_text() {
+    let mut list = TaskList::new();
+    assert_eq!(list.add(""), Err(TaskError::NoText));
+}
+
+#[test]
+fn a_task_has_only_one_line() {
+    let mut list = TaskList::new();
+    assert_eq!(list.add("buy\nrope"), Err(TaskError::SeveralLines));
+}
+
+#[test]
+fn wrong_numbers_are_errors() {
+    let mut list = three_tasks();
+    assert_eq!(list.complete(0), Err(TaskError::NoSuchTask(0)));
+    assert_eq!(list.complete(4), Err(TaskError::NoSuchTask(4)));
+}
+
+#[test]
+fn a_task_can_be_completed_only_once() {
+    assert_eq!(three_tasks().complete(2), Err(TaskError::AlreadyDone(2)));
+}
+
+#[test]
+fn the_text_contains_every_task() {
+    let text = "[ ] buy rope\n[x] call Ada\n[ ] paint the door\n";
+    assert_eq!(three_tasks().to_text(), text);
+    let list = TaskList::from_text(text).unwrap();
+    assert_eq!(list.lines(), three_tasks().lines());
+}
+
+#[test]
+fn from_text_reports_the_first_wrong_line() {
+    let result = TaskList::from_text("[ ] buy rope\ncall Ada\n");
+    assert_eq!(result, Err(TaskError::WrongLine(2)));
+}
+
+#[test]
+fn an_empty_line_is_not_a_task() {
+    let result = TaskList::from_text("[ ] buy rope\n\n[ ] call Ada\n");
+    assert_eq!(result, Err(TaskError::WrongLine(2)));
+}
+```
+
+Check milestone 3 and the app should reject it: Broken version 1 was not caught.
+
+Why it is wrong: `add("")` returns the right error, but a text with only spaces gets through.
+
+#### Wrong, milestone 3: Forget texts with a newline
+
+```rs
+use task_tracker::tasks::{TaskError, TaskList};
+
+/// A list with three tasks. The second one is done.
+fn three_tasks() -> TaskList {
+    let mut list = TaskList::new();
+    list.add("buy rope").unwrap();
+    list.add("call Ada").unwrap();
+    list.add("paint the door").unwrap();
+    list.complete(2).unwrap();
+    list
+}
+
+#[test]
+fn complete_marks_only_this_task() {
+    assert_eq!(
+        three_tasks().lines(),
+        ["1 [ ] buy rope", "2 [x] call Ada", "3 [ ] paint the door"]
+    );
+}
+
+#[test]
+fn a_task_needs_a_text() {
+    let mut list = TaskList::new();
+    assert_eq!(list.add(""), Err(TaskError::NoText));
+    assert_eq!(list.add("   "), Err(TaskError::NoText));
+}
+
+#[test]
+fn wrong_numbers_are_errors() {
+    let mut list = three_tasks();
+    assert_eq!(list.complete(0), Err(TaskError::NoSuchTask(0)));
+    assert_eq!(list.complete(4), Err(TaskError::NoSuchTask(4)));
+}
+
+#[test]
+fn a_task_can_be_completed_only_once() {
+    assert_eq!(three_tasks().complete(2), Err(TaskError::AlreadyDone(2)));
+}
+
+#[test]
+fn the_text_contains_every_task() {
+    let text = "[ ] buy rope\n[x] call Ada\n[ ] paint the door\n";
+    assert_eq!(three_tasks().to_text(), text);
+    let list = TaskList::from_text(text).unwrap();
+    assert_eq!(list.lines(), three_tasks().lines());
+}
+
+#[test]
+fn from_text_reports_the_first_wrong_line() {
+    let result = TaskList::from_text("[ ] buy rope\ncall Ada\n");
+    assert_eq!(result, Err(TaskError::WrongLine(2)));
+}
+
+#[test]
+fn an_empty_line_is_not_a_task() {
+    let result = TaskList::from_text("[ ] buy rope\n\n[ ] call Ada\n");
+    assert_eq!(result, Err(TaskError::WrongLine(2)));
+}
+```
+
+Check milestone 3 and the app should reject it: Broken version 2 was not caught.
+
+Why it is wrong: No test calls `add` with two lines.
+
+#### Wrong, milestone 3: Complete only the first task
+
+```rs
+use task_tracker::tasks::{TaskError, TaskList};
+
+/// A list with three tasks. The first one is done.
+fn three_tasks() -> TaskList {
+    let mut list = TaskList::new();
+    list.add("buy rope").unwrap();
+    list.add("call Ada").unwrap();
+    list.add("paint the door").unwrap();
+    list.complete(1).unwrap();
+    list
+}
+
+#[test]
+fn complete_marks_the_first_task() {
+    assert_eq!(three_tasks().lines()[0], "1 [x] buy rope");
+}
+
+#[test]
+fn a_task_needs_a_text() {
+    let mut list = TaskList::new();
+    assert_eq!(list.add(""), Err(TaskError::NoText));
+    assert_eq!(list.add("   "), Err(TaskError::NoText));
+}
+
+#[test]
+fn a_task_has_only_one_line() {
+    let mut list = TaskList::new();
+    assert_eq!(list.add("buy\nrope"), Err(TaskError::SeveralLines));
+}
+
+#[test]
+fn wrong_numbers_are_errors() {
+    let mut list = three_tasks();
+    assert_eq!(list.complete(0), Err(TaskError::NoSuchTask(0)));
+    assert_eq!(list.complete(4), Err(TaskError::NoSuchTask(4)));
+}
+
+#[test]
+fn a_task_can_be_completed_only_once() {
+    assert_eq!(three_tasks().complete(1), Err(TaskError::AlreadyDone(1)));
+}
+
+#[test]
+fn the_text_contains_every_task() {
+    let text = "[x] buy rope\n[ ] call Ada\n[ ] paint the door\n";
+    assert_eq!(three_tasks().to_text(), text);
+}
+
+#[test]
+fn from_text_reports_the_first_wrong_line() {
+    let result = TaskList::from_text("[ ] buy rope\ncall Ada\n");
+    assert_eq!(result, Err(TaskError::WrongLine(2)));
+}
+
+#[test]
+fn an_empty_line_is_not_a_task() {
+    let result = TaskList::from_text("[ ] buy rope\n\n[ ] call Ada\n");
+    assert_eq!(result, Err(TaskError::WrongLine(2)));
+}
+```
+
+Check milestone 3 and the app should reject it: Broken version 3 was not caught.
+
+Why it is wrong: With the number 1, the first open task happens to be the right one.
+
+#### Wrong, milestone 3: Forget the second call of complete
+
+```rs
+use task_tracker::tasks::{TaskError, TaskList};
+
+/// A list with three tasks. The second one is done.
+fn three_tasks() -> TaskList {
+    let mut list = TaskList::new();
+    list.add("buy rope").unwrap();
+    list.add("call Ada").unwrap();
+    list.add("paint the door").unwrap();
+    list.complete(2).unwrap();
+    list
+}
+
+#[test]
+fn complete_marks_only_this_task() {
+    assert_eq!(
+        three_tasks().lines(),
+        ["1 [ ] buy rope", "2 [x] call Ada", "3 [ ] paint the door"]
+    );
+}
+
+#[test]
+fn a_task_needs_a_text() {
+    let mut list = TaskList::new();
+    assert_eq!(list.add(""), Err(TaskError::NoText));
+    assert_eq!(list.add("   "), Err(TaskError::NoText));
+}
+
+#[test]
+fn a_task_has_only_one_line() {
+    let mut list = TaskList::new();
+    assert_eq!(list.add("buy\nrope"), Err(TaskError::SeveralLines));
+}
+
+#[test]
+fn wrong_numbers_are_errors() {
+    let mut list = three_tasks();
+    assert_eq!(list.complete(0), Err(TaskError::NoSuchTask(0)));
+    assert_eq!(list.complete(4), Err(TaskError::NoSuchTask(4)));
+}
+
+#[test]
+fn the_text_contains_every_task() {
+    let text = "[ ] buy rope\n[x] call Ada\n[ ] paint the door\n";
+    assert_eq!(three_tasks().to_text(), text);
+    let list = TaskList::from_text(text).unwrap();
+    assert_eq!(list.lines(), three_tasks().lines());
+}
+
+#[test]
+fn from_text_reports_the_first_wrong_line() {
+    let result = TaskList::from_text("[ ] buy rope\ncall Ada\n");
+    assert_eq!(result, Err(TaskError::WrongLine(2)));
+}
+
+#[test]
+fn an_empty_line_is_not_a_task() {
+    let result = TaskList::from_text("[ ] buy rope\n\n[ ] call Ada\n");
+    assert_eq!(result, Err(TaskError::WrongLine(2)));
+}
+```
+
+Check milestone 3 and the app should reject it: Broken version 4 was not caught.
+
+Why it is wrong: No test completes the same task twice.
+
+#### Wrong, milestone 3: Forget the number 0
+
+```rs
+use task_tracker::tasks::{TaskError, TaskList};
+
+/// A list with three tasks. The second one is done.
+fn three_tasks() -> TaskList {
+    let mut list = TaskList::new();
+    list.add("buy rope").unwrap();
+    list.add("call Ada").unwrap();
+    list.add("paint the door").unwrap();
+    list.complete(2).unwrap();
+    list
+}
+
+#[test]
+fn complete_marks_only_this_task() {
+    assert_eq!(
+        three_tasks().lines(),
+        ["1 [ ] buy rope", "2 [x] call Ada", "3 [ ] paint the door"]
+    );
+}
+
+#[test]
+fn a_task_needs_a_text() {
+    let mut list = TaskList::new();
+    assert_eq!(list.add(""), Err(TaskError::NoText));
+    assert_eq!(list.add("   "), Err(TaskError::NoText));
+}
+
+#[test]
+fn a_task_has_only_one_line() {
+    let mut list = TaskList::new();
+    assert_eq!(list.add("buy\nrope"), Err(TaskError::SeveralLines));
+}
+
+#[test]
+fn wrong_numbers_are_errors() {
+    assert_eq!(three_tasks().complete(4), Err(TaskError::NoSuchTask(4)));
+}
+
+#[test]
+fn a_task_can_be_completed_only_once() {
+    assert_eq!(three_tasks().complete(2), Err(TaskError::AlreadyDone(2)));
+}
+
+#[test]
+fn the_text_contains_every_task() {
+    let text = "[ ] buy rope\n[x] call Ada\n[ ] paint the door\n";
+    assert_eq!(three_tasks().to_text(), text);
+    let list = TaskList::from_text(text).unwrap();
+    assert_eq!(list.lines(), three_tasks().lines());
+}
+
+#[test]
+fn from_text_reports_the_first_wrong_line() {
+    let result = TaskList::from_text("[ ] buy rope\ncall Ada\n");
+    assert_eq!(result, Err(TaskError::WrongLine(2)));
+}
+
+#[test]
+fn an_empty_line_is_not_a_task() {
+    let result = TaskList::from_text("[ ] buy rope\n\n[ ] call Ada\n");
+    assert_eq!(result, Err(TaskError::WrongLine(2)));
+}
+```
+
+Check milestone 3 and the app should reject it: Broken version 5 was not caught.
+
+Why it is wrong: A number that is too large isn't the only wrong number.
+
+#### Wrong, milestone 3: Test to_text only with open tasks
+
+```rs
+use task_tracker::tasks::{TaskError, TaskList};
+
+/// A list with three tasks. The second one is done.
+fn three_tasks() -> TaskList {
+    let mut list = TaskList::new();
+    list.add("buy rope").unwrap();
+    list.add("call Ada").unwrap();
+    list.add("paint the door").unwrap();
+    list.complete(2).unwrap();
+    list
+}
+
+#[test]
+fn complete_marks_only_this_task() {
+    assert_eq!(
+        three_tasks().lines(),
+        ["1 [ ] buy rope", "2 [x] call Ada", "3 [ ] paint the door"]
+    );
+}
+
+#[test]
+fn a_task_needs_a_text() {
+    let mut list = TaskList::new();
+    assert_eq!(list.add(""), Err(TaskError::NoText));
+    assert_eq!(list.add("   "), Err(TaskError::NoText));
+}
+
+#[test]
+fn a_task_has_only_one_line() {
+    let mut list = TaskList::new();
+    assert_eq!(list.add("buy\nrope"), Err(TaskError::SeveralLines));
+}
+
+#[test]
+fn wrong_numbers_are_errors() {
+    let mut list = three_tasks();
+    assert_eq!(list.complete(0), Err(TaskError::NoSuchTask(0)));
+    assert_eq!(list.complete(4), Err(TaskError::NoSuchTask(4)));
+}
+
+#[test]
+fn a_task_can_be_completed_only_once() {
+    assert_eq!(three_tasks().complete(2), Err(TaskError::AlreadyDone(2)));
+}
+
+#[test]
+fn the_text_contains_every_task() {
+    let mut list = TaskList::new();
+    list.add("buy rope").unwrap();
+    assert_eq!(list.to_text(), "[ ] buy rope\n");
+}
+
+#[test]
+fn from_text_reports_the_first_wrong_line() {
+    let result = TaskList::from_text("[ ] buy rope\ncall Ada\n");
+    assert_eq!(result, Err(TaskError::WrongLine(2)));
+}
+
+#[test]
+fn an_empty_line_is_not_a_task() {
+    let result = TaskList::from_text("[ ] buy rope\n\n[ ] call Ada\n");
+    assert_eq!(result, Err(TaskError::WrongLine(2)));
+}
+```
+
+Check milestone 3 and the app should reject it: Broken version 6 was not caught.
+
+Why it is wrong: Then nobody notices that the marks are missing.
+
+#### Wrong, milestone 3: Forget empty lines
+
+```rs
+use task_tracker::tasks::{TaskError, TaskList};
+
+/// A list with three tasks. The second one is done.
+fn three_tasks() -> TaskList {
+    let mut list = TaskList::new();
+    list.add("buy rope").unwrap();
+    list.add("call Ada").unwrap();
+    list.add("paint the door").unwrap();
+    list.complete(2).unwrap();
+    list
+}
+
+#[test]
+fn complete_marks_only_this_task() {
+    assert_eq!(
+        three_tasks().lines(),
+        ["1 [ ] buy rope", "2 [x] call Ada", "3 [ ] paint the door"]
+    );
+}
+
+#[test]
+fn a_task_needs_a_text() {
+    let mut list = TaskList::new();
+    assert_eq!(list.add(""), Err(TaskError::NoText));
+    assert_eq!(list.add("   "), Err(TaskError::NoText));
+}
+
+#[test]
+fn a_task_has_only_one_line() {
+    let mut list = TaskList::new();
+    assert_eq!(list.add("buy\nrope"), Err(TaskError::SeveralLines));
+}
+
+#[test]
+fn wrong_numbers_are_errors() {
+    let mut list = three_tasks();
+    assert_eq!(list.complete(0), Err(TaskError::NoSuchTask(0)));
+    assert_eq!(list.complete(4), Err(TaskError::NoSuchTask(4)));
+}
+
+#[test]
+fn a_task_can_be_completed_only_once() {
+    assert_eq!(three_tasks().complete(2), Err(TaskError::AlreadyDone(2)));
+}
+
+#[test]
+fn the_text_contains_every_task() {
+    let text = "[ ] buy rope\n[x] call Ada\n[ ] paint the door\n";
+    assert_eq!(three_tasks().to_text(), text);
+    let list = TaskList::from_text(text).unwrap();
+    assert_eq!(list.lines(), three_tasks().lines());
+}
+
+#[test]
+fn from_text_reports_the_first_wrong_line() {
+    let result = TaskList::from_text("[ ] buy rope\ncall Ada\n");
+    assert_eq!(result, Err(TaskError::WrongLine(2)));
+}
+```
+
+Check milestone 3 and the app should reject it: Broken version 7 was not caught.
+
+Why it is wrong: The wrong lines in these tests all contain something.
+
+#### Wrong, milestone 3: Ask only whether there is an error
+
+```rs
+use task_tracker::tasks::{TaskError, TaskList};
+
+/// A list with three tasks. The second one is done.
+fn three_tasks() -> TaskList {
+    let mut list = TaskList::new();
+    list.add("buy rope").unwrap();
+    list.add("call Ada").unwrap();
+    list.add("paint the door").unwrap();
+    list.complete(2).unwrap();
+    list
+}
+
+#[test]
+fn complete_marks_only_this_task() {
+    assert_eq!(
+        three_tasks().lines(),
+        ["1 [ ] buy rope", "2 [x] call Ada", "3 [ ] paint the door"]
+    );
+}
+
+#[test]
+fn a_task_needs_a_text() {
+    let mut list = TaskList::new();
+    assert_eq!(list.add(""), Err(TaskError::NoText));
+    assert_eq!(list.add("   "), Err(TaskError::NoText));
+}
+
+#[test]
+fn a_task_has_only_one_line() {
+    let mut list = TaskList::new();
+    assert_eq!(list.add("buy\nrope"), Err(TaskError::SeveralLines));
+}
+
+#[test]
+fn wrong_numbers_are_errors() {
+    let mut list = three_tasks();
+    assert_eq!(list.complete(0), Err(TaskError::NoSuchTask(0)));
+    assert_eq!(list.complete(4), Err(TaskError::NoSuchTask(4)));
+}
+
+#[test]
+fn a_task_can_be_completed_only_once() {
+    assert_eq!(three_tasks().complete(2), Err(TaskError::AlreadyDone(2)));
+}
+
+#[test]
+fn the_text_contains_every_task() {
+    let text = "[ ] buy rope\n[x] call Ada\n[ ] paint the door\n";
+    assert_eq!(three_tasks().to_text(), text);
+    let list = TaskList::from_text(text).unwrap();
+    assert_eq!(list.lines(), three_tasks().lines());
+}
+
+#[test]
+fn from_text_reports_a_wrong_line() {
+    assert!(TaskList::from_text("[ ] buy rope\ncall Ada\n").is_err());
+}
+
+#[test]
+fn an_empty_line_is_not_a_task() {
+    assert!(TaskList::from_text("[ ] buy rope\n\n[ ] call Ada\n").is_err());
+}
+```
+
+Check milestone 3 and the app should reject it: Broken version 8 was not caught.
+
+Why it is wrong: `is_err` doesn't check the number of the line.
+
+#### Wrong, milestone 4: Treat every error like a missing file
+
+In `src/lib.rs`:
+
+```rs
+pub mod storage;
+pub mod tasks;
+```
+
+In `src/tasks.rs`:
+
+```rs
+use std::fmt;
+
+#[derive(Debug, PartialEq)]
+pub enum TaskError {
+    NoText,
+    SeveralLines,
+    NoSuchTask(usize),
+    AlreadyDone(usize),
+    WrongLine(usize),
+}
+
+impl fmt::Display for TaskError {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            TaskError::NoText => write!(f, "a task needs a text"),
+            TaskError::SeveralLines => write!(f, "a task must fit on one line"),
+            TaskError::NoSuchTask(number) => write!(f, "there is no task {number}"),
+            TaskError::AlreadyDone(number) => write!(f, "task {number} is already done"),
+            TaskError::WrongLine(number) => write!(f, "line {number} is not a task"),
+        }
+    }
+}
+
+#[derive(Debug, PartialEq)]
+struct Task {
+    text: String,
+    done: bool,
+}
+
+impl Task {
+    fn line(&self) -> String {
+        let mark = if self.done { "[x]" } else { "[ ]" };
+        format!("{mark} {}", self.text)
+    }
+}
+
+#[derive(Debug, PartialEq)]
+pub struct TaskList {
+    tasks: Vec<Task>,
+}
+
+impl TaskList {
+    pub fn new() -> Self {
+        Self { tasks: Vec::new() }
+    }
+
+    pub fn add(&mut self, text: &str) -> Result<(), TaskError> {
+        let text = text.trim();
+        if text.is_empty() {
+            return Err(TaskError::NoText);
+        }
+        if text.contains('\n') {
+            return Err(TaskError::SeveralLines);
+        }
+        self.tasks.push(Task {
+            text: text.to_string(),
+            done: false,
+        });
+        Ok(())
+    }
+
+    pub fn complete(&mut self, number: usize) -> Result<(), TaskError> {
+        if number == 0 || number > self.tasks.len() {
+            return Err(TaskError::NoSuchTask(number));
+        }
+        let task = &mut self.tasks[number - 1];
+        if task.done {
+            return Err(TaskError::AlreadyDone(number));
+        }
+        task.done = true;
+        Ok(())
+    }
+
+    pub fn lines(&self) -> Vec<String> {
+        let mut lines = Vec::new();
+        for (index, task) in self.tasks.iter().enumerate() {
+            lines.push(format!("{} {}", index + 1, task.line()));
+        }
+        lines
+    }
+
+    pub fn to_text(&self) -> String {
+        let mut text = String::new();
+        for task in &self.tasks {
+            text.push_str(&task.line());
+            text.push('\n');
+        }
+        text
+    }
+
+    pub fn from_text(text: &str) -> Result<Self, TaskError> {
+        let mut list = Self::new();
+        for (index, line) in text.lines().enumerate() {
+            let number = index + 1;
+            let done = line.starts_with("[x] ");
+            let rest = if done {
+                line.strip_prefix("[x] ")
+            } else {
+                line.strip_prefix("[ ] ")
+            };
+            let Some(text) = rest else {
+                return Err(TaskError::WrongLine(number));
+            };
+            if list.add(text).is_err() {
+                return Err(TaskError::WrongLine(number));
+            }
+            if done {
+                list.complete(number)?;
+            }
+        }
+        Ok(list)
+    }
+}
+```
+
+In `src/storage.rs`:
+
+```rs
+use crate::tasks::{TaskError, TaskList};
+use std::fmt;
+use std::fs;
+use std::io;
+
+#[derive(Debug)]
+pub enum StorageError {
+    Io(io::Error),
+    Task(TaskError),
+}
+
+impl From<io::Error> for StorageError {
+    fn from(error: io::Error) -> Self {
+        StorageError::Io(error)
+    }
+}
+
+impl From<TaskError> for StorageError {
+    fn from(error: TaskError) -> Self {
+        StorageError::Task(error)
+    }
+}
+
+impl fmt::Display for StorageError {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            StorageError::Io(error) => write!(f, "{error}"),
+            StorageError::Task(error) => write!(f, "{error}"),
+        }
+    }
+}
+
+pub fn load(path: &str) -> Result<TaskList, StorageError> {
+    let text = match fs::read_to_string(path) {
+        Ok(text) => text,
+        Err(error) => {
+            let _ = error;
+            return Ok(TaskList::new());
+        }
+    };
+    let list = TaskList::from_text(&text)?;
+    Ok(list)
+}
+
+pub fn save(path: &str, list: &TaskList) -> io::Result<()> {
+    fs::write(path, list.to_text())
+}
+```
+
+Check milestone 4 and the app should reject it: 1 of 25 tests fails: “Load reports a file that cannot be read”.
+
+Why it is wrong: If the file exists but can't be read, the user sees an empty list. The next `save` would delete all tasks.
+
+#### Wrong, milestone 4: Return an error for a missing file
+
+In `src/lib.rs`:
+
+```rs
+pub mod storage;
+pub mod tasks;
+```
+
+In `src/tasks.rs`:
+
+```rs
+use std::fmt;
+
+#[derive(Debug, PartialEq)]
+pub enum TaskError {
+    NoText,
+    SeveralLines,
+    NoSuchTask(usize),
+    AlreadyDone(usize),
+    WrongLine(usize),
+}
+
+impl fmt::Display for TaskError {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            TaskError::NoText => write!(f, "a task needs a text"),
+            TaskError::SeveralLines => write!(f, "a task must fit on one line"),
+            TaskError::NoSuchTask(number) => write!(f, "there is no task {number}"),
+            TaskError::AlreadyDone(number) => write!(f, "task {number} is already done"),
+            TaskError::WrongLine(number) => write!(f, "line {number} is not a task"),
+        }
+    }
+}
+
+#[derive(Debug, PartialEq)]
+struct Task {
+    text: String,
+    done: bool,
+}
+
+impl Task {
+    fn line(&self) -> String {
+        let mark = if self.done { "[x]" } else { "[ ]" };
+        format!("{mark} {}", self.text)
+    }
+}
+
+#[derive(Debug, PartialEq)]
+pub struct TaskList {
+    tasks: Vec<Task>,
+}
+
+impl TaskList {
+    pub fn new() -> Self {
+        Self { tasks: Vec::new() }
+    }
+
+    pub fn add(&mut self, text: &str) -> Result<(), TaskError> {
+        let text = text.trim();
+        if text.is_empty() {
+            return Err(TaskError::NoText);
+        }
+        if text.contains('\n') {
+            return Err(TaskError::SeveralLines);
+        }
+        self.tasks.push(Task {
+            text: text.to_string(),
+            done: false,
+        });
+        Ok(())
+    }
+
+    pub fn complete(&mut self, number: usize) -> Result<(), TaskError> {
+        if number == 0 || number > self.tasks.len() {
+            return Err(TaskError::NoSuchTask(number));
+        }
+        let task = &mut self.tasks[number - 1];
+        if task.done {
+            return Err(TaskError::AlreadyDone(number));
+        }
+        task.done = true;
+        Ok(())
+    }
+
+    pub fn lines(&self) -> Vec<String> {
+        let mut lines = Vec::new();
+        for (index, task) in self.tasks.iter().enumerate() {
+            lines.push(format!("{} {}", index + 1, task.line()));
+        }
+        lines
+    }
+
+    pub fn to_text(&self) -> String {
+        let mut text = String::new();
+        for task in &self.tasks {
+            text.push_str(&task.line());
+            text.push('\n');
+        }
+        text
+    }
+
+    pub fn from_text(text: &str) -> Result<Self, TaskError> {
+        let mut list = Self::new();
+        for (index, line) in text.lines().enumerate() {
+            let number = index + 1;
+            let done = line.starts_with("[x] ");
+            let rest = if done {
+                line.strip_prefix("[x] ")
+            } else {
+                line.strip_prefix("[ ] ")
+            };
+            let Some(text) = rest else {
+                return Err(TaskError::WrongLine(number));
+            };
+            if list.add(text).is_err() {
+                return Err(TaskError::WrongLine(number));
+            }
+            if done {
+                list.complete(number)?;
+            }
+        }
+        Ok(list)
+    }
+}
+```
+
+In `src/storage.rs`:
+
+```rs
+use crate::tasks::{TaskError, TaskList};
+use std::fmt;
+use std::fs;
+use std::io;
+
+#[derive(Debug)]
+pub enum StorageError {
+    Io(io::Error),
+    Task(TaskError),
+}
+
+impl From<io::Error> for StorageError {
+    fn from(error: io::Error) -> Self {
+        StorageError::Io(error)
+    }
+}
+
+impl From<TaskError> for StorageError {
+    fn from(error: TaskError) -> Self {
+        StorageError::Task(error)
+    }
+}
+
+impl fmt::Display for StorageError {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            StorageError::Io(error) => write!(f, "{error}"),
+            StorageError::Task(error) => write!(f, "{error}"),
+        }
+    }
+}
+
+pub fn load(path: &str) -> Result<TaskList, StorageError> {
+    let text = match fs::read_to_string(path) {
+        Ok(text) => text,
+        Err(error) => {
+            return Err(StorageError::from(error));
+        }
+    };
+    let list = TaskList::from_text(&text)?;
+    Ok(list)
+}
+
+pub fn save(path: &str, list: &TaskList) -> io::Result<()> {
+    fs::write(path, list.to_text())
+}
+```
+
+Check milestone 4 and the app should reject it: 1 of 25 tests fails: “Load without a file returns an empty list”.
+
+Why it is wrong: The first time somebody uses the program, there is no file yet.
+
+#### Wrong, milestone 4: Forget one From
+
+In `src/lib.rs`:
+
+```rs
+pub mod storage;
+pub mod tasks;
+```
+
+In `src/tasks.rs`:
+
+```rs
+use std::fmt;
+
+#[derive(Debug, PartialEq)]
+pub enum TaskError {
+    NoText,
+    SeveralLines,
+    NoSuchTask(usize),
+    AlreadyDone(usize),
+    WrongLine(usize),
+}
+
+impl fmt::Display for TaskError {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            TaskError::NoText => write!(f, "a task needs a text"),
+            TaskError::SeveralLines => write!(f, "a task must fit on one line"),
+            TaskError::NoSuchTask(number) => write!(f, "there is no task {number}"),
+            TaskError::AlreadyDone(number) => write!(f, "task {number} is already done"),
+            TaskError::WrongLine(number) => write!(f, "line {number} is not a task"),
+        }
+    }
+}
+
+#[derive(Debug, PartialEq)]
+struct Task {
+    text: String,
+    done: bool,
+}
+
+impl Task {
+    fn line(&self) -> String {
+        let mark = if self.done { "[x]" } else { "[ ]" };
+        format!("{mark} {}", self.text)
+    }
+}
+
+#[derive(Debug, PartialEq)]
+pub struct TaskList {
+    tasks: Vec<Task>,
+}
+
+impl TaskList {
+    pub fn new() -> Self {
+        Self { tasks: Vec::new() }
+    }
+
+    pub fn add(&mut self, text: &str) -> Result<(), TaskError> {
+        let text = text.trim();
+        if text.is_empty() {
+            return Err(TaskError::NoText);
+        }
+        if text.contains('\n') {
+            return Err(TaskError::SeveralLines);
+        }
+        self.tasks.push(Task {
+            text: text.to_string(),
+            done: false,
+        });
+        Ok(())
+    }
+
+    pub fn complete(&mut self, number: usize) -> Result<(), TaskError> {
+        if number == 0 || number > self.tasks.len() {
+            return Err(TaskError::NoSuchTask(number));
+        }
+        let task = &mut self.tasks[number - 1];
+        if task.done {
+            return Err(TaskError::AlreadyDone(number));
+        }
+        task.done = true;
+        Ok(())
+    }
+
+    pub fn lines(&self) -> Vec<String> {
+        let mut lines = Vec::new();
+        for (index, task) in self.tasks.iter().enumerate() {
+            lines.push(format!("{} {}", index + 1, task.line()));
+        }
+        lines
+    }
+
+    pub fn to_text(&self) -> String {
+        let mut text = String::new();
+        for task in &self.tasks {
+            text.push_str(&task.line());
+            text.push('\n');
+        }
+        text
+    }
+
+    pub fn from_text(text: &str) -> Result<Self, TaskError> {
+        let mut list = Self::new();
+        for (index, line) in text.lines().enumerate() {
+            let number = index + 1;
+            let done = line.starts_with("[x] ");
+            let rest = if done {
+                line.strip_prefix("[x] ")
+            } else {
+                line.strip_prefix("[ ] ")
+            };
+            let Some(text) = rest else {
+                return Err(TaskError::WrongLine(number));
+            };
+            if list.add(text).is_err() {
+                return Err(TaskError::WrongLine(number));
+            }
+            if done {
+                list.complete(number)?;
+            }
+        }
+        Ok(list)
+    }
+}
+```
+
+In `src/storage.rs`:
+
+```rs
+use crate::tasks::{TaskError, TaskList};
+use std::fmt;
+use std::fs;
+use std::io;
+
+#[derive(Debug)]
+pub enum StorageError {
+    Io(io::Error),
+    Task(TaskError),
+}
+
+impl From<io::Error> for StorageError {
+    fn from(error: io::Error) -> Self {
+        StorageError::Io(error)
+    }
+}
+
+impl fmt::Display for StorageError {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            StorageError::Io(error) => write!(f, "{error}"),
+            StorageError::Task(error) => write!(f, "{error}"),
+        }
+    }
+}
+
+pub fn load(path: &str) -> Result<TaskList, StorageError> {
+    let text = match fs::read_to_string(path) {
+        Ok(text) => text,
+        Err(error) => {
+            if error.kind() == io::ErrorKind::NotFound {
+                return Ok(TaskList::new());
+            }
+            return Err(StorageError::from(error));
+        }
+    };
+    let list = TaskList::from_text(&text)?;
+    Ok(list)
+}
+
+pub fn save(path: &str, list: &TaskList) -> io::Result<()> {
+    fs::write(path, list.to_text())
+}
+```
+
+Check milestone 4 and the app should reject it: it does not compile, with error E0277.
+
+Why it is wrong: `?` can't convert a `TaskError` to a `StorageError` without it.
+
+#### Wrong, milestone 4: Look for tasks in the wrong place
+
+In `src/lib.rs`:
+
+```rs
+pub mod storage;
+pub mod tasks;
+```
+
+In `src/tasks.rs`:
+
+```rs
+use std::fmt;
+
+#[derive(Debug, PartialEq)]
+pub enum TaskError {
+    NoText,
+    SeveralLines,
+    NoSuchTask(usize),
+    AlreadyDone(usize),
+    WrongLine(usize),
+}
+
+impl fmt::Display for TaskError {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            TaskError::NoText => write!(f, "a task needs a text"),
+            TaskError::SeveralLines => write!(f, "a task must fit on one line"),
+            TaskError::NoSuchTask(number) => write!(f, "there is no task {number}"),
+            TaskError::AlreadyDone(number) => write!(f, "task {number} is already done"),
+            TaskError::WrongLine(number) => write!(f, "line {number} is not a task"),
+        }
+    }
+}
+
+#[derive(Debug, PartialEq)]
+struct Task {
+    text: String,
+    done: bool,
+}
+
+impl Task {
+    fn line(&self) -> String {
+        let mark = if self.done { "[x]" } else { "[ ]" };
+        format!("{mark} {}", self.text)
+    }
+}
+
+#[derive(Debug, PartialEq)]
+pub struct TaskList {
+    tasks: Vec<Task>,
+}
+
+impl TaskList {
+    pub fn new() -> Self {
+        Self { tasks: Vec::new() }
+    }
+
+    pub fn add(&mut self, text: &str) -> Result<(), TaskError> {
+        let text = text.trim();
+        if text.is_empty() {
+            return Err(TaskError::NoText);
+        }
+        if text.contains('\n') {
+            return Err(TaskError::SeveralLines);
+        }
+        self.tasks.push(Task {
+            text: text.to_string(),
+            done: false,
+        });
+        Ok(())
+    }
+
+    pub fn complete(&mut self, number: usize) -> Result<(), TaskError> {
+        if number == 0 || number > self.tasks.len() {
+            return Err(TaskError::NoSuchTask(number));
+        }
+        let task = &mut self.tasks[number - 1];
+        if task.done {
+            return Err(TaskError::AlreadyDone(number));
+        }
+        task.done = true;
+        Ok(())
+    }
+
+    pub fn lines(&self) -> Vec<String> {
+        let mut lines = Vec::new();
+        for (index, task) in self.tasks.iter().enumerate() {
+            lines.push(format!("{} {}", index + 1, task.line()));
+        }
+        lines
+    }
+
+    pub fn to_text(&self) -> String {
+        let mut text = String::new();
+        for task in &self.tasks {
+            text.push_str(&task.line());
+            text.push('\n');
+        }
+        text
+    }
+
+    pub fn from_text(text: &str) -> Result<Self, TaskError> {
+        let mut list = Self::new();
+        for (index, line) in text.lines().enumerate() {
+            let number = index + 1;
+            let done = line.starts_with("[x] ");
+            let rest = if done {
+                line.strip_prefix("[x] ")
+            } else {
+                line.strip_prefix("[ ] ")
+            };
+            let Some(text) = rest else {
+                return Err(TaskError::WrongLine(number));
+            };
+            if list.add(text).is_err() {
+                return Err(TaskError::WrongLine(number));
+            }
+            if done {
+                list.complete(number)?;
+            }
+        }
+        Ok(list)
+    }
+}
+```
+
+In `src/storage.rs`:
+
+```rs
+use tasks::{TaskError, TaskList};
+use std::fmt;
+use std::fs;
+use std::io;
+
+#[derive(Debug)]
+pub enum StorageError {
+    Io(io::Error),
+    Task(TaskError),
+}
+
+impl From<io::Error> for StorageError {
+    fn from(error: io::Error) -> Self {
+        StorageError::Io(error)
+    }
+}
+
+impl From<TaskError> for StorageError {
+    fn from(error: TaskError) -> Self {
+        StorageError::Task(error)
+    }
+}
+
+impl fmt::Display for StorageError {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            StorageError::Io(error) => write!(f, "{error}"),
+            StorageError::Task(error) => write!(f, "{error}"),
+        }
+    }
+}
+
+pub fn load(path: &str) -> Result<TaskList, StorageError> {
+    let text = match fs::read_to_string(path) {
+        Ok(text) => text,
+        Err(error) => {
+            if error.kind() == io::ErrorKind::NotFound {
+                return Ok(TaskList::new());
+            }
+            return Err(StorageError::from(error));
+        }
+    };
+    let list = TaskList::from_text(&text)?;
+    Ok(list)
+}
+
+pub fn save(path: &str, list: &TaskList) -> io::Result<()> {
+    fs::write(path, list.to_text())
+}
+```
+
+Check milestone 4 and the app should reject it: it does not compile, with error E0432, E0308.
+
+Why it is wrong: In `src/storage.rs`, a path without `crate::` starts in the module `storage`.
+
+#### Wrong, milestone 5: Forget to save
+
+In `src/lib.rs`:
+
+```rs
+pub mod storage;
+pub mod tasks;
+```
+
+In `src/tasks.rs`:
+
+```rs
+use std::fmt;
+
+#[derive(Debug, PartialEq)]
+pub enum TaskError {
+    NoText,
+    SeveralLines,
+    NoSuchTask(usize),
+    AlreadyDone(usize),
+    WrongLine(usize),
+}
+
+impl fmt::Display for TaskError {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            TaskError::NoText => write!(f, "a task needs a text"),
+            TaskError::SeveralLines => write!(f, "a task must fit on one line"),
+            TaskError::NoSuchTask(number) => write!(f, "there is no task {number}"),
+            TaskError::AlreadyDone(number) => write!(f, "task {number} is already done"),
+            TaskError::WrongLine(number) => write!(f, "line {number} is not a task"),
+        }
+    }
+}
+
+#[derive(Debug, PartialEq)]
+struct Task {
+    text: String,
+    done: bool,
+}
+
+impl Task {
+    fn line(&self) -> String {
+        let mark = if self.done { "[x]" } else { "[ ]" };
+        format!("{mark} {}", self.text)
+    }
+}
+
+#[derive(Debug, PartialEq)]
+pub struct TaskList {
+    tasks: Vec<Task>,
+}
+
+impl TaskList {
+    pub fn new() -> Self {
+        Self { tasks: Vec::new() }
+    }
+
+    pub fn add(&mut self, text: &str) -> Result<(), TaskError> {
+        let text = text.trim();
+        if text.is_empty() {
+            return Err(TaskError::NoText);
+        }
+        if text.contains('\n') {
+            return Err(TaskError::SeveralLines);
+        }
+        self.tasks.push(Task {
+            text: text.to_string(),
+            done: false,
+        });
+        Ok(())
+    }
+
+    pub fn complete(&mut self, number: usize) -> Result<(), TaskError> {
+        if number == 0 || number > self.tasks.len() {
+            return Err(TaskError::NoSuchTask(number));
+        }
+        let task = &mut self.tasks[number - 1];
+        if task.done {
+            return Err(TaskError::AlreadyDone(number));
+        }
+        task.done = true;
+        Ok(())
+    }
+
+    pub fn lines(&self) -> Vec<String> {
+        let mut lines = Vec::new();
+        for (index, task) in self.tasks.iter().enumerate() {
+            lines.push(format!("{} {}", index + 1, task.line()));
+        }
+        lines
+    }
+
+    pub fn to_text(&self) -> String {
+        let mut text = String::new();
+        for task in &self.tasks {
+            text.push_str(&task.line());
+            text.push('\n');
+        }
+        text
+    }
+
+    pub fn from_text(text: &str) -> Result<Self, TaskError> {
+        let mut list = Self::new();
+        for (index, line) in text.lines().enumerate() {
+            let number = index + 1;
+            let done = line.starts_with("[x] ");
+            let rest = if done {
+                line.strip_prefix("[x] ")
+            } else {
+                line.strip_prefix("[ ] ")
+            };
+            let Some(text) = rest else {
+                return Err(TaskError::WrongLine(number));
+            };
+            if list.add(text).is_err() {
+                return Err(TaskError::WrongLine(number));
+            }
+            if done {
+                list.complete(number)?;
+            }
+        }
+        Ok(list)
+    }
+}
+```
+
+In `src/storage.rs`:
+
+```rs
+use crate::tasks::{TaskError, TaskList};
+use std::fmt;
+use std::fs;
+use std::io;
+
+#[derive(Debug)]
+pub enum StorageError {
+    Io(io::Error),
+    Task(TaskError),
+}
+
+impl From<io::Error> for StorageError {
+    fn from(error: io::Error) -> Self {
+        StorageError::Io(error)
+    }
+}
+
+impl From<TaskError> for StorageError {
+    fn from(error: TaskError) -> Self {
+        StorageError::Task(error)
+    }
+}
+
+impl fmt::Display for StorageError {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            StorageError::Io(error) => write!(f, "{error}"),
+            StorageError::Task(error) => write!(f, "{error}"),
+        }
+    }
+}
+
+pub fn load(path: &str) -> Result<TaskList, StorageError> {
+    let text = match fs::read_to_string(path) {
+        Ok(text) => text,
+        Err(error) => {
+            if error.kind() == io::ErrorKind::NotFound {
+                return Ok(TaskList::new());
+            }
+            return Err(StorageError::from(error));
+        }
+    };
+    let list = TaskList::from_text(&text)?;
+    Ok(list)
+}
+
+pub fn save(path: &str, list: &TaskList) -> io::Result<()> {
+    fs::write(path, list.to_text())
+}
+```
+
+In `src/main.rs`:
+
+```rs
+use std::env;
+use std::process;
+use task_tracker::storage;
+use task_tracker::storage::StorageError;
+
+const FILE: &str = "tasks.txt";
+
+enum Command {
+    Add(String),
+    List,
+    Done(usize),
+}
+
+fn parse_command(args: &[String]) -> Result<Command, String> {
+    let usage = String::from("commands: add TEXT, list, done NUMBER");
+    let Some(name) = args.first() else {
+        return Err(usage);
+    };
+    if name == "list" && args.len() == 1 {
+        return Ok(Command::List);
+    }
+    if args.len() != 2 {
+        return Err(usage);
+    }
+    match name.as_str() {
+        "add" => Ok(Command::Add(args[1].clone())),
+        "done" => match args[1].parse::<usize>() {
+            Ok(number) => Ok(Command::Done(number)),
+            Err(_) => Err(format!("not a number: {}", args[1])),
+        },
+        _ => Err(usage),
+    }
+}
+
+fn run(command: Command) -> Result<(), StorageError> {
+    let mut list = storage::load(FILE)?;
+    match command {
+        Command::Add(text) => list.add(&text)?,
+        Command::Done(number) => list.complete(number)?,
+        Command::List => {
+            for line in list.lines() {
+                println!("{line}");
+            }
+            return Ok(());
+        }
+    }
+    Ok(())
+}
+
+fn fail(message: &str) {
+    eprintln!("{message}");
+    process::exit(1);
+}
+
+fn main() {
+    let args: Vec<String> = env::args().collect();
+    match parse_command(&args[1..]) {
+        Ok(command) => {
+            if let Err(error) = run(command) {
+                match error {
+                    StorageError::Io(error) => fail(&format!("{FILE}: {error}")),
+                    StorageError::Task(error) => fail(&error.to_string()),
+                }
+            }
+        }
+        Err(message) => fail(&message),
+    }
+}
+```
+
+Check milestone 5 and the app should reject it: 2 of 32 tests fail: “Add saves a task”, “Done marks a task”.
+
+Why it is wrong: Everything works, but the next start of the program doesn't know about it.
+
+#### Wrong, milestone 5: Print messages with println!
+
+In `src/lib.rs`:
+
+```rs
+pub mod storage;
+pub mod tasks;
+```
+
+In `src/tasks.rs`:
+
+```rs
+use std::fmt;
+
+#[derive(Debug, PartialEq)]
+pub enum TaskError {
+    NoText,
+    SeveralLines,
+    NoSuchTask(usize),
+    AlreadyDone(usize),
+    WrongLine(usize),
+}
+
+impl fmt::Display for TaskError {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            TaskError::NoText => write!(f, "a task needs a text"),
+            TaskError::SeveralLines => write!(f, "a task must fit on one line"),
+            TaskError::NoSuchTask(number) => write!(f, "there is no task {number}"),
+            TaskError::AlreadyDone(number) => write!(f, "task {number} is already done"),
+            TaskError::WrongLine(number) => write!(f, "line {number} is not a task"),
+        }
+    }
+}
+
+#[derive(Debug, PartialEq)]
+struct Task {
+    text: String,
+    done: bool,
+}
+
+impl Task {
+    fn line(&self) -> String {
+        let mark = if self.done { "[x]" } else { "[ ]" };
+        format!("{mark} {}", self.text)
+    }
+}
+
+#[derive(Debug, PartialEq)]
+pub struct TaskList {
+    tasks: Vec<Task>,
+}
+
+impl TaskList {
+    pub fn new() -> Self {
+        Self { tasks: Vec::new() }
+    }
+
+    pub fn add(&mut self, text: &str) -> Result<(), TaskError> {
+        let text = text.trim();
+        if text.is_empty() {
+            return Err(TaskError::NoText);
+        }
+        if text.contains('\n') {
+            return Err(TaskError::SeveralLines);
+        }
+        self.tasks.push(Task {
+            text: text.to_string(),
+            done: false,
+        });
+        Ok(())
+    }
+
+    pub fn complete(&mut self, number: usize) -> Result<(), TaskError> {
+        if number == 0 || number > self.tasks.len() {
+            return Err(TaskError::NoSuchTask(number));
+        }
+        let task = &mut self.tasks[number - 1];
+        if task.done {
+            return Err(TaskError::AlreadyDone(number));
+        }
+        task.done = true;
+        Ok(())
+    }
+
+    pub fn lines(&self) -> Vec<String> {
+        let mut lines = Vec::new();
+        for (index, task) in self.tasks.iter().enumerate() {
+            lines.push(format!("{} {}", index + 1, task.line()));
+        }
+        lines
+    }
+
+    pub fn to_text(&self) -> String {
+        let mut text = String::new();
+        for task in &self.tasks {
+            text.push_str(&task.line());
+            text.push('\n');
+        }
+        text
+    }
+
+    pub fn from_text(text: &str) -> Result<Self, TaskError> {
+        let mut list = Self::new();
+        for (index, line) in text.lines().enumerate() {
+            let number = index + 1;
+            let done = line.starts_with("[x] ");
+            let rest = if done {
+                line.strip_prefix("[x] ")
+            } else {
+                line.strip_prefix("[ ] ")
+            };
+            let Some(text) = rest else {
+                return Err(TaskError::WrongLine(number));
+            };
+            if list.add(text).is_err() {
+                return Err(TaskError::WrongLine(number));
+            }
+            if done {
+                list.complete(number)?;
+            }
+        }
+        Ok(list)
+    }
+}
+```
+
+In `src/storage.rs`:
+
+```rs
+use crate::tasks::{TaskError, TaskList};
+use std::fmt;
+use std::fs;
+use std::io;
+
+#[derive(Debug)]
+pub enum StorageError {
+    Io(io::Error),
+    Task(TaskError),
+}
+
+impl From<io::Error> for StorageError {
+    fn from(error: io::Error) -> Self {
+        StorageError::Io(error)
+    }
+}
+
+impl From<TaskError> for StorageError {
+    fn from(error: TaskError) -> Self {
+        StorageError::Task(error)
+    }
+}
+
+impl fmt::Display for StorageError {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            StorageError::Io(error) => write!(f, "{error}"),
+            StorageError::Task(error) => write!(f, "{error}"),
+        }
+    }
+}
+
+pub fn load(path: &str) -> Result<TaskList, StorageError> {
+    let text = match fs::read_to_string(path) {
+        Ok(text) => text,
+        Err(error) => {
+            if error.kind() == io::ErrorKind::NotFound {
+                return Ok(TaskList::new());
+            }
+            return Err(StorageError::from(error));
+        }
+    };
+    let list = TaskList::from_text(&text)?;
+    Ok(list)
+}
+
+pub fn save(path: &str, list: &TaskList) -> io::Result<()> {
+    fs::write(path, list.to_text())
+}
+```
+
+In `src/main.rs`:
+
+```rs
+use std::env;
+use std::process;
+use task_tracker::storage;
+use task_tracker::storage::StorageError;
+
+const FILE: &str = "tasks.txt";
+
+enum Command {
+    Add(String),
+    List,
+    Done(usize),
+}
+
+fn parse_command(args: &[String]) -> Result<Command, String> {
+    let usage = String::from("commands: add TEXT, list, done NUMBER");
+    let Some(name) = args.first() else {
+        return Err(usage);
+    };
+    if name == "list" && args.len() == 1 {
+        return Ok(Command::List);
+    }
+    if args.len() != 2 {
+        return Err(usage);
+    }
+    match name.as_str() {
+        "add" => Ok(Command::Add(args[1].clone())),
+        "done" => match args[1].parse::<usize>() {
+            Ok(number) => Ok(Command::Done(number)),
+            Err(_) => Err(format!("not a number: {}", args[1])),
+        },
+        _ => Err(usage),
+    }
+}
+
+fn run(command: Command) -> Result<(), StorageError> {
+    let mut list = storage::load(FILE)?;
+    match command {
+        Command::Add(text) => list.add(&text)?,
+        Command::Done(number) => list.complete(number)?,
+        Command::List => {
+            for line in list.lines() {
+                println!("{line}");
+            }
+            return Ok(());
+        }
+    }
+    storage::save(FILE, &list)?;
+    Ok(())
+}
+
+fn fail(message: &str) {
+    println!("{message}");
+    process::exit(1);
+}
+
+fn main() {
+    let args: Vec<String> = env::args().collect();
+    match parse_command(&args[1..]) {
+        Ok(command) => {
+            if let Err(error) = run(command) {
+                match error {
+                    StorageError::Io(error) => fail(&format!("{FILE}: {error}")),
+                    StorageError::Task(error) => fail(&error.to_string()),
+                }
+            }
+        }
+        Err(message) => fail(&message),
+    }
+}
+```
+
+Check milestone 5 and the app should reject it: 4 of 32 tests fail: “A damaged file stays as it is”, “A file that cannot be read is an error”, “Mistakes have the message of the library”, “Wrong arguments have a message”.
+
+Why it is wrong: `cargo run -- list > today.txt` would write the message to the file, and the user wouldn't see it.
+
+#### Wrong, milestone 5: Print the error with {:?}
+
+In `src/lib.rs`:
+
+```rs
+pub mod storage;
+pub mod tasks;
+```
+
+In `src/tasks.rs`:
+
+```rs
+use std::fmt;
+
+#[derive(Debug, PartialEq)]
+pub enum TaskError {
+    NoText,
+    SeveralLines,
+    NoSuchTask(usize),
+    AlreadyDone(usize),
+    WrongLine(usize),
+}
+
+impl fmt::Display for TaskError {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            TaskError::NoText => write!(f, "a task needs a text"),
+            TaskError::SeveralLines => write!(f, "a task must fit on one line"),
+            TaskError::NoSuchTask(number) => write!(f, "there is no task {number}"),
+            TaskError::AlreadyDone(number) => write!(f, "task {number} is already done"),
+            TaskError::WrongLine(number) => write!(f, "line {number} is not a task"),
+        }
+    }
+}
+
+#[derive(Debug, PartialEq)]
+struct Task {
+    text: String,
+    done: bool,
+}
+
+impl Task {
+    fn line(&self) -> String {
+        let mark = if self.done { "[x]" } else { "[ ]" };
+        format!("{mark} {}", self.text)
+    }
+}
+
+#[derive(Debug, PartialEq)]
+pub struct TaskList {
+    tasks: Vec<Task>,
+}
+
+impl TaskList {
+    pub fn new() -> Self {
+        Self { tasks: Vec::new() }
+    }
+
+    pub fn add(&mut self, text: &str) -> Result<(), TaskError> {
+        let text = text.trim();
+        if text.is_empty() {
+            return Err(TaskError::NoText);
+        }
+        if text.contains('\n') {
+            return Err(TaskError::SeveralLines);
+        }
+        self.tasks.push(Task {
+            text: text.to_string(),
+            done: false,
+        });
+        Ok(())
+    }
+
+    pub fn complete(&mut self, number: usize) -> Result<(), TaskError> {
+        if number == 0 || number > self.tasks.len() {
+            return Err(TaskError::NoSuchTask(number));
+        }
+        let task = &mut self.tasks[number - 1];
+        if task.done {
+            return Err(TaskError::AlreadyDone(number));
+        }
+        task.done = true;
+        Ok(())
+    }
+
+    pub fn lines(&self) -> Vec<String> {
+        let mut lines = Vec::new();
+        for (index, task) in self.tasks.iter().enumerate() {
+            lines.push(format!("{} {}", index + 1, task.line()));
+        }
+        lines
+    }
+
+    pub fn to_text(&self) -> String {
+        let mut text = String::new();
+        for task in &self.tasks {
+            text.push_str(&task.line());
+            text.push('\n');
+        }
+        text
+    }
+
+    pub fn from_text(text: &str) -> Result<Self, TaskError> {
+        let mut list = Self::new();
+        for (index, line) in text.lines().enumerate() {
+            let number = index + 1;
+            let done = line.starts_with("[x] ");
+            let rest = if done {
+                line.strip_prefix("[x] ")
+            } else {
+                line.strip_prefix("[ ] ")
+            };
+            let Some(text) = rest else {
+                return Err(TaskError::WrongLine(number));
+            };
+            if list.add(text).is_err() {
+                return Err(TaskError::WrongLine(number));
+            }
+            if done {
+                list.complete(number)?;
+            }
+        }
+        Ok(list)
+    }
+}
+```
+
+In `src/storage.rs`:
+
+```rs
+use crate::tasks::{TaskError, TaskList};
+use std::fmt;
+use std::fs;
+use std::io;
+
+#[derive(Debug)]
+pub enum StorageError {
+    Io(io::Error),
+    Task(TaskError),
+}
+
+impl From<io::Error> for StorageError {
+    fn from(error: io::Error) -> Self {
+        StorageError::Io(error)
+    }
+}
+
+impl From<TaskError> for StorageError {
+    fn from(error: TaskError) -> Self {
+        StorageError::Task(error)
+    }
+}
+
+impl fmt::Display for StorageError {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            StorageError::Io(error) => write!(f, "{error}"),
+            StorageError::Task(error) => write!(f, "{error}"),
+        }
+    }
+}
+
+pub fn load(path: &str) -> Result<TaskList, StorageError> {
+    let text = match fs::read_to_string(path) {
+        Ok(text) => text,
+        Err(error) => {
+            if error.kind() == io::ErrorKind::NotFound {
+                return Ok(TaskList::new());
+            }
+            return Err(StorageError::from(error));
+        }
+    };
+    let list = TaskList::from_text(&text)?;
+    Ok(list)
+}
+
+pub fn save(path: &str, list: &TaskList) -> io::Result<()> {
+    fs::write(path, list.to_text())
+}
+```
+
+In `src/main.rs`:
+
+```rs
+use std::env;
+use std::process;
+use task_tracker::storage;
+use task_tracker::storage::StorageError;
+
+const FILE: &str = "tasks.txt";
+
+enum Command {
+    Add(String),
+    List,
+    Done(usize),
+}
+
+fn parse_command(args: &[String]) -> Result<Command, String> {
+    let usage = String::from("commands: add TEXT, list, done NUMBER");
+    let Some(name) = args.first() else {
+        return Err(usage);
+    };
+    if name == "list" && args.len() == 1 {
+        return Ok(Command::List);
+    }
+    if args.len() != 2 {
+        return Err(usage);
+    }
+    match name.as_str() {
+        "add" => Ok(Command::Add(args[1].clone())),
+        "done" => match args[1].parse::<usize>() {
+            Ok(number) => Ok(Command::Done(number)),
+            Err(_) => Err(format!("not a number: {}", args[1])),
+        },
+        _ => Err(usage),
+    }
+}
+
+fn run(command: Command) -> Result<(), StorageError> {
+    let mut list = storage::load(FILE)?;
+    match command {
+        Command::Add(text) => list.add(&text)?,
+        Command::Done(number) => list.complete(number)?,
+        Command::List => {
+            for line in list.lines() {
+                println!("{line}");
+            }
+            return Ok(());
+        }
+    }
+    storage::save(FILE, &list)?;
+    Ok(())
+}
+
+fn fail(message: &str) {
+    eprintln!("{message}");
+    process::exit(1);
+}
+
+fn main() {
+    let args: Vec<String> = env::args().collect();
+    match parse_command(&args[1..]) {
+        Ok(command) => {
+            if let Err(error) = run(command) {
+                match error {
+                    StorageError::Io(error) => fail(&format!("{FILE}: {error}")),
+                    StorageError::Task(error) => fail(&format!("{error:?}")),
+                }
+            }
+        }
+        Err(message) => fail(&message),
+    }
+}
+```
+
+Check milestone 5 and the app should reject it: 2 of 32 tests fail: “A damaged file stays as it is”, “Mistakes have the message of the library”.
+
+Why it is wrong: The user sees `Task(NoSuchTask(7))` instead of a sentence.
+
+#### Wrong, milestone 5: Start with an empty list after an error
+
+In `src/lib.rs`:
+
+```rs
+pub mod storage;
+pub mod tasks;
+```
+
+In `src/tasks.rs`:
+
+```rs
+use std::fmt;
+
+#[derive(Debug, PartialEq)]
+pub enum TaskError {
+    NoText,
+    SeveralLines,
+    NoSuchTask(usize),
+    AlreadyDone(usize),
+    WrongLine(usize),
+}
+
+impl fmt::Display for TaskError {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            TaskError::NoText => write!(f, "a task needs a text"),
+            TaskError::SeveralLines => write!(f, "a task must fit on one line"),
+            TaskError::NoSuchTask(number) => write!(f, "there is no task {number}"),
+            TaskError::AlreadyDone(number) => write!(f, "task {number} is already done"),
+            TaskError::WrongLine(number) => write!(f, "line {number} is not a task"),
+        }
+    }
+}
+
+#[derive(Debug, PartialEq)]
+struct Task {
+    text: String,
+    done: bool,
+}
+
+impl Task {
+    fn line(&self) -> String {
+        let mark = if self.done { "[x]" } else { "[ ]" };
+        format!("{mark} {}", self.text)
+    }
+}
+
+#[derive(Debug, PartialEq)]
+pub struct TaskList {
+    tasks: Vec<Task>,
+}
+
+impl TaskList {
+    pub fn new() -> Self {
+        Self { tasks: Vec::new() }
+    }
+
+    pub fn add(&mut self, text: &str) -> Result<(), TaskError> {
+        let text = text.trim();
+        if text.is_empty() {
+            return Err(TaskError::NoText);
+        }
+        if text.contains('\n') {
+            return Err(TaskError::SeveralLines);
+        }
+        self.tasks.push(Task {
+            text: text.to_string(),
+            done: false,
+        });
+        Ok(())
+    }
+
+    pub fn complete(&mut self, number: usize) -> Result<(), TaskError> {
+        if number == 0 || number > self.tasks.len() {
+            return Err(TaskError::NoSuchTask(number));
+        }
+        let task = &mut self.tasks[number - 1];
+        if task.done {
+            return Err(TaskError::AlreadyDone(number));
+        }
+        task.done = true;
+        Ok(())
+    }
+
+    pub fn lines(&self) -> Vec<String> {
+        let mut lines = Vec::new();
+        for (index, task) in self.tasks.iter().enumerate() {
+            lines.push(format!("{} {}", index + 1, task.line()));
+        }
+        lines
+    }
+
+    pub fn to_text(&self) -> String {
+        let mut text = String::new();
+        for task in &self.tasks {
+            text.push_str(&task.line());
+            text.push('\n');
+        }
+        text
+    }
+
+    pub fn from_text(text: &str) -> Result<Self, TaskError> {
+        let mut list = Self::new();
+        for (index, line) in text.lines().enumerate() {
+            let number = index + 1;
+            let done = line.starts_with("[x] ");
+            let rest = if done {
+                line.strip_prefix("[x] ")
+            } else {
+                line.strip_prefix("[ ] ")
+            };
+            let Some(text) = rest else {
+                return Err(TaskError::WrongLine(number));
+            };
+            if list.add(text).is_err() {
+                return Err(TaskError::WrongLine(number));
+            }
+            if done {
+                list.complete(number)?;
+            }
+        }
+        Ok(list)
+    }
+}
+```
+
+In `src/storage.rs`:
+
+```rs
+use crate::tasks::{TaskError, TaskList};
+use std::fmt;
+use std::fs;
+use std::io;
+
+#[derive(Debug)]
+pub enum StorageError {
+    Io(io::Error),
+    Task(TaskError),
+}
+
+impl From<io::Error> for StorageError {
+    fn from(error: io::Error) -> Self {
+        StorageError::Io(error)
+    }
+}
+
+impl From<TaskError> for StorageError {
+    fn from(error: TaskError) -> Self {
+        StorageError::Task(error)
+    }
+}
+
+impl fmt::Display for StorageError {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            StorageError::Io(error) => write!(f, "{error}"),
+            StorageError::Task(error) => write!(f, "{error}"),
+        }
+    }
+}
+
+pub fn load(path: &str) -> Result<TaskList, StorageError> {
+    let text = match fs::read_to_string(path) {
+        Ok(text) => text,
+        Err(error) => {
+            if error.kind() == io::ErrorKind::NotFound {
+                return Ok(TaskList::new());
+            }
+            return Err(StorageError::from(error));
+        }
+    };
+    let list = TaskList::from_text(&text)?;
+    Ok(list)
+}
+
+pub fn save(path: &str, list: &TaskList) -> io::Result<()> {
+    fs::write(path, list.to_text())
+}
+```
+
+In `src/main.rs`:
+
+```rs
+use std::env;
+use std::process;
+use task_tracker::storage;
+use task_tracker::storage::StorageError;
+
+const FILE: &str = "tasks.txt";
+
+enum Command {
+    Add(String),
+    List,
+    Done(usize),
+}
+
+fn parse_command(args: &[String]) -> Result<Command, String> {
+    let usage = String::from("commands: add TEXT, list, done NUMBER");
+    let Some(name) = args.first() else {
+        return Err(usage);
+    };
+    if name == "list" && args.len() == 1 {
+        return Ok(Command::List);
+    }
+    if args.len() != 2 {
+        return Err(usage);
+    }
+    match name.as_str() {
+        "add" => Ok(Command::Add(args[1].clone())),
+        "done" => match args[1].parse::<usize>() {
+            Ok(number) => Ok(Command::Done(number)),
+            Err(_) => Err(format!("not a number: {}", args[1])),
+        },
+        _ => Err(usage),
+    }
+}
+
+fn run(command: Command) -> Result<(), StorageError> {
+    let mut list = storage::load(FILE).unwrap_or(task_tracker::tasks::TaskList::new());
+    match command {
+        Command::Add(text) => list.add(&text)?,
+        Command::Done(number) => list.complete(number)?,
+        Command::List => {
+            for line in list.lines() {
+                println!("{line}");
+            }
+            return Ok(());
+        }
+    }
+    storage::save(FILE, &list)?;
+    Ok(())
+}
+
+fn fail(message: &str) {
+    eprintln!("{message}");
+    process::exit(1);
+}
+
+fn main() {
+    let args: Vec<String> = env::args().collect();
+    match parse_command(&args[1..]) {
+        Ok(command) => {
+            if let Err(error) = run(command) {
+                match error {
+                    StorageError::Io(error) => fail(&format!("{FILE}: {error}")),
+                    StorageError::Task(error) => fail(&error.to_string()),
+                }
+            }
+        }
+        Err(message) => fail(&message),
+    }
+}
+```
+
+Check milestone 5 and the app should reject it: 2 of 32 tests fail: “A damaged file stays as it is”, “A file that cannot be read is an error”.
+
+Why it is wrong: One wrong line in the file, and the next `add` deletes all tasks.
+
+#### Wrong, milestone 5: Use crate:: in main.rs
+
+In `src/lib.rs`:
+
+```rs
+pub mod storage;
+pub mod tasks;
+```
+
+In `src/tasks.rs`:
+
+```rs
+use std::fmt;
+
+#[derive(Debug, PartialEq)]
+pub enum TaskError {
+    NoText,
+    SeveralLines,
+    NoSuchTask(usize),
+    AlreadyDone(usize),
+    WrongLine(usize),
+}
+
+impl fmt::Display for TaskError {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            TaskError::NoText => write!(f, "a task needs a text"),
+            TaskError::SeveralLines => write!(f, "a task must fit on one line"),
+            TaskError::NoSuchTask(number) => write!(f, "there is no task {number}"),
+            TaskError::AlreadyDone(number) => write!(f, "task {number} is already done"),
+            TaskError::WrongLine(number) => write!(f, "line {number} is not a task"),
+        }
+    }
+}
+
+#[derive(Debug, PartialEq)]
+struct Task {
+    text: String,
+    done: bool,
+}
+
+impl Task {
+    fn line(&self) -> String {
+        let mark = if self.done { "[x]" } else { "[ ]" };
+        format!("{mark} {}", self.text)
+    }
+}
+
+#[derive(Debug, PartialEq)]
+pub struct TaskList {
+    tasks: Vec<Task>,
+}
+
+impl TaskList {
+    pub fn new() -> Self {
+        Self { tasks: Vec::new() }
+    }
+
+    pub fn add(&mut self, text: &str) -> Result<(), TaskError> {
+        let text = text.trim();
+        if text.is_empty() {
+            return Err(TaskError::NoText);
+        }
+        if text.contains('\n') {
+            return Err(TaskError::SeveralLines);
+        }
+        self.tasks.push(Task {
+            text: text.to_string(),
+            done: false,
+        });
+        Ok(())
+    }
+
+    pub fn complete(&mut self, number: usize) -> Result<(), TaskError> {
+        if number == 0 || number > self.tasks.len() {
+            return Err(TaskError::NoSuchTask(number));
+        }
+        let task = &mut self.tasks[number - 1];
+        if task.done {
+            return Err(TaskError::AlreadyDone(number));
+        }
+        task.done = true;
+        Ok(())
+    }
+
+    pub fn lines(&self) -> Vec<String> {
+        let mut lines = Vec::new();
+        for (index, task) in self.tasks.iter().enumerate() {
+            lines.push(format!("{} {}", index + 1, task.line()));
+        }
+        lines
+    }
+
+    pub fn to_text(&self) -> String {
+        let mut text = String::new();
+        for task in &self.tasks {
+            text.push_str(&task.line());
+            text.push('\n');
+        }
+        text
+    }
+
+    pub fn from_text(text: &str) -> Result<Self, TaskError> {
+        let mut list = Self::new();
+        for (index, line) in text.lines().enumerate() {
+            let number = index + 1;
+            let done = line.starts_with("[x] ");
+            let rest = if done {
+                line.strip_prefix("[x] ")
+            } else {
+                line.strip_prefix("[ ] ")
+            };
+            let Some(text) = rest else {
+                return Err(TaskError::WrongLine(number));
+            };
+            if list.add(text).is_err() {
+                return Err(TaskError::WrongLine(number));
+            }
+            if done {
+                list.complete(number)?;
+            }
+        }
+        Ok(list)
+    }
+}
+```
+
+In `src/storage.rs`:
+
+```rs
+use crate::tasks::{TaskError, TaskList};
+use std::fmt;
+use std::fs;
+use std::io;
+
+#[derive(Debug)]
+pub enum StorageError {
+    Io(io::Error),
+    Task(TaskError),
+}
+
+impl From<io::Error> for StorageError {
+    fn from(error: io::Error) -> Self {
+        StorageError::Io(error)
+    }
+}
+
+impl From<TaskError> for StorageError {
+    fn from(error: TaskError) -> Self {
+        StorageError::Task(error)
+    }
+}
+
+impl fmt::Display for StorageError {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            StorageError::Io(error) => write!(f, "{error}"),
+            StorageError::Task(error) => write!(f, "{error}"),
+        }
+    }
+}
+
+pub fn load(path: &str) -> Result<TaskList, StorageError> {
+    let text = match fs::read_to_string(path) {
+        Ok(text) => text,
+        Err(error) => {
+            if error.kind() == io::ErrorKind::NotFound {
+                return Ok(TaskList::new());
+            }
+            return Err(StorageError::from(error));
+        }
+    };
+    let list = TaskList::from_text(&text)?;
+    Ok(list)
+}
+
+pub fn save(path: &str, list: &TaskList) -> io::Result<()> {
+    fs::write(path, list.to_text())
+}
+```
+
+In `src/main.rs`:
+
+```rs
+use std::env;
+use std::process;
+use crate::storage;
+use crate::storage::StorageError;
+
+const FILE: &str = "tasks.txt";
+
+enum Command {
+    Add(String),
+    List,
+    Done(usize),
+}
+
+fn parse_command(args: &[String]) -> Result<Command, String> {
+    let usage = String::from("commands: add TEXT, list, done NUMBER");
+    let Some(name) = args.first() else {
+        return Err(usage);
+    };
+    if name == "list" && args.len() == 1 {
+        return Ok(Command::List);
+    }
+    if args.len() != 2 {
+        return Err(usage);
+    }
+    match name.as_str() {
+        "add" => Ok(Command::Add(args[1].clone())),
+        "done" => match args[1].parse::<usize>() {
+            Ok(number) => Ok(Command::Done(number)),
+            Err(_) => Err(format!("not a number: {}", args[1])),
+        },
+        _ => Err(usage),
+    }
+}
+
+fn run(command: Command) -> Result<(), StorageError> {
+    let mut list = storage::load(FILE)?;
+    match command {
+        Command::Add(text) => list.add(&text)?,
+        Command::Done(number) => list.complete(number)?,
+        Command::List => {
+            for line in list.lines() {
+                println!("{line}");
+            }
+            return Ok(());
+        }
+    }
+    storage::save(FILE, &list)?;
+    Ok(())
+}
+
+fn fail(message: &str) {
+    eprintln!("{message}");
+    process::exit(1);
+}
+
+fn main() {
+    let args: Vec<String> = env::args().collect();
+    match parse_command(&args[1..]) {
+        Ok(command) => {
+            if let Err(error) = run(command) {
+                match error {
+                    StorageError::Io(error) => fail(&format!("{FILE}: {error}")),
+                    StorageError::Task(error) => fail(&error.to_string()),
+                }
+            }
+        }
+        Err(message) => fail(&message),
+    }
+}
+```
+
+Check milestone 5 and the app should reject it: it does not compile, with error E0432.
+
+Why it is wrong: In `src/main.rs`, `crate` means the program. The modules are in the library.
+
+#### Running the finished program
+
+With a correct answer in place, press **Run** with the arguments that are there. It should show:
+
+```text
+
+```
