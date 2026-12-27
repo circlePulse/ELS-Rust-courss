@@ -4,7 +4,7 @@
 use exercise::{report, votes};
 
 fn main() {
-    let text = "tea\ncoffee\ntea\n\nwater\ntea\ncoffee\n";
+    let text = "tea\nmilk\ntea\n\nwater\ntea\nmilk\n";
     print!("{}", report::table(&votes::count_votes(text)));
 }
 // --- file: src/lib.rs
@@ -16,9 +16,10 @@ use std::collections::BTreeMap;
 pub fn count_votes(text: &str) -> BTreeMap<String, u32> {
     let mut votes = BTreeMap::new();
     for line in text.lines() {
-        let drink = line.trim();
-        if !drink.is_empty() {
-            *votes.entry(drink.to_string()).or_insert(0) += 1;
+        let name = line.trim();
+        if !name.is_empty() {
+            let entry = votes.entry(name.to_string());
+            *entry.or_insert(0) += 1;
         }
     }
     votes
@@ -38,15 +39,16 @@ pub fn table(votes: &BTreeMap<String, u32>) -> String {
     let mut table = String::new();
     for (drink, count) in votes {
         let marks = bar(*count);
-        let line = format!("{drink}: {marks} {count}\n");
+        let line = format!("{drink}: {marks} {count}");
         table.push_str(&line);
+        table.push('\n');
     }
     table
 }
 
 // === accept: whole paths
 fn main() {
-    let text = "tea\ncoffee\ntea\n\nwater\ntea\ncoffee\n";
+    let text = "tea\nmilk\ntea\n\nwater\ntea\nmilk\n";
     let votes = exercise::votes::count_votes(text);
     print!("{}", exercise::report::table(&votes));
 }
@@ -59,9 +61,10 @@ use std::collections::BTreeMap;
 pub fn count_votes(text: &str) -> BTreeMap<String, u32> {
     let mut votes = BTreeMap::new();
     for line in text.lines() {
-        let drink = line.trim();
-        if !drink.is_empty() {
-            *votes.entry(drink.to_string()).or_insert(0) += 1;
+        let name = line.trim();
+        if !name.is_empty() {
+            let entry = votes.entry(name.to_string());
+            *entry.or_insert(0) += 1;
         }
     }
     votes
@@ -81,8 +84,9 @@ pub fn table(votes: &BTreeMap<String, u32>) -> String {
     let mut table = String::new();
     for (drink, count) in votes {
         let marks = bar(*count);
-        let line = format!("{drink}: {marks} {count}\n");
+        let line = format!("{drink}: {marks} {count}");
         table.push_str(&line);
+        table.push('\n');
     }
     table
 }
@@ -92,7 +96,7 @@ use exercise::report::table;
 use exercise::votes::count_votes;
 
 fn main() {
-    let text = "tea\ncoffee\ntea\n\nwater\ntea\ncoffee\n";
+    let text = "tea\nmilk\ntea\n\nwater\ntea\nmilk\n";
     let votes = count_votes(text);
     print!("{}", table(&votes));
 }
@@ -128,8 +132,9 @@ pub fn table(votes: &BTreeMap<String, u32>) -> String {
     let mut table = String::new();
     for (drink, count) in votes {
         let marks = bar(*count);
-        let line = format!("{drink}: {marks} {count}\n");
+        let line = format!("{drink}: {marks} {count}");
         table.push_str(&line);
+        table.push('\n');
     }
     table
 }
@@ -139,7 +144,7 @@ use exercise::report::table;
 use exercise::votes::count_votes;
 
 fn main() {
-    let text = "tea\ncoffee\ntea\n\nwater\ntea\ncoffee\n";
+    let text = "tea\nmilk\ntea\n\nwater\ntea\nmilk\n";
     let votes = count_votes(text);
     print!("{}", table(&votes));
 }
@@ -152,9 +157,10 @@ use std::collections::BTreeMap;
 pub fn count_votes(text: &str) -> BTreeMap<String, u32> {
     let mut votes = BTreeMap::new();
     for line in text.lines() {
-        let drink = line.trim();
-        if !drink.is_empty() {
-            *votes.entry(drink.to_string()).or_insert(0) += 1;
+        let name = line.trim();
+        if !name.is_empty() {
+            let entry = votes.entry(name.to_string());
+            *entry.or_insert(0) += 1;
         }
     }
     votes
@@ -166,8 +172,9 @@ pub fn table(votes: &BTreeMap<String, u32>) -> String {
     let mut table = String::new();
     for (drink, count) in votes {
         let marks = bar(*count);
-        let line = format!("{drink}: {marks} {count}\n");
+        let line = format!("{drink}: {marks} {count}");
         table.push_str(&line);
+        table.push('\n');
     }
     table
 }
@@ -185,7 +192,7 @@ use exercise::report::table;
 use exercise::votes::count_votes;
 
 fn main() {
-    let text = "tea\ncoffee\ntea\n\nwater\ntea\ncoffee\n";
+    let text = "tea\nmilk\ntea\n\nwater\ntea\nmilk\n";
     let votes = count_votes(text);
     print!("{}", table(&votes));
 }
@@ -198,9 +205,10 @@ use std::collections::BTreeMap;
 pub fn count_votes(text: &str) -> BTreeMap<String, u32> {
     let mut votes = BTreeMap::new();
     for line in text.lines() {
-        let drink = line.trim();
-        if !drink.is_empty() {
-            *votes.entry(drink.to_string()).or_insert(0) += 1;
+        let name = line.trim();
+        if !name.is_empty() {
+            let entry = votes.entry(name.to_string());
+            *entry.or_insert(0) += 1;
         }
     }
     votes
@@ -214,8 +222,9 @@ pub fn table(votes: &BTreeMap<String, u32>) -> String {
     let mut table = String::new();
     for (drink, count) in votes {
         let marks = bar(*count);
-        let line = format!("{drink}: {marks} {count}\n");
+        let line = format!("{drink}: {marks} {count}");
         table.push_str(&line);
+        table.push('\n');
     }
     table
 }
@@ -225,7 +234,7 @@ use exercise::report::table;
 use exercise::votes::count_votes;
 
 fn main() {
-    let text = "tea\ncoffee\ntea\n\nwater\ntea\ncoffee\n";
+    let text = "tea\nmilk\ntea\n\nwater\ntea\nmilk\n";
     let votes = count_votes(text);
     print!("{}", table(&votes));
 }
@@ -236,9 +245,10 @@ pub mod votes;
 pub fn count_votes(text: &str) -> std::collections::BTreeMap<String, u32> {
     let mut votes = std::collections::BTreeMap::new();
     for line in text.lines() {
-        let drink = line.trim();
-        if !drink.is_empty() {
-            *votes.entry(drink.to_string()).or_insert(0) += 1;
+        let name = line.trim();
+        if !name.is_empty() {
+            let entry = votes.entry(name.to_string());
+            *entry.or_insert(0) += 1;
         }
     }
     votes
@@ -258,8 +268,9 @@ pub fn table(votes: &BTreeMap<String, u32>) -> String {
     let mut table = String::new();
     for (drink, count) in votes {
         let marks = bar(*count);
-        let line = format!("{drink}: {marks} {count}\n");
+        let line = format!("{drink}: {marks} {count}");
         table.push_str(&line);
+        table.push('\n');
     }
     table
 }
@@ -269,7 +280,7 @@ use exercise::report::table;
 use exercise::votes::count_votes;
 
 fn main() {
-    let votes = count_votes("tea\ncoffee\ntea\n\nwater\ntea\ncoffee\n");
+    let votes = count_votes("tea\nmilk\ntea\n\nwater\ntea\nmilk\n");
     for line in table(&votes).lines() {
         println!("{line}");
     }
@@ -283,9 +294,10 @@ use std::collections::BTreeMap;
 pub fn count_votes(text: &str) -> BTreeMap<String, u32> {
     let mut votes = BTreeMap::new();
     for line in text.lines() {
-        let drink = line.trim();
-        if !drink.is_empty() {
-            *votes.entry(drink.to_string()).or_insert(0) += 1;
+        let name = line.trim();
+        if !name.is_empty() {
+            let entry = votes.entry(name.to_string());
+            *entry.or_insert(0) += 1;
         }
     }
     votes
@@ -305,8 +317,9 @@ pub fn table(votes: &BTreeMap<String, u32>) -> String {
     let mut table = String::new();
     for (drink, count) in votes {
         let marks = bar(*count);
-        let line = format!("{drink}: {marks} {count}\n");
+        let line = format!("{drink}: {marks} {count}");
         table.push_str(&line);
+        table.push('\n');
     }
     table
 }
@@ -327,9 +340,10 @@ use std::collections::BTreeMap;
 pub fn count_votes(text: &str) -> BTreeMap<String, u32> {
     let mut votes = BTreeMap::new();
     for line in text.lines() {
-        let drink = line.trim();
-        if !drink.is_empty() {
-            *votes.entry(drink.to_string()).or_insert(0) += 1;
+        let name = line.trim();
+        if !name.is_empty() {
+            let entry = votes.entry(name.to_string());
+            *entry.or_insert(0) += 1;
         }
     }
     votes
@@ -349,8 +363,9 @@ pub fn table(votes: &BTreeMap<String, u32>) -> String {
     let mut table = String::new();
     for (drink, count) in votes {
         let marks = bar(*count);
-        let line = format!("{drink}: {marks} {count}\n");
+        let line = format!("{drink}: {marks} {count}");
         table.push_str(&line);
+        table.push('\n');
     }
     table
 }
@@ -359,7 +374,7 @@ use crate::report::table;
 use crate::votes::count_votes;
 
 pub fn run() {
-    let votes = count_votes("tea\ncoffee\ntea\n\nwater\ntea\ncoffee\n");
+    let votes = count_votes("tea\nmilk\ntea\n\nwater\ntea\nmilk\n");
     print!("{}", table(&votes));
 }
 
@@ -370,7 +385,7 @@ use exercise::report::table;
 use exercise::votes::count_votes;
 
 fn main() {
-    let text = "tea\ncoffee\ntea\n\nwater\ntea\ncoffee\n";
+    let text = "tea\nmilk\ntea\n\nwater\ntea\nmilk\n";
     let votes = count_votes(text);
     print!("{}", table(&votes));
 }
@@ -387,9 +402,10 @@ use std::collections::BTreeMap;
 pub fn count_votes(text: &str) -> BTreeMap<String, u32> {
     let mut votes = BTreeMap::new();
     for line in text.lines() {
-        let drink = line.trim();
-        if !drink.is_empty() {
-            *votes.entry(drink.to_string()).or_insert(0) += 1;
+        let name = line.trim();
+        if !name.is_empty() {
+            let entry = votes.entry(name.to_string());
+            *entry.or_insert(0) += 1;
         }
     }
     votes
@@ -409,8 +425,9 @@ pub fn table(votes: &BTreeMap<String, u32>) -> String {
     let mut table = String::new();
     for (drink, count) in votes {
         let marks = bar(*count);
-        let line = format!("{drink}: {marks} {count}\n");
+        let line = format!("{drink}: {marks} {count}");
         table.push_str(&line);
+        table.push('\n');
     }
     table
 }
@@ -420,7 +437,7 @@ use exercise::report::table;
 use exercise::votes::count_votes;
 
 fn main() {
-    let text = "tea\ncoffee\ntea\n\nwater\ntea\ncoffee\n";
+    let text = "tea\nmilk\ntea\n\nwater\ntea\nmilk\n";
     let votes = count_votes(text);
     print!("{}", table(&votes));
 }
@@ -433,9 +450,10 @@ use std::collections::BTreeMap;
 pub fn count_votes(text: &str) -> BTreeMap<String, u32> {
     let mut votes = BTreeMap::new();
     for line in text.lines() {
-        let drink = line.trim();
-        if !drink.is_empty() {
-            *votes.entry(drink.to_string()).or_insert(0) += 1;
+        let name = line.trim();
+        if !name.is_empty() {
+            let entry = votes.entry(name.to_string());
+            *entry.or_insert(0) += 1;
         }
     }
     votes
@@ -455,8 +473,9 @@ pub fn table(votes: &BTreeMap<String, u32>) -> String {
     let mut table = String::new();
     for (drink, count) in votes {
         let marks = bar(*count);
-        let line = format!("{drink}: {marks} {count}\n");
+        let line = format!("{drink}: {marks} {count}");
         table.push_str(&line);
+        table.push('\n');
     }
     table
 }
@@ -466,7 +485,7 @@ use exercise::report::table;
 use exercise::votes::count_votes;
 
 fn main() {
-    let text = "tea\ncoffee\ntea\n\nwater\ntea\ncoffee\n";
+    let text = "tea\nmilk\ntea\n\nwater\ntea\nmilk\n";
     let votes = count_votes(text);
     print!("{}", table(&votes));
 }
@@ -479,9 +498,10 @@ use std::collections::BTreeMap;
 pub fn count_votes(text: &str) -> BTreeMap<String, u32> {
     let mut votes = BTreeMap::new();
     for line in text.lines() {
-        let drink = line.trim();
-        if !drink.is_empty() {
-            *votes.entry(drink.to_string()).or_insert(0) += 1;
+        let name = line.trim();
+        if !name.is_empty() {
+            let entry = votes.entry(name.to_string());
+            *entry.or_insert(0) += 1;
         }
     }
     votes
@@ -511,8 +531,9 @@ pub fn table(votes: &BTreeMap<String, u32>) -> String {
     let mut table = String::new();
     for (drink, count) in votes {
         let marks = bar(*count);
-        let line = format!("{drink}: {marks} {count}\n");
+        let line = format!("{drink}: {marks} {count}");
         table.push_str(&line);
+        table.push('\n');
     }
     table
 }
@@ -523,9 +544,10 @@ use std::collections::BTreeMap;
 fn count_votes(text: &str) -> BTreeMap<String, u32> {
     let mut votes = BTreeMap::new();
     for line in text.lines() {
-        let drink = line.trim();
-        if !drink.is_empty() {
-            *votes.entry(drink.to_string()).or_insert(0) += 1;
+        let name = line.trim();
+        if !name.is_empty() {
+            let entry = votes.entry(name.to_string());
+            *entry.or_insert(0) += 1;
         }
     }
     votes
@@ -543,14 +565,15 @@ fn table(votes: &BTreeMap<String, u32>) -> String {
     let mut table = String::new();
     for (drink, count) in votes {
         let marks = bar(*count);
-        let line = format!("{drink}: {marks} {count}\n");
+        let line = format!("{drink}: {marks} {count}");
         table.push_str(&line);
+        table.push('\n');
     }
     table
 }
 
 fn main() {
-    let text = "tea\ncoffee\ntea\n\nwater\ntea\ncoffee\n";
+    let text = "tea\nmilk\ntea\n\nwater\ntea\nmilk\n";
     let votes = count_votes(text);
     print!("{}", table(&votes));
 }
@@ -563,9 +586,10 @@ use std::collections::BTreeMap;
 pub fn count_votes(text: &str) -> BTreeMap<String, u32> {
     let mut votes = BTreeMap::new();
     for line in text.lines() {
-        let drink = line.trim();
-        if !drink.is_empty() {
-            *votes.entry(drink.to_string()).or_insert(0) += 1;
+        let name = line.trim();
+        if !name.is_empty() {
+            let entry = votes.entry(name.to_string());
+            *entry.or_insert(0) += 1;
         }
     }
     votes
@@ -585,8 +609,9 @@ pub fn table(votes: &BTreeMap<String, u32>) -> String {
     let mut table = String::new();
     for (drink, count) in votes {
         let marks = bar(*count);
-        let line = format!("{drink}: {marks} {count}\n");
+        let line = format!("{drink}: {marks} {count}");
         table.push_str(&line);
+        table.push('\n');
     }
     table
 }
@@ -605,7 +630,7 @@ fn bar(count: u32) -> String {
 }
 
 fn main() {
-    let text = "tea\ncoffee\ntea\n\nwater\ntea\ncoffee\n";
+    let text = "tea\nmilk\ntea\n\nwater\ntea\nmilk\n";
     let votes = count_votes(text);
     print!("{}", table(&votes));
 }
@@ -618,9 +643,10 @@ use std::collections::BTreeMap;
 pub fn count_votes(text: &str) -> BTreeMap<String, u32> {
     let mut votes = BTreeMap::new();
     for line in text.lines() {
-        let drink = line.trim();
-        if !drink.is_empty() {
-            *votes.entry(drink.to_string()).or_insert(0) += 1;
+        let name = line.trim();
+        if !name.is_empty() {
+            let entry = votes.entry(name.to_string());
+            *entry.or_insert(0) += 1;
         }
     }
     votes
@@ -640,8 +666,9 @@ pub fn table(votes: &BTreeMap<String, u32>) -> String {
     let mut table = String::new();
     for (drink, count) in votes {
         let marks = bar(*count);
-        let line = format!("{drink}: {marks} {count}\n");
+        let line = format!("{drink}: {marks} {count}");
         table.push_str(&line);
+        table.push('\n');
     }
     table
 }
@@ -654,7 +681,7 @@ use report::table;
 use votes::count_votes;
 
 fn main() {
-    let text = "tea\ncoffee\ntea\n\nwater\ntea\ncoffee\n";
+    let text = "tea\nmilk\ntea\n\nwater\ntea\nmilk\n";
     let votes = count_votes(text);
     print!("{}", table(&votes));
 }
@@ -667,9 +694,10 @@ use std::collections::BTreeMap;
 pub fn count_votes(text: &str) -> BTreeMap<String, u32> {
     let mut votes = BTreeMap::new();
     for line in text.lines() {
-        let drink = line.trim();
-        if !drink.is_empty() {
-            *votes.entry(drink.to_string()).or_insert(0) += 1;
+        let name = line.trim();
+        if !name.is_empty() {
+            let entry = votes.entry(name.to_string());
+            *entry.or_insert(0) += 1;
         }
     }
     votes
@@ -689,8 +717,9 @@ pub fn table(votes: &BTreeMap<String, u32>) -> String {
     let mut table = String::new();
     for (drink, count) in votes {
         let marks = bar(*count);
-        let line = format!("{drink}: {marks} {count}\n");
+        let line = format!("{drink}: {marks} {count}");
         table.push_str(&line);
+        table.push('\n');
     }
     table
 }
@@ -700,7 +729,7 @@ use exercise::report::table;
 use exercise::votes::count_votes;
 
 fn main() {
-    let text = "tea\ncoffee\ntea\n\nwater\ntea\ncoffee\n";
+    let text = "tea\nmilk\ntea\n\nwater\ntea\nmilk\n";
     let votes = count_votes(text);
     print!("{}", table(&votes));
 }
@@ -713,9 +742,10 @@ use std::collections::BTreeMap;
 pub fn count_votes(text: &str) -> BTreeMap<String, u32> {
     let mut votes = BTreeMap::new();
     for line in text.lines() {
-        let drink = line.trim();
-        if !drink.is_empty() {
-            *votes.entry(drink.to_string()).or_insert(0) += 1;
+        let name = line.trim();
+        if !name.is_empty() {
+            let entry = votes.entry(name.to_string());
+            *entry.or_insert(0) += 1;
         }
     }
     votes
@@ -735,8 +765,9 @@ pub fn table(votes: &BTreeMap<String, u32>) -> String {
     let mut table = String::new();
     for (drink, count) in votes {
         let marks = bar(*count);
-        let line = format!("{drink}: {marks} {count}\n");
+        let line = format!("{drink}: {marks} {count}");
         table.push_str(&line);
+        table.push('\n');
     }
     table
 }
@@ -746,7 +777,7 @@ use exercise::report::table;
 use exercise::votes::count_votes;
 
 fn main() {
-    let text = "tea\ncoffee\ntea\n\nwater\ntea\ncoffee\n";
+    let text = "tea\nmilk\ntea\n\nwater\ntea\nmilk\n";
     let votes = count_votes(text);
     print!("{}", table(&votes));
 }
@@ -759,9 +790,10 @@ use std::collections::BTreeMap;
 pub fn count_votes(text: &str) -> BTreeMap<String, u32> {
     let mut votes = BTreeMap::new();
     for line in text.lines() {
-        let drink = line.trim();
-        if !drink.is_empty() {
-            *votes.entry(drink.to_string()).or_insert(0) += 1;
+        let name = line.trim();
+        if !name.is_empty() {
+            let entry = votes.entry(name.to_string());
+            *entry.or_insert(0) += 1;
         }
     }
     votes
@@ -781,8 +813,9 @@ pub fn table(votes: &BTreeMap<String, u32>) -> String {
     let mut table = String::new();
     for (drink, count) in votes {
         let marks = bar(*count);
-        let line = format!("{drink}: {marks} {count}\n");
+        let line = format!("{drink}: {marks} {count}");
         table.push_str(&line);
+        table.push('\n');
     }
     table
 }
@@ -792,7 +825,7 @@ use exercise::report::table;
 use exercise::votes::count_votes;
 
 fn main() {
-    let text = "tea\ncoffee\ntea\n\nwater\ntea\ncoffee\n";
+    let text = "tea\nmilk\ntea\n\nwater\ntea\nmilk\n";
     let votes = count_votes(text);
     print!("{}", table(&votes));
 }
@@ -805,9 +838,10 @@ use std::collections::BTreeMap;
 pub fn count_votes(text: &str) -> BTreeMap<String, u32> {
     let mut votes = BTreeMap::new();
     for line in text.lines() {
-        let drink = line.trim();
-        if !drink.is_empty() {
-            *votes.entry(drink.to_string()).or_insert(0) += 1;
+        let name = line.trim();
+        if !name.is_empty() {
+            let entry = votes.entry(name.to_string());
+            *entry.or_insert(0) += 1;
         }
     }
     votes
@@ -827,8 +861,9 @@ pub fn table(votes: &BTreeMap<String, u32>) -> String {
     let mut table = String::new();
     for (drink, count) in votes {
         let marks = bar(*count);
-        let line = format!("{drink}: {marks} {count}\n");
+        let line = format!("{drink}: {marks} {count}");
         table.push_str(&line);
+        table.push('\n');
     }
     table
 }
@@ -838,7 +873,7 @@ use exercise::report::table;
 use exercise::votes::count_votes;
 
 fn main() {
-    let text = "tea\ncoffee\ntea\n\nwater\ntea\ncoffee\n";
+    let text = "tea\nmilk\ntea\n\nwater\ntea\nmilk\n";
     let votes = count_votes(text);
     print!("{}", table(&votes));
 }
@@ -850,9 +885,10 @@ use std::collections::BTreeMap;
 pub fn count_votes(text: &str) -> BTreeMap<String, u32> {
     let mut votes = BTreeMap::new();
     for line in text.lines() {
-        let drink = line.trim();
-        if !drink.is_empty() {
-            *votes.entry(drink.to_string()).or_insert(0) += 1;
+        let name = line.trim();
+        if !name.is_empty() {
+            let entry = votes.entry(name.to_string());
+            *entry.or_insert(0) += 1;
         }
     }
     votes
@@ -872,8 +908,9 @@ pub fn table(votes: &BTreeMap<String, u32>) -> String {
     let mut table = String::new();
     for (drink, count) in votes {
         let marks = bar(*count);
-        let line = format!("{drink}: {marks} {count}\n");
+        let line = format!("{drink}: {marks} {count}");
         table.push_str(&line);
+        table.push('\n');
     }
     table
 }
@@ -883,7 +920,7 @@ use exercise::report::table;
 use exercise::votes::count_votes;
 
 fn main() {
-    let text = "tea\ncoffee\ntea\n\nwater\ntea\ncoffee\n";
+    let text = "tea\nmilk\ntea\n\nwater\ntea\nmilk\n";
     let votes = count_votes(text);
     print!("{}", table(&votes));
 }
@@ -896,9 +933,10 @@ use std::collections::BTreeMap;
 pub fn count_votes(text: &str) -> BTreeMap<String, u32> {
     let mut votes = BTreeMap::new();
     for line in text.lines() {
-        let drink = line.trim();
-        if !drink.is_empty() {
-            *votes.entry(drink.to_string()).or_insert(0) += 1;
+        let name = line.trim();
+        if !name.is_empty() {
+            let entry = votes.entry(name.to_string());
+            *entry.or_insert(0) += 1;
         }
     }
     votes
@@ -918,8 +956,9 @@ fn table(votes: &BTreeMap<String, u32>) -> String {
     let mut table = String::new();
     for (drink, count) in votes {
         let marks = bar(*count);
-        let line = format!("{drink}: {marks} {count}\n");
+        let line = format!("{drink}: {marks} {count}");
         table.push_str(&line);
+        table.push('\n');
     }
     table
 }
@@ -929,7 +968,7 @@ use exercise::votes::table;
 use exercise::votes::count_votes;
 
 fn main() {
-    let text = "tea\ncoffee\ntea\n\nwater\ntea\ncoffee\n";
+    let text = "tea\nmilk\ntea\n\nwater\ntea\nmilk\n";
     let votes = count_votes(text);
     print!("{}", table(&votes));
 }
@@ -941,9 +980,10 @@ use std::collections::BTreeMap;
 pub fn count_votes(text: &str) -> BTreeMap<String, u32> {
     let mut votes = BTreeMap::new();
     for line in text.lines() {
-        let drink = line.trim();
-        if !drink.is_empty() {
-            *votes.entry(drink.to_string()).or_insert(0) += 1;
+        let name = line.trim();
+        if !name.is_empty() {
+            let entry = votes.entry(name.to_string());
+            *entry.or_insert(0) += 1;
         }
     }
     votes
@@ -961,8 +1001,9 @@ pub fn table(votes: &BTreeMap<String, u32>) -> String {
     let mut table = String::new();
     for (drink, count) in votes {
         let marks = bar(*count);
-        let line = format!("{drink}: {marks} {count}\n");
+        let line = format!("{drink}: {marks} {count}");
         table.push_str(&line);
+        table.push('\n');
     }
     table
 }
@@ -972,7 +1013,7 @@ use exercise::report::table;
 use exercise::votes::count_votes;
 
 fn main() {
-    let text = "tea\ncoffee\ntea\n\nwater\ntea\ncoffee\n";
+    let text = "tea\nmilk\ntea\n\nwater\ntea\nmilk\n";
     let votes = count_votes(text);
     println!("{}", table(&votes));
 }
@@ -985,9 +1026,10 @@ use std::collections::BTreeMap;
 pub fn count_votes(text: &str) -> BTreeMap<String, u32> {
     let mut votes = BTreeMap::new();
     for line in text.lines() {
-        let drink = line.trim();
-        if !drink.is_empty() {
-            *votes.entry(drink.to_string()).or_insert(0) += 1;
+        let name = line.trim();
+        if !name.is_empty() {
+            let entry = votes.entry(name.to_string());
+            *entry.or_insert(0) += 1;
         }
     }
     votes
@@ -1007,8 +1049,9 @@ pub fn table(votes: &BTreeMap<String, u32>) -> String {
     let mut table = String::new();
     for (drink, count) in votes {
         let marks = bar(*count);
-        let line = format!("{drink}: {marks} {count}\n");
+        let line = format!("{drink}: {marks} {count}");
         table.push_str(&line);
+        table.push('\n');
     }
     table
 }
@@ -1024,9 +1067,10 @@ use std::collections::BTreeMap;
 pub fn count_votes(text: &str) -> BTreeMap<String, u32> {
     let mut votes = BTreeMap::new();
     for line in text.lines() {
-        let drink = line.trim();
-        if !drink.is_empty() {
-            *votes.entry(drink.to_string()).or_insert(0) += 1;
+        let name = line.trim();
+        if !name.is_empty() {
+            let entry = votes.entry(name.to_string());
+            *entry.or_insert(0) += 1;
         }
     }
     votes
@@ -1046,8 +1090,9 @@ pub fn table(votes: &BTreeMap<String, u32>) -> String {
     let mut table = String::new();
     for (drink, count) in votes {
         let marks = bar(*count);
-        let line = format!("{drink}: {marks} {count}\n");
+        let line = format!("{drink}: {marks} {count}");
         table.push_str(&line);
+        table.push('\n');
     }
     table
 }
@@ -1057,7 +1102,7 @@ use exercise::report::table;
 use exercise::votes::count_votes;
 
 fn main() {
-    let text = "tea\ncoffee\ntea\n\ntea\ncoffee\n";
+    let text = "tea\nmilk\ntea\n\ntea\nmilk\n";
     let votes = count_votes(text);
     print!("{}", table(&votes));
 }
@@ -1070,9 +1115,10 @@ use std::collections::BTreeMap;
 pub fn count_votes(text: &str) -> BTreeMap<String, u32> {
     let mut votes = BTreeMap::new();
     for line in text.lines() {
-        let drink = line.trim();
-        if !drink.is_empty() {
-            *votes.entry(drink.to_string()).or_insert(0) += 1;
+        let name = line.trim();
+        if !name.is_empty() {
+            let entry = votes.entry(name.to_string());
+            *entry.or_insert(0) += 1;
         }
     }
     votes
@@ -1092,8 +1138,9 @@ pub fn table(votes: &BTreeMap<String, u32>) -> String {
     let mut table = String::new();
     for (drink, count) in votes {
         let marks = bar(*count);
-        let line = format!("{drink}: {marks} {count}\n");
+        let line = format!("{drink}: {marks} {count}");
         table.push_str(&line);
+        table.push('\n');
     }
     table
 }
@@ -1103,7 +1150,7 @@ use exercise::report::table;
 use exercise::votes::count_votes;
 
 fn main() {
-    let text = "tea\ncoffee\ntea\n\nwater\ntea\ncoffee\n";
+    let text = "tea\nmilk\ntea\n\nwater\ntea\nmilk\n";
     let votes = count_votes(text);
     print!("{}", table(&votes));
 }
@@ -1116,9 +1163,10 @@ use std::collections::BTreeMap;
 pub fn count_votes(text: &str) -> BTreeMap<String, u32> {
     let mut votes = BTreeMap::new();
     for line in text.lines() {
-        let drink = line.trim();
-        if drink != "-" {
-            *votes.entry(drink.to_string()).or_insert(0) += 1;
+        let name = line.trim();
+        if name != "-" {
+            let entry = votes.entry(name.to_string());
+            *entry.or_insert(0) += 1;
         }
     }
     votes
@@ -1138,8 +1186,9 @@ pub fn table(votes: &BTreeMap<String, u32>) -> String {
     let mut table = String::new();
     for (drink, count) in votes {
         let marks = bar(*count);
-        let line = format!("{drink}: {marks} {count}\n");
+        let line = format!("{drink}: {marks} {count}");
         table.push_str(&line);
+        table.push('\n');
     }
     table
 }
@@ -1149,7 +1198,7 @@ use exercise::report::table;
 use exercise::votes::count_votes;
 
 fn main() {
-    let text = "tea\ncoffee\ntea\n\nwater\ntea\ncoffee\n";
+    let text = "tea\nmilk\ntea\n\nwater\ntea\nmilk\n";
     let votes = count_votes(text);
     print!("{}", table(&votes));
 }
@@ -1162,9 +1211,10 @@ use std::collections::BTreeMap;
 pub fn count_votes(text: &str) -> BTreeMap<String, u32> {
     let mut votes = BTreeMap::new();
     for line in text.lines() {
-        let drink = line;
-        if !drink.is_empty() {
-            *votes.entry(drink.to_string()).or_insert(0) += 1;
+        let name = line;
+        if !name.is_empty() {
+            let entry = votes.entry(name.to_string());
+            *entry.or_insert(0) += 1;
         }
     }
     votes
@@ -1184,8 +1234,9 @@ pub fn table(votes: &BTreeMap<String, u32>) -> String {
     let mut table = String::new();
     for (drink, count) in votes {
         let marks = bar(*count);
-        let line = format!("{drink}: {marks} {count}\n");
+        let line = format!("{drink}: {marks} {count}");
         table.push_str(&line);
+        table.push('\n');
     }
     table
 }
@@ -1195,7 +1246,7 @@ use exercise::report::table;
 use exercise::votes::count_votes;
 
 fn main() {
-    let text = "tea\ncoffee\ntea\n\nwater\ntea\ncoffee\n";
+    let text = "tea\nmilk\ntea\n\nwater\ntea\nmilk\n";
     let votes = count_votes(text);
     print!("{}", table(&votes));
 }
@@ -1208,9 +1259,10 @@ use std::collections::BTreeMap;
 pub fn count_votes(text: &str) -> BTreeMap<String, u32> {
     let mut votes = BTreeMap::new();
     for line in text.lines() {
-        let drink = line.trim();
-        if !drink.is_empty() {
-            *votes.entry(drink.to_string()).or_insert(0) += 1;
+        let name = line.trim();
+        if !name.is_empty() {
+            let entry = votes.entry(name.to_string());
+            *entry.or_insert(0) += 1;
         }
     }
     votes
@@ -1230,8 +1282,9 @@ pub fn table(votes: &BTreeMap<String, u32>) -> String {
     let mut table = String::new();
     for (drink, count) in votes {
         let marks = bar(*count);
-        let line = format!("{drink}: {marks} {count}\n");
+        let line = format!("{drink}: {marks} {count}");
         table.push_str(&line);
+        table.push('\n');
     }
     table
 }

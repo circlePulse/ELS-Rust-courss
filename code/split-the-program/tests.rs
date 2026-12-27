@@ -11,7 +11,7 @@ fn votes(list: &[(&str, u32)]) -> BTreeMap<String, u32> {
 fn count_votes_counts_the_lines() {
     for (text, expected) in [
         ("", vec![]), ("tea", vec![("tea", 1)]), ("tea\ntea\n", vec![("tea", 2)]), (" tea \ntea", vec![("tea", 2)]),
-        ("tea\n\n  \ncoffee\n", vec![("coffee", 1), ("tea", 1)]), ("Tea\ntea\ngreen tea", vec![("Tea", 1), ("green tea", 1), ("tea", 1)]),
+        ("tea\n\n  \nmilk\n", vec![("milk", 1), ("tea", 1)]), ("Tea\ntea\ngreen tea", vec![("Tea", 1), ("green tea", 1), ("tea", 1)]),
     ] {
         assert_eq!(count_votes(text), votes(&expected), "count_votes({text:?})");
     }
@@ -20,7 +20,7 @@ fn count_votes_counts_the_lines() {
 #[test]
 fn table_draws_a_bar_for_each_drink() {
     for (list, expected) in [
-        (vec![], ""), (vec![("tea", 3)], "tea: ### 3\n"), (vec![("water", 1), ("coffee", 2)], "coffee: ## 2\nwater: # 1\n"), (vec![("milk", 0)], "milk:  0\n"),
+        (vec![], ""), (vec![("tea", 3)], "tea: ### 3\n"), (vec![("water", 1), ("milk", 2)], "milk: ## 2\nwater: # 1\n"), (vec![("milk", 0)], "milk:  0\n"),
         (vec![("tea", 12)], "tea: ############ 12\n"),
     ] {
         assert_eq!(table(&votes(&list)), expected, "table for {list:?}");
@@ -30,7 +30,7 @@ fn table_draws_a_bar_for_each_drink() {
 #[test]
 fn the_program_prints_the_same_as_before() {
     let output = Command::new(env!("CARGO_BIN_EXE_exercise")).output().unwrap();
-    assert_eq!(String::from_utf8_lossy(&output.stdout), "coffee: ## 2\ntea: ### 3\nwater: # 1\n", "the output of the program");
+    assert_eq!(String::from_utf8_lossy(&output.stdout), "milk: ## 2\ntea: ### 3\nwater: # 1\n", "the output of the program");
     assert!(output.status.success(), "the program should end with the exit code 0");
 }
 
