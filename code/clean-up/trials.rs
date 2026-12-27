@@ -48,10 +48,7 @@ pub fn walking_time(metres: u32) -> u32 {
 ///
 /// Panics if `lengths` is empty.
 pub fn longest(lengths: &[u32]) -> u32 {
-    *lengths
-        .iter()
-        .max()
-        .expect("there are no hikes")
+    *lengths.iter().max().expect("there are no hikes")
 }
 
 pub fn report(names: &[String], lengths: &[u32]) -> String {
@@ -555,10 +552,7 @@ pub fn walking_time(metres: u32) -> u32 {
 
 // === reject: only formatted
 pub fn longest(lengths: &[u32]) -> u32 {
-    assert!(
-        !lengths.is_empty(),
-        "there are no hikes"
-    );
+    assert!(!lengths.is_empty(), "there are no hikes");
     let mut longest = lengths[0];
     for i in 0..lengths.len() {
         if lengths[i] > longest {
