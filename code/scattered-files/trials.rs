@@ -27,7 +27,7 @@ pub fn group_price(hall: &crate::seats::Hall, ages: &[u32]) -> Option<u32> {
 }
 // --- file: src/snacks.rs
 pub fn popcorn(people: u32) -> u32 {
-    (people + 1) / 2
+    people / 2 + people % 2
 }
 
 // === accept: imports the function
@@ -60,7 +60,7 @@ pub fn group_price(hall: &Hall, ages: &[u32]) -> Option<u32> {
 }
 // --- file: src/snacks.rs
 pub fn popcorn(people: u32) -> u32 {
-    (people + 1) / 2
+    people / 2 + people % 2
 }
 
 // === accept: braces in the use line
@@ -92,7 +92,7 @@ pub fn group_price(hall: &Hall, ages: &[u32]) -> Option<u32> {
 }
 // --- file: src/snacks.rs
 pub fn popcorn(people: u32) -> u32 {
-    (people + 1) / 2
+    people / 2 + people % 2
 }
 
 // === accept: super instead of crate
@@ -125,7 +125,7 @@ pub fn group_price(hall: &Hall, ages: &[u32]) -> Option<u32> {
 }
 // --- file: src/snacks.rs
 pub fn popcorn(people: u32) -> u32 {
-    (people + 1) / 2
+    people / 2 + people % 2
 }
 
 // === accept: the length of the slice
@@ -150,7 +150,7 @@ pub fn group_price(hall: &Hall, ages: &[u32]) -> Option<u32> {
 }
 // --- file: src/snacks.rs
 pub fn popcorn(people: u32) -> u32 {
-    (people + 1) / 2
+    people / 2 + people % 2
 }
 
 // === accept: an iterator chain
@@ -172,7 +172,7 @@ pub fn group_price(hall: &Hall, ages: &[u32]) -> Option<u32> {
 }
 // --- file: src/snacks.rs
 pub fn popcorn(people: u32) -> u32 {
-    (people + 1) / 2
+    people / 2 + people % 2
 }
 
 // === accept: popcorn with div_ceil
@@ -335,7 +335,7 @@ pub fn group_price(hall: &Hall, ages: &[u32]) -> Option<u32> {
 }
 // --- file: src/snacks/mod.rs
 pub fn popcorn(people: u32) -> u32 {
-    (people + 1) / 2
+    people / 2 + people % 2
 }
 
 // === accept: snacks inside lib.rs
@@ -399,7 +399,7 @@ pub fn group_price(hall: &Hall, ages: &[u32]) -> Option<u32> {
 }
 // --- file: src/snacks.rs
 pub fn popcorn(people: u32) -> u32 {
-    (people + 1) / 2
+    people / 2 + people % 2
 }
 // --- file: src/seats.rs
 pub struct Hall {
@@ -452,7 +452,7 @@ pub fn group_price(hall: &Hall, ages: &[u32]) -> Option<u32> {
 }
 // --- file: src/snacks.rs
 pub fn popcorn(people: u32) -> u32 {
-    (people + 1) / 2
+    people / 2 + people % 2
 }
 // --- file: src/seats.rs
 pub struct Hall {
@@ -501,7 +501,7 @@ pub fn group_price(hall: &Hall, ages: &[u32]) -> Option<u32> {
 }
 // --- file: src/snacks.rs
 pub fn popcorn(people: u32) -> u32 {
-    (people + 1) / 2
+    people / 2 + people % 2
 }
 // --- file: src/seats.rs
 pub struct Hall {
@@ -549,7 +549,7 @@ pub fn group_price(hall: &Hall, ages: &[u32]) -> Option<u32> {
 }
 // --- file: src/snacks.rs
 pub fn popcorn(people: u32) -> u32 {
-    (people + 1) / 2
+    people / 2 + people % 2
 }
 
 // === reject: snacks is missing in lib.rs
@@ -581,7 +581,7 @@ pub fn group_price(hall: &Hall, ages: &[u32]) -> Option<u32> {
 }
 // --- file: src/snacks.rs
 pub fn popcorn(people: u32) -> u32 {
-    (people + 1) / 2
+    people / 2 + people % 2
 }
 
 // === reject: prices is private
@@ -614,7 +614,7 @@ pub fn group_price(hall: &Hall, ages: &[u32]) -> Option<u32> {
 }
 // --- file: src/snacks.rs
 pub fn popcorn(people: u32) -> u32 {
-    (people + 1) / 2
+    people / 2 + people % 2
 }
 
 // === reject: snacks is private
@@ -647,7 +647,7 @@ pub fn group_price(hall: &Hall, ages: &[u32]) -> Option<u32> {
 }
 // --- file: src/snacks.rs
 pub fn popcorn(people: u32) -> u32 {
-    (people + 1) / 2
+    people / 2 + people % 2
 }
 
 // === reject: a mod line in tickets.rs
@@ -680,7 +680,7 @@ pub fn group_price(hall: &Hall, ages: &[u32]) -> Option<u32> {
 }
 // --- file: src/snacks.rs
 pub fn popcorn(people: u32) -> u32 {
-    (people + 1) / 2
+    people / 2 + people % 2
 }
 
 // === reject: popcorn rounds down
@@ -837,7 +837,7 @@ pub fn group_price(hall: &Hall, ages: &[u32]) -> Option<u32> {
 }
 // --- file: src/snacks.rs
 pub fn popcorn(people: u32) -> u32 {
-    (people + 1) / 2
+    people / 2 + people % 2
 }
 // --- file: src/seats.rs
 pub struct Hall {
@@ -890,7 +890,7 @@ pub fn group_price(hall: &Hall, ages: &[u32]) -> Option<u32> {
 }
 // --- file: src/snacks.rs
 pub fn popcorn(people: u32) -> u32 {
-    (people + 1) / 2
+    people / 2 + people % 2
 }
 
 // === reject: the check is gone
@@ -914,7 +914,7 @@ pub fn group_price(_hall: &Hall, ages: &[u32]) -> Option<u32> {
 }
 // --- file: src/snacks.rs
 pub fn popcorn(people: u32) -> u32 {
-    (people + 1) / 2
+    people / 2 + people % 2
 }
 
 // === reject: popcorn in a module inside its file

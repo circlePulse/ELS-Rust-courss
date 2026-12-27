@@ -9,7 +9,7 @@ pub enum Command {
     Play(String),
 }
 
-pub fn parse(args: &[String]) -> Result<Command, String> {
+pub fn parse_command(args: &[String]) -> Result<Command, String> {
     let Some(name) = args.first() else {
         return Err(String::from("no command"));
     };
@@ -52,7 +52,7 @@ pub enum Command {
     Play(String),
 }
 
-pub fn parse(args: &[String]) -> Result<Command, String> {
+pub fn parse_command(args: &[String]) -> Result<Command, String> {
     let words: Vec<&str> = args.iter().map(|a| a.as_str()).collect();
     let number = |text: &str| text.parse::<u32>().map_err(|_| format!("not a number: {text}"));
     match words[..] {
@@ -81,7 +81,7 @@ pub enum Command {
     Play(String),
 }
 
-pub fn parse(args: &[String]) -> Result<Command, String> {
+pub fn parse_command(args: &[String]) -> Result<Command, String> {
     if args.is_empty() { return Err("no command".into()); }
     let too_many = Err("too many arguments".into());
     if args[0] == "stop" {
@@ -124,7 +124,7 @@ fn volume(n: Option<&String>) -> Answer {
     if n <= 100 { Ok(Command::Volume(n)) } else { Err(format!("the volume goes up to 100, not {n}")) }
 }
 fn play(title: Option<&String>) -> Answer { Ok(Command::Play(title.ok_or("play needs a title".to_string())?.clone())) }
-pub fn parse(args: &[String]) -> Answer {
+pub fn parse_command(args: &[String]) -> Answer {
     let name = args.first().ok_or(String::from("no command"))?;
     let known = ["stop", "skip", "volume", "play"];
     if !known.contains(&name.as_str()) { return Err(format!("unknown command: {name}")); }
@@ -148,7 +148,7 @@ pub enum Command {
     Play(String),
 }
 
-pub fn parse(args: &[String]) -> Result<Command, String> {
+pub fn parse_command(args: &[String]) -> Result<Command, String> {
     let mut args = args.iter();
     let name = args.next().ok_or("no command")?;
     let first = args.next();
@@ -183,7 +183,7 @@ pub enum Command {
     Play(String),
 }
 
-pub fn parse(args: &[String]) -> Result<Command, String> {
+pub fn parse_command(args: &[String]) -> Result<Command, String> {
     let Some(name) = args.first() else {
         return Err(String::from("no command"));
     };
@@ -242,7 +242,7 @@ pub enum Command {
     Stop,
 }
 
-pub fn parse(args: &[String]) -> Result<Command, String> {
+pub fn parse_command(args: &[String]) -> Result<Command, String> {
     let Some(name) = args.first() else {
         return Err(String::from("no command"));
     };
@@ -303,7 +303,7 @@ pub enum Command {
     Play(String),
 }
 
-pub fn parse(args: &[String]) -> Result<Command, String> {
+pub fn parse_command(args: &[String]) -> Result<Command, String> {
     let Some(name) = args.first() else {
         return Err(String::from("no command"));
     };
@@ -362,7 +362,7 @@ pub enum Command {
     Play(String),
 }
 
-pub fn parse(args: &[String]) -> Result<Command, String> {
+pub fn parse_command(args: &[String]) -> Result<Command, String> {
     let Some(name) = args.first() else {
         return Err(String::from("no command"));
     };
@@ -422,7 +422,7 @@ pub enum Command {
     Play(String),
 }
 
-pub fn parse(args: &[String]) -> Result<Command, String> {
+pub fn parse_command(args: &[String]) -> Result<Command, String> {
     let Some(name) = args.first() else {
         return Err(String::from("no command"));
     };
@@ -479,7 +479,7 @@ mod command {
     pub enum Command { Stop, Skip(u32), Volume(u32), Play(String) }
 }
 pub use command::Command;
-pub fn parse(args: &[String]) -> Result<Command, String> {
+pub fn parse_command(args: &[String]) -> Result<Command, String> {
     let Some(name) = args.first() else {
         return Err(String::from("no command"));
     };
@@ -538,7 +538,7 @@ pub enum Command {
     Play(String),
 }
 
-pub fn parse(args: &[String]) -> Result<Command, String> {
+pub fn parse_command(args: &[String]) -> Result<Command, String> {
     let Some(name) = args.first() else {
         return Err(String::from("no command"));
     };
@@ -597,7 +597,7 @@ pub enum Command {
     Play(String),
 }
 
-pub fn parse(args: &[String]) -> Result<Command, String> {
+pub fn parse_command(args: &[String]) -> Result<Command, String> {
     let Some(name) = args.first() else {
         return Err(String::from("no command"));
     };
@@ -656,7 +656,7 @@ pub enum Command {
     Play(String),
 }
 
-pub fn parse(args: &[String]) -> Result<Command, String> {
+pub fn parse_command(args: &[String]) -> Result<Command, String> {
     let Some(name) = args.first() else {
         return Err(String::from("no command"));
     };
@@ -715,7 +715,7 @@ pub enum Command {
     Play(String),
 }
 
-pub fn parse(args: &[String]) -> Result<Command, String> {
+pub fn parse_command(args: &[String]) -> Result<Command, String> {
     let Some(name) = args.first() else {
         return Err(String::from("no command"));
     };
@@ -774,7 +774,7 @@ pub enum Command {
     Play(String),
 }
 
-pub fn parse(args: &[String]) -> Result<Command, String> {
+pub fn parse_command(args: &[String]) -> Result<Command, String> {
     let Some(name) = args.first() else {
         return Err(String::from("no command"));
     };
@@ -834,7 +834,7 @@ pub enum Command {
     Play(String),
 }
 
-pub fn parse(args: &[String]) -> Result<Command, String> {
+pub fn parse_command(args: &[String]) -> Result<Command, String> {
     let Some(name) = args.first() else {
         return Err(String::from("no command"));
     };
@@ -889,7 +889,7 @@ pub enum Command {
     Play(String),
 }
 
-pub fn parse(args: &[String]) -> Result<Command, String> {
+pub fn parse_command(args: &[String]) -> Result<Command, String> {
     let Some(name) = args.first() else {
         return Err(String::from("no command"));
     };
@@ -945,7 +945,7 @@ pub enum Command {
     Play(String),
 }
 
-pub fn parse(args: &[String]) -> Result<Command, String> {
+pub fn parse_command(args: &[String]) -> Result<Command, String> {
     let Some(name) = args.first() else {
         return Err(String::from("no command"));
     };
@@ -1005,7 +1005,7 @@ pub enum Command {
     Play(String),
 }
 
-pub fn parse(args: &[String]) -> Result<Command, String> {
+pub fn parse_command(args: &[String]) -> Result<Command, String> {
     let Some(name) = args.first() else {
         return Err(String::from("no command"));
     };
@@ -1064,7 +1064,7 @@ pub enum Command {
     Play(String),
 }
 
-pub fn parse(args: &[String]) -> Result<Command, String> {
+pub fn parse_command(args: &[String]) -> Result<Command, String> {
     let Some(name) = args.first() else {
         return Err(String::from("no command"));
     };
@@ -1123,7 +1123,7 @@ pub enum Command {
     Play(String),
 }
 
-pub fn parse(args: &[String]) -> Result<Command, String> {
+pub fn parse_command(args: &[String]) -> Result<Command, String> {
     let Some(name) = args.first() else {
         return Err(String::from("no command"));
     };
@@ -1182,7 +1182,7 @@ pub enum Command {
     Play(String),
 }
 
-pub fn parse(args: &[String]) -> Result<Command, String> {
+pub fn parse_command(args: &[String]) -> Result<Command, String> {
     let Some(name) = args.first() else {
         return Err(String::from("no command"));
     };
@@ -1241,7 +1241,7 @@ pub enum Command {
     Play(String),
 }
 
-pub fn parse(args: &[String]) -> Result<Command, String> {
+pub fn parse_command(args: &[String]) -> Result<Command, String> {
     let Some(name) = args.first() else {
         return Err(String::from("no command"));
     };
@@ -1301,7 +1301,7 @@ pub enum Command {
     Play(String),
 }
 
-pub fn parse(args: &[String]) -> Result<Command, String> {
+pub fn parse_command(args: &[String]) -> Result<Command, String> {
     let Some(name) = args.first() else {
         return Err(String::from("no command"));
     };
@@ -1360,7 +1360,7 @@ pub enum Command {
     Play(String),
 }
 
-pub fn parse(args: &[String]) -> Result<Command, String> {
+pub fn parse_command(args: &[String]) -> Result<Command, String> {
     let name = &args[0];
     match name.as_str() {
         "stop" => {
@@ -1417,7 +1417,7 @@ pub enum Command {
     Play(String),
 }
 
-pub fn parse(args: &[String]) -> Result<Command, String> {
+pub fn parse_command(args: &[String]) -> Result<Command, String> {
     let Some(name) = args.first() else {
         return Err(String::from("no command"));
     };
@@ -1477,7 +1477,7 @@ pub enum Command {
     Play(String),
 }
 
-pub fn parse(args: &[String]) -> Result<Command, String> {
+pub fn parse_command(args: &[String]) -> Result<Command, String> {
     let Some(name) = args.get(1) else {
         return Err(String::from("no command"));
     };
@@ -1536,7 +1536,7 @@ pub enum Command {
     Play(String),
 }
 
-pub fn parse(args: &[String]) -> Result<Command, String> {
+pub fn parse_command(args: &[String]) -> Result<Command, String> {
     let Some(name) = args.first() else {
         return Err(String::from("no command"));
     };

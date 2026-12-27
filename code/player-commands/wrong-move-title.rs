@@ -6,7 +6,7 @@ pub enum Command {
     Play(String),
 }
 
-pub fn parse(args: &[String]) -> Result<Command, String> {
+pub fn parse_command(args: &[String]) -> Result<Command, String> {
     let Some(name) = args.first() else {
         return Err(String::from("no command"));
     };

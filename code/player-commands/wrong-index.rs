@@ -6,7 +6,7 @@ pub enum Command {
     Play(String),
 }
 
-pub fn parse(args: &[String]) -> Result<Command, String> {
+pub fn parse_command(args: &[String]) -> Result<Command, String> {
     let name = &args[0];
     match name.as_str() {
         "stop" => {
