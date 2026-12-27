@@ -4,7 +4,7 @@
 ///
 /// Panics if `minutes` is more than a day.
 pub fn parking_fee(minutes: u32) -> u32 {
-    assert!(minutes <= 1440, "a day has only 1440 minutes");
+    assert!(minutes <= 1440, "longer than a day");
     if minutes <= 30 {
         return 0;
     }

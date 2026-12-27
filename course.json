@@ -25614,7 +25614,7 @@
               "files": [
                 {
                   "path": "src/main.rs",
-                  "content": "use std::io;\n\nfn main() -> io::Result<()> {\n    println!(\"Type some words, one in each line.\");\n    for line in io::stdin().lines() {\n        let line = line?;\n        println!(\"{line} has {} characters\", line.chars().count());\n    }\n    println!(\"Goodbye\");\n    Ok(())\n}\n",
+                  "content": "use std::io;\n\nfn main() -> io::Result<()> {\n    println!(\"Type some words, one in each line.\");\n    for line in io::stdin().lines() {\n        let line = line?;\n        let count = line.chars().count();\n        println!(\"{line} has {count} characters\");\n    }\n    println!(\"Goodbye\");\n    Ok(())\n}\n",
                   "editable": true
                 }
               ],
@@ -26258,7 +26258,7 @@
             },
             {
               "type": "prose",
-              "text": "Move the test `three_metres_are_not_high` to `tests/tide.rs`. It needs `is_high` there, so change the first line to `use exercise::{describe, is_high};`. Then run the tests and read the error.\n\nCargo compiles each file in `tests` as a crate of its own. It uses your library from outside, as another program would. So it needs a `use` line with the name of the package, and it sees only what is public. Don't make `is_high` public only for a test. Put the test back into `src/lib.rs`.\n\nIn `tests`, you need no `#[cfg(test)]` and no `mod tests`, because Cargo compiles this folder only for testing.\n\n### Which one to write\n\n- **Integration tests** check that the library does what other code needs. They use only what is public, so you can rewrite everything private, and they still have to pass.\n- **Unit tests** check a private function that has rules of its own. They are also useful if many cases are easier to test in a small function than in the large one that calls it.\n\nNeither of them can call a function in `src/main.rs` from the folder `tests`. That is one more reason to keep that file short."
+              "text": "Move the test `three_metres_are_not_high` to `tests/tide.rs`. It needs `is_high` there, so change the first line to `use exercise::{describe, is_high};`. Then run the tests and read the error.\n\nCargo compiles each file in `tests` as a crate of its own. It uses your library from outside, as another program would. So it needs a `use` line with the name of the package, and it sees only what is public. Don't make `is_high` public only for a test. Put the test back into `src/lib.rs`.\n\nIn `tests`, you need no `#[cfg(test)]` and no `mod tests`, because Cargo compiles this folder only for testing.\n\n### Which one to write\n\n- **Integration tests** check that the library does what other code needs. They use only what is public, so you can rewrite everything private, and they still have to pass.\n- **Unit tests** check a private function that has rules of its own. They are also useful if many cases are easier to test in a small function than in the large one that calls it.\n\nA file in `tests` can't call the functions in `src/main.rs`, because other code can use only a library. That is one more reason to keep `src/main.rs` short."
             },
             {
               "type": "check",
@@ -26312,7 +26312,7 @@
           "blocks": [
             {
               "type": "prose",
-              "text": "In *Slices and strings*, `chars().count()` counted an accent as a character of its own. The standard library can't count what a reader sees, but there is a library for it, `unicode-segmentation`.\n\n### Find it and add it\n\nMost Rust libraries are on [crates.io](https://crates.io). There you can search for them, and see how many people use one and when it was last changed. In Terminal, this command adds a library to your project:\n\n```sh\ncargo add unicode-segmentation\n```\n\nIt writes the name and the version to `Cargo.toml`, below `[dependencies]`. You can also type this line yourself. The next build downloads the library, so you need the internet once. The libraries of this course are already on your computer.\n\nHere, the line is in `Cargo.toml`. Run the program and read the error:"
+              "text": "In *Slices and strings*, `chars().count()` counted an accent as a character of its own. The standard library can't count what a reader sees, but there is a library for it, `unicode-segmentation`.\n\n### Find it and add it\n\nMost Rust libraries are on [crates.io](https://crates.io). There you can search for them, and see how many people use one and when it was last changed. In Terminal, this command adds a library to your project:\n\n```sh\ncargo add unicode-segmentation\n```\n\nIt writes the name and the version to `Cargo.toml`, below `[dependencies]`. You can also type this line yourself. The next build downloads the library, so you need the internet once. The libraries of this course are on your computer already.\n\nHere, the line is in `Cargo.toml`. Run the program and read the error:"
             },
             {
               "type": "program",
@@ -26508,7 +26508,7 @@
               "files": [
                 {
                   "path": "src/main.rs",
-                  "content": "fn print_open(names: &[&str], open: &[bool]) {\n  let mut count=0;\n  for (i,name) in names.iter().enumerate() {\n      if open[i]==true { println!(\"{name} is open\");\n        count = count + 1; }\n  }\n    println!( \"{count} of {} are open\",names.len() );\n}\n\nfn main() {\n    print_open(&[\"bakery\",\"museum\",\"library\"], &[true,false,true]);\n}\n",
+                  "content": "fn show(names: &[&str], open: &[bool]) {\n  let mut count=0;\n  for (i,name) in names.iter().enumerate() {\n      if open[i]==true { println!(\"{name} is open\");\n        count = count + 1; }\n  }\n    println!( \"{count} of {} are open\",names.len() );\n}\n\nfn main() {\n    show(&[\"bank\",\"museum\",\"inn\"], &[true,false,true]);\n}\n",
                   "editable": true
                 }
               ],
@@ -26524,7 +26524,7 @@
               ],
               "outcome": {
                 "builds": true,
-                "stdout": "bakery is open\nlibrary is open\n2 of 3 are open\n"
+                "stdout": "bank is open\ninn is open\n2 of 3 are open\n"
               }
             },
             {
@@ -26630,7 +26630,7 @@
             "doc-comments",
             "slices"
           ],
-          "prompt": "This library is about hikes. All three functions do the right thing, and they have to do the same afterwards. Clean up the code until all of this is true:\n\n- **Layout:** the code is formatted.\n- **Advice:** Clippy has nothing more to say. Press **Check style** to see its advice.\n- **A doc comment for `longest`:** it says when the function panics, below the heading `# Panics`. Clippy checks that here too.\n- **A doc comment for `walking_time`:** the signature shows neither the unit of the result nor the rounding. Read the code and describe both. Add an example with `assert_eq!`.\n\nThe app doesn't run the example. If you want to see it as a test, copy your code to the library `table` from the last lesson and use `cargo test` there. The example then needs `table` in its `use` line, and not `exercise`.",
+          "prompt": "This library is about hikes. All three functions do the right thing, and they have to do the same afterwards. Clean up the code until all of this is true:\n\n- **Layout:** the code is formatted.\n- **Advice:** Clippy has nothing more to say. Press **Check style** to see its advice.\n- **A doc comment for `longest`:** it says when the function panics, below the heading `# Panics`. The app checks this with a stricter rule of Clippy, which **Check style** doesn't show.\n- **A doc comment for `walking_time`:** the signature shows neither the unit of the result nor the rounding. Read the code and describe both. Add an example with `assert_eq!`.\n\nThe app doesn't run the example. If you want to see it as a test, copy your code to the library `table` from the last lesson and use `cargo test` there. The example then needs `table` in its `use` line, and not `exercise`.",
           "files": [
             {
               "path": "src/lib.rs",
@@ -26758,6 +26758,1009 @@
           "trials": {
             "from": "code/clean-up/trials.rs"
           }
+        },
+        {
+          "id": "crates-quiz",
+          "type": "quiz",
+          "title": "Quiz: crates and tests",
+          "concepts": [
+            "modules",
+            "privacy",
+            "lib-and-bin",
+            "unit-tests",
+            "exit-codes",
+            "dependencies"
+          ],
+          "passAt": 0.8,
+          "questions": [
+            {
+              "id": "private-struct-field",
+              "ask": "A library contains this module. Which lines compile in the `main` of the program that uses it, after `use harbour::berths::Berth;`?\n\n```rust\npub struct Berth {\n    pub number: u32,\n    boat: Option<String>,\n}\n\nimpl Berth {\n    pub fn new(number: u32) -> Self {\n        Self { number, boat: None }\n    }\n\n    fn clear(&mut self) {\n        self.boat = None;\n    }\n}\n```",
+              "options": [
+                {
+                  "text": "`let berth = Berth::new(4);`",
+                  "correct": true,
+                  "why": "`new` is public, and it may use the private field, because it is in the same module."
+                },
+                {
+                  "text": "`println!(\"{}\", Berth::new(4).number);`",
+                  "correct": true,
+                  "why": "The field `number` has its own `pub`."
+                },
+                {
+                  "text": "`let berth = Berth { number: 4, boat: None };`",
+                  "why": "You would have to write the private field `boat`, and that is only possible inside the module."
+                },
+                {
+                  "text": "`Berth::new(4).clear();`",
+                  "why": "The type is public, but the method has no `pub`."
+                }
+              ]
+            },
+            {
+              "kind": "connect",
+              "id": "find-the-line",
+              "ask": "A program doesn't compile. Connect each cause to the repair.",
+              "left": [
+                "The file `src/tide.rs` exists, but nothing in it is found",
+                "`boats.rs` calls `tide::is_high`, and `tide` isn't found there",
+                "`main.rs` can't find a module of the library",
+                "The function is found, but it is private"
+              ],
+              "right": [
+                "Start the path with the name of the package",
+                "Write `mod tide;` in the crate root",
+                "Write `pub` in front of the function",
+                "Write `use crate::tide;` in `boats.rs`"
+              ],
+              "pairs": [
+                [
+                  "The file `src/tide.rs` exists, but nothing in it is found",
+                  "Write `mod tide;` in the crate root"
+                ],
+                [
+                  "`boats.rs` calls `tide::is_high`, and `tide` isn't found there",
+                  "Write `use crate::tide;` in `boats.rs`"
+                ],
+                [
+                  "`main.rs` can't find a module of the library",
+                  "Start the path with the name of the package"
+                ],
+                [
+                  "The function is found, but it is private",
+                  "Write `pub` in front of the function"
+                ]
+              ],
+              "why": "The compiler reads only files that a `mod` line names. A path starts in the module where it is, unless it starts with `crate::`. The library and the program are two crates. And in every module, everything is private without `pub`."
+            },
+            {
+              "id": "thin-main",
+              "ask": "A package contains a library and a program. Which statements are true?",
+              "options": [
+                {
+                  "text": "Integration tests can call the public functions in `src/lib.rs`",
+                  "correct": true,
+                  "why": "They use the library from outside, like the program does."
+                },
+                {
+                  "text": "Integration tests can't call the functions in `src/main.rs`",
+                  "correct": true,
+                  "why": "The program isn't a library, so nobody can import anything from it."
+                },
+                {
+                  "text": "`src/main.rs` can use the private functions of `src/lib.rs`",
+                  "why": "They are two crates. The program sees only what is public."
+                },
+                {
+                  "text": "`src/main.rs` needs `mod` lines for the modules of the library",
+                  "why": "Then the files would be compiled a second time, as part of the program. A `use` line with the name of the package is enough."
+                }
+              ]
+            },
+            {
+              "id": "args-of-a-program",
+              "ask": "A program starts with `let args: Vec<String> = env::args().collect();`. You start it with `cargo run -- send \"see you soon\" 3`. Which statements are true?",
+              "options": [
+                {
+                  "text": "`args[2]` is `see you soon`",
+                  "correct": true,
+                  "why": "The quotes keep the three words together, and `args[0]` is the program."
+                },
+                {
+                  "text": "`args.get(4)` is `None`",
+                  "correct": true,
+                  "why": "The last index is 3."
+                },
+                {
+                  "text": "`args[3] + 1` is 4",
+                  "why": "Every argument is a `String`. You need `parse` before you can calculate with it."
+                },
+                {
+                  "text": "`match args[1] { \"send\" => ... }` compiles",
+                  "why": "The value is a `String`, and the pattern is a `&str`. Use `args[1].as_str()`."
+                }
+              ]
+            },
+            {
+              "id": "quiet-failure",
+              "ask": "This is the end of a program. A script starts it with `backup > log.txt && echo saved`. What happens if `run` returns an error?\n\n```rust\nif let Err(error) = run() {\n    println!(\"{error}\");\n}\n```",
+              "options": [
+                {
+                  "text": "The message ends up in `log.txt`, and the script prints `saved`",
+                  "correct": true,
+                  "why": "`println!` writes to the standard output, and the exit code is 0. It should be `eprintln!`, followed by `process::exit(1)`."
+                },
+                {
+                  "text": "The message appears on the screen, and the script prints nothing",
+                  "why": "That would need `eprintln!` and an exit code other than 0."
+                },
+                {
+                  "text": "The program panics",
+                  "why": "Nothing here panics. The error is just printed."
+                },
+                {
+                  "text": "The exit code is 1, because `run` returned an `Err`",
+                  "why": "Only an `Err` that `main` itself returns does that. Here, `main` handles it and ends normally."
+                }
+              ]
+            },
+            {
+              "id": "tests-that-find-it",
+              "ask": "`discount(age)` should return 50 up to the age of 12, and otherwise 0. The code says `age < 12`. Which tests find the mistake?",
+              "options": [
+                {
+                  "text": "`assert_eq!(discount(12), 50);`",
+                  "correct": true,
+                  "why": "12 is the last age with a discount, and here the function returns 0."
+                },
+                {
+                  "text": "`for age in 0..=12 { assert_eq!(discount(age), 50); }`",
+                  "correct": true,
+                  "why": "The last round tries 12."
+                },
+                {
+                  "text": "`assert_eq!(discount(13), 0);`",
+                  "why": "13 is right even with the mistake. It would find a limit that is too high."
+                },
+                {
+                  "text": "`assert_eq!(discount(12), discount(12));`",
+                  "why": "This compares the function with itself, so it can't fail."
+                }
+              ]
+            },
+            {
+              "id": "where-tests-live",
+              "ask": "Which statements about tests are true?",
+              "options": [
+                {
+                  "text": "`mod tests` in `src/lib.rs` can test private functions",
+                  "correct": true,
+                  "why": "It is inside the same module, and `use super::*;` imports them."
+                },
+                {
+                  "text": "A test with `#[should_panic]` fails if nothing panics",
+                  "correct": true,
+                  "why": "It passes only if the code in it panics."
+                },
+                {
+                  "text": "The finished program contains the tests in `mod tests`",
+                  "why": "With `#[cfg(test)]`, the module is compiled only for testing."
+                },
+                {
+                  "text": "A file in the folder `tests` needs `use super::*;`",
+                  "why": "It is a crate of its own. It needs a `use` line with the name of the package."
+                }
+              ]
+            },
+            {
+              "id": "use-a-new-library",
+              "ask": "You run `cargo add sun-times`. Then you write `let time = day.sunrise();`, but the compiler finds no method `sunrise`. On docs.rs, you see that it belongs to the trait `SunTimes`. What is missing?",
+              "options": [
+                {
+                  "text": "`use sun_times::SunTimes;`",
+                  "correct": true,
+                  "why": "You can call the methods of a trait only after you have imported it. The `-` in the name becomes `_`."
+                },
+                {
+                  "text": "`mod sun_times;`",
+                  "why": "`mod` is for your own files. Cargo finds a library through `Cargo.toml`."
+                },
+                {
+                  "text": "`use crate::SunTimes;`",
+                  "why": "`crate::` starts in your own crate, and the trait is in another one."
+                },
+                {
+                  "text": "`cargo run`, because only that downloads the library",
+                  "why": "The compiler has the library already. Otherwise, the message would say that it can't find the crate."
+                }
+              ]
+            },
+            {
+              "id": "review-entry",
+              "ask": "From *Collections*: `count` is a `HashMap<String, u32>` that contains only the entry `tea` with 2. What does it contain after these lines?\n\n```rust\nfor drink in [\"tea\", \"water\", \"tea\"] {\n    *count.entry(drink.to_string()).or_insert(1) += 1;\n}\n```",
+              "options": [
+                {
+                  "text": "`tea` with 4 and `water` with 2",
+                  "correct": true,
+                  "why": "`or_insert` inserts 1 for `water`, and then 1 is added. To count, it should be `or_insert(0)`."
+                },
+                {
+                  "text": "`tea` with 4 and `water` with 1",
+                  "why": "That would be the result with `or_insert(0)`. Here, a new entry starts at 1, and `+= 1` follows."
+                },
+                {
+                  "text": "`tea` with 2 and `water` with 1",
+                  "why": "`or_insert` returns a mutable reference to the value, so `*... += 1` changes the map in every round."
+                },
+                {
+                  "text": "`tea` with 3 and `water` with 2",
+                  "why": "`tea` appears twice in the array."
+                }
+              ]
+            },
+            {
+              "id": "review-question-mark",
+              "ask": "From *Errors*: a function returns a `Result<u32, LoadError>`. It contains the line `let text = fs::read_to_string(path)?;`. What does the `?` need here?",
+              "options": [
+                {
+                  "text": "An `impl From<io::Error> for LoadError`",
+                  "correct": true,
+                  "why": "`?` converts the error to the error type of the function, and `From` tells it how."
+                },
+                {
+                  "text": "An `impl From<LoadError> for io::Error`",
+                  "why": "This is the wrong direction. The function starts with an `io::Error` and returns a `LoadError`."
+                },
+                {
+                  "text": "An `impl fmt::Display for LoadError`",
+                  "why": "That is only for printing the error."
+                },
+                {
+                  "text": "Nothing, because `?` works with every error type",
+                  "why": "Without the conversion, the compiler reports that `?` couldn't convert the error."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "task-tracker",
+          "type": "project",
+          "title": "A task tracker",
+          "concepts": [
+            "lib-and-bin",
+            "module-files",
+            "error-type",
+            "files",
+            "args",
+            "unit-tests"
+          ],
+          "intro": "Write a task list for Terminal, with everything from this part of the course. At the end, you can use it like this:\n\n```sh\ncargo run -- add \"buy rope\"\ncargo run -- add \"call Ada\"\ncargo run -- done 2\ncargo run -- list\n```\n\nThe last command prints:\n\n```\n1 [ ] buy rope\n2 [x] call Ada\n```\n\nYou write every file yourself. The library has two modules, `tasks` and `storage`, and `src/main.rs` contains the program. The button **Add file** is beside the names of the files. Each milestone gives the names and types that the tests use. Everything else is up to you: private functions, more types, more files.\n\n**Check style** may suggest an `impl Default` for `TaskList`. A later module, *Traits and generics*, explains it, so you can ignore that advice for now.",
+          "files": [
+            {
+              "path": "src/lib.rs",
+              "from": "code/task-tracker/start/lib.rs",
+              "editable": true
+            },
+            {
+              "path": "src/main.rs",
+              "from": "code/task-tracker/start/main.rs",
+              "editable": true
+            },
+            {
+              "path": "tests/mine.rs",
+              "from": "code/task-tracker/start/mine.rs",
+              "editable": true
+            }
+          ],
+          "learnerMayAddFiles": true,
+          "tools": [
+            "test",
+            "format",
+            "style"
+          ],
+          "run": {
+            "args": [
+              "list"
+            ],
+            "seconds": 10
+          },
+          "milestones": [
+            {
+              "id": "list",
+              "title": "The list",
+              "prompt": "Write the public module `tasks` in a file of its own. It contains the struct `TaskList` and the enum `TaskError`. Derive `Debug` and `PartialEq` for both, so that tests can compare them.\n\n**`TaskList`** has these public functions. Other code must not be able to change a list in any other way.\n\n- **`TaskList::new()`** creates an empty list.\n- **`add(text)`** gets a `&str`, trims it and appends it as a new task.\n- **`complete(number)`** marks a task as done. The number is a `usize`, and the first task has the number 1.\n- **`lines()`** returns a `Vec<String>` with one line for each task, such as `1 [ ] buy rope` or `2 [x] call Ada`.\n\n`add` and `complete` return a `Result<(), TaskError>`. After an error, the list is the same as before.\n\n**`TaskError`** has four variants, and `Display` gives each one a message:\n\n| Variant | When | Message |\n| --- | --- | --- |\n| `NoText` | Nothing is left of the text after trimming | `a task needs a text` |\n| `SeveralLines` | The trimmed text contains a newline | `a task has only one line` |\n| `NoSuchTask(usize)` | No task has this number | `there is no task 7` |\n| `AlreadyDone(usize)` | The task was completed before | `task 2 is already done` |\n\nTwo tasks can have the same text.",
+              "tests": [
+                {
+                  "path": "tests/list.rs",
+                  "from": "code/task-tracker/test-list.rs"
+                }
+              ],
+              "hints": [
+                "`src/lib.rs` needs only one line. The code goes into `src/tasks.rs`.",
+                "A task has a text and can be done or not. A small private struct for it makes the rest easier.",
+                "The number of a task is its index plus 1. Check for 0 before you subtract.",
+                "*Display: a message for your error* shows how to implement `Display` for an enum. It needs `use std::fmt;`."
+              ],
+              "mustReject": [
+                {
+                  "title": "Forget the number 0",
+                  "why": "`number - 1` overflows for 0, and the program panics.",
+                  "caughtBy": "complete_needs_an_existing_number",
+                  "files": [
+                    {
+                      "path": "src/lib.rs",
+                      "from": "code/task-tracker/wrong-list-zero/src/lib.rs"
+                    },
+                    {
+                      "path": "src/tasks.rs",
+                      "from": "code/task-tracker/wrong-list-zero/src/tasks.rs"
+                    }
+                  ]
+                },
+                {
+                  "title": "Check the text before trimming",
+                  "why": "A text with three spaces isn't empty, but nothing is left of it after trimming.",
+                  "caughtBy": "add_needs_a_text",
+                  "files": [
+                    {
+                      "path": "src/lib.rs",
+                      "from": "code/task-tracker/wrong-list-trim/src/lib.rs"
+                    },
+                    {
+                      "path": "src/tasks.rs",
+                      "from": "code/task-tracker/wrong-list-trim/src/tasks.rs"
+                    }
+                  ]
+                },
+                {
+                  "title": "Complete a task twice",
+                  "why": "The second call should say that the task is already done.",
+                  "caughtBy": "complete_works_only_once",
+                  "files": [
+                    {
+                      "path": "src/lib.rs",
+                      "from": "code/task-tracker/wrong-list-twice/src/lib.rs"
+                    },
+                    {
+                      "path": "src/tasks.rs",
+                      "from": "code/task-tracker/wrong-list-twice/src/tasks.rs"
+                    }
+                  ]
+                },
+                {
+                  "title": "Forget the pub in lib.rs",
+                  "why": "The module exists, but nobody outside of the library can use it.",
+                  "caughtBy": "E0603",
+                  "files": [
+                    {
+                      "path": "src/lib.rs",
+                      "from": "code/task-tracker/wrong-list-private/src/lib.rs"
+                    },
+                    {
+                      "path": "src/tasks.rs",
+                      "from": "code/task-tracker/wrong-list-private/src/tasks.rs"
+                    }
+                  ]
+                },
+                {
+                  "title": "Make the fields public",
+                  "why": "Other code could then add an empty task without `add`.",
+                  "caughtBy": "other_code_cannot_change_the_fields",
+                  "files": [
+                    {
+                      "path": "src/lib.rs",
+                      "from": "code/task-tracker/wrong-list-public/src/lib.rs"
+                    },
+                    {
+                      "path": "src/tasks.rs",
+                      "from": "code/task-tracker/wrong-list-public/src/tasks.rs"
+                    }
+                  ]
+                }
+              ],
+              "trials": {
+                "from": "code/task-tracker/trials-list.rs"
+              }
+            },
+            {
+              "id": "text",
+              "title": "The text format",
+              "prompt": "The list will be saved in a text file with one line for each task:\n\n```\n[ ] buy rope\n[x] call Ada\n```\n\nWrite two more public functions for `TaskList`. They only work with strings, and the file comes later.\n\n- **`to_text()`** returns this text as a `String`. Every line ends with a newline, including the last one. An empty list returns an empty string.\n- **`TaskList::from_text(text)`** gets a `&str` and returns a `Result<TaskList, TaskError>`. The newline at the end may be missing, and an empty string returns an empty list.\n\nPeople can change the file in an editor, so `from_text` has to check it. Every line must start with `[ ] ` or `[x] `, including the space, followed by a text that `add` accepts. An empty line is wrong too. For the first wrong line, return the new variant **`WrongLine(usize)`** with the number of the line. The first line is 1, and the message is `line 3 is not a task`.\n\nThis method of strings is new: `line.strip_prefix(\"[ ] \")` returns an `Option`. If the line starts with `[ ] `, you get a `Some` with the rest of the line, and otherwise `None`.",
+              "tests": [
+                {
+                  "path": "tests/text.rs",
+                  "from": "code/task-tracker/test-text.rs"
+                }
+              ],
+              "hints": [
+                "`lines` of a string returns the lines without the newlines, and `enumerate` counts them from 0.",
+                "Try `strip_prefix` with `[ ] ` first, and then with `[x] `. If neither fits, the line is wrong.",
+                "`from_text` can start with an empty list and use `add` and `complete`. Then the rules are in only one place.",
+                "If `add` returns an error in `from_text`, the caller should get `WrongLine` and not `NoText`."
+              ],
+              "mustReject": [
+                {
+                  "title": "Pass on the error of add",
+                  "why": "The user wants to know which line of the file is wrong. `NoText` doesn't say that.",
+                  "caughtBy": "from_text_needs_a_text_in_every_line",
+                  "files": [
+                    {
+                      "path": "src/lib.rs",
+                      "from": "code/task-tracker/wrong-text-error/src/lib.rs"
+                    },
+                    {
+                      "path": "src/tasks.rs",
+                      "from": "code/task-tracker/wrong-text-error/src/tasks.rs"
+                    }
+                  ]
+                },
+                {
+                  "title": "Skip wrong lines",
+                  "why": "The list would be saved without them later, and a task would be lost.",
+                  "caughtBy": "from_text_names_the_first_wrong_line",
+                  "files": [
+                    {
+                      "path": "src/lib.rs",
+                      "from": "code/task-tracker/wrong-text-skip/src/lib.rs"
+                    },
+                    {
+                      "path": "src/tasks.rs",
+                      "from": "code/task-tracker/wrong-text-skip/src/tasks.rs"
+                    }
+                  ]
+                },
+                {
+                  "title": "Count the lines from 0",
+                  "why": "An editor shows the first line as line 1.",
+                  "caughtBy": "from_text_names_the_first_wrong_line",
+                  "files": [
+                    {
+                      "path": "src/lib.rs",
+                      "from": "code/task-tracker/wrong-text-zero/src/lib.rs"
+                    },
+                    {
+                      "path": "src/tasks.rs",
+                      "from": "code/task-tracker/wrong-text-zero/src/tasks.rs"
+                    }
+                  ]
+                },
+                {
+                  "title": "Lose the marks",
+                  "why": "All tasks are open again after loading.",
+                  "caughtBy": "from_text_reads_every_line",
+                  "files": [
+                    {
+                      "path": "src/lib.rs",
+                      "from": "code/task-tracker/wrong-text-marks/src/lib.rs"
+                    },
+                    {
+                      "path": "src/tasks.rs",
+                      "from": "code/task-tracker/wrong-text-marks/src/tasks.rs"
+                    }
+                  ]
+                }
+              ],
+              "trials": {
+                "from": "code/task-tracker/trials-text.rs"
+              }
+            },
+            {
+              "id": "own-tests",
+              "title": "Your own tests",
+              "prompt": "The file and the commands build on this module, so test it well first. Write tests in `tests/mine.rs` for the rules of the first two milestones.\n\nThe app tries your tests on your own `tasks`, on two other right versions, and on eight broken ones. Your tests have to accept every right version, and at least one of them has to fail for each broken version. Use only the functions, variants and messages from the task, because the other versions don't have your private or additional functions.\n\nEach broken version gets one rule wrong, in `add`, `complete`, `to_text` or `from_text`.",
+              "tests": [],
+              "hints": [
+                "The file needs a line such as `use task_tracker::tasks::{TaskError, TaskList};`.",
+                "A function that creates a list with three tasks saves you from writing the same lines in every test. Without `#[test]`, it is an ordinary function.",
+                "For `complete`, use a list with several tasks and don't complete the first one. Then compare all lines.",
+                "For `from_text`, `result.err()` turns the `Result` into an `Option` with the error. You can compare it with `Some(TaskError::WrongLine(2))`."
+              ],
+              "ownTests": {
+                "path": "tests/mine.rs",
+                "versions": [
+                  {
+                    "title": "keeps the numbers of finished tasks in a set",
+                    "right": true,
+                    "why": "It stores the list in another way, but it does the same.",
+                    "files": [
+                      {
+                        "path": "src/lib.rs",
+                        "from": "code/task-tracker/version-keeps-the-numbers-of-finished-tasks-in-a-set/src/lib.rs"
+                      },
+                      {
+                        "path": "src/tasks.rs",
+                        "from": "code/task-tracker/version-keeps-the-numbers-of-finished-tasks-in-a-set/src/tasks.rs"
+                      }
+                    ]
+                  },
+                  {
+                    "title": "finds the mark with starts_with",
+                    "right": true,
+                    "why": "It reads the lines in another way, but it does the same.",
+                    "files": [
+                      {
+                        "path": "src/lib.rs",
+                        "from": "code/task-tracker/version-finds-the-mark-with-starts_with/src/lib.rs"
+                      },
+                      {
+                        "path": "src/tasks.rs",
+                        "from": "code/task-tracker/version-finds-the-mark-with-starts_with/src/tasks.rs"
+                      }
+                    ]
+                  },
+                  {
+                    "title": "add accepts a text with only spaces",
+                    "why": "It compares with an empty string before it trims the text.",
+                    "files": [
+                      {
+                        "path": "src/lib.rs",
+                        "from": "code/task-tracker/version-add-accepts-a-text-with-only-spaces/src/lib.rs"
+                      },
+                      {
+                        "path": "src/tasks.rs",
+                        "from": "code/task-tracker/version-add-accepts-a-text-with-only-spaces/src/tasks.rs"
+                      }
+                    ]
+                  },
+                  {
+                    "title": "add accepts several lines",
+                    "why": "It never looks for a newline in the text.",
+                    "files": [
+                      {
+                        "path": "src/lib.rs",
+                        "from": "code/task-tracker/version-add-accepts-several-lines/src/lib.rs"
+                      },
+                      {
+                        "path": "src/tasks.rs",
+                        "from": "code/task-tracker/version-add-accepts-several-lines/src/tasks.rs"
+                      }
+                    ]
+                  },
+                  {
+                    "title": "complete takes the first open task",
+                    "why": "It checks the number, but then it marks the first task that isn't done yet.",
+                    "files": [
+                      {
+                        "path": "src/lib.rs",
+                        "from": "code/task-tracker/version-complete-takes-the-first-open-task/src/lib.rs"
+                      },
+                      {
+                        "path": "src/tasks.rs",
+                        "from": "code/task-tracker/version-complete-takes-the-first-open-task/src/tasks.rs"
+                      }
+                    ]
+                  },
+                  {
+                    "title": "complete works twice",
+                    "why": "It returns Ok although the task is already done.",
+                    "files": [
+                      {
+                        "path": "src/lib.rs",
+                        "from": "code/task-tracker/version-complete-works-twice/src/lib.rs"
+                      },
+                      {
+                        "path": "src/tasks.rs",
+                        "from": "code/task-tracker/version-complete-works-twice/src/tasks.rs"
+                      }
+                    ]
+                  },
+                  {
+                    "title": "complete panics for the number 0",
+                    "why": "It subtracts 1 from the number without checking for 0.",
+                    "files": [
+                      {
+                        "path": "src/lib.rs",
+                        "from": "code/task-tracker/version-complete-panics-for-the-number-0/src/lib.rs"
+                      },
+                      {
+                        "path": "src/tasks.rs",
+                        "from": "code/task-tracker/version-complete-panics-for-the-number-0/src/tasks.rs"
+                      }
+                    ]
+                  },
+                  {
+                    "title": "to_text forgets what is done",
+                    "why": "It writes [ ] in front of every task.",
+                    "files": [
+                      {
+                        "path": "src/lib.rs",
+                        "from": "code/task-tracker/version-to_text-forgets-what-is-done/src/lib.rs"
+                      },
+                      {
+                        "path": "src/tasks.rs",
+                        "from": "code/task-tracker/version-to_text-forgets-what-is-done/src/tasks.rs"
+                      }
+                    ]
+                  },
+                  {
+                    "title": "from_text skips empty lines",
+                    "why": "An empty line isn't a task, so it should be reported.",
+                    "files": [
+                      {
+                        "path": "src/lib.rs",
+                        "from": "code/task-tracker/version-from_text-skips-empty-lines/src/lib.rs"
+                      },
+                      {
+                        "path": "src/tasks.rs",
+                        "from": "code/task-tracker/version-from_text-skips-empty-lines/src/tasks.rs"
+                      }
+                    ]
+                  },
+                  {
+                    "title": "from_text counts lines from 0",
+                    "why": "The first line has the number 1.",
+                    "files": [
+                      {
+                        "path": "src/lib.rs",
+                        "from": "code/task-tracker/version-from_text-counts-lines-from-0/src/lib.rs"
+                      },
+                      {
+                        "path": "src/tasks.rs",
+                        "from": "code/task-tracker/version-from_text-counts-lines-from-0/src/tasks.rs"
+                      }
+                    ]
+                  }
+                ]
+              },
+              "mustReject": [
+                {
+                  "title": "Test only an empty string",
+                  "why": "`add(\"\")` returns the right error, but a text with only spaces gets through.",
+                  "caughtBy": "add accepts a text with only spaces",
+                  "files": [
+                    {
+                      "path": "tests/mine.rs",
+                      "from": "code/task-tracker/wrong-own-spaces.rs"
+                    }
+                  ]
+                },
+                {
+                  "title": "Forget texts with a newline",
+                  "why": "No test calls `add` with two lines.",
+                  "caughtBy": "add accepts several lines",
+                  "files": [
+                    {
+                      "path": "tests/mine.rs",
+                      "from": "code/task-tracker/wrong-own-several.rs"
+                    }
+                  ]
+                },
+                {
+                  "title": "Complete only the first task",
+                  "why": "With the number 1, the first open task happens to be the right one.",
+                  "caughtBy": "complete takes the first open task",
+                  "files": [
+                    {
+                      "path": "tests/mine.rs",
+                      "from": "code/task-tracker/wrong-own-first.rs"
+                    }
+                  ]
+                },
+                {
+                  "title": "Forget the second call of complete",
+                  "why": "No test completes the same task twice.",
+                  "caughtBy": "complete works twice",
+                  "files": [
+                    {
+                      "path": "tests/mine.rs",
+                      "from": "code/task-tracker/wrong-own-twice.rs"
+                    }
+                  ]
+                },
+                {
+                  "title": "Forget the number 0",
+                  "why": "A number that is too large isn't the only wrong number.",
+                  "caughtBy": "complete panics for the number 0",
+                  "files": [
+                    {
+                      "path": "tests/mine.rs",
+                      "from": "code/task-tracker/wrong-own-zero.rs"
+                    }
+                  ]
+                },
+                {
+                  "title": "Test to_text only with open tasks",
+                  "why": "Then nobody notices that the marks are missing.",
+                  "caughtBy": "to_text forgets what is done",
+                  "files": [
+                    {
+                      "path": "tests/mine.rs",
+                      "from": "code/task-tracker/wrong-own-marks.rs"
+                    }
+                  ]
+                },
+                {
+                  "title": "Forget empty lines",
+                  "why": "The wrong lines in these tests all contain something.",
+                  "caughtBy": "from_text skips empty lines",
+                  "files": [
+                    {
+                      "path": "tests/mine.rs",
+                      "from": "code/task-tracker/wrong-own-empty.rs"
+                    }
+                  ]
+                },
+                {
+                  "title": "Ask only whether there is an error",
+                  "why": "`is_err` doesn't check the number of the line.",
+                  "caughtBy": "from_text counts lines from 0",
+                  "files": [
+                    {
+                      "path": "tests/mine.rs",
+                      "from": "code/task-tracker/wrong-own-is-err.rs"
+                    }
+                  ]
+                }
+              ],
+              "trials": {
+                "from": "code/task-tracker/trials-own.rs"
+              }
+            },
+            {
+              "id": "file",
+              "title": "The file",
+              "prompt": "Write the public module `storage`, also in a file of its own. The paths are `&str`.\n\n- **`load(path)`** reads a file in the text format and returns a `Result<TaskList, StorageError>`. If the file doesn't exist, it returns an empty list, because that is how everybody starts. Any other problem is an error.\n- **`save(path, list)`** gets a `&TaskList` and writes it to the file. An old file is replaced. It returns an `io::Result<()>`.\n\n**`StorageError`** is an enum with two variants: `Io` with an `io::Error`, and `Task` with a `TaskError`. Derive `Debug`, and implement `From` for both types of errors. `Display` shows the message of the error inside, without adding anything.",
+              "tests": [
+                {
+                  "path": "tests/file.rs",
+                  "from": "code/task-tracker/test-file.rs"
+                }
+              ],
+              "hints": [
+                "`storage` needs `TaskList` and `TaskError` from the other module. The path starts with `crate::`.",
+                "For a missing file, `error.kind()` is `io::ErrorKind::NotFound`. *Read and write files* shows how to compare it.",
+                "With the two `From` implementations, `?` works for both types of errors in `load`.",
+                "In `Display`, each arm of the `match` has the inner error. `write!(f, \"{error}\")` uses its message."
+              ],
+              "mustReject": [
+                {
+                  "title": "Treat every error like a missing file",
+                  "why": "If the file exists but can't be read, the user sees an empty list. The next `save` would delete all tasks.",
+                  "caughtBy": "load_reports_a_file_that_cannot_be_read",
+                  "files": [
+                    {
+                      "path": "src/lib.rs",
+                      "from": "code/task-tracker/wrong-file-all/src/lib.rs"
+                    },
+                    {
+                      "path": "src/tasks.rs",
+                      "from": "code/task-tracker/wrong-file-all/src/tasks.rs"
+                    },
+                    {
+                      "path": "src/storage.rs",
+                      "from": "code/task-tracker/wrong-file-all/src/storage.rs"
+                    }
+                  ]
+                },
+                {
+                  "title": "Return an error for a missing file",
+                  "why": "The first time somebody uses the program, there is no file yet.",
+                  "caughtBy": "load_without_a_file_returns_an_empty_list",
+                  "files": [
+                    {
+                      "path": "src/lib.rs",
+                      "from": "code/task-tracker/wrong-file-missing/src/lib.rs"
+                    },
+                    {
+                      "path": "src/tasks.rs",
+                      "from": "code/task-tracker/wrong-file-missing/src/tasks.rs"
+                    },
+                    {
+                      "path": "src/storage.rs",
+                      "from": "code/task-tracker/wrong-file-missing/src/storage.rs"
+                    }
+                  ]
+                },
+                {
+                  "title": "Forget one From",
+                  "why": "`?` can't convert a `TaskError` to a `StorageError` without it.",
+                  "caughtBy": "E0277",
+                  "files": [
+                    {
+                      "path": "src/lib.rs",
+                      "from": "code/task-tracker/wrong-file-from/src/lib.rs"
+                    },
+                    {
+                      "path": "src/tasks.rs",
+                      "from": "code/task-tracker/wrong-file-from/src/tasks.rs"
+                    },
+                    {
+                      "path": "src/storage.rs",
+                      "from": "code/task-tracker/wrong-file-from/src/storage.rs"
+                    }
+                  ]
+                },
+                {
+                  "title": "Look for tasks in the wrong place",
+                  "why": "In `src/storage.rs`, a path without `crate::` starts in the module `storage`.",
+                  "caughtBy": "E0432",
+                  "files": [
+                    {
+                      "path": "src/lib.rs",
+                      "from": "code/task-tracker/wrong-file-path/src/lib.rs"
+                    },
+                    {
+                      "path": "src/tasks.rs",
+                      "from": "code/task-tracker/wrong-file-path/src/tasks.rs"
+                    },
+                    {
+                      "path": "src/storage.rs",
+                      "from": "code/task-tracker/wrong-file-path/src/storage.rs"
+                    }
+                  ]
+                }
+              ],
+              "trials": {
+                "from": "code/task-tracker/trials-file.rs"
+              }
+            },
+            {
+              "id": "commands",
+              "title": "The commands",
+              "prompt": "Now write the program in `src/main.rs`. It keeps the tasks in the file `tasks.txt`, in the folder where it runs.\n\n| Arguments | What happens |\n| --- | --- |\n| `add \"buy rope\"` | Adds a task and saves the list. Prints nothing. |\n| `done 2` | Completes a task and saves the list. Prints nothing. |\n| `list` | Prints all tasks, one in each line, as `lines` returns them. |\n\nIf something goes wrong, the program writes a message to the standard error and ends with the exit code 1. It prints nothing on the standard output then, and the file stays as it was.\n\n- For a `TaskError`, the message is the one from `Display`, such as `there is no task 7`. That includes a wrong line in the file.\n- For everything else, choose the message yourself: no command, an unknown command, `done two`, or too few or too many arguments, as in `add buy rope` without quotes.\n\nHow you divide the program into functions is up to you. **Run** starts it with the arguments in the box, so try your own program there or in Terminal.",
+              "tests": [
+                {
+                  "path": "tests/commands.rs",
+                  "from": "code/task-tracker/test-commands.rs"
+                }
+              ],
+              "hints": [
+                "The program is a crate of its own, so its paths to the library start with `task_tracker::`.",
+                "Separate the work as in *Turn arguments into a command*: one function recognises the command, and another one carries it out.",
+                "The function that carries it out can return a `Result<(), StorageError>`. Then `?` works for `load`, `add`, `complete` and `save`.",
+                "Save only at the end, after `add` or `complete` has succeeded. Then a mistake can't change the file."
+              ],
+              "mustReject": [
+                {
+                  "title": "Forget to save",
+                  "why": "Everything works, but the next start of the program doesn't know about it.",
+                  "caughtBy": "add_saves_a_task",
+                  "files": [
+                    {
+                      "path": "src/lib.rs",
+                      "from": "code/task-tracker/wrong-commands-save/src/lib.rs"
+                    },
+                    {
+                      "path": "src/tasks.rs",
+                      "from": "code/task-tracker/wrong-commands-save/src/tasks.rs"
+                    },
+                    {
+                      "path": "src/storage.rs",
+                      "from": "code/task-tracker/wrong-commands-save/src/storage.rs"
+                    },
+                    {
+                      "path": "src/main.rs",
+                      "from": "code/task-tracker/wrong-commands-save/src/main.rs"
+                    }
+                  ]
+                },
+                {
+                  "title": "Print messages with println!",
+                  "why": "`cargo run -- list > today.txt` would write the message to the file, and the user wouldn't see it.",
+                  "caughtBy": "mistakes_have_the_message_of_the_library",
+                  "files": [
+                    {
+                      "path": "src/lib.rs",
+                      "from": "code/task-tracker/wrong-commands-println/src/lib.rs"
+                    },
+                    {
+                      "path": "src/tasks.rs",
+                      "from": "code/task-tracker/wrong-commands-println/src/tasks.rs"
+                    },
+                    {
+                      "path": "src/storage.rs",
+                      "from": "code/task-tracker/wrong-commands-println/src/storage.rs"
+                    },
+                    {
+                      "path": "src/main.rs",
+                      "from": "code/task-tracker/wrong-commands-println/src/main.rs"
+                    }
+                  ]
+                },
+                {
+                  "title": "Print the error with {:?}",
+                  "why": "The user sees `Task(NoSuchTask(7))` instead of a sentence.",
+                  "caughtBy": "mistakes_have_the_message_of_the_library",
+                  "files": [
+                    {
+                      "path": "src/lib.rs",
+                      "from": "code/task-tracker/wrong-commands-debug/src/lib.rs"
+                    },
+                    {
+                      "path": "src/tasks.rs",
+                      "from": "code/task-tracker/wrong-commands-debug/src/tasks.rs"
+                    },
+                    {
+                      "path": "src/storage.rs",
+                      "from": "code/task-tracker/wrong-commands-debug/src/storage.rs"
+                    },
+                    {
+                      "path": "src/main.rs",
+                      "from": "code/task-tracker/wrong-commands-debug/src/main.rs"
+                    }
+                  ]
+                },
+                {
+                  "title": "Start with an empty list after an error",
+                  "why": "One wrong line in the file, and the next `add` deletes all tasks.",
+                  "caughtBy": "a_damaged_file_stays_as_it_is",
+                  "files": [
+                    {
+                      "path": "src/lib.rs",
+                      "from": "code/task-tracker/wrong-commands-empty/src/lib.rs"
+                    },
+                    {
+                      "path": "src/tasks.rs",
+                      "from": "code/task-tracker/wrong-commands-empty/src/tasks.rs"
+                    },
+                    {
+                      "path": "src/storage.rs",
+                      "from": "code/task-tracker/wrong-commands-empty/src/storage.rs"
+                    },
+                    {
+                      "path": "src/main.rs",
+                      "from": "code/task-tracker/wrong-commands-empty/src/main.rs"
+                    }
+                  ]
+                },
+                {
+                  "title": "Use crate:: in main.rs",
+                  "why": "In `src/main.rs`, `crate` means the program. The modules are in the library.",
+                  "caughtBy": "E0432",
+                  "files": [
+                    {
+                      "path": "src/lib.rs",
+                      "from": "code/task-tracker/wrong-commands-crate/src/lib.rs"
+                    },
+                    {
+                      "path": "src/tasks.rs",
+                      "from": "code/task-tracker/wrong-commands-crate/src/tasks.rs"
+                    },
+                    {
+                      "path": "src/storage.rs",
+                      "from": "code/task-tracker/wrong-commands-crate/src/storage.rs"
+                    },
+                    {
+                      "path": "src/main.rs",
+                      "from": "code/task-tracker/wrong-commands-crate/src/main.rs"
+                    }
+                  ]
+                }
+              ],
+              "trials": {
+                "from": "code/task-tracker/trials-commands.rs"
+              }
+            }
+          ],
+          "solutions": [
+            {
+              "title": "Every layer has one job",
+              "tradeoff": "`tasks` knows the rules, `storage` knows the file, and `src/main.rs` knows the user. Because `StorageError` can contain both types of errors, `run` uses `?` for everything. Only `main` and `fail` print messages and end the program.",
+              "files": [
+                {
+                  "path": "src/lib.rs",
+                  "from": "code/task-tracker/solution/src/lib.rs"
+                },
+                {
+                  "path": "src/tasks.rs",
+                  "from": "code/task-tracker/solution/src/tasks.rs"
+                },
+                {
+                  "path": "src/storage.rs",
+                  "from": "code/task-tracker/solution/src/storage.rs"
+                },
+                {
+                  "path": "src/main.rs",
+                  "from": "code/task-tracker/solution/src/main.rs"
+                },
+                {
+                  "path": "tests/mine.rs",
+                  "from": "code/task-tracker/solution/tests/mine.rs"
+                }
+              ]
+            }
+          ]
         }
       ]
     }

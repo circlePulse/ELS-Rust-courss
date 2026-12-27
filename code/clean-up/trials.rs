@@ -7,7 +7,7 @@
 ///
 /// Panics if `lengths` is empty.
 pub fn longest(lengths: &[u32]) -> u32 {
-    assert!(!lengths.is_empty(), "there has to be at least one hike");
+    assert!(!lengths.is_empty(), "there are no hikes");
     *lengths.iter().max().unwrap()
 }
 
@@ -51,7 +51,7 @@ pub fn longest(lengths: &[u32]) -> u32 {
     *lengths
         .iter()
         .max()
-        .expect("there has to be at least one hike")
+        .expect("there are no hikes")
 }
 
 pub fn report(names: &[String], lengths: &[u32]) -> String {
@@ -91,7 +91,7 @@ pub fn walking_time(metres: u32) -> u32 {
 ///
 /// Panics if `lengths` is empty.
 pub fn longest(lengths: &[u32]) -> u32 {
-    assert!(!lengths.is_empty(), "there has to be at least one hike");
+    assert!(!lengths.is_empty(), "there are no hikes");
     let mut longest = lengths[0];
     for &length in lengths {
         if length > longest {
@@ -138,7 +138,7 @@ pub fn walking_time(metres: u32) -> u32 {
 ///
 /// Panics if `lengths` is empty.
 pub fn longest(lengths: &[u32]) -> u32 {
-    assert!(!lengths.is_empty(), "there has to be at least one hike");
+    assert!(!lengths.is_empty(), "there are no hikes");
     let mut longest = lengths[0];
     for length in lengths {
         if *length > longest {
@@ -185,7 +185,7 @@ pub fn walking_time(metres: u32) -> u32 {
 ///
 /// Panics if `lengths` is empty.
 pub fn longest(lengths: &[u32]) -> u32 {
-    assert!(!lengths.is_empty(), "there has to be at least one hike");
+    assert!(!lengths.is_empty(), "there are no hikes");
     let mut longest = lengths[0];
     for length in lengths {
         if *length > longest {
@@ -235,7 +235,7 @@ pub fn walking_time(metres: u32) -> u32 {
 ///
 /// Panics if `lengths` is empty.
 pub fn longest(lengths: &[u32]) -> u32 {
-    assert!(!lengths.is_empty(), "there has to be at least one hike");
+    assert!(!lengths.is_empty(), "there are no hikes");
     let mut longest = lengths[0];
     for length in lengths {
         if *length > longest {
@@ -284,7 +284,7 @@ pub fn walking_time(metres: u32) -> u32 {
 ///
 /// Panics if `lengths` is empty.
 pub fn longest(lengths: &[u32]) -> u32 {
-    assert!(!lengths.is_empty(), "there has to be at least one hike");
+    assert!(!lengths.is_empty(), "there are no hikes");
     let mut longest = lengths[0];
     for length in lengths {
         if *length > longest {
@@ -327,7 +327,7 @@ pub fn walking_time(metres: u32) -> u32 {
 ///
 /// Panics if `lengths` is empty.
 pub fn longest(lengths: &[u32]) -> u32 {
-    assert!(!lengths.is_empty(), "there has to be at least one hike");
+    assert!(!lengths.is_empty(), "there are no hikes");
     let mut longest = lengths[0];
     for length in lengths {
         if *length > longest {
@@ -375,7 +375,7 @@ pub fn walking_time(metres: u32) -> u32 {
 ///
 /// Panics if `lengths` is empty.
 pub fn longest(lengths: &[u32]) -> u32 {
-    assert!(!lengths.is_empty(), "there has to be at least one hike");
+    assert!(!lengths.is_empty(), "there are no hikes");
     let mut longest = lengths[0];
     for length in lengths {
         if *length > longest {
@@ -420,7 +420,7 @@ pub fn walking_time(metres: u32) -> u32 {
 ///
 /// Panics if `lengths` is empty.
 pub fn longest(lengths: &[u32]) -> u32 {
-    assert!(!lengths.is_empty(), "there has to be at least one hike");
+    assert!(!lengths.is_empty(), "there are no hikes");
     let mut longest = lengths[0];
     for length in lengths {
         if *length > longest {
@@ -468,7 +468,7 @@ pub fn walking_time(metres: u32) -> u32 {
 ///
 /// Panics if `lengths` is empty.
 pub fn longest(lengths: &[u32]) -> u32 {
-    assert!(!lengths.is_empty(), "there has to be at least one hike");
+    assert!(!lengths.is_empty(), "there are no hikes");
     let mut longest = lengths[0];
     for length in lengths {
         if *length > longest {
@@ -513,7 +513,7 @@ pub fn walking_time(metres: u32) -> u32 {
 ///
 /// Panics if `lengths` is empty.
 pub fn longest(lengths: &[u32]) -> u32 {
-    assert!(!lengths.is_empty(), "there has to be at least one hike");
+    assert!(!lengths.is_empty(), "there are no hikes");
     let mut longest = lengths[0];
     for length in lengths {
         if *length > longest {
@@ -557,7 +557,7 @@ pub fn walking_time(metres: u32) -> u32 {
 pub fn longest(lengths: &[u32]) -> u32 {
     assert!(
         !lengths.is_empty(),
-        "there has to be at least one hike"
+        "there are no hikes"
     );
     let mut longest = lengths[0];
     for i in 0..lengths.len() {
@@ -600,7 +600,7 @@ pub fn walking_time(metres: u32) -> u32 {
 
 // === reject: no doc comment for longest
 pub fn longest(lengths: &[u32]) -> u32 {
-    assert!(!lengths.is_empty(), "there has to be at least one hike");
+    assert!(!lengths.is_empty(), "there are no hikes");
     let mut longest = lengths[0];
     for length in lengths {
         if *length > longest {
@@ -643,7 +643,7 @@ pub fn walking_time(metres: u32) -> u32 {
 // === reject: no heading Panics
 /// Returns the length of the longest hike. Panics if `lengths` is empty.
 pub fn longest(lengths: &[u32]) -> u32 {
-    assert!(!lengths.is_empty(), "there has to be at least one hike");
+    assert!(!lengths.is_empty(), "there are no hikes");
     let mut longest = lengths[0];
     for length in lengths {
         if *length > longest {
@@ -732,7 +732,7 @@ pub fn walking_time(metres: u32) -> u32 {
 ///
 /// Panics if `lengths` is empty.
 pub fn longest(lengths: &[u32]) -> u32 {
-    assert!(!lengths.is_empty(), "there has to be at least one hike");
+    assert!(!lengths.is_empty(), "there are no hikes");
     let mut longest = lengths[0];
     for length in lengths {
         if *length > longest {
@@ -779,7 +779,7 @@ pub fn walking_time(metres: u32) -> u32 {
 ///
 /// Panics if `lengths` is empty.
 pub fn longest(lengths: &[u32]) -> u32 {
-    assert!(!lengths.is_empty(), "there has to be at least one hike");
+    assert!(!lengths.is_empty(), "there are no hikes");
     let mut longest = lengths[0];
     for length in lengths {
         if *length > longest {
@@ -818,7 +818,7 @@ pub fn walking_time(metres: u32) -> u32 {
 ///
 /// Panics if `lengths` is empty.
 pub fn longest(lengths: &[u32]) -> u32 {
-    assert!(!lengths.is_empty(), "there has to be at least one hike");
+    assert!(!lengths.is_empty(), "there are no hikes");
     let mut longest = lengths[0];
     for length in lengths {
         if *length > longest {
@@ -863,7 +863,7 @@ pub fn walking_time(metres: u32) -> u32 {
 ///
 /// Panics if `lengths` is empty.
 pub fn longest(lengths: &[u32]) -> u32 {
-    assert!(!lengths.is_empty(), "there has to be at least one hike");
+    assert!(!lengths.is_empty(), "there are no hikes");
     let mut longest = lengths[0];
     for length in lengths {
         if *length > longest {
@@ -904,7 +904,7 @@ pub fn walking_time(metres: u32) -> u32 {
 ///
 /// Panics if `lengths` is empty.
 pub fn longest(lengths: &[u32]) -> u32 {
-    assert!(!lengths.is_empty(), "there has to be at least one hike");
+    assert!(!lengths.is_empty(), "there are no hikes");
     let mut longest = lengths[0];
     for length in lengths {
         if *length > longest {
@@ -951,7 +951,7 @@ pub fn walking_time(metres: u32) -> u32 {
 ///
 /// Panics if `lengths` is empty.
 pub fn longest(lengths: &[u32]) -> u32 {
-    assert!(!lengths.is_empty(), "there has to be at least one hike");
+    assert!(!lengths.is_empty(), "there are no hikes");
     let mut longest = lengths[0];
     for length in lengths {
         if *length > longest {
@@ -999,7 +999,7 @@ pub fn walking_time(metres: u32) -> u32 {
 ///
 /// Panics if `lengths` is empty.
 pub fn longest(lengths: &[u32]) -> u32 {
-    assert!(!lengths.is_empty(), "there has to be at least one hike");
+    assert!(!lengths.is_empty(), "there are no hikes");
     let mut longest = lengths[0];
     for length in lengths {
         if *length > longest {
@@ -1040,7 +1040,7 @@ pub fn walking_time(metres: u32) -> u32 {
 ///
 /// Panics if `lengths` is empty.
 pub fn longest(lengths: &[u32]) -> u32 {
-    assert!(!lengths.is_empty(), "there has to be at least one hike");
+    assert!(!lengths.is_empty(), "there are no hikes");
     let mut longest = lengths[0];
     for length in lengths {
         if *length > longest {
@@ -1087,7 +1087,7 @@ pub fn walking_time(metres: u32) -> u32 {
 ///
 /// Panics if `lengths` is empty.
 pub fn longest(lengths: &[u32]) -> u32 {
-    assert!(!lengths.is_empty(), "there has to be at least one hike");
+    assert!(!lengths.is_empty(), "there are no hikes");
     let mut longest = lengths[0];
     for length in lengths {
         if *length > longest {
@@ -1133,7 +1133,7 @@ pub fn walking_time(metres: u32) -> u32 {
 ///
 /// Panics if `lengths` is empty.
 pub fn longest(lengths: &[u32]) -> u32 {
-    assert!(!lengths.is_empty(), "there has to be at least one hike");
+    assert!(!lengths.is_empty(), "there are no hikes");
     let mut longest = lengths[0];
     for length in lengths {
         if *length > longest {
@@ -1180,7 +1180,7 @@ pub fn walking_time(metres: u32) -> u32 {
 ///
 /// Panics if `lengths` is empty.
 pub fn longest(lengths: &[u32]) -> u32 {
-    assert!(!lengths.is_empty(), "there has to be at least one hike");
+    assert!(!lengths.is_empty(), "there are no hikes");
     let mut longest = lengths[0];
     for length in lengths {
         if *length > longest {

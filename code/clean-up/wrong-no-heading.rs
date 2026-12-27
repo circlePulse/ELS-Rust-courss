@@ -1,6 +1,6 @@
 /// Returns the length of the longest hike. Panics if `lengths` is empty.
 pub fn longest(lengths: &[u32]) -> u32 {
-    assert!(!lengths.is_empty(), "there has to be at least one hike");
+    assert!(!lengths.is_empty(), "there are no hikes");
     let mut longest = lengths[0];
     for length in lengths {
         if *length > longest {

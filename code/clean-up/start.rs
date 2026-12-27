@@ -1,5 +1,5 @@
 pub fn longest(lengths: &[u32]) -> u32 {
-  assert!(!lengths.is_empty(),"there has to be at least one hike");
+  assert!(!lengths.is_empty(),"there are no hikes");
   let mut longest=lengths[0];
   for i in 0..lengths.len() {
     if lengths[i]>longest { longest=lengths[i]; }

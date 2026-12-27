@@ -438,7 +438,7 @@ fn prices() {
 }
 
 #[test]
-#[should_panic(expected = "a day has only 1440 minutes")]
+#[should_panic(expected = "longer than a day")]
 fn too_long() {
     parking_fee(1441);
 }

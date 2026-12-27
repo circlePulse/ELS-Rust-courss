@@ -11,7 +11,8 @@ fn bar(count: u32) -> String {
 pub fn table(votes: &BTreeMap<String, u32>) -> String {
     let mut table = String::new();
     for (drink, count) in votes {
-        let line = format!("{drink}: {} {count}\n", bar(*count));
+        let marks = bar(*count);
+        let line = format!("{drink}: {marks} {count}\n");
         table.push_str(&line);
     }
     table
