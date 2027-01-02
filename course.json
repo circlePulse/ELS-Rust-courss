@@ -9261,53 +9261,527 @@
               {
                 "line": 2,
                 "title": "No borrows yet",
-                "note": "`depths` owns the `Vec`, so it can read and change it."
+                "note": "`depths` owns the `Vec`, so it can read and change it.",
+                "scene": {
+                  "memory": {
+                    "stack": [
+                      {
+                        "frame": "main",
+                        "slots": [
+                          {
+                            "id": "depths",
+                            "name": "depths",
+                            "type": "Vec<i32>",
+                            "value": "len 2, cap 2",
+                            "pointsTo": "old"
+                          }
+                        ]
+                      }
+                    ],
+                    "heap": [
+                      {
+                        "id": "old",
+                        "label": "2 numbers",
+                        "cells": [
+                          {
+                            "id": "old-0",
+                            "value": "4"
+                          },
+                          {
+                            "id": "old-1",
+                            "value": "7"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "memoryNote": "`depths` owns a block on the heap with room for two numbers."
+                }
               },
               {
                 "line": 3,
                 "title": "A shared reference",
-                "note": "`first` borrows the `Vec`. From here on, `depths` can be read, but not changed."
+                "note": "`first` borrows the `Vec`. From here on, `depths` can be read, but not changed.",
+                "scene": {
+                  "memory": {
+                    "stack": [
+                      {
+                        "frame": "main",
+                        "slots": [
+                          {
+                            "id": "depths",
+                            "name": "depths",
+                            "type": "Vec<i32>",
+                            "value": "len 2, cap 2",
+                            "pointsTo": "old"
+                          },
+                          {
+                            "id": "first",
+                            "name": "first",
+                            "type": "&i32",
+                            "pointsTo": {
+                              "to": "old-0",
+                              "kind": "shared"
+                            }
+                          }
+                        ]
+                      }
+                    ],
+                    "heap": [
+                      {
+                        "id": "old",
+                        "label": "2 numbers",
+                        "cells": [
+                          {
+                            "id": "old-0",
+                            "value": "4"
+                          },
+                          {
+                            "id": "old-1",
+                            "value": "7"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "memoryNote": "`first` points straight to the first number, not to `depths`."
+                }
               },
               {
                 "line": 4,
                 "title": "A second shared reference",
-                "note": "`last` borrows the `Vec` too. Several shared references are allowed."
+                "note": "`last` borrows the `Vec` too. Several shared references are allowed.",
+                "scene": {
+                  "memory": {
+                    "stack": [
+                      {
+                        "frame": "main",
+                        "slots": [
+                          {
+                            "id": "depths",
+                            "name": "depths",
+                            "type": "Vec<i32>",
+                            "value": "len 2, cap 2",
+                            "pointsTo": "old"
+                          },
+                          {
+                            "id": "first",
+                            "name": "first",
+                            "type": "&i32",
+                            "pointsTo": {
+                              "to": "old-0",
+                              "kind": "shared"
+                            }
+                          },
+                          {
+                            "id": "last",
+                            "name": "last",
+                            "type": "&i32",
+                            "pointsTo": {
+                              "to": "old-1",
+                              "kind": "shared"
+                            }
+                          }
+                        ]
+                      }
+                    ],
+                    "heap": [
+                      {
+                        "id": "old",
+                        "label": "2 numbers",
+                        "cells": [
+                          {
+                            "id": "old-0",
+                            "value": "4"
+                          },
+                          {
+                            "id": "old-1",
+                            "value": "7"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "memoryNote": "`last` points into the same block. Nobody can change it now."
+                }
               },
               {
                 "line": 5,
                 "title": "Both are used for the last time",
                 "note": "No line below needs `first` or `last`. So both borrows end here, although the variables stay in scope until the end of `main`.",
-                "output": "4 and 7\n"
+                "output": "4 and 7\n",
+                "scene": {
+                  "memory": {
+                    "stack": [
+                      {
+                        "frame": "main",
+                        "slots": [
+                          {
+                            "id": "depths",
+                            "name": "depths",
+                            "type": "Vec<i32>",
+                            "value": "len 2, cap 2",
+                            "pointsTo": "old"
+                          },
+                          {
+                            "id": "first",
+                            "name": "first",
+                            "type": "&i32",
+                            "pointsTo": {
+                              "to": "old-0",
+                              "kind": "shared"
+                            }
+                          },
+                          {
+                            "id": "last",
+                            "name": "last",
+                            "type": "&i32",
+                            "pointsTo": {
+                              "to": "old-1",
+                              "kind": "shared"
+                            }
+                          }
+                        ]
+                      }
+                    ],
+                    "heap": [
+                      {
+                        "id": "old",
+                        "label": "2 numbers",
+                        "cells": [
+                          {
+                            "id": "old-0",
+                            "value": "4"
+                          },
+                          {
+                            "id": "old-1",
+                            "value": "7"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "memoryNote": "`first` and `last` still point into the block, but nothing uses them again. So they no longer stop anyone from changing it."
+                }
               },
               {
                 "line": 6,
                 "title": "The Vec can change again",
                 "note": "`push` borrows the `Vec` mutably, and there is no other borrow. With a `println!(\"{first}\");` further down, the first borrow would last until there, and this line would not compile.",
-                "output": "4 and 7\n"
+                "output": "4 and 7\n",
+                "scene": {
+                  "memory": {
+                    "stack": [
+                      {
+                        "frame": "main",
+                        "slots": [
+                          {
+                            "id": "depths",
+                            "name": "depths",
+                            "type": "Vec<i32>",
+                            "value": "len 3, cap 4",
+                            "pointsTo": "new"
+                          }
+                        ]
+                      }
+                    ],
+                    "heap": [
+                      {
+                        "id": "old",
+                        "label": "2 numbers",
+                        "cells": [
+                          {
+                            "id": "old-0",
+                            "value": "4"
+                          },
+                          {
+                            "id": "old-1",
+                            "value": "7"
+                          }
+                        ],
+                        "state": "freed"
+                      },
+                      {
+                        "id": "new",
+                        "label": "3 numbers",
+                        "cells": [
+                          {
+                            "id": "new-0",
+                            "value": "4"
+                          },
+                          {
+                            "id": "new-1",
+                            "value": "7"
+                          },
+                          {
+                            "id": "new-2",
+                            "value": "9"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "memoryNote": "The block was full, so `push` gets a larger one and the list can move there. `first` and `last` are never used again, so the picture leaves them out."
+                }
               },
               {
                 "line": 7,
                 "title": "A mutable reference",
                 "note": "`newest` borrows the `Vec` mutably. Until that borrow ends, `depths` can't even be read.",
-                "output": "4 and 7\n"
+                "output": "4 and 7\n",
+                "scene": {
+                  "memory": {
+                    "stack": [
+                      {
+                        "frame": "main",
+                        "slots": [
+                          {
+                            "id": "depths",
+                            "name": "depths",
+                            "type": "Vec<i32>",
+                            "value": "len 3, cap 4",
+                            "pointsTo": "new"
+                          },
+                          {
+                            "id": "newest",
+                            "name": "newest",
+                            "type": "&mut i32",
+                            "pointsTo": {
+                              "to": "new-2",
+                              "kind": "exclusive"
+                            }
+                          }
+                        ]
+                      }
+                    ],
+                    "heap": [
+                      {
+                        "id": "old",
+                        "label": "2 numbers",
+                        "cells": [
+                          {
+                            "id": "old-0",
+                            "value": "4"
+                          },
+                          {
+                            "id": "old-1",
+                            "value": "7"
+                          }
+                        ],
+                        "state": "freed"
+                      },
+                      {
+                        "id": "new",
+                        "label": "3 numbers",
+                        "cells": [
+                          {
+                            "id": "new-0",
+                            "value": "4"
+                          },
+                          {
+                            "id": "new-1",
+                            "value": "7"
+                          },
+                          {
+                            "id": "new-2",
+                            "value": "9"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "memoryNote": "`newest` points to the third number and can change it."
+                }
               },
               {
                 "line": 8,
                 "title": "The mutable borrow ends",
                 "note": "This is the last line that uses `newest`, so its borrow ends here.",
-                "output": "4 and 7\n"
+                "output": "4 and 7\n",
+                "scene": {
+                  "memory": {
+                    "stack": [
+                      {
+                        "frame": "main",
+                        "slots": [
+                          {
+                            "id": "depths",
+                            "name": "depths",
+                            "type": "Vec<i32>",
+                            "value": "len 3, cap 4",
+                            "pointsTo": "new"
+                          },
+                          {
+                            "id": "newest",
+                            "name": "newest",
+                            "type": "&mut i32",
+                            "pointsTo": {
+                              "to": "new-2",
+                              "kind": "exclusive"
+                            }
+                          }
+                        ]
+                      }
+                    ],
+                    "heap": [
+                      {
+                        "id": "old",
+                        "label": "2 numbers",
+                        "cells": [
+                          {
+                            "id": "old-0",
+                            "value": "4"
+                          },
+                          {
+                            "id": "old-1",
+                            "value": "7"
+                          }
+                        ],
+                        "state": "freed"
+                      },
+                      {
+                        "id": "new",
+                        "label": "3 numbers",
+                        "cells": [
+                          {
+                            "id": "new-0",
+                            "value": "4"
+                          },
+                          {
+                            "id": "new-1",
+                            "value": "7"
+                          },
+                          {
+                            "id": "new-2",
+                            "value": "8"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "memoryNote": "The number changed in its place on the heap. `newest` still points there, but nothing uses it again."
+                }
               },
               {
                 "line": 9,
                 "title": "Reading the Vec",
                 "note": "`depths` can be read again, and the element has changed.",
-                "output": "4 and 7\n[4, 7, 8]\n"
+                "output": "4 and 7\n[4, 7, 8]\n",
+                "scene": {
+                  "memory": {
+                    "stack": [
+                      {
+                        "frame": "main",
+                        "slots": [
+                          {
+                            "id": "depths",
+                            "name": "depths",
+                            "type": "Vec<i32>",
+                            "value": "len 3, cap 4",
+                            "pointsTo": "new"
+                          }
+                        ]
+                      }
+                    ],
+                    "heap": [
+                      {
+                        "id": "old",
+                        "label": "2 numbers",
+                        "cells": [
+                          {
+                            "id": "old-0",
+                            "value": "4"
+                          },
+                          {
+                            "id": "old-1",
+                            "value": "7"
+                          }
+                        ],
+                        "state": "freed"
+                      },
+                      {
+                        "id": "new",
+                        "label": "3 numbers",
+                        "cells": [
+                          {
+                            "id": "new-0",
+                            "value": "4"
+                          },
+                          {
+                            "id": "new-1",
+                            "value": "7"
+                          },
+                          {
+                            "id": "new-2",
+                            "value": "8"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "memoryNote": "Printing only reads the list, so the numbers don't change. `newest` is never used again, so the picture leaves it out too."
+                }
               },
               {
                 "line": 10,
                 "title": "The end of the block",
                 "note": "All variables go out of scope, but the three borrows ended long before. **A borrow lasts from the line that creates the reference to the last line that needs it.** In a loop, that can be a line further up, if the next iteration needs the reference again.",
-                "output": "4 and 7\n[4, 7, 8]\n"
+                "output": "4 and 7\n[4, 7, 8]\n",
+                "scene": {
+                  "memory": {
+                    "stack": [
+                      {
+                        "frame": "main",
+                        "slots": [
+                          {
+                            "id": "depths",
+                            "name": "depths",
+                            "type": "Vec<i32>",
+                            "value": "len 3, cap 4",
+                            "state": "dropped"
+                          }
+                        ]
+                      }
+                    ],
+                    "heap": [
+                      {
+                        "id": "old",
+                        "label": "2 numbers",
+                        "cells": [
+                          {
+                            "id": "old-0",
+                            "value": "4"
+                          },
+                          {
+                            "id": "old-1",
+                            "value": "7"
+                          }
+                        ],
+                        "state": "freed"
+                      },
+                      {
+                        "id": "new",
+                        "label": "3 numbers",
+                        "cells": [
+                          {
+                            "id": "new-0",
+                            "value": "4"
+                          },
+                          {
+                            "id": "new-1",
+                            "value": "7"
+                          },
+                          {
+                            "id": "new-2",
+                            "value": "8"
+                          }
+                        ],
+                        "state": "freed"
+                      }
+                    ]
+                  },
+                  "memoryNote": "`depths` owns the block, so the block is freed together with it."
+                }
               }
             ]
           }
@@ -9463,27 +9937,206 @@
               {
                 "line": 1,
                 "title": "The function starts",
-                "note": "`scores` is a mutable reference, so the function can change the `Vec`. There is no other borrow."
+                "note": "`scores` is a mutable reference, so the function can change the `Vec`. There is no other borrow.",
+                "scene": {
+                  "memory": {
+                    "stack": [
+                      {
+                        "frame": "main",
+                        "slots": [
+                          {
+                            "id": "list",
+                            "name": "scores",
+                            "type": "Vec<i32>",
+                            "value": "len 2, cap 2",
+                            "pointsTo": "h"
+                          }
+                        ]
+                      },
+                      {
+                        "frame": "add_player",
+                        "slots": [
+                          {
+                            "id": "scores",
+                            "name": "scores",
+                            "type": "&mut Vec<i32>",
+                            "pointsTo": {
+                              "to": "list",
+                              "kind": "exclusive"
+                            }
+                          }
+                        ]
+                      }
+                    ],
+                    "heap": [
+                      {
+                        "id": "h",
+                        "label": "2 numbers",
+                        "cells": [
+                          {
+                            "id": "h-0",
+                            "value": "41"
+                          },
+                          {
+                            "id": "h-1",
+                            "value": "25"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "memoryNote": "`scores` in `add_player` points to the `Vec` in `main`. The numbers themselves are on the heap."
+                }
               },
               {
                 "line": 2,
                 "title": "A shared reference",
-                "note": "`leader` points to the first element. From here on, `scores` can only be used for reading."
+                "note": "`leader` points to the first element. From here on, `scores` can only be used for reading.",
+                "scene": {
+                  "memory": {
+                    "stack": [
+                      {
+                        "frame": "main",
+                        "slots": [
+                          {
+                            "id": "list",
+                            "name": "scores",
+                            "type": "Vec<i32>",
+                            "value": "len 2, cap 2",
+                            "pointsTo": "h"
+                          }
+                        ]
+                      },
+                      {
+                        "frame": "add_player",
+                        "slots": [
+                          {
+                            "id": "scores",
+                            "name": "scores",
+                            "type": "&mut Vec<i32>",
+                            "pointsTo": {
+                              "to": "list",
+                              "kind": "exclusive"
+                            }
+                          },
+                          {
+                            "id": "leader",
+                            "name": "leader",
+                            "type": "&i32",
+                            "pointsTo": {
+                              "to": "h-0",
+                              "kind": "shared",
+                              "via": "scores"
+                            }
+                          }
+                        ]
+                      }
+                    ],
+                    "heap": [
+                      {
+                        "id": "h",
+                        "label": "2 numbers",
+                        "cells": [
+                          {
+                            "id": "h-0",
+                            "value": "41"
+                          },
+                          {
+                            "id": "h-1",
+                            "value": "25"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "memoryNote": "`leader` doesn't point to the `Vec` in `main`. It points straight to the first number on the heap."
+                }
               },
               {
                 "line": 3,
                 "title": "Half of the points",
-                "note": "`*leader / 2` is a new integer. `start` doesn't borrow anything."
+                "note": "`*leader / 2` is a new integer. `start` doesn't borrow anything.",
+                "scene": {
+                  "memory": {
+                    "stack": [
+                      {
+                        "frame": "main",
+                        "slots": [
+                          {
+                            "id": "list",
+                            "name": "scores",
+                            "type": "Vec<i32>",
+                            "value": "len 2, cap 2",
+                            "pointsTo": "h"
+                          }
+                        ]
+                      },
+                      {
+                        "frame": "add_player",
+                        "slots": [
+                          {
+                            "id": "scores",
+                            "name": "scores",
+                            "type": "&mut Vec<i32>",
+                            "pointsTo": {
+                              "to": "list",
+                              "kind": "exclusive"
+                            }
+                          },
+                          {
+                            "id": "leader",
+                            "name": "leader",
+                            "type": "&i32",
+                            "pointsTo": {
+                              "to": "h-0",
+                              "kind": "shared",
+                              "via": "scores"
+                            }
+                          },
+                          {
+                            "id": "start",
+                            "name": "start",
+                            "type": "i32",
+                            "value": "value 20"
+                          }
+                        ]
+                      }
+                    ],
+                    "heap": [
+                      {
+                        "id": "h",
+                        "label": "2 numbers",
+                        "cells": [
+                          {
+                            "id": "h-0",
+                            "value": "41"
+                          },
+                          {
+                            "id": "h-1",
+                            "value": "25"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  "memoryNote": "`start` is a number of its own on the stack, so no cable begins in it."
+                }
               },
               {
                 "line": 4,
                 "title": "The overlap",
-                "note": "`push` has to change the `Vec`. But `leader` is needed again in the next line, so the `Vec` is still borrowed. The compiler reports the error here."
+                "note": "`push` has to change the `Vec`. But `leader` is needed again in the next line, so the `Vec` is still borrowed. The compiler reports the error here.",
+                "scene": {
+                  "memoryNote": "`push` wants to change this list while `leader` points into it. The program never runs, so nothing in memory changes."
+                }
               },
               {
                 "line": 5,
                 "title": "The last use of leader",
-                "note": "If this line didn't need `leader`, the borrow would have ended in line 3, and the `push` would compile. So there are two lines that you could change: line 2, where the borrow starts, and line 5, where `leader` is used last."
+                "note": "If this line didn't need `leader`, the borrow would have ended in line 3, and the `push` would compile. So there are two lines that you could change: line 2, where the borrow starts, and line 5, where `leader` is used last.",
+                "scene": {
+                  "memoryNote": "`leader` is still needed in this line, so until here the list has to stay as it is."
+                }
               }
             ]
           }
@@ -9797,22 +10450,94 @@
                   {
                     "line": 4,
                     "title": "word is created",
-                    "note": "`word` exists from here to the end of the inner block. `kept` was declared in line 2, but it has no value yet, so its track starts further down."
+                    "note": "`word` exists from here to the end of the inner block. `kept` was declared in line 2, but it has no value yet, so its track starts further down.",
+                    "scene": {
+                      "memory": {
+                        "stack": [
+                          {
+                            "frame": "main",
+                            "slots": [
+                              {
+                                "id": "kept",
+                                "name": "kept",
+                                "type": "&String"
+                              },
+                              {
+                                "id": "word",
+                                "name": "word",
+                                "type": "String",
+                                "value": "len 3, cap 3",
+                                "pointsTo": "text"
+                              }
+                            ]
+                          }
+                        ],
+                        "heap": [
+                          {
+                            "id": "text",
+                            "label": "3 bytes",
+                            "value": "hey"
+                          }
+                        ]
+                      },
+                      "memoryNote": "`word` owns the text on the heap. `kept` has its place on the stack, but it holds nothing yet."
+                    }
                   },
                   {
                     "line": 5,
                     "title": "The borrow starts",
-                    "note": "`kept` borrows `word`."
+                    "note": "`kept` borrows `word`.",
+                    "scene": {
+                      "memory": {
+                        "stack": [
+                          {
+                            "frame": "main",
+                            "slots": [
+                              {
+                                "id": "kept",
+                                "name": "kept",
+                                "type": "&String",
+                                "pointsTo": {
+                                  "to": "word",
+                                  "kind": "shared"
+                                }
+                              },
+                              {
+                                "id": "word",
+                                "name": "word",
+                                "type": "String",
+                                "value": "len 3, cap 3",
+                                "pointsTo": "text"
+                              }
+                            ]
+                          }
+                        ],
+                        "heap": [
+                          {
+                            "id": "text",
+                            "label": "3 bytes",
+                            "value": "hey"
+                          }
+                        ]
+                      },
+                      "memoryNote": "`kept` points to `word`, and `word` points to the text."
+                    }
                   },
                   {
                     "line": 6,
                     "title": "word goes out of scope",
-                    "note": "The borrow hasn't ended yet, because `kept` is needed again further down."
+                    "note": "The borrow hasn't ended yet, because `kept` is needed again further down.",
+                    "scene": {
+                      "memoryNote": "`word` would end here and its text would be freed, while `kept` still points to it. The program never runs, so nothing in memory changes."
+                    }
                   },
                   {
                     "line": 7,
                     "title": "The last use of kept",
-                    "note": "Without this line, the borrow would end in line 5, and the program would compile."
+                    "note": "Without this line, the borrow would end in line 5, and the program would compile.",
+                    "scene": {
+                      "memoryNote": "`kept` is needed here, so `word` would have to exist until this line."
+                    }
                   }
                 ]
               }
@@ -13607,22 +14332,89 @@
                   {
                     "line": 6,
                     "title": "The owner",
-                    "note": "`ship` owns the `String` from this line on."
+                    "note": "`ship` owns the `String` from this line on.",
+                    "scene": {
+                      "memory": {
+                        "stack": [
+                          {
+                            "frame": "main",
+                            "slots": [
+                              {
+                                "id": "ship",
+                                "name": "ship",
+                                "type": "String",
+                                "value": "len 4, cap 4",
+                                "pointsTo": "text"
+                              }
+                            ]
+                          }
+                        ],
+                        "heap": [
+                          {
+                            "id": "text",
+                            "label": "4 bytes",
+                            "value": "Vega"
+                          }
+                        ]
+                      },
+                      "memoryNote": "`ship` owns the text on the heap."
+                    }
                   },
                   {
                     "line": 7,
                     "title": "The borrow begins",
-                    "note": "`sign` borrows `ship`."
+                    "note": "`sign` borrows `ship`.",
+                    "scene": {
+                      "memory": {
+                        "stack": [
+                          {
+                            "frame": "main",
+                            "slots": [
+                              {
+                                "id": "ship",
+                                "name": "ship",
+                                "type": "String",
+                                "value": "len 4, cap 4",
+                                "pointsTo": "text"
+                              },
+                              {
+                                "id": "sign",
+                                "name": "sign",
+                                "type": "&String",
+                                "pointsTo": {
+                                  "to": "ship",
+                                  "kind": "shared"
+                                }
+                              }
+                            ]
+                          }
+                        ],
+                        "heap": [
+                          {
+                            "id": "text",
+                            "label": "4 bytes",
+                            "value": "Vega"
+                          }
+                        ]
+                      },
+                      "memoryNote": "`sign` points to `ship`, not to the text."
+                    }
                   },
                   {
                     "line": 8,
                     "title": "The error",
-                    "note": "This call moves the `String` out of `ship`, but the borrow hasn't ended yet."
+                    "note": "This call moves the `String` out of `ship`, but the borrow hasn't ended yet.",
+                    "scene": {
+                      "memoryNote": "The move would take the `String` away from `ship`, while `sign` still points there. The program never runs, so nothing in memory changes."
+                    }
                   },
                   {
                     "line": 9,
                     "title": "The last use",
-                    "note": "This is the last line that uses `sign`, so the borrow lasts until here. A fix has to end the borrow before line 8, or avoid the move."
+                    "note": "This is the last line that uses `sign`, so the borrow lasts until here. A fix has to end the borrow before line 8, or avoid the move.",
+                    "scene": {
+                      "memoryNote": "`sign` is needed here, so until this line the `String` has to stay in `ship`."
+                    }
                   }
                 ]
               }
